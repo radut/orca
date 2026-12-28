@@ -38,9 +38,9 @@ import {
 } from './repo-ipc-arg-schemas'
 import { addLocalRepoFromPath } from './local-repo-registration'
 import { restoreOrphanedChats } from '../../runtime/repositories/orphaned-chat-restore'
-import { ProjectHostSetupFindExistingCheckouts } from '../../../shared/rpc-contract/projects/project-runtime-params'
-import { findExistingCheckouts } from '../../git/repositories/discovery/existing-checkout-discovery'
-import type { ExistingCheckoutSuggestion } from '../../../shared/project/host-setup/existing-checkout-suggestions'
+import { ProjectHostSetupFindExistingCheckouts } from '#shared/rpc-contract/projects/project-runtime-params'
+import { findExistingCheckouts } from '../../workspaces/catalog/existing-checkout-discovery'
+import type { ExistingCheckoutSuggestion } from '#shared/project/host-setup/existing-checkout-suggestions'
 import { sshHostWithoutServerMessage } from '../../../shared/project/host-setup/project-host-setup-target'
 import { getSshTargetRegistryStore } from '../../ssh/targets/ssh-target-registry'
 import {
