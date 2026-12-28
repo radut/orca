@@ -47,6 +47,7 @@ import type { PtyPruningPart } from '../terminal/lifecycle/pty-pruning-part'
 import type { PtyEndingPart } from '../terminal/lifecycle/pty-ending-part'
 import type { PtyRegistryPart } from '../terminal/lifecycle/pty-registry-part'
 import type { PtyExitsPart } from '../terminal/lifecycle/pty-exits-part'
+import type { ChatAgentWatchdogPart } from '../session-lifecycle/chat-agent-watchdog/chat-agent-watchdog-part'
 import type { WindowGraphPart } from '../session-graph/window-graph-part'
 
 /** Every part of the runtime, in the order they are built. */
@@ -150,6 +151,8 @@ export type RuntimeParts = {
   readonly sidebar: SidebarInputsPart
   /** Creates worktrees and folder workspaces, with their first terminals. */
   readonly workspaceCreation: WorkspaceCreationsPart
+  /** Watches each chat pane's agent and resumes one that was killed. */
+  readonly chatAgentWatchdog: ChatAgentWatchdogPart
 
   // sequences
   /** Takes each chunk of terminal output through every step, in order. */
