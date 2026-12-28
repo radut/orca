@@ -131,6 +131,8 @@ export function buildMobileWorkspacePlan({
       groupSearch.matchesRow,
       withDefaultWorkspaceStatuses(workspaceStatuses)
     )
+  const repoMap = buildSectionRepoMap(projectCatalog.repos, worktrees, t)
+  const projectIndex = buildProjectGroupingIndex(projectCatalog.grouping ?? undefined)
   const {
     found: { rows: filtered, tagFilterHidden },
     placeholderRepos
@@ -144,7 +146,10 @@ export function buildMobileWorkspacePlan({
     workspaceStatuses: withDefaultWorkspaceStatuses(workspaceStatuses),
     repos: projectCatalog.repos,
     listedFilterIds,
-    groupSearch
+    groupSearch,
+    listsPlaceholders: groupMode === 'repo',
+    unlistedHostIds: projectCatalog.unlistedHostIds,
+    projectKeyOf: (repoId) => getProjectGroupingForRepo(repoId, repoMap, projectIndex).key
   })
   const hiddenRows = phoneHiddenRowChecks(repoHostIdByRepoId, hiddenProjects)
   // Same Recent ranking as the desktop: a hidden default-branch checkout's chats still count.
@@ -169,8 +174,6 @@ export function buildMobileWorkspacePlan({
         ...hiddenRows
       })
     : sorted
-  const repoMap = buildSectionRepoMap(projectCatalog.repos, worktrees, t)
-  const projectIndex = buildProjectGroupingIndex(projectCatalog.grouping ?? undefined)
   let groupTreePlacements = new Map<string, GroupTreePlacement>()
   const occurrencePlan = buildWorktreeOccurrencePlan({
     rows: visibleRows,
