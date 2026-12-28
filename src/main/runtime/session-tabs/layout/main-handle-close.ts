@@ -35,6 +35,9 @@ export type MainHandleCloseHost = {
   ) => RuntimeTerminalClose
 }
 
+/** The stop reason of a close `stillWanted` vetoed at its layout commit; the pane and PTY stay. */
+export const CLOSE_NO_LONGER_WANTED = 'close_no_longer_wanted'
+
 /** Reads starts in flight and connected terminals, bound by main's layout or yet to be. */
 function activePanesOf(
   host: MainHandleCloseHost,
@@ -135,7 +138,7 @@ export async function closeMainOwnedPaneByHandle(
       tabId: pane.tabId,
       ptyKilled: false,
       ptyStopVerdict: 'live',
-      ptyStopReason: 'close_no_longer_wanted'
+      ptyStopReason: CLOSE_NO_LONGER_WANTED
     }
   }
   return wholeTab
