@@ -1,34 +1,23 @@
 import { useEffect, useMemo, useState } from 'react'
 import { ListRow } from '../components/list/ListGroup'
 import { MobileSwitch } from '../components/controls/MobileSwitch'
-import { PickerModal, type PickerOption } from '../components/sheets/PickerModal'
+import { PickerModal } from '../components/sheets/PickerModal'
 import { loadHosts, peekHosts } from '../host-catalog/host-store'
 import type { HostProfile } from '../host-catalog/host-profile'
-import type { Translate } from '../i18n/mobile-i18n'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { useHostStatusGates } from '../transport/connection/host-status-gates'
-import {
-  NATIVE_CHAT_IDLE_STOP_MINUTE_CHOICES,
-  NATIVE_CHAT_IDLE_STOP_NEVER
-} from '../../../src/shared/native-chat/settings/native-chat-idle-stop'
 import { useFocusedSettingsHostClients } from './settings-host-client-connections'
-import {
-  SettingsEmptyRow,
-  SettingsNote,
-  SettingsScreen,
-  SettingsSection
-} from './settings-screen-frame'
+import { SettingsEmptyRow, SettingsScreen, SettingsSection } from './settings-screen-frame'
 import {
   HOST_CHAT_AUTOMATION_KEYS,
   HOST_CHAT_SWITCH_KEYS,
-  type HostChatAutomationKey,
-  type HostChatSettingKey,
-  type HostChatSettings,
-  type HostChatSwitchKey
+  type HostChatAutomationKey
 } from './host-chat-settings-model'
-import { hostChatSettingsRead, hostChatSettingWrite } from './host-chat-settings-operations'
 import { useHostChatQueueFollowUps } from './host-chat-queue-follow-ups'
+import { useHostChatSettingsSync } from './host-chat-settings-sync'
+import { idleStopLabel, idleStopOptions, switchCopy } from './host-chat-settings-copy'
+import { HostChatRereadRow, HostChatWriteNote } from './host-chat-settings-notices'
 import { useHostWorkspaceSettingsSections } from './host-workspace-settings-sections'
 import { useHostAgentBehaviorEditor } from './host-agent-behavior-editor'
 import { useHostAgentLaunchEditor } from './host-agent-launch-editor'
@@ -39,59 +28,6 @@ import {
   runSessionCloseLabel,
   runSessionCloseOptions
 } from './host-chat-automation-rows'
-
-function idleStopLabel(minutes: number, t: Translate): string {
-  if (minutes === NATIVE_CHAT_IDLE_STOP_NEVER) {
-    return t('settings.hostChatSettings.idleStopNever', 'Never')
-  }
-  if (minutes % 60 === 0) {
-    const count = minutes / 60
-    return count === 1
-      ? t('settings.hostChatSettings.hours_one', '{{count}} hour', { count })
-      : t('settings.hostChatSettings.hours_other', '{{count}} hours', { count })
-  }
-  return minutes === 1
-    ? t('settings.hostChatSettings.minutes_one', '{{count}} minute', { count: minutes })
-    : t('settings.hostChatSettings.minutes_other', '{{count}} minutes', { count: minutes })
-}
-
-function idleStopOptions(current: number | undefined, t: Translate): PickerOption<string>[] {
-  // Keep a value set on the computer selectable rather than showing no pick.
-  const choices =
-    current === undefined || NATIVE_CHAT_IDLE_STOP_MINUTE_CHOICES.includes(current)
-      ? NATIVE_CHAT_IDLE_STOP_MINUTE_CHOICES
-      : [current, ...NATIVE_CHAT_IDLE_STOP_MINUTE_CHOICES]
-  return choices.map((minutes) => ({ value: String(minutes), label: idleStopLabel(minutes, t) }))
-}
-
-function switchCopy(key: HostChatSwitchKey, t: Translate): { title: string; footer: string } {
-  switch (key) {
-    case 'nativeChatAutoName':
-      return {
-        title: t('settings.hostChatSettings.autoNameTitle', 'Name chats automatically'),
-        footer: t(
-          'settings.hostChatSettings.autoNameFooter',
-          'The chat’s agent names it from its first message.'
-        )
-      }
-    case 'nativeChatAutoContinueAfterUsageLimit':
-      return {
-        title: t('settings.hostChatSettings.usageLimitTitle', 'Continue after a usage limit'),
-        footer: t(
-          'settings.hostChatSettings.usageLimitFooter',
-          'When a usage limit resets, Orca tells the chat to continue where it left off.'
-        )
-      }
-    case 'nativeChatIdleCompaction':
-      return {
-        title: t('settings.hostChatSettings.idleCompactionTitle', 'Compact idle Claude chats'),
-        footer: t(
-          'settings.hostChatSettings.idleCompactionFooter',
-          'Compacts a large idle Claude chat before its prompt cache expires, so your next message uses less of your limit.'
-        )
-      }
-  }
-}
 
 /** Chat settings a computer keeps for its own chats; each row shows only when that computer accepts it. */
 export default function HostChatSettingsScreen({
@@ -106,7 +42,10 @@ export default function HostChatSettingsScreen({
     peekHosts()?.find((candidate) => candidate.id === hostId)
   )
   useEffect(() => {
-    void loadHosts().then((hosts) => setHost(hosts.find((candidate) => candidate.id === hostId)))
+    void loadHosts()
+      .then((hosts) => setHost(hosts.find((candidate) => candidate.id === hostId)))
+      // The title falls back to "this computer"; the settings don't depend on the name.
+      .catch(() => {})
   }, [hostId])
   const hostIds = useMemo(() => [hostId], [hostId])
   const { clients } = useFocusedSettingsHostClients(hostIds)
@@ -120,53 +59,18 @@ export default function HostChatSettingsScreen({
   })
   const queueFollowUps = useHostChatQueueFollowUps(client, hostCapabilities)
 
-  const [settings, setSettings] = useState<HostChatSettings | null>(null)
-  const [failed, setFailed] = useState(false)
   const [idlePickerOpen, setIdlePickerOpen] = useState(false)
   const [automationPicker, setAutomationPicker] = useState<HostChatAutomationKey | null>(null)
-
-  useEffect(() => {
-    if (!client) {
-      return
+  const sync = useHostChatSettingsSync({
+    client,
+    queueUnverified: queueFollowUps.unverified,
+    onInvalidate: () => {
+      setIdlePickerOpen(false)
+      setAutomationPicker(null)
     }
-    let cancelled = false
-    void hostChatSettingsRead
-      .request(client)
-      .then((reply) => {
-        const verdict = hostChatSettingsRead.interpret(reply)
-        if (!cancelled) {
-          setSettings(verdict.accepted ? (verdict.value ?? {}) : {})
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setSettings((current) => current ?? {})
-        }
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [client])
-
-  async function write<K extends HostChatSettingKey>(key: K, value: HostChatSettings[K]) {
-    if (!client || !settings) {
-      return
-    }
-    const previous = settings
-    setFailed(false)
-    setSettings({ ...settings, [key]: value })
-    try {
-      const reply = await hostChatSettingWrite.request(client, { [key]: value })
-      const verdict = hostChatSettingWrite.interpret(reply)
-      if (!verdict.accepted || !verdict.value) {
-        throw new Error('refused')
-      }
-      setSettings(verdict.value)
-    } catch {
-      setSettings(previous)
-      setFailed(true)
-    }
-  }
+  })
+  const { settings, readFailed, writeNotice, saving, locked, write } = sync
+  const queueLocked = saving || queueFollowUps.unverified || queueFollowUps.writing
 
   const hostName = host?.name ?? t('settings.hostChatSettings.thisComputer', 'this computer')
   const behavior = useHostAgentBehaviorEditor({ settings, write, hostName })
@@ -174,7 +78,7 @@ export default function HostChatSettingsScreen({
     client,
     hostCapabilities,
     hostName: host?.name,
-    onFailed: setFailed
+    onFailed: (failed) => sync.setWriteNotice(failed ? 'failed' : null)
   })
   const workspace = useHostWorkspaceSettingsSections({
     settings,
@@ -210,6 +114,68 @@ export default function HostChatSettingsScreen({
     'settings.hostChatSettings.queueFollowUpsDesktopTitle',
     'Queue follow-ups on its desktop'
   )
+  // Its own live report and capability gate it, so it shows even while the other settings load.
+  const queueSection = (first: boolean) =>
+    queueFollowUps.value === null ? null : (
+      <SettingsSection
+        first={first}
+        footer={t(
+          'settings.hostChatSettings.queueFollowUpsDesktopFooter',
+          'Changes only Orca on this computer: there, messages sent while the agent works wait as cards until the turn ends. This phone uses its own Queue follow-ups switch in Chat settings.'
+        )}
+      >
+        <ListRow
+          title={queueTitle}
+          accessory={
+            <MobileSwitch
+              accessibilityLabel={queueTitle}
+              value={queueFollowUps.value}
+              disabled={queueLocked}
+              onValueChange={(next) =>
+                void sync.mutate(async (epoch) => {
+                  const outcome = await queueFollowUps.write(next)
+                  // The lock and Retry live on the shared preference; the notice belongs to this acquisition.
+                  if (sync.isCurrent(epoch) && outcome !== 'saved') {
+                    sync.setWriteNotice(outcome)
+                  }
+                })
+              }
+              testID="host-chat-nativeChatQueueFollowUps"
+            />
+          }
+        />
+      </SettingsSection>
+    )
+  // A guess left by a write whose reply and reread were lost: Retry reads it again.
+  const queueReread = queueFollowUps.unverified && !queueFollowUps.writing
+  const rereadRow = (settingsReread: boolean) =>
+    !saving && (settingsReread || queueReread) ? (
+      <HostChatRereadRow
+        t={t}
+        onPress={() => {
+          if (settingsReread) {
+            sync.reread()
+          }
+          if (queueReread) {
+            queueFollowUps.recheck()
+          }
+        }}
+      />
+    ) : null
+  const unverified = sync.unverified || queueFollowUps.unverified
+  const notice = (
+    <HostChatWriteNote
+      t={t}
+      kind={
+        writeNotice === 'failed'
+          ? 'failed'
+          : writeNotice !== null || (unverified && !saving)
+            ? 'unconfirmed'
+            : null
+      }
+      stale={readFailed || writeNotice === 'unreadable' || unverified}
+    />
+  )
 
   return (
     <SettingsScreen
@@ -222,22 +188,26 @@ export default function HostChatSettingsScreen({
           {workspace.overlays}
           {preferences.overlays}
           <PickerModal<string>
-            visible={idlePickerOpen && idleStop !== undefined}
+            visible={idlePickerOpen && !locked && client !== null && idleStop !== undefined}
             title={t('settings.hostChatSettings.idleStopTitle', 'Stop idle agents after')}
             subtitle={host?.name}
             options={idleStopOptions(idleStop, t)}
             selected={idleStop === undefined ? '' : String(idleStop)}
-            onSelect={(value) => void write('nativeChatIdleStopMinutes', Number(value))}
+            onSelect={(value) => {
+              if (!locked) {
+                void write('nativeChatIdleStopMinutes', Number(value))
+              }
+            }}
             onClose={() => setIdlePickerOpen(false)}
           />
           <PickerModal<string>
-            visible={automationPicker !== null && pickedAutomation !== undefined}
+            visible={automationPicker !== null && !locked && pickedAutomation !== undefined}
             title={automationPicker ? automationRowCopy(automationPicker, t).title : ''}
             subtitle={host?.name}
             options={runSessionCloseOptions(pickedAutomation, t)}
             selected={pickedAutomation === undefined ? '' : String(pickedAutomation)}
             onSelect={(value) => {
-              if (automationPicker) {
+              if (automationPicker && !locked) {
                 void write(automationPicker, Number(value))
               }
             }}
@@ -246,15 +216,37 @@ export default function HostChatSettingsScreen({
         </>
       }
     >
-      {!client || settings === null ? (
+      {client && settings === null ? (
+        <>
+          <SettingsSection first>
+            <SettingsEmptyRow>
+              {readFailed
+                ? t(
+                    'settings.hostChatSettings.loadFailed',
+                    'Couldn’t load this computer’s settings.'
+                  )
+                : t('settings.hostChatSettings.loading', 'Loading…')}
+            </SettingsEmptyRow>
+            {readFailed ? (
+              <ListRow
+                title={t('common.retry', 'Retry')}
+                accent
+                onPress={sync.reread}
+                testID="host-chat-settings-retry"
+              />
+            ) : null}
+          </SettingsSection>
+          {queueSection(false)}
+          {notice}
+          {rereadRow(false)}
+        </>
+      ) : !client || settings === null ? (
         <SettingsSection first>
           <SettingsEmptyRow>
-            {client
-              ? t('settings.hostChatSettings.loading', 'Loading…')
-              : t(
-                  'settings.hostChatSettings.offline',
-                  'Connect to this computer to change its settings.'
-                )}
+            {t(
+              'settings.hostChatSettings.offline',
+              'Connect to this computer to change its settings.'
+            )}
           </SettingsEmptyRow>
         </SettingsSection>
       ) : empty ? (
@@ -278,6 +270,7 @@ export default function HostChatSettingsScreen({
                     <MobileSwitch
                       accessibilityLabel={copy.title}
                       value={settings[key] === true}
+                      disabled={locked}
                       onValueChange={(next) => void write(key, next)}
                       testID={`host-chat-${key}`}
                     />
@@ -286,30 +279,7 @@ export default function HostChatSettingsScreen({
               </SettingsSection>
             )
           })}
-          {queueFollowUps.value !== null ? (
-            <SettingsSection
-              first={switches.length === 0}
-              footer={t(
-                'settings.hostChatSettings.queueFollowUpsDesktopFooter',
-                'Changes only Orca on this computer: there, messages sent while the agent works wait as cards until the turn ends. This phone uses its own Queue follow-ups switch in Chat settings.'
-              )}
-            >
-              <ListRow
-                title={queueTitle}
-                accessory={
-                  <MobileSwitch
-                    accessibilityLabel={queueTitle}
-                    value={queueFollowUps.value}
-                    onValueChange={(next) => {
-                      setFailed(false)
-                      void queueFollowUps.write(next).then((saved) => setFailed(!saved))
-                    }}
-                    testID="host-chat-nativeChatQueueFollowUps"
-                  />
-                }
-              />
-            </SettingsSection>
-          ) : null}
+          {queueSection(switches.length === 0)}
           {idleStop !== undefined ? (
             <SettingsSection
               first={switches.length === 0 && queueFollowUps.value === null}
@@ -322,6 +292,7 @@ export default function HostChatSettingsScreen({
                 title={t('settings.hostChatSettings.idleStopTitle', 'Stop idle agents after')}
                 value={idleStopLabel(idleStop, t)}
                 picker
+                disabled={locked}
                 onPress={() => setIdlePickerOpen(true)}
                 testID="host-chat-idle-stop"
               />
@@ -348,6 +319,7 @@ export default function HostChatSettingsScreen({
                     subtitle={copy.subtitle}
                     value={minutes === undefined ? undefined : runSessionCloseLabel(minutes, t)}
                     picker
+                    disabled={locked}
                     onPress={() => setAutomationPicker(key)}
                     testID={`host-chat-${key}`}
                   />
@@ -359,14 +331,8 @@ export default function HostChatSettingsScreen({
           {behavior.sections}
           {preferences.sections}
           {workspace.sections}
-          {failed ? (
-            <SettingsNote error>
-              {t(
-                'settings.hostChatSettings.writeFailed',
-                'This computer didn’t save the change. Try again.'
-              )}
-            </SettingsNote>
-          ) : null}
+          {notice}
+          {rereadRow(sync.unverified && (readFailed || sync.recoveryFailed))}
         </>
       )}
     </SettingsScreen>
