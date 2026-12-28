@@ -1,5 +1,4 @@
 import type { AgentUsageLimitsPart } from '../../runtime/agent-session/agent-usage-limits-part'
-import type { TerminalRecords } from '../../runtime/terminal/records/terminal-records-contract'
 import { launchAccountFencedError } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import type { RuntimeConstructionDependencies } from '../../runtime/construction/runtime-construction-dependencies'
 import type { Store } from '../../persistence/loading-store/store'
@@ -47,17 +46,8 @@ type OrcadAccountServices = {
     ) => Promise<AiVaultPrepareSessionResumeResult>
   }
   listCodexSessionHomes: () => string[]
-  attachToRuntime: (
-    runtime: Pick<
-      OrcaRuntimeService,
-      'setAccountServices' | 'setCommitMessageAgentEnvironmentResolvers' | 'dispatchOwnerNotice'
-    > & {
-      parts: {
-        usageLimits: Pick<AgentUsageLimitsPart, 'getAutomaticSwitchRuntime'>
-        records: Pick<TerminalRecords, 'hasRunningAccountTerminal'>
-      }
-    }
-  ) => void
+  /** The whole runtime: the fleet wiring binds to it once accounts are set. */
+  attachToRuntime: (runtime: OrcaRuntimeService) => void
 }
 
 /** WSL accounts remain desktop-owned, including pushed CODEX_HOME and structured launch selection. */
@@ -171,6 +161,10 @@ export async function createOrcadAccountServices(args: {
         (notice) => runtime.dispatchOwnerNotice(notice, store.getSettings().notifications),
         (agent) => runtime.parts.records.hasRunningAccountTerminal(agent)
       )
+      // The fleet's host, pool and worker-account pieces bind once the runtime has its accounts.
+      void import('../../startup/runtime-startup/fleet-integration-wiring')
+        .then((m) => m.wireFleetPieces(runtime))
+        .catch((error: unknown) => console.warn('[fleet] wiring failed', error))
     }
   }
 }

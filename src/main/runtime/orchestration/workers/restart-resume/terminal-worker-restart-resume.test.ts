@@ -67,6 +67,8 @@ function owner(
     livePane?: () => string
     paneSessions?: (key: string) => string[]
     setTimer?: (run: () => void, delayMs: number) => { cancel: () => void }
+    homeAnswer?: () => Promise<{ verdict: 'go' | 'superseded'; settle: () => void }>
+    stopAgent?: (handle: string) => Promise<boolean>
   } = {}
 ) {
   const sendPrompt = vi.fn(overrides.sendPrompt ?? (async () => true))
@@ -91,7 +93,9 @@ function owner(
     paneSessions: overrides.paneSessions ?? (() => []),
     waitForAgentReady: overrides.waitForAgentReady ?? (async () => true),
     sendPrompt,
-    setTimer: overrides.setTimer ?? (() => ({ cancel: () => {} }))
+    setTimer: overrides.setTimer ?? (() => ({ cancel: () => {} })),
+    ...(overrides.homeAnswer ? { homeAnswer: overrides.homeAnswer } : {}),
+    ...(overrides.stopAgent ? { stopAgent: overrides.stopAgent } : {})
   })
   return { resume, sendPrompt }
 }
