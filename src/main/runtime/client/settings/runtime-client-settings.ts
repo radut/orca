@@ -102,8 +102,6 @@ export class RuntimeClientSettingsController {
       // A paired browser dictates through this host, which refuses unless these allow it.
       voice: { enabled: voice?.enabled === true, sttModel: voice?.sttModel ?? '' },
       nativeChatPermissionMode: publishedLegacyChatPermissionMode(settings),
-      // The watchdog restarts unless switched off, so an unset value reads as on.
-      nativeChatAgentAutoRestart: settings.nativeChatAgentAutoRestart !== false,
       ...projectChatPreferences(settings),
       nativeChatLinkBareGitHubReferences,
       hostNotifications: projectHostNotificationSettings(settings.notifications),
