@@ -17,6 +17,7 @@ import {
   traceVoiceTranscript,
   voiceControlGateObserver
 } from './voice-control-tracing'
+import { errorMessage } from '../../shared/errors/error-message'
 
 export type { VoiceControlServiceDeps } from './voice-control-service-types'
 
@@ -306,7 +307,7 @@ export class VoiceControlService {
         return null
       }
       const kind = error instanceof VoiceControlRealtimeError ? error.kind : 'unknown'
-      const message = error instanceof Error ? error.message : String(error)
+      const message = errorMessage(error)
       await this.fail(kind, message)
       return { kind, error: message }
     }
