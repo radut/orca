@@ -86,6 +86,7 @@ export function registerRepoUpdateHandler(
           ghAccount?: GhAccountBinding | null
           browserProfileId?: string | null
           agentSandbox?: AgentSandboxPolicy | null
+          defaultTuiAgent?: Repo['defaultTuiAgent'] | null
           importedExternalWorktreePathsBase?: string[]
           forgottenWorktreePathsRestore?: string[]
         } & AgentAccountPinUpdates
