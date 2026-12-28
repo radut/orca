@@ -99,7 +99,7 @@ export class ChatHeartbeatsPart implements ChatHeartbeats {
         // No app environment (unit tests): nothing to persist.
         return null
       }
-      for (const [id, heartbeat] of await loadChatHeartbeats(userDataPath)) {
+      for (const [id, heartbeat] of (await loadChatHeartbeats(userDataPath)) ?? []) {
         this.chatHeartbeats.set(id, heartbeat)
       }
       this.armChatHeartbeatTick()
