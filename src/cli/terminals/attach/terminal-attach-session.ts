@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { StringDecoder } from 'node:string_decoder'
 import type { RuntimeClient } from '../../runtime/client'
 import type { RuntimeStreamSubscription } from '../../runtime/connection/runtime-client-subscribe'
+import { RuntimeClientError } from '../../runtime/connection/types'
 import {
   AttachInputScanner,
   type AttachInputPart,
@@ -9,6 +10,7 @@ import {
 } from './terminal-attach-input-scanner'
 import { ATTACHED_MODES_RESET, LocalTtySession } from './local-tty-session'
 import { TerminalAttachInput, type AttachRequest } from './terminal-attach-input'
+import { WS_OUTBOUND_DEFAULT_MAX_QUEUED_BYTES } from '#shared/network/websocket/ws-outbound-backpressure-queue'
 
 export type TerminalAttachOutcome =
   | { kind: 'detached' }
@@ -45,6 +47,8 @@ function localViewport(): { cols: number; rows: number } {
 
 const DETACH_FLUSH_LIMIT_MS = 1_000
 const REQUEST_TIMEOUT_MS = 30_000
+// The host drops a reader that falls this far behind; a console that does (async on Windows) ends the attach the same way.
+const MAX_OUTPUT_BACKLOG_BYTES = WS_OUTBOUND_DEFAULT_MAX_QUEUED_BYTES
 const CTRL_C = '\u0003'
 // An attached program leaving its alternate screen, or resetting the terminal (RIS), must not leave ours, or the rest lands in the user's own screen and scrollback.
 // oxlint-disable-next-line no-control-regex -- matches the ESC that starts the mode change
@@ -90,8 +94,19 @@ export async function runTerminalAttach(
     settled = true
     resolveOutcome(next)
   }
+  const scanner = new AttachInputScanner()
   let outputTail = ''
   const onFrame = (raw: unknown): void => {
+    writeFrame(raw)
+    if (!settled && process.stdout.writableLength > MAX_OUTPUT_BACKLOG_BYTES) {
+      const error = new RuntimeClientError(
+        'output_backlog',
+        `This console fell behind ${terminal}'s output; it keeps running. Reattach to catch up.`
+      )
+      settle({ kind: 'error', error })
+    }
+  }
+  const writeFrame = (raw: unknown): void => {
     const type = text(raw, 'type')
     const chunk = text(raw, 'chunk')
     if (type === 'data' && chunk !== undefined) {
@@ -99,10 +114,16 @@ export async function runTerminalAttach(
       const written = outputTail.length
       outputTail = ALT_SCREEN_LEAVE_START_RE.exec(joined)?.[0] ?? ''
       process.stdout.write(keepAltScreen(joined).slice(written))
+      scanner.observeOutput(chunk)
     } else if (type === 'scrollback') {
       outputTail = ''
       process.stdout.write('\u001b[0m\u001b[H\u001b[2J\u001b[3J')
       process.stdout.write(text(raw, 'serialized') ?? lines(raw).join('\r\n'))
+      // The screen's restore sequences leave out the Kitty keyboard flags the program pushed.
+      const kittyFlags = field(raw, 'kittyKeyboardFlags')
+      if (typeof kittyFlags === 'number' && Number.isInteger(kittyFlags) && kittyFlags >= 0) {
+        process.stdout.write(`\u001b[=${kittyFlags};1u`)
+      }
       showScreen()
     } else if (type === 'fit-override-changed') {
       // Seen from this viewer, desktop-fit means its own size holds; anything else is another client's.
@@ -114,7 +135,6 @@ export async function runTerminalAttach(
     }
   }
   const decoder = new StringDecoder('utf8')
-  const scanner = new AttachInputScanner()
   let input: TerminalAttachInput | null = null
   // Input typed before the host shows a live screen waits here; Ctrl-C or the detach keys cancel the connect.
   const early: AttachInputPart[] = []
