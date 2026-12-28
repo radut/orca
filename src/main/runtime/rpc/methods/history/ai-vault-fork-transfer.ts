@@ -69,8 +69,11 @@ export const AI_VAULT_FORK_TRANSFER_METHODS = [
     params: AiVaultBeginChatForkImportParams,
     handler: async (params, context) => {
       // The host resolves its own workspace path; the client never sends one.
+      // Read-only: staging must not run terminal setup such as a deferred push remote.
       const workspace = await context.runtime.parts.catalog.resolveTerminalWorkspaceLaunchScope(
-        params.worktree
+        params.worktree,
+        undefined,
+        { readOnly: true }
       )
       if (workspace.connectionId || isWslUncPath(workspace.path)) {
         throw new ChatForkTransferError('chat_fork_import_target_unsupported')

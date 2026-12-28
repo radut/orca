@@ -1,6 +1,7 @@
 import * as z from 'zod'
 import type { TuiAgent } from '../../../../../src/shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../../src/shared/agent-launch/catalog/tui-agent-config'
+import { AGENT_SESSION_CONVERSATION_NAME_MAX_LENGTH } from '../../../../../src/shared/agent-session/conversation-naming/agent-session-conversation-name'
 
 // The page reaches only its own desktop; the shell holds every paired host, so it shows the Fork sheet.
 export const BRIDGE_CHAT_FORK_VERB = 'native.chat.fork'
@@ -9,6 +10,7 @@ const ID_MAX_CHARS = 512
 const LABEL_MAX_CHARS = 1024
 // A recap is cut to the session context budget (36k chars) plus its framing; a longer one is not sent.
 export const BRIDGE_CHAT_FORK_RECAP_MAX_CHARS = 64_000
+export const BRIDGE_CHAT_FORK_LABEL_MAX_CHARS = LABEL_MAX_CHARS
 
 const idSchema = z.string().min(1).max(ID_MAX_CHARS)
 const agentSchema = z.custom<TuiAgent>((value) => isTuiAgent(value))
@@ -29,7 +31,9 @@ export const chatForkParamsSchema = z.strictObject({
   capabilities: capabilitiesSchema,
   preset: z.enum(['worktree', 'subagent']).nullable(),
   forkFrom: z.strictObject({ sessionId: idSchema, throughItemId: idSchema }),
-  recaps: z.strictObject({ history: recapSchema, current: recapSchema })
+  recaps: z.strictObject({ history: recapSchema, current: recapSchema }),
+  /** The chat's shown name, which the fork's default name starts from. */
+  label: z.string().min(1).max(LABEL_MAX_CHARS).optional()
 })
 
 export type BridgeChatForkParams = z.infer<typeof chatForkParamsSchema>
@@ -45,7 +49,7 @@ const workspaceSchema = z.discriminatedUnion('kind', [
   })
 ])
 
-const targetSchema = z.strictObject({
+export const chatForkHereTarget = z.strictObject({
   hostId: idSchema,
   hostLabel: z.string().max(LABEL_MAX_CHARS),
   hostCapabilities: capabilitiesSchema.optional(),
@@ -54,14 +58,17 @@ const targetSchema = z.strictObject({
   runAs: z.enum(['open', 'subagent']),
   path: z.enum(['same', 'relay', 'recap']),
   openAs: surfaceSchema,
-  recapScope: z.enum(['history', 'current'])
+  recapScope: z.enum(['history', 'current']),
+  name: z.string().min(1).max(AGENT_SESSION_CONVERSATION_NAME_MAX_LENGTH).optional(),
+  // The page can't show the branch prompt, so the app asks it for a new worktree.
+  base: z.enum(['main', 'current']).optional()
 })
 
 // `here`: a fork on the page's own host, which only the page can run; `done`: the shell ran it on
 // another host and hands back what the page should say.
 export const chatForkResultSchema = z.discriminatedUnion('outcome', [
   z.strictObject({ outcome: z.literal('cancelled') }),
-  z.strictObject({ outcome: z.literal('here'), target: targetSchema }),
+  z.strictObject({ outcome: z.literal('here'), target: chatForkHereTarget }),
   z.strictObject({
     outcome: z.literal('done'),
     notices: z.array(z.string().min(1).max(LABEL_MAX_CHARS)).max(8)
@@ -71,6 +78,54 @@ export const chatForkResultSchema = z.discriminatedUnion('outcome', [
 export type BridgeChatForkResult = z.infer<typeof chatForkResultSchema>
 
 export type BridgeChatForkCall = (params: BridgeChatForkParams) => Promise<BridgeChatForkResult>
+
+type BridgeChatForkTarget = Extract<BridgeChatForkResult, { outcome: 'here' }>['target']
+
+/** Pages that send `label` also read a target's `name` and `base`; older pages refuse both. */
+export function bridgeChatForkPageReadsTargetExtras(params: BridgeChatForkParams): boolean {
+  return params.label !== undefined
+}
+
+/** The target as this page can read it. */
+export function bridgeChatForkTargetForPage(
+  params: BridgeChatForkParams,
+  target: BridgeChatForkTarget
+): BridgeChatForkTarget {
+  if (bridgeChatForkPageReadsTargetExtras(params)) {
+    return target
+  }
+  const { name: _name, base: _base, ...rest } = target
+  return rest
+}
+
+/** Asks the app, again without `label` when an app older than it refuses the params. An older
+ *  app hands back a new worktree here without its branch base, which this page can't ask, so that
+ *  answer becomes `olderAppNewWorktree` instead. */
+export async function callBridgeChatFork(
+  call: BridgeChatForkCall,
+  params: BridgeChatForkParams,
+  olderAppNewWorktree: string
+): Promise<BridgeChatForkResult> {
+  try {
+    return await call(params)
+  } catch (error) {
+    const refusedParams =
+      typeof error === 'object' &&
+      error !== null &&
+      'reason' in error &&
+      error.reason === 'native_verb_params'
+    if (!refusedParams || params.label === undefined) {
+      throw error
+    }
+    const { label: _label, ...older } = params
+    const answer = await call(older)
+    return answer.outcome === 'here' &&
+      answer.target.workspace.kind === 'new' &&
+      !answer.target.base
+      ? { outcome: 'done', notices: [olderAppNewWorktree] }
+      : answer
+  }
+}
 
 // The verb's row in the shell's verb table.
 export const BRIDGE_CHAT_FORK_NATIVE_VERB = {
