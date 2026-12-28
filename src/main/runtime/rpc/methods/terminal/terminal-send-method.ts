@@ -19,6 +19,7 @@ import {
   validateMobileQueryReplyClientId,
   type MobileInputFloorClaimHolder
 } from './terminal-input-delivery'
+import * as guards from './terminal-send-guards'
 import { isDroppedTerminalQueryReply } from './terminal-query-reply-drop'
 import { updateViewportForClient } from './terminal-viewport-update'
 import { isGuardedCombinedTerminalSend } from './terminal-send-pre-wake-refusal'
@@ -98,7 +99,8 @@ export const TERMINAL_SEND_METHODS = [
         ) {
           return refusedSend(params.terminal)
         }
-        // A chat never types into the shell its agent left behind; the client holds the message.
+        // A chat pane's shell is refused when this host knows or just read that its agent left; the client holds the
+        // message. An inconclusive read with no recorded exit still sends.
         const chatRefusal = await runtime.parts.chatAgentWatchdog.chatSendRefusal(
           params.terminal,
           params.chatInput
@@ -166,30 +168,24 @@ export const TERMINAL_SEND_METHODS = [
             return refusedSend(params.terminal, refusedReason)
           }
         }
-        const { requireStartupDialog } = params
-        // Checked right before the bytes go out: the card's keys are aimed from the screen it was read off.
-        const assertStartupDialogCurrent =
-          requireStartupDialog !== undefined
-            ? (ptyId?: string): void => {
-                if (!ptyId || !runtime.claimStartupDialogChoice(ptyId, requireStartupDialog)) {
-                  throw new Error('terminal_guard_not_writable')
-                }
-              }
-            : undefined
+        const assertStartupDialogCurrent = guards.startupDialogGuard(runtime, params)
         const assertCodeBlockRunGoing = runtime.parts.output.codeBlockRuns.writeGuard(
           leaf?.ptyId ?? undefined
         )
         const mobileFloorClientId = resolveMobileFloorClientId(driver, canonicalClient)
         const mobileFloorClaim: MobileInputFloorClaimHolder = { current: null }
+        const assertChatAgentPresent = guards.chatAgentPresenceGuard(runtime, params)
         const beforeWrite =
           assertSequenceBinding ||
           assertSendPreconditions ||
           assertCodeBlockRunGoing ||
+          assertChatAgentPresent ||
           assertStartupDialogCurrent ||
           (orchestrationMutation && params.agentPrompt === true)
             ? async (ptyId?: string): Promise<void> => {
                 assertSequenceBinding?.(ptyId)
                 await assertSendPreconditions?.(ptyId)
+                await assertChatAgentPresent?.()
                 assertSequenceBinding?.(ptyId)
                 assertStartupDialogCurrent?.(ptyId)
                 assertCodeBlockRunGoing?.(ptyId)
@@ -224,6 +220,7 @@ export const TERMINAL_SEND_METHODS = [
           mobileFloorClientId,
           mobileFloorClaim
         )
+        const writes = guards.trackSendWrites(afterWrite)
         let result
         let acceptedPromptCheckpoint: { send: RuntimeTerminalSend } | undefined
         try {
@@ -269,13 +266,16 @@ export const TERMINAL_SEND_METHODS = [
                     : {}),
                   ...(params.clientWriteId ? { finishOnceTyping: true as const } : {}),
                   ...(reserveWrite ? { reserveWrite } : {}),
-                  ...(afterWrite ? { afterWrite } : {})
+                  afterWrite: writes.afterWrite
                 }
               )
         } catch (error) {
           mobileFloorClaim.current?.rollback()
           if (acceptedPromptCheckpoint) {
             return acceptedPromptCheckpoint
+          }
+          if (writes.any) {
+            return guards.partiallyWrittenSend(params.terminal)
           }
           const refusedReason = getTerminalSendGuardRefusedReason(error)
           if (refusedReason) {
