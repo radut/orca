@@ -8,6 +8,7 @@ import {
   isLocalChatTrigger
 } from '../../../shared/automation-event-triggers'
 import { isGoogleTrigger } from '../../../shared/automation-google-triggers'
+import { isFleetTrigger } from '../../../shared/automation-fleet-triggers'
 import type { Automation } from '../../../shared/automations/automation-definition'
 import {
   BOT_AVATAR_FILE,
@@ -128,7 +129,8 @@ function readAutomations(
     if (on.length > 0 && on.every(isLocalChatTrigger)) {
       leftOut.push({ kind: 'automation', name: automation.name, why: 'event' })
     }
-    for (const trigger of on) {
+    // A fleet event names the owner's own hosts and pools, which a receiver doesn't have.
+    for (const trigger of on.filter((rule) => !isFleetTrigger(rule))) {
       if (isLocalChatTrigger(trigger)) {
         continue
       }
