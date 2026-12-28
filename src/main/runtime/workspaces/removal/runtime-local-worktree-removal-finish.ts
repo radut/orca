@@ -49,7 +49,7 @@ export async function assertResumedSubmodulesSafe(
   const guard = await captureAcceptedCheckoutGuard(record.worktreePath, options, {
     gitdir: record.gitdir
   })
-  if (record.force && args.allowUnverifiedPtyStop) {
+  if (record.force && args.discardSubmoduleWork) {
     return
   }
   if (guard.markerOptions.forbidAnyMarker) {
@@ -87,7 +87,7 @@ export function finishRuntimeLocalWorktreeRemoval(
             refreshed.path,
             args.force,
             getRepoExecutionHostId(args.repo),
-            args.allowUnverifiedPtyStop
+            args.discardSubmoduleWork
           )
           await beforeCheckoutDelete?.()
         },
@@ -199,7 +199,7 @@ async function runFinishRuntimeLocalWorktreeRemoval(
         registration = await checkReplacedAfterTrash()
         if (registration === 'absent') {
           await cleanupStoredWorktreeCompanions(args.store, args.target.id, canonicalPath, {
-            discardSubmoduleWork: args.allowUnverifiedPtyStop,
+            discardSubmoduleWork: args.discardSubmoduleWork,
             force: args.force,
             deleteBranch: args.deleteBranch,
             hostId: getRepoExecutionHostId(repo)
@@ -216,7 +216,7 @@ async function runFinishRuntimeLocalWorktreeRemoval(
     completed = true
     if (registration === 'absent') {
       await cleanupStoredWorktreeCompanions(args.store, args.target.id, canonicalPath, {
-        discardSubmoduleWork: args.allowUnverifiedPtyStop,
+        discardSubmoduleWork: args.discardSubmoduleWork,
         force: args.force,
         deleteBranch: args.deleteBranch,
         hostId: getRepoExecutionHostId(repo)

@@ -40,6 +40,7 @@ export async function tryRemoveRuntimeStaleWorktreeRegistration(args: {
   deleteBranch: boolean
   force: boolean
   allowUnverifiedPtyStop?: boolean
+  discardSubmoduleWork?: boolean
   isArchive: boolean
   requireMissingCheckout?: boolean
   beforePrune?: () => Promise<void>
@@ -80,7 +81,7 @@ export async function tryRemoveRuntimeStaleWorktreeRegistration(args: {
     args.registeredWorktree.path,
     args.force,
     args.removalHostId,
-    args.allowUnverifiedPtyStop
+    args.discardSubmoduleWork
   )
   const archiveSkipped = async () =>
     (await hasEffectiveArchiveScriptAsync(args.repo))
@@ -98,7 +99,7 @@ export async function tryRemoveRuntimeStaleWorktreeRegistration(args: {
         args.repo,
         args.registeredWorktree.path,
         args.localWorktreeGitOptions,
-        { force: args.force, canSkip: true, discardSubmoduleWork: args.allowUnverifiedPtyStop }
+        { force: args.force, canSkip: true, discardSubmoduleWork: args.discardSubmoduleWork }
       )
       await args.stopPtys(undefined, undefined, archiveSkipped)
     }
@@ -110,7 +111,7 @@ export async function tryRemoveRuntimeStaleWorktreeRegistration(args: {
       registeredWorktree: args.registeredWorktree,
       deleteBranch: args.deleteBranch,
       force: args.force,
-      discardSubmoduleWork: args.allowUnverifiedPtyStop === true,
+      discardSubmoduleWork: args.discardSubmoduleWork === true,
       requireMissingCheckout: args.requireMissingCheckout === true
     })
     if (removalResult.replacementCheckoutAtPath) {
@@ -141,7 +142,7 @@ export async function tryRemoveRuntimeStaleWorktreeRegistration(args: {
     args.removalTarget.id,
     args.registeredWorktree.path,
     {
-      discardSubmoduleWork: args.allowUnverifiedPtyStop,
+      discardSubmoduleWork: args.discardSubmoduleWork,
       force: args.force,
       deleteBranch: args.deleteBranch,
       hostId: args.removalHostId

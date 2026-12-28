@@ -118,6 +118,7 @@ export function runWorktreeDeleteWithToast(
         void retryFromToast({
           force: true,
           allowUnverifiedPtyStop: true,
+          discardSubmoduleWork: true,
           failedTitle: translate(
             'auto.components.sidebar.delete.worktree.flow.4f3876c0f5',
             'Force delete failed'
@@ -142,6 +143,7 @@ export function runWorktreeDeleteWithToast(
   const retryFromToast = async (retry: {
     force: boolean
     allowUnverifiedPtyStop?: boolean
+    discardSubmoduleWork?: boolean
     allowFailedArchiveHook?: boolean
     failedTitle?: string
     withViewAction?: boolean
@@ -189,6 +191,7 @@ export function runWorktreeDeleteWithToast(
     }
     const retryRemoval = useAppStore.getState().removeWorktree(target, retry.force, {
       ...(retry.allowUnverifiedPtyStop ? { allowUnverifiedPtyStop: true } : {}),
+      ...(retry.discardSubmoduleWork ? { discardSubmoduleWork: true } : {}),
       ...(retry.allowFailedArchiveHook ? { allowFailedArchiveHook: true } : {}),
       ...(options.assertBeforeDispatch
         ? { assertBeforeDispatch: options.assertBeforeDispatch }

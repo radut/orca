@@ -12,6 +12,7 @@ export function getWorktreeRemovalOptionsKey(
     RemoveWorktreeArgs,
     | 'force'
     | 'allowUnverifiedPtyStop'
+    | 'discardSubmoduleWork'
     | 'skipArchive'
     | 'allowFailedArchiveHook'
     | 'approvedNestedWorktrees'
@@ -23,6 +24,7 @@ export function getWorktreeRemovalOptionsKey(
   const archiveKey = args.skipArchive === true ? 'skip-archive' : 'run-archive'
   // Explicit PTY-stop waivers must retry instead of joining the strict attempt that just refused.
   const ptyKey = args.allowUnverifiedPtyStop === true ? 'allow-unverified-pty' : 'require-pty-stop'
+  const submoduleKey = args.discardSubmoduleWork === true ? ':discard-submodules' : ''
   // Failed-hook waivers likewise require a separate attempt from strict removal.
   const archiveFailureKey =
     args.allowFailedArchiveHook === true ? 'allow-failed-archive' : 'require-archive'
@@ -31,7 +33,7 @@ export function getWorktreeRemovalOptionsKey(
     args.approvedNestedWorktrees || args.expectedCheckout
       ? `:${JSON.stringify([args.approvedNestedWorktrees, args.expectedCheckout])}`
       : ''
-  return `${forceKey}:${archiveKey}:${ptyKey}:${archiveFailureKey}${missingKey}${checkoutKey}`
+  return `${forceKey}:${archiveKey}:${ptyKey}:${archiveFailureKey}${submoduleKey}${missingKey}${checkoutKey}`
 }
 
 export function getWorktreeRemovalInFlightKey(
