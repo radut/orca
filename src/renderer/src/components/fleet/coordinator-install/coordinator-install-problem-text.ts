@@ -20,7 +20,7 @@ export function coordinatorInstallProblemText(
     case 'address':
       return t(
         'fleet.coordinatorInstall.problem.address',
-        'The IP address or DNS name hosts and clients use to reach the coordinator.'
+        'The private IP address hosts, clients and pool members use to reach the coordinator.'
       )
     case 'port':
       return t('fleet.coordinatorInstall.problem.port', 'A port from 1 to 65535.')
