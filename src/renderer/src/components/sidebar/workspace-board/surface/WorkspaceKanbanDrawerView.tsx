@@ -9,6 +9,8 @@ type WorkspaceKanbanDrawerViewProps = {
   areaSelectionOverlayRef: React.RefObject<HTMLDivElement | null>
   boardRef: React.RefObject<HTMLDivElement | null>
   dragPreview: boolean
+  /** Shown above the lanes while the board has no workspaces at all. */
+  emptyBoardNotice?: React.ReactNode
   headerProps: React.ComponentProps<typeof WorkspaceKanbanDrawerHeader>
   laneGridProps: React.ComponentProps<typeof WorkspaceKanbanLaneGrid>
   leftSidebarStyle?: React.CSSProperties
@@ -58,6 +60,7 @@ export default function WorkspaceKanbanDrawerView(
           onDragOver={props.onPinDragOver}
           onDragLeave={props.onPinDragLeave}
         />
+        {props.emptyBoardNotice}
         <div
           ref={props.laneGridProps.laneScrollerRef}
           className="min-h-0 flex-1 overflow-x-auto overflow-y-hidden scrollbar-sleek"

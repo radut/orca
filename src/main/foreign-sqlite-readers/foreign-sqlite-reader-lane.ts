@@ -27,7 +27,9 @@ export const READ_TIMEOUT_MS: Record<ForeignSqliteReaderKind, number> = {
   browserHistory: 20_000,
   // Detects every browser profile and snapshots each cookie database.
   browserSiteCookieSource: 20_000,
-  hermesSubagents: 5_000
+  hermesSubagents: 5_000,
+  // Resolves every workspace's worktree on disk besides the SQLite read.
+  vibeKanbanSnapshot: 20_000
 }
 // Keep workers alive across nearby reads without pinning an idle isolate permanently.
 export const DEFAULT_IDLE_TEARDOWN_MS = 30_000

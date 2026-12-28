@@ -2953,6 +2953,8 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'updater.install': { phone: 'execution-host', teammate: 'refused' },
   'updater.restartImpact': { phone: 'execution-host', teammate: 'refused' },
   'usage.call': { phone: 'refused', teammate: 'refused' },
+  'vibeKanbanImport.apply': { phone: 'refused', teammate: 'refused' },
+  'vibeKanbanImport.preview': { phone: 'refused', teammate: 'refused' },
   'webhooks.call': { phone: 'refused', teammate: 'refused' },
   'webhooks.calls': { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
   'webhooks.card': { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
