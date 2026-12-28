@@ -25489,6 +25489,7 @@
         "webhook": "Webhook",
         "gmail": "Gmail",
         "calendar": "Calendar",
+        "fleet": "Fleet",
         "instructions": "Instructions",
         "event": "Event",
         "startError": "Error",
@@ -25572,6 +25573,15 @@
             "starting_soon": "Meeting starting soon"
           },
           "other": "Event",
+          "fleet": {
+            "worker_finished": "Worker finished",
+            "worker_failed": "Worker failed",
+            "worker_stuck": "Worker stuck",
+            "host_offline": "Host offline",
+            "host_back": "Host back online",
+            "pool_full": "Pool full",
+            "pipeline_finished": "Pipeline finished"
+          },
           "lark": {
             "message": "Message"
           },
@@ -32939,6 +32949,13 @@
         "webhookCall": "When its webhook is called",
         "gmailNewEmail": "On a new email",
         "calendarStartingSoon": "Before a meeting starts",
+        "fleetWorkerFinished": "When a fleet worker finishes",
+        "fleetWorkerFailed": "When a fleet worker fails",
+        "fleetWorkerStuck": "When a fleet worker gets stuck",
+        "fleetHostOffline": "When a fleet host goes offline",
+        "fleetHostBack": "When a fleet host is back online",
+        "fleetPoolFull": "When a fleet pool is full",
+        "fleetPipelineFinished": "When a pipeline finishes",
         "larkMessage": "On a Feishu / Lark message",
         "telegramMessage": "On a Telegram message"
       },
@@ -32965,7 +32982,11 @@
       "nextAt": "next {{time}}",
       "deleting": "Deleting…",
       "deleteFailed": "Couldn’t delete {{name}}",
-      "deleteDescription": "Deletes its run history."
+      "deleteDescription": "Deletes its run history.",
+      "fleet": {
+        "hosts": "on {{hosts}}",
+        "pools": "in pool {{pools}}"
+      }
     },
     "access": {
       "thisComputer": "this computer",
