@@ -12,6 +12,7 @@ import Database from '../../../sqlite/sync-database'
 import { grantClaudeAttachmentFolders } from './claude-attachment-folder-grant'
 import { ClaudePromptRegistry } from './claude-prompt-registry'
 import { claudeLaunchPermissions } from './claude-structured-inbound-control'
+import type { AgentToolAllowlistRule } from '../../../../shared/agent-launch/permissions/agent-tool-allowlist'
 
 /** One permission request in a session launched with `readOnly`, and whether it showed a prompt. */
 function ask(
