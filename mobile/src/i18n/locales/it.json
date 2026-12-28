@@ -9229,16 +9229,10 @@
       "workers_one": "{{count}} worker",
       "workers_other": "{{count}} worker",
       "workers_many": "{{count}} worker",
-      "noMatches": "Nessun agente corrisponde a “{{query}}”",
-      "emptyTitle": "Nessun agente in esecuzione",
-      "emptyBody": "Avvia un agente in qualsiasi area di lavoro e comparirà qui.",
       "unread": "Non letto",
       "hideWorkers": "Nascondi {{workers}}",
       "showWorkers": "Mostra {{workers}}",
-      "pairComputer": "Abbina un computer per vedere qui i suoi agenti.",
-      "noComputerTitle": "Nessun computer connesso",
-      "noComputerBody": "Gli agenti compaiono qui quando un computer si connette.",
-      "loading": "Caricamento agenti…"
+      "noComputerTitle": "Nessun computer connesso"
     },
     "actions": {
       "offlineHint": "Il suo desktop è offline.",
@@ -9265,9 +9259,6 @@
       "markAllRead": "Segna tutto come letto",
       "clearFinished": "Rimuovi i completati",
       "more": "Più"
-    },
-    "search": {
-      "placeholder": "Cerca agenti"
     },
     "sections": {
       "needsYou": "Richiede te",
