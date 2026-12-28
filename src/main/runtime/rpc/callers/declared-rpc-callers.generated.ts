@@ -377,6 +377,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
   'agentSession.toolCaller': { phone: 'refused', teammate: 'refused' },
+  'agentSession.turnUndo': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
   'agentSession.unsubscribe': {
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
