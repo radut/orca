@@ -2666,6 +2666,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'terminal.chatAgentState': { phone: 'execution-host', teammate: 'refused' },
   'terminal.clearBuffer': {
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
@@ -2733,6 +2734,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
   'terminal.resolvePane': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
+  'terminal.restartAgent': { phone: 'execution-host', teammate: 'refused' },
   'terminal.restoreFit': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
   'terminal.reveal': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'always' } },
   'terminal.send': { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },

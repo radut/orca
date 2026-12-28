@@ -64,6 +64,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       recallSource,
       inputOwnedByCard = false,
       notices: chatNotices,
+      sendBlocked = false,
       workspacePending: pending = false,
       launchPrompt
     },
@@ -104,6 +105,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       onOptimisticSendCanceled,
       {
         inputOwnedByCard,
+        sendBlocked,
         onPendingSendRetired: optimisticSendOutcome?.reject,
         onPendingSendAbandoned: optimisticSendOutcome?.returnToComposer
       }
@@ -219,19 +221,19 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
     })
 
     // What option commands and PTY sends share to reach, and read, the agent's input line.
+    // An exited agent's pause holds option and slash command writes too: they would reach the shell.
     const ptyCommandTarget = {
       agent,
-      disabled,
+      disabled: disabled || sendBlocked,
       resolveTarget,
       onSlashCommand,
       onSubmitted,
       readTerminalDraft: launchSeed?.readTerminalDraft
     }
+    const paneWorkspace = { terminalTabId, structuredTransport, isWorking }
     const sessionOptions = useNativeChatComposerSessionOptions({
       ...ptyCommandTarget,
-      terminalTabId,
-      structuredTransport,
-      isWorking,
+      ...paneWorkspace,
       targetPtyId,
       onSwitchToTerminal,
       paneKey
@@ -281,6 +283,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       disabled,
       ...mentions.submitHold,
       preparingDrop: fileDrops.preparingDrop,
+      agentGone: sendBlocked,
       sendPty,
       sendStructured,
       submitEmpty: launchPrompt?.onEmptySubmit,
@@ -297,9 +300,8 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       pastedTextSaving: attachments.pastedTextSaving,
       preparingDrop: fileDrops.preparingDrop,
       disabled,
-      structuredTransport,
+      ...paneWorkspace,
       editSession,
-      isWorking,
       canStop: hasPty && onStop !== undefined,
       orcaCommand: submission.orcaCommand,
       goalMode: goalMode.active,
