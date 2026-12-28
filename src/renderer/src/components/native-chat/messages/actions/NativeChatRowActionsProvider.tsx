@@ -45,6 +45,11 @@ import {
   NativeChatTurnUndoContext,
   useNativeChatTurnUndoSurface
 } from '@/components/native-chat/tools/diffs/turn-undo/native-chat-turn-undo-context'
+import type { NativeChatHandOff } from '@/components/native-chat/pane/actions/use-native-chat-hand-off'
+import {
+  NativeChatHandOffContext,
+  useNativeChatHandOffContextValue
+} from '@/components/native-chat/messages/notices/native-chat-hand-off-context'
 import {
   NativeChatWaitingAgentMailContext,
   NativeChatWaitingAgentMailRowsContext,
@@ -52,7 +57,7 @@ import {
 } from '@/components/native-chat/queue/NativeChatWaitingAgentMailActions'
 
 /** What the pane's transcript rows offer: rewind on prompts, fork on responses, the chat a
- *  "Forked from" divider opens, and Steer and Delete on other agents' waiting mail. */
+ *  "Forked from" divider opens, Steer and Delete on other agents' waiting mail, and Hand off. */
 export function NativeChatRowActionsProvider({
   pane,
   chat,
@@ -60,6 +65,7 @@ export function NativeChatRowActionsProvider({
   messages,
   working,
   usageLimited,
+  handOff,
   children
 }: {
   /** With the composer's transport: card clicks and other transcript sends go through it. */
@@ -79,9 +85,12 @@ export function NativeChatRowActionsProvider({
   working: boolean
   /** Every Fork window, however it opens, suggests another agent at a usage limit. */
   usageLimited: boolean
+  /** The pane's Hand off to agent, which a declined turn's notice offers. */
+  handOff: NativeChatHandOff
   children: React.ReactNode
 }): React.JSX.Element {
   const worktreeId = useNativeChatTabOwnerWorktreeId(pane.tabId)
+  const handOffAction = useNativeChatHandOffContextValue(handOff)
   const { agent, target } = pane
   useNativeChatWorktreeForkRequest(pane.tabId, forks.fork?.openWorktreeForkLatest)
   const followUp = useNativeChatFollowUpSend(pane.transport, agent)
@@ -117,9 +126,13 @@ export function NativeChatRowActionsProvider({
           <NativeChatForkedFromContext.Provider value={openSource}>
             <NativeChatWaitingAgentMailContext.Provider value={chat.waitingAgentMail}>
               <NativeChatWaitingAgentMailRowsContext.Provider value={chat.waitingAgentRows}>
-                <NativeChatFollowUpSendContext value={followUp}>
-                  <NativeChatTurnUndoContext value={turnUndo}>{children}</NativeChatTurnUndoContext>
-                </NativeChatFollowUpSendContext>
+                <NativeChatHandOffContext.Provider value={handOffAction}>
+                  <NativeChatFollowUpSendContext value={followUp}>
+                    <NativeChatTurnUndoContext value={turnUndo}>
+                      {children}
+                    </NativeChatTurnUndoContext>
+                  </NativeChatFollowUpSendContext>
+                </NativeChatHandOffContext.Provider>
               </NativeChatWaitingAgentMailRowsContext.Provider>
             </NativeChatWaitingAgentMailContext.Provider>
             {forks.fork?.worktreeForkDialog && worktreeId && isTuiAgent(agent) ? (
