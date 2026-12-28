@@ -199,11 +199,3 @@ export function computeVisibleWorktreesMarkingHidden(
     filterHiddenIdentities: visible.filterHiddenIdentities
   }
 }
-
-export function computeVisibleWorktreeIds(
-  worktreesByRepo: Record<string, Worktree[]>,
-  sortedKeys: readonly string[],
-  opts: VisibleWorktreeOptions
-): string[] {
-  return computeVisibleWorktrees(worktreesByRepo, sortedKeys, opts).map((worktree) => worktree.id)
-}
