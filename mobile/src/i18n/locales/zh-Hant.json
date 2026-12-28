@@ -63,6 +63,7 @@
       "savedOn": "儲存在 {{host}}",
       "newCode": "取得新代碼",
       "openPage": "開啟登入頁面",
+      "paste": "貼上",
       "pasteStep": "貼上代碼",
       "clipboardEmpty": "剪貼簿是空的。",
       "clipboardUnavailable": "無法讀取剪貼簿。",
