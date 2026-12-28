@@ -63,6 +63,35 @@ export const GRAB_GUEST_REACT_SCRIPT = `  function isElementFixed(el) {
       .replace(/^\\.\\//, '');
   }
 
+  // React 19 dropped _debugSource; use the first app frame of the element's creation stack.
+  // Its column is in the served (transformed) code, so only the line is kept.
+  function getDebugStackSource(debugStack) {
+    var stack = debugStack && typeof debugStack === 'object' ? debugStack.stack : debugStack;
+    if (typeof stack !== 'string') return null;
+    var lines = stack.split('\\n');
+    for (var i = 1; i < lines.length && i < 20; i++) {
+      var match = /^\\s*at (?:.*? \\()?(.+?):(\\d+):(\\d+)\\)?$/.exec(lines[i]);
+      if (!match || /\\/node_modules\\/|\\/_next\\/static\\/|^node:|<anonymous>/.test(match[1])) continue;
+      return { fileName: match[1], lineNumber: match[2] };
+    }
+    return null;
+  }
+
+  // Vue dev builds stamp each component with __file (Vue 3 instance.type, Vue 2 $options); no line is kept.
+  function getVueSourceFile(el) {
+    for (var node = el, depth = 0; node && depth < 35; node = node.parentElement, depth++) {
+      var instance = node.__vueParentComponent || node.__vue__;
+      if (!instance) continue;
+      for (var hops = 0; instance && hops < 35; hops++) {
+        var file = (instance.type && instance.type.__file) || (instance.$options && instance.$options.__file);
+        if (typeof file === 'string' && file) return cleanSourcePath(file);
+        instance = instance.parent || instance.$parent;
+      }
+      return null;
+    }
+    return null;
+  }
+
   function getReactMetadata(el) {
     try {
       var fiber = getFiberFromElement(el);
@@ -74,17 +103,19 @@ export const GRAB_GUEST_REACT_SCRIPT = `  function isElementFixed(el) {
         if (name && !shouldSkipReactName(name) && components.indexOf(name) === -1 && components.length < 6) {
           components.push(name);
         }
-        var source = fiber._debugSource || (fiber._debugOwner && fiber._debugOwner._debugSource);
-        if (!sourceFile && source && source.fileName && source.lineNumber) {
-          sourceFile = cleanSourcePath(source.fileName) + ':' + source.lineNumber +
-            (source.columnNumber !== undefined ? ':' + source.columnNumber : '');
-          if (containsSecret(sourceFile)) {
-            sourceFile = null;
+        if (!sourceFile) {
+          var source = fiber._debugSource || (fiber._debugOwner && fiber._debugOwner._debugSource) ||
+            getDebugStackSource(fiber._debugStack);
+          if (source && source.fileName && source.lineNumber) {
+            sourceFile = cleanSourcePath(source.fileName) + ':' + source.lineNumber +
+              (source.columnNumber !== undefined ? ':' + source.columnNumber : '');
           }
         }
         fiber = fiber.return;
         depth++;
       }
+      if (!sourceFile) sourceFile = getVueSourceFile(el);
+      if (sourceFile && containsSecret(sourceFile)) sourceFile = null;
       return {
         reactComponents: components.length > 0
           ? clampStr(components.slice().reverse().map(function(c) { return '<' + c + '>'; }).join(' '), BUDGET.reactComponentsMaxLength)
