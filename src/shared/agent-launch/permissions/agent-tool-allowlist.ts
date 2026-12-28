@@ -103,7 +103,7 @@ export function withSanitizedToolAllowlist<T extends { toolAllowlist?: unknown }
     if (toolAllowlist === undefined) {
       delete updates.toolAllowlist
     } else {
-      ;(updates as { toolAllowlist?: RepoToolAllowlist }).toolAllowlist = toolAllowlist
+      Object.assign(updates, { toolAllowlist })
     }
   }
   return updates
