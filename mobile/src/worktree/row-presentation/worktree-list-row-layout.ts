@@ -12,3 +12,6 @@ export const WORKTREE_ROW_LAYOUT = {
   /** Where the row's text starts. */
   textInset: ROW_ACCENT_WIDTH + spacing.lg + INDICATOR_WIDTH + spacing.sm
 } as const
+
+/** Each lineage level of an inline agent row steps in by this much. */
+export const AGENT_ROW_INDENT_PER_DEPTH = 14
