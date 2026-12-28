@@ -2651,6 +2651,9 @@
       "usageLimitActions": {
         "statusUnknown": "Reset time unknown."
       },
+      "reloadCommand": {
+        "description": "Reload skills from disk without restarting"
+      },
       "botRuns": {
         "today": "Today",
         "yesterday": "Yesterday",

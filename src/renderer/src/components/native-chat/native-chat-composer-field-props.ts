@@ -72,6 +72,8 @@ export type NativeChatComposerFieldProps = {
   pickerListboxId: string
   onChoosePickerItem: (item: NativeChatPickerItem) => void
   onRetrySkills: () => void
+  /** The Skills heading's Reload, where the chat's agent re-reads skills in place. */
+  onReloadSkills?: () => void
   onChooseMentionFile: (path: string) => void
   /** The pointer moved onto an `@` row, which takes the one highlight. */
   onHoverMentionOption?: (index: number) => void
