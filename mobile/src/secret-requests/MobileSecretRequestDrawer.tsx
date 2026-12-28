@@ -9,7 +9,10 @@ import { SettingsNote } from '../settings/settings-screen-frame'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { useThemedStyles } from '../theme/themed-styles'
 import { useHostClient } from '../transport/connection/host-client-hooks'
-import type { SecretRequestCard } from '../../../src/shared/secret-requests/secret-request-contract'
+import {
+  SECRET_VERIFY_TRIES,
+  type SecretRequestCard
+} from '../../../src/shared/secret-requests/secret-request-contract'
 import { useMobileSecretRequests, type MobileSecretResponse } from './use-mobile-secret-requests'
 
 /** The oldest open request on this host; one put aside stays hidden until it ends. */
@@ -23,6 +26,9 @@ export function MobileSecretRequestLayer({ hostId }: { hostId: string | undefine
   // iOS can't present over another drawer's Modal: a new card waits until none is up; a shown one stays.
   if (next && drawersUp === 0 && admitted !== next.id) {
     setAdmitted(next.id)
+  } else if (admitted !== null && next?.id !== admitted) {
+    // Its drawer unmounted, so a later return must wait like a new card.
+    setAdmitted(null)
   }
   const card = next && (drawersUp === 0 || admitted === next.id) ? next : null
   return (
@@ -65,21 +71,29 @@ function MobileSecretRequestDrawer({
     )
   }
 
+  const verifyTriesLeft = card?.verify?.triesLeft
   const kept = !card
     ? ''
-    : card.scope === 'once'
-      ? t('secretRequests.once', 'Used for this request only, then forgotten.')
-      : card.scope === 'bot'
+    : card.setsVerifyValue
+      ? t(
+          'secretRequests.setsVerifyValue',
+          'Sealed on the host for agents to check your answers against later. They never receive it.'
+        )
+      : verifyTriesLeft !== undefined
         ? t(
-            'secretRequests.keptForBot',
-            "Kept sealed on the host as a secret of {{keptIn}}'s project, granted to {{keptIn}}. The project's terminals and agents get it too.",
-            { keptIn: card.keptIn ?? '' }
+            'secretRequests.verify',
+            'Only checked against the value set on the host and never handed to the agent; it learns only whether it matched. Nothing is saved; a match stays in memory until Orca restarts, only to mask it in output.'
           )
-        : t(
-            'secretRequests.keptForProject',
-            "Kept sealed on the host as a secret of {{keptIn}}, given to the project's terminals and agents.",
-            { keptIn: card.keptIn ?? '' }
-          )
+        : card.scope === 'once'
+          ? t(
+              'secretRequests.once',
+              'Used for this request only, not kept as a project secret. Orca on the host holds it in memory until it restarts, only to mask it in output.'
+            )
+          : t(
+              'secretRequests.keptForProject',
+              "Kept sealed on the host as a secret of {{keptIn}}, replacing any {{name}} there. The project's terminals and agents get it; bot turns don't.",
+              { keptIn: card.keptIn ?? '', name: card.name }
+            )
 
   return (
     <BottomDrawer
@@ -94,7 +108,13 @@ function MobileSecretRequestDrawer({
     >
       <SheetHeader
         title={card?.name ?? ''}
-        subtitle={t('secretRequests.subtitle', 'An agent asks for a secret')}
+        subtitle={
+          verifyTriesLeft !== undefined
+            ? t('secretRequests.verifySubtitle', 'An agent asks you to confirm a secret')
+            : card?.setsVerifyValue
+              ? t('secretRequests.setSubtitle', 'Set a secret to check later')
+              : t('secretRequests.subtitle', 'An agent asks for a secret')
+        }
         leading={{
           label: t('secretRequests.decline', 'Decline'),
           onPress: () => {
@@ -104,7 +124,10 @@ function MobileSecretRequestDrawer({
           disabled: busy
         }}
         trailing={{
-          label: t('secretRequests.provide', 'Provide'),
+          label:
+            verifyTriesLeft !== undefined
+              ? t('secretRequests.check', 'Check')
+              : t('secretRequests.provide', 'Provide'),
           onPress: () => answer({ decision: 'provide', value }),
           disabled: value.length === 0,
           busy
@@ -133,13 +156,29 @@ function MobileSecretRequestDrawer({
           style={groupFieldStyles.line}
         />
       </ListGroup>
-      {error ? <SettingsNote error>{error}</SettingsNote> : <SettingsNote>{kept}</SettingsNote>}
-      <SettingsNote>
-        {t(
-          'secretRequests.privacy',
-          "The value stays out of the agent's chat and is masked in its command output, but the agent can still use it."
-        )}
-      </SettingsNote>
+      {error ? (
+        <SettingsNote error>{error}</SettingsNote>
+      ) : verifyTriesLeft !== undefined && verifyTriesLeft < SECRET_VERIFY_TRIES ? (
+        <SettingsNote error>
+          {t(
+            'secretRequests.tryAgain',
+            "That didn't match. Try again ({{left}} of {{total}} left).",
+            {
+              left: verifyTriesLeft,
+              total: SECRET_VERIFY_TRIES
+            }
+          )}
+        </SettingsNote>
+      ) : null}
+      <SettingsNote>{kept}</SettingsNote>
+      {verifyTriesLeft === undefined && !card?.setsVerifyValue ? (
+        <SettingsNote>
+          {t(
+            'secretRequests.privacy',
+            "The value stays out of the agent's chat and is masked in its command output, but the agent can still use it."
+          )}
+        </SettingsNote>
+      ) : null}
     </BottomDrawer>
   )
 }
