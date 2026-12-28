@@ -11,7 +11,7 @@ import {
   forkDisplayName,
   forkWorkspaceName
 } from '@/lib/workspace/creation/fork-worktree'
-import { WORKSPACE_NAME_MAX_LENGTH } from '../../../../../../shared/workspace/naming/workspace-name'
+import { WORKSPACE_NAME_MAX_LENGTH } from '#shared/workspace/naming/workspace-name'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type { NativeChatForkRowAction } from './use-native-chat-fork'
 import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
