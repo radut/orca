@@ -7,6 +7,7 @@ import type {
   SmartGitHubPrStartPointSelection,
   SmartSourceSelection
 } from './linked-work-items/source-selection-decisions'
+import type { ExistingWorkspaceRef } from '@/lib/workspace/creation/existing-workspace/start-in-existing-workspace'
 import {
   getInitialAutoManagedWorkspaceName,
   getInitialGitHubPrStartPointSelection
@@ -25,6 +26,11 @@ export function useComposerAsyncState(
   const [setupDecision, setSetupDecision] = useState<'run' | 'skip' | null>(null)
 
   const [creating, setCreating] = useState(false)
+
+  const [existingWorkspaceChoice, setExistingWorkspaceChoice] = useState<{
+    scopeKey: string
+    workspace: ExistingWorkspaceRef
+  } | null>(null)
 
   const [createError, setCreateError] = useState<WorkspaceCreateErrorDisplay | null>(null)
 
@@ -109,6 +115,8 @@ export function useComposerAsyncState(
     setSetupDecision,
     creating,
     setCreating,
+    existingWorkspaceChoice,
+    setExistingWorkspaceChoice,
     createError,
     setCreateError,
     createMultiple,
