@@ -17,6 +17,7 @@ type NewWorkspaceComposerFooterProps = Pick<
   | 'createDisabled'
   | 'creating'
   | 'primaryActionLabel'
+  | 'existingWorkspace'
 > & {
   submitShortcutModifierLabel: string
   createDisabledReason?: string
@@ -31,6 +32,7 @@ export function NewWorkspaceComposerFooter({
   createDisabled,
   creating,
   primaryActionLabel,
+  existingWorkspace,
   submitShortcutModifierLabel,
   createDisabledReason
 }: NewWorkspaceComposerFooterProps): React.JSX.Element {
@@ -90,7 +92,9 @@ export function NewWorkspaceComposerFooter({
           aria-describedby={createDisabledReason ? disabledReasonId : undefined}
         >
           {creating ? <LoaderCircle className="size-4 animate-spin" /> : null}
-          {t('auto.components.NewWorkspaceComposerFooter.create', 'Create')}
+          {existingWorkspace
+            ? t('auto.components.NewWorkspaceComposerFooter.start', 'Start')
+            : t('auto.components.NewWorkspaceComposerFooter.create', 'Create')}
           <ButtonKeyHint modifierLabel={submitShortcutModifierLabel} />
         </Button>
       </div>
