@@ -31,6 +31,8 @@ import {
   withoutUnansweredLaunch
 } from './tabs/pending-session-selection'
 import { releaseTerminalCreateLock } from '../terminal/session/creation/terminal-create-lock'
+import type { ToastContent } from '../components/feedback/toast-content'
+import { chatForkCopy } from './chat-fork/chat-fork-copy'
 
 export type MobileStructuredChatForkScope = Pick<
   MobileSessionGroups,
@@ -46,7 +48,10 @@ export type MobileStructuredChatForkScope = Pick<
 
 type PreparedDraft = { draft: MobileCreatedSessionMessageDraft; fallbackText: string }
 
-function reportLaunchError(scope: Pick<MobileSessionGroups, 'feedback'>, message: string): void {
+function reportLaunchError(
+  scope: Pick<MobileSessionGroups, 'feedback'>,
+  message: string | ToastContent
+): void {
   triggerError()
   scope.feedback.showToast(message, 3000)
 }
@@ -118,7 +123,9 @@ export async function forkMobileStructuredChat(
   agent: TuiAgent,
   forkFrom: StructuredAgentSessionForkSource,
   /** Another agent's fork: a fresh chat whose first message recaps this one. */
-  recap?: string
+  recap?: string,
+  /** Offered beside a refusal; an unconfirmed fork may exist, so it gets none. */
+  retry?: () => void
 ): Promise<void> {
   const agentName = TUI_AGENT_DISPLAY_NAMES[agent]
   const { client } = scope.connection
@@ -159,13 +166,16 @@ export async function forkMobileStructuredChat(
       )
       void scope.tabReconciliation.fetchSessionTabs()
     } else if (result.kind === 'unknown') {
-      reportLaunchError(scope, mobileChatForkCopy.unconfirmed(agentName))
+      reportLaunchError(scope, chatForkCopy.unconfirmed(agentName))
     } else {
-      const detail = result.kind === 'failed' ? result.message : mobileChatForkCopy.unsupported()
-      reportLaunchError(scope, mobileChatForkCopy.failed(agentName, detail))
+      const detail = result.kind === 'failed' ? result.message : chatForkCopy.unsupported()
+      reportLaunchError(scope, {
+        message: chatForkCopy.failed(agentName, detail),
+        action: retry ? { label: chatForkCopy.retry(), onPress: retry } : null
+      })
     }
   } catch {
-    reportLaunchError(scope, mobileChatForkCopy.unconfirmed(agentName))
+    reportLaunchError(scope, chatForkCopy.unconfirmed(agentName))
   } finally {
     scope.selection.pendingSelectionRef.current = withoutUnansweredLaunch(
       scope.selection.pendingSelectionRef.current,
@@ -294,21 +304,5 @@ const mobileChatForkCopy = {
       'chat.fork.busy',
       'Another chat or terminal is opening. Wait, then fork the {{agent}} chat again.',
       { agent }
-    ),
-  unconfirmed: (agent: string) =>
-    translate(
-      'chat.fork.unconfirmed',
-      "{{agent}} couldn't confirm the fork. It may have opened anyway; check Session History before forking again.",
-      { agent }
-    ),
-  failed: (agent: string, detail: string) =>
-    translate('chat.fork.failed', "{{agent}} couldn't fork this chat. {{detail}}", {
-      agent,
-      detail
-    }),
-  unsupported: () =>
-    translate(
-      'chat.fork.unsupported',
-      'This host runs an older Orca. Update Orca on the host, then try again.'
     )
 }
