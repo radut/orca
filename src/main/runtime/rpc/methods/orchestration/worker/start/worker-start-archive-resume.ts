@@ -21,6 +21,7 @@ import { agentHistoryRoots } from '../../../../../orchestration/workers/session-
 import type { SessionArchiveManifest } from '../../../../../orchestration/workers/session-archive/session-archive-manifest'
 import { reopenWorkerTerminal, type ReopenedWorker } from '../follow-up/worker-follow-up-placement'
 import type { WorkerStartInput } from './worker-start-input'
+import type { MobileTerminals } from '../../../../../terminal/launch/mobile-terminals-contract'
 
 /** A start continuing an archived worker: its conversation, and what its Task carries in each case. */
 export type ArchivedWorkerResume = {
@@ -154,9 +155,15 @@ export function carryArchivedResumeSession(
 
 /** Brings the archived conversation back in the restored worktree; null lets a fresh agent start. */
 export async function reopenArchivedWorker(
-  runtime: Pick<OrcaRuntimeService, 'parts'>,
+  runtime: { parts: { mobileTerminals: Pick<MobileTerminals, 'resumeAgentSessionInWorkspace'> } },
   db: OrchestrationDb,
-  args: { params: WorkerStartInput; dispatchId: string; taskId: string; worktreeId: string }
+  args: {
+    params: WorkerStartInput
+    dispatchId: string
+    taskId: string
+    worktreeId: string
+    launch: { accountEnv?: Record<string, string> }
+  }
 ): Promise<ReopenedWorker | null | undefined> {
   const resume = args.params.archivedResume
   if (!resume) {
@@ -174,7 +181,9 @@ export async function reopenArchivedWorker(
     runtime.parts.mobileTerminals,
     args.worktreeId,
     resume.session,
-    args.dispatchId
+    args.dispatchId,
+    undefined,
+    args.launch.accountEnv
   )
 }
 
