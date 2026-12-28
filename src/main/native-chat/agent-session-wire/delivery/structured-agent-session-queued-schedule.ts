@@ -25,7 +25,7 @@ export function scheduleQueuedStructuredAgentMessage(
     fields: { messageId, sendAt },
     conversationWrite: true,
     run: async (ctx) => {
-      const admission = scheduledSendAdmission(sendAt, context.now(), false)
+      const admission = scheduledSendAdmission(sendAt, () => context.now(), false)
       if (admission && 'refusal' in admission) {
         return { ok: false, refusal: admission.refusal }
       }

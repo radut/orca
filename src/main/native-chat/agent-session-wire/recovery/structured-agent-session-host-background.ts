@@ -30,6 +30,7 @@ import {
   createUnopenedRootRecovery,
   type UnopenedRootRecovery
 } from './structured-agent-session-unopened-root-recovery'
+import { hostLowMemoryGate } from './structured-agent-session-low-memory-gate'
 import {
   createScheduledSendRelease,
   type ScheduledSendReleaseDeps
@@ -115,6 +116,7 @@ export function start(
     usageLimited: (id) => limit?.blocksSend(id) ?? Promise.resolve(false),
     serialize: context.serialize,
     openConversation: context.openConversation,
+    memory: hostLowMemoryGate(context),
     queuedMessageSend: host.queued.queuedMessageSend
   })
   const unopenedRoots = createUnopenedRootRecovery({
