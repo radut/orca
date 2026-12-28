@@ -2,7 +2,7 @@ import {
   classifyChatAgentExit,
   nextChatAgentRestartDelay,
   recentChatAgentRestarts
-} from '../../../../shared/native-chat/agent-presence/chat-agent-watchdog-policy'
+} from '#shared/native-chat/agent-presence/chat-agent-watchdog-policy'
 import type { ChatAgentWatchdogPane, ChatAgentWatchdogRecord } from './chat-agent-watchdog-types'
 
 /** The record of an agent just seen running, keeping what the pane no longer reports, or null when unchanged. */
