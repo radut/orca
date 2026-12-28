@@ -34,6 +34,8 @@ import {
   isWorkspaceOwnedBySomeoneElse
 } from '../../../../../../shared/workspace-view/workspace-creator-visibility'
 import { createSleepingSweepHiddenCheck } from '@/lib/workspace/sidebar-visibility/sleeping-sweep-visibility'
+import { getWorkspaceStatus } from '../../../../../../shared/workspace/status/workspace-statuses'
+import { selectWorkspaceStatusesForHost } from '@/store/workspaces/status/host-workspace-status-columns'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import { readBotHiddenWorktreeIdentities } from '@/components/bots/workspaces/use-bot-listed-worktree-identities'
 import { getWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
@@ -87,6 +89,16 @@ const REVEAL_WORKSPACE: Record<keyof WorkspaceRowFilters, (context: RevealContex
       state.setShowSleepingWorkspaces(true)
     }
   },
+  hideWorkspacesByStatus: ({ state, worktree }) => {
+    const status = getWorkspaceStatus(worktree, selectWorkspaceStatusesForHost(state, worktree))
+    if (state.hiddenWorkspaceStatusIds.includes(status)) {
+      state.setHiddenWorkspaceStatusIds(
+        state.hiddenWorkspaceStatusIds.filter((id) => id !== status)
+      )
+    }
+  },
+  // The chosen statuses only narrow while "Hide by status" is on, which reveals above.
+  hiddenWorkspaceStatusIds: () => {},
   // Turning the exemption off only narrows; "Hide sleeping" above is what reveals.
   alwaysShowDefaultBranchWorkspace: () => {}
 }

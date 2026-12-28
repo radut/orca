@@ -1,26 +1,17 @@
 import { orderMainWorktreeFirst } from '../../../../src/shared/sidebar-list/sections/section-order'
 import { withFolderWorkspacesLast } from './folder-workspace-lane-order'
-import { prGroupOfPsLinkedPR } from '../../../../src/shared/sidebar-list/feed-facts/workspace-review-facts'
 import {
   buildWorktreeOccurrencePlan,
   type WorktreeOccurrenceSection
 } from '../../../../src/shared/sidebar-list/lineage/worktree-occurrence-plan'
 import type { WorkspaceStatusDefinition } from '../../../../src/shared/worktree/types'
-import {
-  getWorkspaceStatus,
-  getWorkspaceStatusGroupKey,
-  withDefaultWorkspaceStatuses
-} from '../../../../src/shared/workspace/status/workspace-statuses'
+import { withDefaultWorkspaceStatuses } from '../../../../src/shared/workspace/status/workspace-statuses'
 import { DEFAULT_WORKSPACE_STATUSES } from '../../../../src/shared/workspace/status/workspace-status-defaults'
 import {
   getMobileOccurrenceRows,
   getMobileWorkspaceLineageChildren,
   type MobileLineageScope
 } from '../agent-lineage/mobile-workspace-lineage'
-import {
-  getPRLaneKey,
-  PR_GROUP_ORDER
-} from '../../../../src/shared/workspace-view/workspace-pr-groups'
 import type { FilterState, Section, SectionRepo, Worktree } from './workspace-list-types'
 import type {
   WorkspaceGroupBy,
@@ -52,7 +43,8 @@ import {
   type ProjectSectionCatalog
 } from '../project-sections/project-section-catalog'
 import { withoutUnlistedHostPlaceholders } from '../project-sections/projects-listed-elsewhere'
-import { translateWorkspaceStatusLabel, workspaceGroupLabels } from './workspace-status-label'
+import { workspaceGroupLabels } from './workspace-status-label'
+import { prStatusLanes, workspaceStatusLanes } from './workspace-status-lanes'
 import { keepHiddenRowsBelowFolders } from '../../../../src/shared/sidebar-list/folders/folder-workspace-occurrences'
 import {
   placeInProjectGroupTree,
@@ -136,7 +128,8 @@ export function buildMobileWorkspacePlan({
       repoHostIdByRepoId,
       hiddenProjects,
       childrenByParentIdentity,
-      groupSearch.matchesRow
+      groupSearch.matchesRow,
+      withDefaultWorkspaceStatuses(workspaceStatuses)
     )
   const filtered = listRows(filters, search)
   const hiddenRows = phoneHiddenRowChecks(repoHostIdByRepoId, hiddenProjects)
@@ -245,49 +238,17 @@ export function buildMobileWorkspacePlan({
         })
         groupTreePlacements = tree.placements
         sections.push(...tree.sections)
-      } else if (groupMode === 'workspace-status') {
-        const renderableWorkspaceStatuses = withDefaultWorkspaceStatuses(workspaceStatuses)
-        const byStatus = new Map<string, Worktree[]>()
-        for (const w of canonicalGroupWorktrees) {
-          const key = getWorkspaceStatus(w, renderableWorkspaceStatuses)
-          const list = byStatus.get(key) ?? []
-          list.push(w)
-          byStatus.set(key, list)
-        }
-        for (const status of renderableWorkspaceStatuses) {
-          const items = byStatus.get(status.id)
-          if (items?.length) {
-            sections.push(
-              makeSection(
-                getWorkspaceStatusGroupKey(status.id),
-                translateWorkspaceStatusLabel(status, t),
-                withFolderWorkspacesLast(items)
+      } else if (groupMode === 'workspace-status' || groupMode === 'pr-status') {
+        const lanes =
+          groupMode === 'workspace-status'
+            ? workspaceStatusLanes(
+                canonicalGroupWorktrees,
+                withDefaultWorkspaceStatuses(workspaceStatuses),
+                t
               )
-            )
-          }
-        }
-      } else if (groupMode === 'pr-status') {
-        const byGroup = new Map<string, Worktree[]>()
-        for (const w of canonicalGroupWorktrees) {
-          const key = prGroupOfPsLinkedPR(w.linkedPR)
-          const list = byGroup.get(key)
-          if (list) {
-            list.push(w)
-          } else {
-            byGroup.set(key, [w])
-          }
-        }
-        for (const groupKey of PR_GROUP_ORDER) {
-          const items = byGroup.get(groupKey)
-          if (items && items.length > 0) {
-            sections.push(
-              makeSection(
-                getPRLaneKey(groupKey),
-                groupLabels[groupKey],
-                withFolderWorkspacesLast(items)
-              )
-            )
-          }
+            : prStatusLanes(canonicalGroupWorktrees, groupLabels)
+        for (const lane of lanes) {
+          sections.push(makeSection(lane.key, lane.title, withFolderWorkspacesLast(lane.rows)))
         }
       }
       return sections.map((section): PlannedSection & WorktreeOccurrenceSection<Worktree> => ({
