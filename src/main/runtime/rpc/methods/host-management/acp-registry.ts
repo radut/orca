@@ -39,10 +39,10 @@ export const ACP_REGISTRY_METHODS = [
     share: 'not-shared',
     callers: { phone: 'refused', teammate: 'refused' },
     params: AcpRegistryAgentParams,
-    handler: async ({ id }, { runtime }) => {
-      await removeAcpRegistryAgent(id, runtime.requireStore())
-      return { ok: true }
-    }
+    handler: async ({ id }, { runtime }) => ({
+      ok: true,
+      operation: await removeAcpRegistryAgent(id, runtime.requireStore())
+    })
   }),
   defineMethod({
     name: 'customAcpAgent.health',
