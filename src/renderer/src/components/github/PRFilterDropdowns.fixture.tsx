@@ -3,6 +3,7 @@ import { defineFixture } from '../../component-fixtures/component-fixture'
 import PRFilterDropdowns, { type PRFilterChange } from './PRFilterDropdowns'
 import { parseTaskQuery } from '../../../../shared/work-items/task-query'
 import { patchGitHubTaskQuery } from '../task-page/github/listing/task-page-pr-chips'
+import { getTaskPresetQuery } from '../../../../shared/work-items/task-preset-query'
 
 const DEFAULT_QUERY = 'is:open'
 
@@ -77,6 +78,15 @@ export const statusSubmenu = defineFixture({
 export const showSubmenu = defineFixture({
   width: 520,
   render: () => <PRFilterFixture initialQuery="is:open author:@me" activeCount={1} />,
+  interact: async (frame) => {
+    await openFilterMenu(frame)
+    await openSubmenuByLabel('Show')
+  }
+})
+
+export const inboxSubmenu = defineFixture({
+  width: 520,
+  render: () => <PRFilterFixture initialQuery={getTaskPresetQuery('inbox')} activeCount={1} />,
   interact: async (frame) => {
     await openFilterMenu(frame)
     await openSubmenuByLabel('Show')
