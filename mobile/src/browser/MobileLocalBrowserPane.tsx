@@ -10,7 +10,12 @@ import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import type { MobileLocalBrowserNetwork } from '../storage/preferences'
 import { useThemedStyles } from '../theme/themed-styles'
 import type { MobileBrowserViewMode } from './screencast/browser-screencast-request-parameters'
-import { displayBrowserUrl, isBlankBrowserUrl, normalizeBrowserUrl } from './pane-view/browser-url'
+import {
+  displayBrowserUrl,
+  isBlankBrowserUrl,
+  isPhoneDrawableBrowserUrl,
+  normalizeBrowserUrl
+} from './pane-view/browser-url'
 import { mobileBrowserPaneStylesSheet } from './pane-view/mobile-browser-pane-styles'
 import { MobileBrowserBottomBar } from './pane-view/MobileBrowserBottomBar'
 import { useMobileBrowserPageMenu } from './pane-view/use-mobile-browser-page-menu'
@@ -87,7 +92,13 @@ export function MobileLocalBrowserPane({
     if (!next) {
       return
     }
+    if (!isPhoneDrawableBrowserUrl(next)) {
+      onToast(t('browser.localPane.hostOnly', 'This page opens only when streamed from the host'))
+      return
+    }
     setAddressFocused(false)
+    // A remount before native navigation reports it must reopen the typed address.
+    onUrlChange(next)
     void viewRef.current?.load(next)
   }
 
