@@ -6,13 +6,13 @@ import {
   reportsLogins,
   missingOwnLoginRefusal,
   namedHostLoginRefusal
-} from '../../../../shared/orchestration/hosts/host-agent-fit'
+} from '#shared/orchestration/hosts/host-agent-fit'
 import { readHostLeaseStates } from './host-lease-states'
 import { rememberPairing } from './credential-gateway/gateway-git-mapping'
 import { listRegisteredHosts } from './host-registry'
 import { readLocalLogins } from './host-logins'
 import { hostSettings } from '../db/hosts/host-registry-store'
-import { getCredentialGateway } from '../../../credential-gateway/credential-gateway-runtime'
+import { getCredentialGateway } from './credential-gateway/credential-gateway-runtime'
 import { hostMayUseCoordinatorAccounts } from '../worker-accounts/worker-account-trust'
 import { isWorkerFleetOn } from '../federation/worker-fleet-switch'
 

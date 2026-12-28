@@ -373,7 +373,6 @@
 2 src/main/crash-reporting/process-exits/process-gone-diagnostics.ts
 1 src/main/crash-reporting/process-exits/process-gone-recorder.ts
 2 src/main/crash-reporting/reports/crash-feedback-diagnostic-bundle.ts
-7 src/main/credential-gateway/credential-gateway-runtime.ts # stack: counted since #82326
 6 src/main/cursor/hook-service.ts
 2 src/main/daemon/admission/automatic-work-run-marker-store.ts
 2 src/main/daemon/admission/daemon-process-growth-monitor.ts
@@ -503,6 +502,7 @@
 6 src/main/filesystem/watcher-process/supervision/parcel-watcher-process-supervisor.ts
 1 src/main/filesystem/watcher-process/supervision/parcel-watcher-supervisor-disposal.ts
 1 src/main/filesystem/watcher-process/supervision/parcel-watcher-supervisor-subscribe.ts
+17 src/main/fleet/fleet-integration-wiring.ts
 1 src/main/flows/flow-step-start.ts # stack: counted since #82326
 6 src/main/gemini/hook-service.ts
 2 src/main/git/command-runner/host-routing/git-command-resolution.ts
@@ -1291,6 +1291,7 @@
 5 src/main/runtime/orchestration/fleet-dashboard/queued-moves/queued-move-precheck.ts # stack: counted since #82326
 9 src/main/runtime/orchestration/fleet-dashboard/queued-moves/queued-move-queue.ts # stack: counted since #82326
 17 src/main/runtime/orchestration/fleet-dashboard/queued-moves/queued-move-runner.ts # stack: counted since #82326
+7 src/main/runtime/orchestration/hosts/credential-gateway/credential-gateway-runtime.ts
 2 src/main/runtime/orchestration/hosts/credential-gateway/gateway-client-authorization.ts # stack: counted since #82326
 13 src/main/runtime/orchestration/hosts/credential-gateway/gateway-client-issuer.ts # stack: counted since #82326
 3 src/main/runtime/orchestration/hosts/credential-gateway/gateway-git-mapping.ts # stack: counted since #82326
@@ -1789,7 +1790,6 @@
 2 src/main/startup/profile-startup/single-instance-lock.ts
 10 src/main/startup/pty-startup/main-process-pty-startup.ts
 4 src/main/startup/quit/appimage-mount-exit.ts # moved from appimage-crashpad-handler-exit.ts (net -2 across quit/crashpad); Node exit hook requires sync /proc reads (#18200)
-17 src/main/startup/runtime-startup/fleet-integration-wiring.ts # stack: counted since #82326
 5 src/main/startup/runtime-startup/launch-serve-mode.ts # one-shot headless serve startup split out of main-process-runtime-launch.ts for lazy desktop boot (net -1)
 8 src/main/startup/runtime-startup/main-process-runtime-launch.ts
 6 src/main/startup/runtime-startup/main-process-runtime-service.ts # +3 stack: counted since #82326

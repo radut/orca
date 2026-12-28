@@ -4,7 +4,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import {
   LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId
-} from '../../../../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import type { SpaceReclaimHostOption } from './space-reclaim-host-header'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 

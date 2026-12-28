@@ -2,8 +2,8 @@ import { translate } from '@/i18n/i18n'
 import {
   AUTOMATION_RUN_FAILURE_COPY as EN,
   type AutomationRunFailureCode
-} from '../../../../../shared/automations/history/automation-run-failure-copy'
-import type { AutomationRun } from '../../../../../shared/automations/history/automation-run'
+} from '#shared/automations/history/automation-run-failure-copy'
+import type { AutomationRun } from '#shared/automations/history/automation-run'
 
 /** A run failure's sentence per code; null = unusable params, so the stored English shows. */
 export type RunFailureCopy<Code extends AutomationRunFailureCode = AutomationRunFailureCode> =
