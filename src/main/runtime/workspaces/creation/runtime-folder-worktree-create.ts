@@ -26,6 +26,8 @@ import type {
   WorktreeStartupFollowup
 } from '../startup/runtime-worktree-agent-startup'
 import { hostWorktreeTargetForRepo } from '../../../persistence/host-qualified-worktree-meta'
+import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import { assertNoSshAccountPin } from '../../../providers/accounts/workspace-account-pin'
 import type { RuntimeLocalWorktreeTerminalPorts } from '../startup/runtime-local-worktree-terminal-startup'
 import {
   isPreparedFolderSetup,
@@ -78,6 +80,7 @@ export async function createRuntimeFolderWorktree(args: {
   deps: RuntimeFolderWorktreeCreateDeps
 }): Promise<CreateWorktreeResult> {
   const { request, repo, deps } = args
+  assertNoSshAccountPin(getRepoExecutionHostId(repo), request)
   if (request.lineage?.crossStoreParent && !request.lineage.crossStoreParentInferredFrom) {
     throw new RuntimeLineageError(
       'LINEAGE_PARENT_CONTEXT_CONFLICT',
