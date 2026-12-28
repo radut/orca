@@ -76,7 +76,7 @@ export const ACP_REGISTRY_METHODS = [
     share: 'not-shared',
     callers: { phone: 'refused', teammate: 'refused' },
     params: CustomAcpAgentSignInParams,
-    handler: async ({ agent, methodId }, { runtime }) =>
-      checkCustomAcpAgent(agent, runtime.requireStore().getSettings(), methodId)
+    handler: async ({ agent, methodId, checkedAt }, { runtime }) =>
+      checkCustomAcpAgent(agent, runtime.requireStore().getSettings(), { methodId, checkedAt })
   })
 ] as const
