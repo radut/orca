@@ -482,7 +482,8 @@ it('applies a shared hold taken before lazy reconciler start until released', as
       chatHandingOver: () => false,
       terminal: () => null,
       terminalHandingOver: () => false,
-      botDeleted: () => false
+      botDeleted: () => false,
+      shellOpen: () => false
     },
     notices: async () => (notice) => {
       told.push(notice.messageId)
