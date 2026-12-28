@@ -252,7 +252,7 @@ export class FullCyclePreparation {
       codexDisabled,
       codexFetchGated,
       codexHomePath,
-      codexReadingAccount: codexHome.readingAccount,
+      codexHome,
       missingWslCodexHome,
       opencodeSkipped,
       openCodeGoApiKey: openCodeGoConfig.apiKey,
