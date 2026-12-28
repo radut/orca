@@ -2,9 +2,11 @@ import type { DiffComment, DiffReviewScope } from '../file-review/diff-comment-t
 import type {
   AiReviewAlsoFlagged,
   AiReviewFinding,
+  AiReviewNoteKind,
   AiReviewNoteTag,
   AiReviewSeverity
 } from './ai-review-types'
+import { AI_REVIEW_HAND_OVER_REVIEWER_LIMIT } from './ai-review-types'
 
 const SEVERITY_RANK: Record<AiReviewSeverity, number> = {
   blocker: 3,
@@ -19,12 +21,16 @@ export type AiReviewNoteContext = {
   reviewerId: string
   reviewerLabel: string
   scope?: DiffReviewScope
+  snapshot?: boolean
   origin?: string
   now: number
   makeId: () => string
 }
 
+type ReviewNote = DiffComment & { aiReview: AiReviewNoteTag }
+
 export function findingToNote(finding: AiReviewFinding, ctx: AiReviewNoteContext): DiffComment {
+  const kind: AiReviewNoteTag['kind'] = ctx.snapshot ? 'snapshot' : undefined
   return {
     id: ctx.makeId(),
     worktreeId: ctx.worktreeId,
@@ -42,14 +48,27 @@ export function findingToNote(finding: AiReviewFinding, ctx: AiReviewNoteContext
       reviewerLabel: ctx.reviewerLabel,
       severity: finding.severity,
       title: finding.title,
-      ...(ctx.origin ? { origin: ctx.origin } : {})
+      ...(ctx.origin ? { origin: ctx.origin } : {}),
+      ...(kind ? { kind } : {})
     }
   }
 }
 
+function hasAiReviewTag(note: DiffComment): note is ReviewNote {
+  return note.aiReview !== undefined
+}
+
 // A sent note, or one the user edited (`updatedAt`), is no longer the reviewer's to replace.
-function isOpenReviewNote(note: DiffComment): note is DiffComment & { aiReview: AiReviewNoteTag } {
-  return note.aiReview !== undefined && note.sentAt === undefined && note.updatedAt === undefined
+function isOpenReviewNote(note: DiffComment): note is ReviewNote {
+  return hasAiReviewTag(note) && note.sentAt === undefined && note.updatedAt === undefined
+}
+
+export function aiReviewNoteKind(note: ReviewNote): AiReviewNoteKind {
+  return note.aiReview.kind === 'snapshot'
+    ? 'snapshot'
+    : note.scope === 'branch'
+      ? 'branch'
+      : 'uncommitted'
 }
 
 function overlaps(a: DiffComment, b: DiffComment): boolean {
@@ -61,18 +80,61 @@ function overlaps(a: DiffComment, b: DiffComment): boolean {
   return aStart <= b.lineNumber && bStart <= a.lineNumber
 }
 
-function stricter(a: AiReviewSeverity, b: AiReviewSeverity): AiReviewSeverity {
-  return SEVERITY_RANK[b] > SEVERITY_RANK[a] ? b : a
+function strictest(severities: AiReviewSeverity[]): AiReviewSeverity {
+  return severities.reduce((worst, next) =>
+    SEVERITY_RANK[next] > SEVERITY_RANK[worst] ? next : worst
+  )
 }
 
-/** Drops a reviewer from an open note: its own note hands over to the first other reviewer that flagged the same lines. */
+/** The tag with these joined findings, its severity the strictest of its own and theirs. */
+export function withAlso(tag: AiReviewNoteTag, also: AiReviewAlsoFlagged[]): AiReviewNoteTag {
+  const own = tag.ownSeverity ?? tag.severity
+  const severity = strictest([own, ...also.map((entry) => entry.severity)])
+  return {
+    ...tag,
+    severity,
+    ownSeverity: severity === own ? undefined : own,
+    also: also.length ? also : undefined
+  }
+}
+
+/** The note handed over to a finding that had joined it, with that finding's own run, origin and lines. */
+function promote(
+  note: ReviewNote,
+  next: AiReviewAlsoFlagged,
+  rest: AiReviewAlsoFlagged[]
+): ReviewNote {
+  // Entries saved before lines were recorded keep the note's anchor.
+  const ownLines = next.lineNumber !== undefined
+  return {
+    ...note,
+    startLine: ownLines ? next.startLine : note.startLine,
+    lineNumber: next.lineNumber ?? note.lineNumber,
+    body: next.body,
+    aiReview: withAlso(
+      {
+        ...note.aiReview,
+        runId: next.runId ?? note.aiReview.runId,
+        origin: next.runId ? next.origin : note.aiReview.origin,
+        reviewerId: next.reviewerId,
+        reviewerLabel: next.reviewerLabel,
+        severity: next.severity,
+        ownSeverity: undefined,
+        title: next.title
+      },
+      rest
+    )
+  }
+}
+
+/** Drops a reviewer from an open note of the same kind; its own note hands over to the first other reviewer on those lines. */
 function withoutReviewer(
   note: DiffComment,
   reviewerId: string,
-  scope: DiffReviewScope | undefined
+  kind: AiReviewNoteKind,
+  takenIds: ReadonlySet<string>
 ): DiffComment | null {
-  // A branch review and an uncommitted review describe different diffs; each replaces only its own kind.
-  if (!isOpenReviewNote(note) || (note.scope === 'branch') !== (scope === 'branch')) {
+  if (!isOpenReviewNote(note) || aiReviewNoteKind(note) !== kind) {
     return note
   }
   const tag = note.aiReview
@@ -80,53 +142,74 @@ function withoutReviewer(
   if (tag.reviewerId !== reviewerId) {
     return also.length === (tag.also ?? []).length
       ? note
-      : { ...note, aiReview: { ...tag, ...(also.length ? { also } : { also: undefined }) } }
+      : { ...note, aiReview: withAlso(tag, also) }
   }
   const [next, ...rest] = also
   if (!next) {
     return null
   }
+  // A new id: a person's edit of the note as it was must not land on another finding's text. The record
+  // stays bounded: the chain's first note, a hand-over count, and each reviewer that took it over once.
+  const root = tag.handOver?.root ?? note.id
+  let count = (tag.handOver?.count ?? 0) + 1
+  // Another note may already hold the next id; a successor never takes it over.
+  while (takenIds.has(`${root}:${count}`)) {
+    count++
+  }
+  const reviewerIds = [
+    ...(tag.handOver?.reviewerIds ?? []).filter((id) => id !== next.reviewerId),
+    next.reviewerId
+  ].slice(-AI_REVIEW_HAND_OVER_REVIEWER_LIMIT)
+  const promoted = promote(note, next, rest)
   return {
-    ...note,
-    // A new id: a person's edit of the note as it was must not land on another finding's text.
-    id: `${note.id}:${next.reviewerId}`,
-    body: next.body,
-    aiReview: {
-      ...tag,
-      reviewerId: next.reviewerId,
-      reviewerLabel: next.reviewerLabel,
-      severity: rest.reduce((worst, entry) => stricter(worst, entry.severity), next.severity),
-      title: next.title,
-      ...(rest.length ? { also: rest } : { also: undefined })
-    }
+    ...promoted,
+    id: `${root}:${count}`,
+    aiReview: { ...promoted.aiReview, handOver: { root, from: note.id, count, reviewerIds } }
   }
 }
 
-function alsoEntry(note: DiffComment & { aiReview: AiReviewNoteTag }): AiReviewAlsoFlagged {
+function alsoEntry(note: ReviewNote): AiReviewAlsoFlagged {
   return {
     reviewerId: note.aiReview.reviewerId,
     reviewerLabel: note.aiReview.reviewerLabel,
     severity: note.aiReview.severity,
     title: note.aiReview.title,
-    body: note.body
+    body: note.body,
+    runId: note.aiReview.runId,
+    ...(note.aiReview.origin ? { origin: note.aiReview.origin } : {}),
+    ...(note.startLine !== undefined ? { startLine: note.startLine } : {}),
+    lineNumber: note.lineNumber
   }
 }
 
+/** An unsent note without its primary finding: what other reviewers joined, handed over, or nothing. */
+export function withoutPrimaryFinding(
+  note: DiffComment,
+  takenIds: ReadonlySet<string>
+): DiffComment | null {
+  if (!hasAiReviewTag(note) || note.sentAt !== undefined) {
+    return null
+  }
+  // A person's edit was of the primary finding; the joined findings it leaves are the reviewers' own.
+  const open: ReviewNote = { ...note, updatedAt: undefined }
+  return withoutReviewer(open, open.aiReview.reviewerId, aiReviewNoteKind(open), takenIds)
+}
+
 /**
- * The note list after one reviewer finished: its earlier open findings are replaced, sent ones stay,
- * and a finding on lines another reviewer already flagged joins that note instead of adding a second one.
+ * The note list after one reviewer finished: its earlier open findings of the same kind are replaced, sent
+ * ones stay, and a finding on lines another reviewer already flagged joins that note instead of adding a second one.
  */
 export function applyReviewerFindings(
   current: readonly DiffComment[],
   reviewerId: string,
   incoming: readonly DiffComment[],
-  scope: DiffReviewScope | undefined
+  kind: AiReviewNoteKind
 ): DiffComment[] {
-  const kept = current.flatMap((note) => {
-    const next = withoutReviewer(note, reviewerId, scope)
+  const takenIds = new Set(current.map((note) => note.id))
+  const result = current.flatMap((note) => {
+    const next = withoutReviewer(note, reviewerId, kind, takenIds)
     return next ? [next] : []
   })
-  const result = [...kept]
   for (const note of incoming) {
     if (!isOpenReviewNote(note)) {
       result.push(note)
@@ -136,26 +219,21 @@ export function applyReviewerFindings(
       (existing) =>
         isOpenReviewNote(existing) &&
         existing.aiReview.reviewerId !== reviewerId &&
-        existing.scope === note.scope &&
+        aiReviewNoteKind(existing) === aiReviewNoteKind(note) &&
         overlaps(existing, note)
     )
     const target = index === -1 ? undefined : result[index]
-    if (!target || !isOpenReviewNote(target)) {
-      result.push(note)
-      continue
-    }
-    const tag = target.aiReview
-    if ((tag.also ?? []).some((entry) => entry.reviewerId === reviewerId)) {
+    if (
+      !target ||
+      !isOpenReviewNote(target) ||
+      (target.aiReview.also ?? []).some((entry) => entry.reviewerId === reviewerId)
+    ) {
       result.push(note)
       continue
     }
     result[index] = {
       ...target,
-      aiReview: {
-        ...tag,
-        severity: stricter(tag.severity, note.aiReview.severity),
-        also: [...(tag.also ?? []), alsoEntry(note)]
-      }
+      aiReview: withAlso(target.aiReview, [...(target.aiReview.also ?? []), alsoEntry(note)])
     }
   }
   return result
@@ -163,44 +241,49 @@ export function applyReviewerFindings(
 
 export type AiReviewFindingFilter = { runId?: string; origin?: string; reviewerId?: string }
 
+function matchesFilter(
+  entry: { reviewerId: string; runId: string; origin?: string },
+  filter: AiReviewFindingFilter
+): boolean {
+  return (
+    (!filter.runId || entry.runId === filter.runId) &&
+    (!filter.origin || entry.origin === filter.origin) &&
+    (!filter.reviewerId || entry.reviewerId === filter.reviewerId)
+  )
+}
+
 /**
- * The note as the filter's finding: unchanged when its primary finding matches, led by the joined
- * reviewer's finding when only that one matches, or null when none does.
+ * The note as the filter's finding: unchanged when its primary finding matches, led by the first joined
+ * finding that matches otherwise, or null when none does, so a caller never reads another run's finding as its own.
  */
 export function aiReviewNoteForFilter(
   note: DiffComment,
   filter: AiReviewFindingFilter
 ): DiffComment | null {
-  const tag = note.aiReview
-  // Joined findings share the note's run and origin.
-  if (
-    !tag ||
-    (filter.runId && tag.runId !== filter.runId) ||
-    (filter.origin && tag.origin !== filter.origin)
-  ) {
+  if (!hasAiReviewTag(note)) {
     return null
   }
-  if (!filter.reviewerId || tag.reviewerId === filter.reviewerId) {
+  const tag = note.aiReview
+  if (matchesFilter(tag, filter)) {
     return note
   }
   const also = tag.also ?? []
-  const match = also.find((entry) => entry.reviewerId === filter.reviewerId)
-  if (!match) {
+  const index = also.findIndex((entry) =>
+    matchesFilter(
+      {
+        reviewerId: entry.reviewerId,
+        runId: entry.runId ?? tag.runId,
+        origin: entry.runId ? entry.origin : tag.origin
+      },
+      filter
+    )
+  )
+  if (index === -1) {
     return null
   }
-  const primary = alsoEntry({ ...note, aiReview: tag })
-  const rest = [primary, ...also.filter((entry) => entry !== match)]
-  return {
-    ...note,
-    body: match.body,
-    aiReview: {
-      ...tag,
-      reviewerId: match.reviewerId,
-      reviewerLabel: match.reviewerLabel,
-      title: match.title,
-      also: rest
-    }
-  }
+  const primary = { ...alsoEntry(note), severity: tag.ownSeverity ?? tag.severity }
+  const rest = [primary, ...also.filter((_, i) => i !== index)]
+  return promote(note, also[index], rest)
 }
 
 export function aiReviewSeverityRank(severity: AiReviewSeverity): number {

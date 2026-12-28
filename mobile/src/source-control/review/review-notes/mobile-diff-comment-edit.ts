@@ -1,5 +1,5 @@
 import type { DiffComment } from '../../../../../src/shared/file-review/diff-comment-types'
-import { deliveredCommentMatches } from './mobile-diff-comments'
+import { createDeliveredDiffCommentMatcher } from '../../../../../src/shared/file-review/diff-comment-mutation'
 
 export type UpdateMobileDiffCommentInput = {
   id: string
@@ -31,17 +31,14 @@ export function updateMobileDiffComment(
   return { comments: next, comment: updatedComment }
 }
 
-/** A note edited since it was sent stays unsent: the agent never got its new text. */
+/** Marks only the revisions that were sent; a note changed since keeps its newer content sendable. */
 export function markMobileDiffCommentsSent(
   comments: readonly DiffComment[],
   delivered: readonly DiffComment[],
   sentAt: number
 ): DiffComment[] {
-  const deliveredById = new Map(delivered.map((comment) => [comment.id, comment]))
-  return comments.map((comment) => {
-    const snapshot = deliveredById.get(comment.id)
-    return snapshot && deliveredCommentMatches(comment, snapshot) ? { ...comment, sentAt } : comment
-  })
+  const isDelivered = createDeliveredDiffCommentMatcher(delivered)
+  return comments.map((comment) => (isDelivered(comment) ? { ...comment, sentAt } : comment))
 }
 
 export function clearSentMobileDiffComments(comments: readonly DiffComment[]): DiffComment[] {
