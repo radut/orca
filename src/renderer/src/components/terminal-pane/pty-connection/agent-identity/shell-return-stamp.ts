@@ -6,9 +6,17 @@ export function createShellReturnStamp() {
   let finishedCount = 0
   // A later shell command's code is not the agent's: only a command the agent ran in may report one.
   let ranAgent = true
+  // A launch's own command start, the next one, keeps the command the agent's.
+  let launchPending = false
   return {
     commandStarted(agentExpected: boolean): void {
-      ranAgent = agentExpected
+      ranAgent = agentExpected || launchPending
+      launchPending = false
+    },
+    /** An agent launch or typed agent command. */
+    agentLaunched(): void {
+      ranAgent = true
+      launchPending = true
     },
     noteCommandFinished(exitCode: number | null): void {
       finishedExitCode = ranAgent ? exitCode : null
