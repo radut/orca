@@ -9,10 +9,10 @@ import type {
 import {
   readUserClaudeConfigDir,
   resolveClaudeDefaultHome
-} from '../claude-accounts/profiles/claude-profile-paths'
-import { getSystemCodexHomePath } from '../codex/configuration/homes/codex-home-paths'
-import { getOpenCodeAuthFilePath } from '../rate-limits/providers/opencode-go/opencode-go-api-key-source'
-import { getGrokAuthPath } from '../rate-limits/providers/grok/grok-auth'
+} from '../../claude-accounts/profiles/claude-profile-paths'
+import { getSystemCodexHomePath } from '../../codex/configuration/homes/codex-home-paths'
+import { getOpenCodeAuthFilePath } from '../../rate-limits/providers/opencode-go/opencode-go-api-key-source'
+import { getGrokAuthPath } from '../../rate-limits/providers/grok/grok-auth'
 import { AGENT_LOGIN_FILE_ADAPTERS } from './agent-login-file-adapters'
 import { claudeGlobalConfigPath } from './agent-login-identity'
 

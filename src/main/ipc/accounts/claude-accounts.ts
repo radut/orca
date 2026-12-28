@@ -1,4 +1,4 @@
-import { withLinkedAccountView } from '../../agent-logins/agent-login-account-view'
+import { withLinkedAccountView } from '../../runtime/agent-logins/agent-login-account-view'
 import { ipcMain } from 'electron'
 import type { ClaudeAccountService } from '../../claude-accounts/service'
 import type { ClaudeAccountSelectionTarget } from '../../claude-accounts/selection/runtime-selection'

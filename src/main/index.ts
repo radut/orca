@@ -56,7 +56,7 @@ import { profileStateDesktopRecoveryArgs } from './startup/profile-startup/profi
 import { relaunchWithoutNoNewPrivs } from './startup/quit/relaunch-without-no-new-privs'
 import { profileStateRepairSectionApproval } from '../shared/orca-profiles/profile-state-recovery-command'
 import { translateMain } from './i18n/main-i18n'
-import { prepareEarlyDesktopUiLanguage } from './i18n/early-desktop-ui-language'
+import { prepareEarlyDesktopUiLanguage } from './startup/locale/early-desktop-ui-language'
 import { ProfileStateRecoveryRequiredError } from './persistence/profile-state/recovery/profile-state-recovery-required'
 import { getProfileUserDataPath } from './orca-profiles/profile-storage-paths'
 import { leaseAppImageGenerationForCurrentProcess } from './cli/appimage/appimage-generation-lease'

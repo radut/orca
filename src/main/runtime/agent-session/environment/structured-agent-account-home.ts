@@ -14,7 +14,7 @@ import {
 import { resolveAbsoluteDirOverride } from '../../../../shared/file-access/absolute-dir-override'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { usesLinkedLogin } from '../../../agent-logins/agent-login-selection-route'
+import { usesLinkedLogin } from '../../../agent-login-route/agent-login-selection-route'
 
 // Share account-home resolution between create pins and recordless catalog fingerprints or pickers show another account's models.
 

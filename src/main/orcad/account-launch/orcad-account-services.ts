@@ -2,7 +2,7 @@ import type { AgentUsageLimitsPart } from '../../runtime/agent-session/agent-usa
 import { launchAccountFencedError } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import type { StructuredCodexLaunchHomeInput } from '../../runtime/agent-session/environment/structured-agent-account-home'
 import type { Store } from '../../persistence/loading-store/store'
-import { bindAgentLoginNotices } from '../../agent-logins/agent-login-slot-registry'
+import { bindAgentLoginNotices } from '../../runtime/agent-logins/agent-login-slot-registry'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type {
   GetSelectedCodexHomePath,
