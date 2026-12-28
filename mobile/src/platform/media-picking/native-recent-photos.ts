@@ -3,7 +3,7 @@ import type {
   BridgeAddContextOptions
 } from '../../mobile-web-shell/bridge/native-capabilities/bridge-add-context-verbs'
 import type { RecentPhotos } from './media-picker-contract'
-import type { PickedAsset, PickerResult } from './native-media'
+import type { PickedAsset, PickerResult } from './native-picked-assets'
 
 export type RenderedRecentPhoto = { uri: string; width: number; height: number }
 
