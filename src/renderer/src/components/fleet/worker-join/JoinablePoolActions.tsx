@@ -102,15 +102,30 @@ export function JoinablePoolActions({
       )
     )
   }
+  const copyUpgrade = async (): Promise<void> => {
+    const command = await join.readUpgradeCommand(pool.name)
+    if (command !== null && (await copyText(command))) {
+      toast.success(
+        t(
+          'fleet.join.card.upgradeCopied',
+          'Upgrade command copied. Run it where helm reaches the cluster; the badge clears once the manager runs the new values.'
+        )
+      )
+    }
+  }
+  const running = details.manager?.chart ?? null
+  const upgradeOffered =
+    (details.needsHelmUpgrade?.length ?? 0) > 0 ||
+    (!!running && !!chart && running.chartVersion !== chart.version)
   const switchImage =
     current && current.image !== pool.image
       ? async (): Promise<void> => {
           const { createdAt: _createdAt, ...input } = pool
-          if (await join.createPool({ ...input, image: current.image })) {
+          if (await join.updatePool({ ...input, image: current.image })) {
             toast.success(
               t(
-                'fleet.join.card.imageUpdated',
-                'Image updated. Copy the install command again and run it to roll it out.'
+                'fleet.join.card.imageUpdatedUpgrade',
+                'Image updated. Copy the upgrade command and run it to roll it out.'
               )
             )
           }
@@ -123,6 +138,17 @@ export function JoinablePoolActions({
           <Terminal className="size-3.5" />
           {t('fleet.join.card.copyInstall', 'Copy install command')}
         </Button>
+        {upgradeOffered ? (
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={busy || !chart}
+            onClick={() => run(copyUpgrade)}
+          >
+            <Terminal className="size-3.5" />
+            {t('fleet.join.card.copyUpgrade', 'Copy upgrade command')}
+          </Button>
+        ) : null}
         {switchImage ? (
           <Button size="sm" variant="outline" disabled={busy} onClick={() => run(switchImage)}>
             {t('fleet.join.card.useCurrentImage', 'Use current worker image')}
