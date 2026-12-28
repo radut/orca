@@ -15,6 +15,7 @@ import {
   type ExternalChromiumPageRecord
 } from './external-chromium-tab-projection'
 import { ExternalChromiumOfflineTracker } from './external-chromium-offline-state'
+import { refuseIsolatedTab } from './external-chromium-isolated-tab'
 
 const AgentBrowserCreatedTab = lazyZodSchema(() => z.object({ tabId: z.string().min(1) }))
 
@@ -85,6 +86,7 @@ export class ExternalChromiumTabRegistry {
     host: RuntimeBrowserCommandHost,
     params: Record<string, unknown>
   ): Promise<unknown> {
+    refuseIsolatedTab(params)
     if (typeof params.profileId === 'string' && params.profileId !== 'default') {
       throw new BrowserError(
         'browser_profile_unavailable',

@@ -1,5 +1,7 @@
 import {
   BROWSER_CERTIFICATE_TRUST_RUNTIME_CAPABILITY,
+  BROWSER_CLIENT_PAGE_LOAD_ON_HOST_RUNTIME_CAPABILITY,
+  BROWSER_CLIENT_PAGE_PHONE_SCREENSHOT_RUNTIME_CAPABILITY,
   BROWSER_FLOATING_WORKSPACE_RUNTIME_CAPABILITY,
   BROWSER_MOBILE_STOP_RUNTIME_CAPABILITY,
   BROWSER_PAGE_PROMPTS_RUNTIME_CAPABILITY,
@@ -17,6 +19,10 @@ export type MobileBrowserHostSupport = {
   pagePrompts: boolean
   /** Older hosts refuse a new browser tab in the Floating Workspace. */
   floatingWorkspace: boolean
+  /** The host relays a still of a page a desktop draws. */
+  clientPageScreenshot: boolean
+  /** The host reopens a desktop-drawn page in its own browser with that desktop's sign-in. */
+  clientPageLoadHere: boolean
 }
 
 export const NO_MOBILE_BROWSER_HOST_SUPPORT: MobileBrowserHostSupport = {
@@ -24,7 +30,9 @@ export const NO_MOBILE_BROWSER_HOST_SUPPORT: MobileBrowserHostSupport = {
   stop: false,
   hardReload: false,
   pagePrompts: false,
-  floatingWorkspace: false
+  floatingWorkspace: false,
+  clientPageScreenshot: false,
+  clientPageLoadHere: false
 }
 
 export function mobileBrowserHostSupport(
@@ -35,6 +43,10 @@ export function mobileBrowserHostSupport(
     stop: capabilities.includes(BROWSER_MOBILE_STOP_RUNTIME_CAPABILITY),
     hardReload: capabilities.includes(BROWSER_STOP_HARD_RELOAD_RUNTIME_CAPABILITY),
     pagePrompts: capabilities.includes(BROWSER_PAGE_PROMPTS_RUNTIME_CAPABILITY),
-    floatingWorkspace: capabilities.includes(BROWSER_FLOATING_WORKSPACE_RUNTIME_CAPABILITY)
+    floatingWorkspace: capabilities.includes(BROWSER_FLOATING_WORKSPACE_RUNTIME_CAPABILITY),
+    clientPageScreenshot: capabilities.includes(
+      BROWSER_CLIENT_PAGE_PHONE_SCREENSHOT_RUNTIME_CAPABILITY
+    ),
+    clientPageLoadHere: capabilities.includes(BROWSER_CLIENT_PAGE_LOAD_ON_HOST_RUNTIME_CAPABILITY)
   }
 }

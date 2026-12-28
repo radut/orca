@@ -1,9 +1,6 @@
 import { BrowserError } from '../../../browser/browser-error'
 import type {
   BrowserNetworkLogResult,
-  BrowserCookieDeleteResult,
-  BrowserCookieGetResult,
-  BrowserCookieSetResult,
   BrowserGeolocationResult,
   BrowserInterceptDisableResult,
   BrowserInterceptListResult,
@@ -11,6 +8,12 @@ import type {
   BrowserViewportResetResult,
   BrowserViewportResult
 } from '../../../../shared/browser/runtime/runtime-browser-contracts'
+import type {
+  BrowserCookieDeleteResult,
+  BrowserCookieGetResult,
+  BrowserCookieSetResult,
+  BrowserCookieCopyResult
+} from '../../../../shared/browser/runtime/runtime-browser-cookie-contracts'
 import type { BrowserCommandTargetParams } from '../commands/browser-command-contracts'
 import type { RuntimeBrowserCommandTargets } from '../commands/browser-command-targets'
 
@@ -56,6 +59,15 @@ export class RuntimeBrowserNetwork {
     return this.targets
       .requireAgentBrowserBridge()
       .cookieSet(params, target.worktreeId, target.browserPageId)
+  }
+
+  async browserCookieImport(
+    params: { url: string; cookies: readonly unknown[] } & BrowserCommandTargetParams
+  ): Promise<BrowserCookieCopyResult> {
+    const target = await this.targets.resolveBrowserCommandTarget(params)
+    return this.targets
+      .requireAgentBrowserBridge()
+      .cookieImport(params.url, params.cookies, target.worktreeId, target.browserPageId)
   }
 
   async browserCookieDelete(

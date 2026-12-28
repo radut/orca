@@ -980,6 +980,10 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'refused',
     teammate: { class: 'scoped', hostWindow: 'ownOrShownHostPage' }
   },
+  'browser.cookie.import': {
+    phone: 'refused',
+    teammate: { class: 'scoped', hostWindow: 'ownOrShownHostPage' }
+  },
   'browser.cookie.set': {
     phone: 'refused',
     teammate: { class: 'scoped', hostWindow: 'ownOrShownHostPage' }
@@ -1211,7 +1215,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     teammate: { class: 'own', hostWindow: 'none' }
   },
   'browser.screenshot': {
-    phone: 'refused',
+    phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'ownOrShownHostPage' }
   },
   'browser.scroll': {

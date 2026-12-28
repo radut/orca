@@ -74,9 +74,10 @@ export async function launchServeMode(
 
   // Headless hosts need display-backed offscreen WebContents; advertise browser capability only when usable.
   if (state.headlessBrowserDisplayAvailable && !e2eHeadlessServeWithoutBrowser()) {
-    const { OffscreenBrowserBackend, browserManager, memorySaverIdleMs } = await loadBrowserHub()
+    const { EphemeralProfileOffscreenBrowserBackend, browserManager, memorySaverIdleMs } =
+      await loadBrowserHub()
     runtime.parts.browser.setOffscreenBrowserBackend(
-      new OffscreenBrowserBackend(browserManager, {
+      new EphemeralProfileOffscreenBrowserBackend(browserManager, {
         getAgentBrowserBridge: () => state.agentBrowserBridge,
         onPageNavigated: (page) => runtime.parts.browser.serveBrowserPageNavigated(page),
         isPageSaved: (page) => runtime.parts.browser.serveBrowserTabs.isSaved(page),

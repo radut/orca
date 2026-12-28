@@ -19,9 +19,6 @@ import type {
   BrowserClearResult,
   BrowserClickResult,
   BrowserConsoleResult,
-  BrowserCookieDeleteResult,
-  BrowserCookieGetResult,
-  BrowserCookieSetResult,
   BrowserDetectProfilesResult,
   BrowserDragResult,
   BrowserFillResult,
@@ -63,6 +60,11 @@ import type {
   BrowserViewportResult,
   BrowserWaitResult
 } from '../../browser/runtime/runtime-browser-contracts'
+import type {
+  BrowserCookieDeleteResult,
+  BrowserCookieGetResult,
+  BrowserCookieSetResult
+} from '../../browser/runtime/runtime-browser-cookie-contracts'
 import type { BrowserCookieRefreshSource } from '../../browser/cookies/browser-cookie-refresh'
 import type { BrowserCookieSourceSitesResult } from '../../browser/cookies/browser-cookie-source-sites'
 import type { GoogleCookieClearResult } from '../../browser/cookies/browser-google-cookie-clear'
