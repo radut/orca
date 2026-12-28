@@ -32,10 +32,13 @@ import { probeLeasedServer, type FederationLeaseConfig } from './federation-leas
 import { presentDispatchLease, type FederationProbeOutcome } from './federation-lease-transitions'
 import { awayMarkedLease, unsettledWorkCount } from './federation-lease-decisions'
 import { FederationLeaseProviders } from './federation-lease-providers'
+import { addDoubtedServers, addQuietServers } from './federation-lease-quiet-servers'
 
 const PROBE_CONCURRENCY = 4
 /** How often a monitor with no work checks whether some appeared without anyone waking it. */
 const IDLE_CHECK_MS = 30_000
+/** How often hosts with a lease but no work are rechecked, so a gone one stops counting as live. */
+const IDLE_PROBE_MS = 5 * 60_000
 
 export type FederationLeaseDeps = {
   db: () => OrchestrationDb
@@ -59,6 +62,7 @@ export class FederationLeaseMonitor {
   private readonly listeners = new Set<(event: FederationLeaseEvent) => void>()
   readonly providers: FederationLeaseProviders
   private readonly lastEvidenceAt = new Map<string, number>()
+  private lastIdleProbeAt = 0
   private readonly watchedSince: number
   private timer: ReturnType<typeof setTimeout> | null = null
   private running = false
@@ -264,16 +268,13 @@ export class FederationLeaseMonitor {
         servers.set(environmentId, readServerLease(db, environmentId)?.environmentName ?? null)
       }
     }
-    // A server judged suspect or lost is probed until it answers, work or not, so a host that came
-    // back is usable again instead of staying lost for want of a probe.
-    for (const lease of listServerLeases(db)) {
-      if (
-        (lease.state === 'suspect' || lease.state === 'lost') &&
-        !servers.has(lease.environmentId)
-      ) {
-        servers.set(lease.environmentId, lease.environmentName)
-      }
+    addDoubtedServers(db, servers)
+    const hasWork = servers.size > 0
+    const idleDue = this.now() - this.lastIdleProbeAt >= IDLE_PROBE_MS
+    if (idleDue) {
+      this.lastIdleProbeAt = this.now()
     }
+    addQuietServers(db, this.providers.poolAwayIds(), servers, idleDue)
     await mapWithConcurrency([...servers], PROBE_CONCURRENCY, async ([environmentId, name]) => {
       const timeoutMs = this.deps.config.probeTimeoutMs
       const away = this.providers.awayFor(environmentId)
@@ -306,7 +307,7 @@ export class FederationLeaseMonitor {
       })
       events.forEach((event) => this.emit(event))
     })
-    return servers.size > 0
+    return hasWork
   }
 
   /** Work that settled or was removed needs no lease; a lost one on a server that never comes back

@@ -37,6 +37,19 @@ export class FederationLeaseProviders {
     return () => this.evidenceScopes.delete(provider)
   }
 
+  /** Hosts a pool says are down on purpose now (suspended or parked). */
+  poolAwayIds(): Set<string> {
+    const ids = new Set<string>()
+    for (const provider of this.away) {
+      for (const [id, reason] of readSafely(() => provider()) ?? []) {
+        if (reason === 'pool_suspended') {
+          ids.add(id)
+        }
+      }
+    }
+    return ids
+  }
+
   awayFor(environmentId: string): FederationAwayReason | null {
     for (const provider of this.away) {
       const reason = readSafely(() => provider().get(environmentId))
