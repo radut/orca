@@ -1,3 +1,4 @@
+import { noteFlowSessionWorkersChanged } from '../../../flows/flow-session-hook'
 import { OrchestrationChangeAnnouncements } from '../db/orchestration-change-announcements'
 import type { DispatchRowNotice } from '../db/worker-status-notice'
 import { getWorkerTerminalAutoReleaseScheduler } from '../terminal-authority/release/worker-terminal-auto-release-scheduler'
@@ -22,6 +23,7 @@ export function createCrewOrchestrationChanges(
     },
     federatedWorkersChanged: (dispatchIds) => tellBotsOfPairedWorkers(deps, dispatchIds),
     sessionWorkersChanged: (sessionId) => {
+      noteFlowSessionWorkersChanged(host.service, sessionId)
       window.notifier?.orchestrationSessionWorkersChanged?.(sessionId)
       events.emitClientEvent({ type: 'orchestrationSessionWorkersChanged', sessionId })
     },
