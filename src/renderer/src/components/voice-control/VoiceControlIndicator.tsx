@@ -3,6 +3,7 @@ import { ShortcutKeyCombo } from '@/components/ui/ShortcutKeyCombo'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useShortcutKeyDetails } from '@/lib/keyboard/useShortcutLabel'
 import { translate } from '@/i18n/i18n'
+import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { appStoreActions } from '@/store/actions'
 import { Mic, MicOff, Square, X } from 'lucide-react'
@@ -77,6 +78,7 @@ function errorCopy(kind: VoiceControlErrorKind | null): string {
 }
 
 export function VoiceControlIndicator() {
+  const t = useTranslate()
   const state = useVoiceControlState()
   const errorKind = useVoiceControlErrorKind()
   const toolActivity = useVoiceControlToolActivity()
@@ -87,36 +89,30 @@ export function VoiceControlIndicator() {
   const { openSettingsPage, openSettingsTarget, setSettingsSearchQuery } = appStoreActions
   const shortcut = useShortcutKeyDetails('voice.control')
 
-  const stopLabel = translate(
+  const stopLabel = t(
     'auto.components.voice.control.VoiceControlIndicator.5554f0b158',
     'Stop voice control'
   )
-  const startLabel = translate(
+  const startLabel = t(
     'auto.components.voice.control.VoiceControlIndicator.8cfbdf5630',
     'Talk to your agents'
   )
   const transcriptToggleLabel = transcriptPanelOpen
-    ? translate('auto.components.voice.control.VoiceControlIndicator.7423b7184a', 'Hide transcript')
-    : translate('auto.components.voice.control.VoiceControlIndicator.de37e25e2e', 'Show transcript')
+    ? t('auto.components.voice.control.VoiceControlIndicator.7423b7184a', 'Hide transcript')
+    : t('auto.components.voice.control.VoiceControlIndicator.de37e25e2e', 'Show transcript')
   const muteLabel = micMuted
-    ? translate(
-        'auto.components.voice.control.VoiceControlIndicator.d666fd4996',
-        'Unmute microphone'
-      )
-    : translate('auto.components.voice.control.VoiceControlIndicator.c78204a814', 'Mute microphone')
+    ? t('auto.components.voice.control.VoiceControlIndicator.d666fd4996', 'Unmute microphone')
+    : t('auto.components.voice.control.VoiceControlIndicator.c78204a814', 'Mute microphone')
 
   const isError = state === 'error'
   const label =
     state === 'minting' || state === 'awaiting-sdp'
-      ? translate('auto.components.voice.control.VoiceControlIndicator.603efc130d', 'Connecting…')
+      ? t('auto.components.voice.control.VoiceControlIndicator.603efc130d', 'Connecting…')
       : state === 'stopping'
-        ? translate('auto.components.voice.control.VoiceControlIndicator.2457413612', 'Stopping…')
+        ? t('auto.components.voice.control.VoiceControlIndicator.2457413612', 'Stopping…')
         : state === 'live'
           ? (toolActivity ??
-            translate(
-              'auto.components.voice.control.VoiceControlIndicator.234fd0e2fd',
-              'Listening'
-            ))
+            t('auto.components.voice.control.VoiceControlIndicator.234fd0e2fd', 'Listening'))
           : null
 
   return (
@@ -148,7 +144,7 @@ export function VoiceControlIndicator() {
             </TooltipTrigger>
             <TooltipContent side="top" sideOffset={6}>
               <span className="flex items-center gap-1.5">
-                {translate(
+                {t(
                   'auto.components.voice.control.VoiceControlIndicator.212c6ba9e2',
                   'Open mic — talk to your agents'
                 )}
@@ -179,7 +175,7 @@ export function VoiceControlIndicator() {
                   dispatchVoiceControlAction('stop')
                 }}
               >
-                {translate(
+                {t(
                   'auto.components.voice.control.VoiceControlIndicator.64ad9dcc63',
                   'Open Voice settings'
                 )}
@@ -191,7 +187,7 @@ export function VoiceControlIndicator() {
                   type="button"
                   variant="ghost"
                   size="icon-xs"
-                  aria-label={translate(
+                  aria-label={t(
                     'auto.components.voice.control.VoiceControlIndicator.704c2fd2df',
                     'Dismiss'
                   )}
@@ -202,7 +198,7 @@ export function VoiceControlIndicator() {
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="top" sideOffset={6}>
-                {translate(
+                {t(
                   'auto.components.voice.control.VoiceControlIndicator.337ecda30e',
                   'Dismiss and reset'
                 )}
