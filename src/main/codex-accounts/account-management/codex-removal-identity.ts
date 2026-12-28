@@ -1,9 +1,9 @@
 import type { CodexManagedAccount } from '../../../shared/agent-accounts/managed-account-types'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
+import { assertManagedAccountEmail } from '../../../shared/agent-accounts/managed-account-display-names'
 import type { CodexAuthIdentity } from '../credentials/codex-auth-identity'
 import { isMissingManagedCodexHome } from '../managed-homes/host-codex-managed-home-ownership'
 import type { ManagedHomeRemoval } from '../managed-homes/codex-managed-home-lifecycle'
-import { assertManagedAccountEmail } from '../../../shared/agent-accounts/managed-account-display-names'
 
 /** Ownership-checked read of any home, WSL included. */
 export type ReadCodexHomeIdentity = (home: string, accountId: string) => Promise<CodexAuthIdentity>
