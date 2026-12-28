@@ -1,5 +1,33 @@
 # Worktree storage maintenance
 
+## Free reinstallable folders in the app
+
+A worktree kept for its local changes can still hold gigabytes of installs and caches. In the
+Space manager, choose **Free reinstallable folders…** from a workspace's menu, or **Free folders**
+in the toolbar to check every workspace at once. Orca lists, with sizes:
+
+- git-ignored `node_modules` directories, and
+- git-ignored directories holding a valid [`CACHEDIR.TAG`](https://bford.info/cachedir/)
+  (for example Rust's `target/`).
+
+Only directories Git reports as wholly ignored and wholly untracked are offered, so tracked and
+non-ignored files are never touched. Folders under 50 MB are left alone. Sizes count only files that
+deletion frees: hard-linked files, such as a pnpm install's links into its store, count as zero, so a
+pnpm `node_modules` usually falls under the limit. `.pnpm-store` directories are never offered.
+Symlinks and Windows junctions are never followed; each folder must resolve inside the worktree,
+and this is checked again right before deletion.
+
+Nothing is deleted until you confirm the list. Deletion rescans the workspace and removes only
+listed folders it still selects, then reports the space freed. Reinstall dependencies or rebuild to
+get them back.
+
+The workspace's own host runs the scan and the deletion, so it works for SSH hosts and WSL
+distros served by Orca, with that host's paths. Workspaces with an open terminal, a working agent,
+or terminals whose state can't be checked are skipped and named in the list. Folder workspaces
+without Git are skipped too, because without Git nothing proves a folder is ignored.
+
+## Repository maintenance command
+
 Run one command from the repository to preview maintenance across its locally registered Git worktrees:
 
 ```sh

@@ -3047,8 +3047,10 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'workspaceSpace.analyze': { phone: 'refused', teammate: 'refused' },
   'workspaceSpace.analyzeStream': { phone: 'refused', teammate: 'refused' },
   'workspaceSpace.cancel': { phone: 'refused', teammate: 'refused' },
+  'workspaceSpace.freeReinstallableFolders': { phone: 'refused', teammate: 'refused' },
   'workspaceSpace.getAnalysisPage': { phone: 'refused', teammate: 'refused' },
   'workspaceSpace.getCachedAnalysis': { phone: 'refused', teammate: 'refused' },
+  'workspaceSpace.listReinstallableFolders': { phone: 'refused', teammate: 'refused' },
   'workspaceSpace.reclaimApply': { phone: 'refused', teammate: 'refused' },
   'workspaceSpace.reclaimScan': { phone: 'refused', teammate: 'refused' },
   'worktree.activate': {
