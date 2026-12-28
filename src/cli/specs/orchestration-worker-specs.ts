@@ -10,13 +10,14 @@ export const ORCHESTRATION_WORKER_COMMAND_SPECS: CommandSpec[] = [
       summary: 'Start a supervised worker locally or on a connected Orca server'
     },
     usage:
-      'orca orchestration worker-start (--task <task_id> | --spec <text> | --spec-file <path|->) [--keep-open] [--on <server|local|any|key=value,...>] [--with <dispatch_id> [--role <peer|tester|reviewer>] [--keep]] [--spread <here|vms|k8s|all|selector> [--count <n> | --tasks-file <path|->] [--explain]] [--weight <light|heavy>] [--profile <light|agent|heavy|typecheck>] [--ram <size>] [--disk <size>] [--cpu <n>] [--needs computer-use] [--queue-ms <n>] [--worktree <current|selector|new-child|new-top-level>] (--agent <agent> | --terminal <handle>) [--task-title <text>] [--deps <json_array>] [--parent <task_id>] [--account <id|selected|spread>] [--pin-account <id|email|label|system|none>] [--model <id>] [--effort <level>] [--name <name>] [--repo <selector>] [--base-branch <ref>] [--display-name <text>] [--comment <text>] [--setup <run|skip|inherit>] [--retry-of <dispatch_id>] [--timeout-ms <n>] [--run <run_id>] [--from <handle>] [--retry-request <id>] [--item <n>] [--for <message_id>] [--json]',
+      'orca orchestration worker-start (--task <task_id> | --spec <text> | --spec-file <path|->) [--keep-open] [--no-push] [--on <server|local|any|key=value,...>] [--with <dispatch_id> [--role <peer|tester|reviewer>] [--keep]] [--spread <here|vms|k8s|all|selector> [--count <n> | --tasks-file <path|->] [--explain]] [--weight <light|heavy>] [--profile <light|agent|heavy|typecheck>] [--ram <size>] [--disk <size>] [--cpu <n>] [--needs computer-use] [--queue-ms <n>] [--worktree <current|selector|new-child|new-top-level>] (--agent <agent> | --terminal <handle>) [--task-title <text>] [--deps <json_array>] [--parent <task_id>] [--account <id|selected|spread>] [--pin-account <id|email|label|system|none>] [--model <id>] [--effort <level>] [--name <name>] [--repo <selector>] [--base-branch <ref>] [--display-name <text>] [--comment <text>] [--setup <run|skip|inherit>] [--retry-of <dispatch_id>] [--timeout-ms <n>] [--run <run_id>] [--from <handle>] [--retry-request <id>] [--item <n>] [--for <message_id>] [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'task',
       'spec',
       'spec-file',
       'keep-open',
+      'no-push',
       'task-title',
       'deps',
       'parent',
@@ -91,6 +92,7 @@ export const ORCHESTRATION_WORKER_COMMAND_SPECS: CommandSpec[] = [
       "--account runs a Claude, Claude Agent Teams or Codex worker on one saved account of the coordinator: an account id, selected (its own selected account, the default), or spread (the account with the most usage left, else the one that resets first). It never changes any computer's selected account, and the worker starts in a terminal. With --on, the worker uses that account through the coordinator's credential gateway (the login itself stays on the coordinator); it needs a host at trust restricted or above, a running gateway and a server that supports it. Without --account such a worker follows your selected account: when you switch, it moves at its next model call; with an account id or spread it stays on that account. When the gateway cannot serve a host, the worker runs on that host's own login and the receipt says so.",
       'Workers use the Claude or Codex account their workspace or its project is set to, like every other launch there. --pin-account (with --agent claude|codex) sets it: a new worktree is created on that account, and the existing one the worker runs in (for current, the coordinator workspace) saves it first, as `orca worktree set --account` does. It cannot combine with --on, --spread, --with, --terminal or --retry-of; --account still wins for that one launch.',
       '--keep-open keeps the worker open after it finishes, as worker-keep-open does right after start.',
+      "--no-push makes every git push from the worker's agent and the scripts it runs fail, by rewriting push URLs in its git environment; the repo's own hooks still run. It starts a new terminal agent (never a chat), so it can't be combined with --terminal, and a remote's separate pushurl, a terminal the worker opens itself, and follow-ups or --retry-of starts (pass it again) are not covered. worker-show records it.",
       'The call exits 0 for ready, and in the concise view for a start whose turn was not yet observed (--full exits 1 for anything but ready). Failed or outcome_unknown exits 1 and JSON includes stage/failedStage, setup, effects, residualResources, and recovery commands when needed.'
     ]
   },

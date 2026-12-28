@@ -22,6 +22,7 @@ import { lineageModeForResolvedAgent } from '../worker-chat-lineage'
 import type { WorkerStartInput } from '../worker-start-input'
 import type { OrcaSessionId } from '../../../../../../../../shared/agent-session/identity/orca-session-address'
 import { resolveWorkerStartModeOnHost } from '../../../structured-workers/orchestration-worker-start-mode'
+import { noPushWorkerMode } from '../../../../../../orchestration/workers/launch/worker-no-push-git-env'
 import { structuredAgentChatProgramInstalled } from '../../../../../../agent-session/launch/structured-agent-availability'
 
 export const WORKER_AGENT_UNAVAILABLE = 'worker_agent_unavailable'
@@ -46,7 +47,10 @@ export async function preflightWorkerLaunchMode(
     }
   }
 ) {
-  const decided = lineageModeForResolvedAgent(args.runtime, args.mode, args)
+  const decided = noPushWorkerMode(
+    lineageModeForResolvedAgent(args.runtime, args.mode, args),
+    args.params.noPush
+  )
   const mode = chatWorkerMode(
     await preflightWorkerAgentOnHost({
       runtime: args.runtime,

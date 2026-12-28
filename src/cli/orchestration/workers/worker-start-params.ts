@@ -7,7 +7,10 @@ import {
 } from '../../arguments/flags'
 import { RuntimeClientError } from '../../runtime/connection/types'
 import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
-import { ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY } from '#shared/orchestration/orchestration-runtime-capabilities'
+import {
+  ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY,
+  ORCHESTRATION_WORKER_NO_PUSH_RUNTIME_CAPABILITY
+} from '#shared/orchestration/orchestration-runtime-capabilities'
 import { getOptionalPositiveIntegerValueFlag } from '../numeric-flags'
 import { isDevCliInvocation } from '../recovery/runtime-compatibility'
 import { resolveCoordinatorTerminalHandle } from '../identity/terminal-identity'
@@ -23,16 +26,24 @@ export async function buildWorkerStartParams(
   const terminalFlag = getPresentStringFlag(flags, 'terminal')
   const model = getOptionalStringFlag(flags, 'model')
   const effort = getOptionalStringFlag(flags, 'effort')
-  if (model || effort) {
+  const noPush = flags.has('no-push')
+  if (model || effort || noPush) {
     const status = await client.call<RuntimeStatus>('status.get')
+    const capabilities = status.result.capabilities ?? []
     if (
-      !status.result.capabilities?.includes(
-        ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY
-      )
+      (model || effort) &&
+      !capabilities.includes(ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY)
     ) {
       throw new RuntimeClientError(
         'incompatible_runtime',
         'The connected Orca runtime does not support worker model or effort overrides. Update or restart Orca and try again.'
+      )
+    }
+    // An older runtime drops the unknown param and would start a worker that can push.
+    if (noPush && !capabilities.includes(ORCHESTRATION_WORKER_NO_PUSH_RUNTIME_CAPABILITY)) {
+      throw new RuntimeClientError(
+        'incompatible_runtime',
+        'The connected Orca runtime does not support --no-push. Update or restart Orca and try again.'
       )
     }
   }
@@ -89,6 +100,7 @@ export async function buildWorkerStartParams(
     terminal,
     retryOf: getPresentNonBlankStringFlag(flags, 'retry-of'),
     account: getOptionalStringFlag(flags, 'account'),
+    ...(noPush ? { noPush: true as const } : {}),
     timeoutMs: getOptionalPositiveIntegerValueFlag(flags, 'timeout-ms'),
     run: getPresentNonBlankStringFlag(flags, 'run'),
     from: await resolveCoordinatorTerminalHandle(flags, client),

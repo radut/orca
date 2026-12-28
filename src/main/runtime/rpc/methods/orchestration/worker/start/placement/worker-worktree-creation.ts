@@ -27,6 +27,7 @@ import type { CreateWorktreeResult } from '#shared/worktree/create-types'
 import type { WorkspaceBotOwner } from '../../../../../../../../shared/worktree/types'
 import { bindWorkerTerminal } from '../../../../../../orchestration/db/worker-terminal/worker-bound-terminals'
 import { repoWorktreeHostScope } from '../../../../../../orchestration/terminal-authority/release/terminal-less-worker-release'
+import { workerNoPushGitEnv } from '../../../../../../orchestration/workers/launch/worker-no-push-git-env'
 import { isWorkspaceSelectorNotFound } from '../../../../../../workspaces/catalog/workspace-selector-candidates'
 import { resolveWorkerWorktreeName } from './worker-worktree-name'
 
@@ -110,6 +111,7 @@ export async function createWorkerWorktree(args: {
     comment?: string
     setup?: 'run' | 'skip' | 'inherit'
     from: string
+    noPush?: true
   }
   agent: TuiAgent
   /** Structured creation skips startup agent and TUI trust presets: no PTY menu can consume its first paste. Setup/default tabs still run, matching renderer chat creates. */
@@ -182,7 +184,16 @@ export async function createWorkerWorktree(args: {
           ...(args.startupPrompt ? { startupPrompt: args.startupPrompt } : {}),
           ...(args.onStartupPromptCarry ? { onStartupPromptCarry: args.onStartupPromptCarry } : {}),
           ...(args.launchPreferences ? { startupLaunchPreferences: args.launchPreferences } : {}),
-          ...(args.accountEnv ? { startupAccountEnv: { ...args.accountEnv } } : {})
+          ...(args.accountEnv || params.noPush
+            ? {
+                startupAccountEnv: {
+                  ...args.accountEnv,
+                  ...(params.noPush
+                    ? workerNoPushGitEnv({ ...process.env, ...args.accountEnv })
+                    : {})
+                }
+              }
+            : {})
         }
       : {}),
     activate: false,

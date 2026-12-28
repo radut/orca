@@ -49,3 +49,8 @@ export function workerSettings(startOptions: unknown): WorkerSettings | undefine
   }
   return { requested, configured, runtime: ran ? { source: 'admitted', ...ran } : undefined }
 }
+
+/** worker-start --no-push, recorded on the Dispatch's start options. */
+export function workerStartedWithNoPush(startOptions: unknown): boolean {
+  return isPlainRecord(startOptions) && startOptions.noPush === true
+}

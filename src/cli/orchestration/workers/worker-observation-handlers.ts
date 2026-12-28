@@ -1,4 +1,7 @@
-import { workerSettings } from '../../../shared/orchestration/workers/worker-settings'
+import {
+  workerSettings,
+  workerStartedWithNoPush
+} from '../../../shared/orchestration/workers/worker-settings'
 import type { CommandHandler } from '../../dispatch/dispatch'
 import { printResult } from '../../output/command-result-output'
 import {
@@ -31,6 +34,9 @@ export const ORCHESTRATION_WORKER_OBSERVATION_HANDLERS: Record<string, CommandHa
       const settings = workerSettings(value.worker.startOptions)
       if (settings) {
         lines.push(formatFieldPairs({ settings }))
+      }
+      if (workerStartedWithNoPush(value.worker.startOptions)) {
+        lines.push('Pushing disabled (--no-push)')
       }
       if (value.dispatch?.followUpOf) {
         lines.push(`Follow-up of: dispatch:${value.dispatch.followUpOf}`)

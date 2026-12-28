@@ -92,6 +92,8 @@ export async function createExistingWorktreeWorkerTerminal(args: {
   worktreeId: string
   agent: TuiAgent
   launchPreferences?: AgentLaunchPreferences
+  /** Rides over the agent's launch plan env, as account routing does. */
+  agentEnv?: Record<string, string>
   startupPrompt?: string
   onStartupPromptCarry?: (carried: boolean) => void
   /** This worker's own account (`--account` or a coordinator's grant); absent keeps the host's. */
@@ -123,6 +125,7 @@ export async function createExistingWorktreeWorkerTerminal(args: {
     ...(args.launchPreferences ? { launchPreferences: args.launchPreferences } : {}),
     ...(args.accountEnv ? { accountEnv: { ...args.accountEnv } } : {}),
     ...(args.attachedRole ? { attachedRole: args.attachedRole } : {}),
+    ...(args.agentEnv ? { accountEnv: args.agentEnv } : {}),
     title: args.title,
     // Worker creation is background work and must not pull the sidebar away.
     surfaceOwner: false
