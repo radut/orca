@@ -1,9 +1,9 @@
-import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
-import { hasExplicitTuiLaunchCommand } from '../../../shared/agent-launch/startup/tui-agent-launch-command-override'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import { hasExplicitTuiLaunchCommand } from '#shared/agent-launch/startup/tui-agent-launch-command-override'
 import {
   isCustomAcpAgentId,
   type CustomAcpAgentId
-} from '../../../shared/agent-launch/custom-acp/custom-acp-agent'
+} from '#shared/agent-launch/custom-acp/custom-acp-agent'
 
 /** A built-in agent, or one the host's settings define. */
 export type AcpAgentId = TuiAgent | CustomAcpAgentId
