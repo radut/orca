@@ -36,6 +36,7 @@ import { useHostAgents } from './use-host-agents'
 import { FleetHostAgentList, useHostAgentsLine } from './FleetHostAgents'
 import { FleetComputerUseBadge } from './FleetComputerUseBadge'
 import { FleetHostRoleMenuItems } from './FleetHostRoleMenuItems'
+import { FleetHostRemoveMenuItem } from './FleetHostRemoveDialog'
 
 export const FLEET_STATE_DOT: Record<string, string> = {
   live: 'bg-status-success',
@@ -203,7 +204,9 @@ function FleetWorkerMenu({
               {t('fleet.join.remove', 'Remove…')}
             </DropdownMenuItem>
           </>
-        ) : null}
+        ) : (
+          <FleetHostRemoveMenuItem host={host} actions={actions} />
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   )
