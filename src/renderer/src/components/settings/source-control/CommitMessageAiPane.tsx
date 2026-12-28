@@ -251,7 +251,7 @@ export function CommitMessageAiPane({
     )
   }
 
-  sections.push(aiReviewSettingsSection(searchQuery, { settings, updateSettings }, t))
+  sections.push(aiReviewSettingsSection(searchQuery, { settings, updateSettings }))
 
   return (
     <div
