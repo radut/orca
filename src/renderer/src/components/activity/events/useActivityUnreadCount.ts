@@ -10,6 +10,7 @@ import { freshActivityLiveAgentState, isHistoricalActivityState } from './activi
 import { createOrphanedActivityRowCheck } from './activity-orphaned-chat'
 import { readWebChatMark } from '@/store/slices/agent-status/structured-sessions/chat-read-mark-aliases'
 import { useAllBotOthersWorkPaneKeys } from '@/lib/bot-own-work'
+import { isAgentPaneSetAside } from '../../../../../shared/agent-status/presentation/agent-snooze'
 
 type ActivityUnreadCountSource = Pick<
   AppState,
@@ -17,6 +18,8 @@ type ActivityUnreadCountSource = Pick<
 > & {
   /** Per-pane "Clear completed" cutoffs; hidden events must not count as unread. */
   activityClearedAtByPaneKey?: Record<string, number>
+  /** Snoozed panes are out of every list until they come back. */
+  snoozedAtByPaneKey?: Record<string, number>
   /** Shared-agent panes belonging to other people, excluded from the viewer's unread badge. */
   othersPaneKeys?: ReadonlySet<string>
   /** Settled chats of a deleted checkout, which the list hides. */
@@ -53,7 +56,7 @@ export function countActivityUnread(source: ActivityUnreadCountSource, now = Dat
   const { projection } = source.agentStatusByPaneKey
   for (const [paneKey, entry] of source.agentStatusByPaneKey.entries()) {
     seenPaneKeys.add(paneKey)
-    if (source.othersPaneKeys?.has(paneKey)) {
+    if (source.othersPaneKeys?.has(paneKey) || isAgentPaneSetAside(source, paneKey)) {
       continue
     }
     // Panes with no workspace row have no Activity row to clear.
@@ -87,6 +90,7 @@ function createActivityUnreadCountSelector() {
       migrationUnsupportedByPtyId: AppState['migrationUnsupportedByPtyId'],
       acknowledgedAgentsByPaneKey: AppState['acknowledgedAgentsByPaneKey'],
       activityClearedAtByPaneKey: AppState['activityClearedAtByPaneKey'],
+      snoozedAtByPaneKey: AppState['snoozedAtByPaneKey'],
       // Closing a tab can drop a pane's row without a status write.
       _rowOwnersRevision: number,
       othersPaneKeys: ReadonlySet<string>,
@@ -97,6 +101,7 @@ function createActivityUnreadCountSelector() {
         migrationUnsupportedByPtyId,
         acknowledgedAgentsByPaneKey,
         activityClearedAtByPaneKey,
+        snoozedAtByPaneKey,
         othersPaneKeys,
         isOrphanedRow: orphanedRows.startScan(state)
       })
@@ -107,6 +112,7 @@ function createActivityUnreadCountSelector() {
       state.migrationUnsupportedByPtyId,
       state.acknowledgedAgentsByPaneKey,
       state.activityClearedAtByPaneKey,
+      state.snoozedAtByPaneKey,
       state.agentStatusByPaneKey.projection.rowOwnersRevision(),
       othersPaneKeys,
       orphanedRows.revision(state)

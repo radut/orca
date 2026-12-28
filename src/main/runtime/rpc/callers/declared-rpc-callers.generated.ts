@@ -97,7 +97,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'execution-host',
     teammate: { class: 'own', hostWindow: 'none' }
   },
-  'agentActivity.mark': { phone: 'refused', teammate: { class: 'own', hostWindow: 'none' } },
+  'agentActivity.mark': { phone: 'execution-host', teammate: { class: 'own', hostWindow: 'none' } },
   'agentActivity.marks': { phone: 'refused', teammate: { class: 'own', hostWindow: 'none' } },
   'agentActivity.orchestration': { phone: 'refused', teammate: 'refused' },
   'agentActivity.setRead': {

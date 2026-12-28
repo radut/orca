@@ -1,3 +1,7 @@
+import {
+  isAgentPaneSetAside,
+  withoutSetAsidePanes
+} from '../../../../../shared/agent-status/presentation/agent-snooze'
 import { useCallback, useDeferredValue, useEffect, useMemo, useSyncExternalStore } from 'react'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'
@@ -53,6 +57,7 @@ const selectPairedHostStatusesIfFiltered = (s: AppState, statuses: RuntimeStatus
 /** Partition scope-visible threads into displayed rows and children hidden solely by child folding. */
 export function partitionVisibleActivityThreads(args: {
   scopeVisibleThreads: readonly AgentPaneThread[]
+  setAside?: Parameters<typeof isAgentPaneSetAside>[0]
   readFilter: ThreadReadFilter
   query: string
   effectiveSelectedPaneKey: string | null
@@ -64,6 +69,7 @@ export function partitionVisibleActivityThreads(args: {
 } {
   const {
     scopeVisibleThreads,
+    setAside,
     readFilter,
     query,
     effectiveSelectedPaneKey,
@@ -79,6 +85,9 @@ export function partitionVisibleActivityThreads(args: {
     return { visibleThreads, hiddenChildCandidates }
   }
   for (const thread of scopeVisibleThreads) {
+    if (setAside && isAgentPaneSetAside(setAside, thread.paneKey)) {
+      continue
+    }
     // Keep live agents and the selected row visible after marking read; migration blocks are unavailable.
     if (
       readFilter === 'unread' &&
@@ -127,6 +136,20 @@ export function useAllAgentPaneThreads({
   return readsOverflow
     ? readActivityInboxThreadSnapshot(inputs)
     : readActivityThreadSnapshot(mode, inputs)
+}
+
+/** The threads lists show: every Activity thread less the ones the user snoozed. */
+export function useListedAgentPaneThreads(
+  options: Parameters<typeof useAllAgentPaneThreads>[0]
+): ActivityThreadSnapshot {
+  const snapshot = useAllAgentPaneThreads(options)
+  const { storeData, allThreads } = snapshot
+  const { snoozedAtByPaneKey } = storeData
+  const listed = useMemo(
+    () => withoutSetAsidePanes(allThreads, { snoozedAtByPaneKey }),
+    [allThreads, snoozedAtByPaneKey]
+  )
+  return listed === allThreads ? snapshot : { storeData, allThreads: listed }
 }
 
 /** Shared Activity/sidebar pipeline: store data to events, threads, filters and groups. */
@@ -228,12 +251,17 @@ export function useAgentPaneThreads(args: {
   )
   const hiddenChildAgentPaneKeys = childAgentClassification.hidden
 
+  const setAside = useMemo(
+    () => ({ snoozedAtByPaneKey: storeData.snoozedAtByPaneKey }),
+    [storeData.snoozedAtByPaneKey]
+  )
   // Defer list filtering while typed input updates at full priority.
   const deferredQuery = useDeferredValue(query)
   const { visibleThreads, hiddenChildCandidates } = useMemo(
     () =>
       partitionVisibleActivityThreads({
         scopeVisibleThreads,
+        setAside,
         readFilter,
         query: deferredQuery,
         effectiveSelectedPaneKey,
@@ -242,6 +270,7 @@ export function useAgentPaneThreads(args: {
       }),
     [
       scopeVisibleThreads,
+      setAside,
       readFilter,
       deferredQuery,
       effectiveSelectedPaneKey,

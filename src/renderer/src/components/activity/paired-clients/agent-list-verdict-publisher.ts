@@ -15,8 +15,28 @@ import {
 } from '../threads/activity-thread-change-feed'
 import type { AgentPaneThread } from '../threads/activity-thread-types'
 import { createAgentListVerdictTracker } from './agent-list-verdict-tracker'
+import type { AppState } from '@/store/types'
+import { isAgentPaneSetAside } from '../../../../../shared/agent-status/presentation/agent-snooze'
 
 const PUBLISH_INTERVAL_MS = 250
+
+type SetAsideMarks = Pick<AppState, 'snoozedAtByPaneKey'>
+
+/** Panes whose snooze changed; these records are small and rarely written. */
+function changedSetAsidePanes(previous: SetAsideMarks, next: SetAsideMarks): Set<string> {
+  const panes = new Set<string>()
+  for (const field of ['snoozedAtByPaneKey'] as const) {
+    if (previous[field] === next[field]) {
+      continue
+    }
+    for (const key of new Set([...Object.keys(previous[field]), ...Object.keys(next[field])])) {
+      if (previous[field][key] !== next[field][key]) {
+        panes.add(key)
+      }
+    }
+  }
+  return panes
+}
 
 type Publisher = {
   publishNow: () => AgentListPublication
@@ -32,6 +52,7 @@ function startPublisher(): Publisher {
   let statuses: AcceptedAgentStatuses | null = null
   let stopStatuses = (): void => {}
   let acknowledgedAt: Readonly<Record<string, number>> | null = null
+  let setAsideAt: SetAsideMarks | null = null
   let flushedInputs: ReturnType<typeof getActivityThreadInputs> | null = null
   let sentReset = false
   let lastSentAt = 0
@@ -70,11 +91,17 @@ function startPublisher(): Publisher {
       }
     }
     acknowledgedAt = acknowledged
+    const setAside: SetAsideMarks = { snoozedAtByPaneKey: state.snoozedAtByPaneKey }
+    if (setAsideAt) {
+      tracker.markPanes(changedSetAsidePanes(setAsideAt, setAside))
+    }
+    setAsideAt = setAside
     const changes = tracker.collect({
       threads: snapshot.allThreads,
       thread: (paneKey) => readActivityThread('all', paneKey),
       statuses: state.agentStatusByPaneKey,
-      acknowledgedAt: acknowledged
+      acknowledgedAt: acknowledged,
+      setAside: (paneKey) => isAgentPaneSetAside(setAside, paneKey)
     })
     if (!sentReset) {
       sentReset = true
