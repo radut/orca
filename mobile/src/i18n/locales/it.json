@@ -5402,7 +5402,6 @@
       "linearTeam": "Team Linear",
       "personalApiKey": "Chiave API personale",
       "linearSettingsLink": "Apri impostazioni Linear",
-      "keySecurityHint": "La chiave è cifrata tramite il portachiavi del sistema operativo dell’host e salvata in locale.",
       "connect": "Connetti",
       "createWorkspaceIn": "Crea area di lavoro in",
       "newIssue": "Nuova issue",
@@ -5855,7 +5854,6 @@
       "siteUrl": "tuo-team.atlassian.net",
       "email": "Email Atlassian",
       "apiToken": "Token API",
-      "storageHint": "Il token è salvato su questo host, cifrato se il sistema operativo lo supporta.",
       "createToken": "Crea un token API",
       "failed": "Connessione non riuscita",
       "serverNeedsUpdate": "Questo server richiede prima un aggiornamento di Orca. Collega Jira da Orca sul computer."
