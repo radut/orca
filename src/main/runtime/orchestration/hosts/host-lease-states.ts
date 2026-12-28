@@ -1,5 +1,5 @@
 import type { FederationLeasesHost } from '../federation-leases-host'
-import type { HostLeaseState } from '../../../../shared/orchestration/hosts/host-registry-contract'
+import type { HostLeaseState } from '#shared/orchestration/hosts/host-registry-contract'
 
 /** An orchestration runtime with its liveness lease monitor. */
 export type LeaseSourceRuntime = FederationLeasesHost

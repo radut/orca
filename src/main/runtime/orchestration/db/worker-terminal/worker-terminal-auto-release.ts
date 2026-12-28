@@ -8,7 +8,7 @@ import { WORKER_AUTO_CLOSE_GRACE_MS } from '../../../../../shared/orchestration/
 import type { OrchestrationDb } from '../orchestration-db'
 import { paneIdentityKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import { WORKER_TERMINAL_RESOURCE_COLUMN_LIST } from '../row-column-lists'
-import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
+import { isStructuredWorkerHandle } from '#shared/orchestration/workers/structured-worker-handle'
 import { exposeUtcTimestamp, toSqliteUtcTimestamp } from '../utc-timestamp'
 import { findPaneResources } from './worker-terminal-pane-resources'
 import { ARMED_OWNER_CLOSABLE_SQL, COORDINATOR_KEPT_SQL } from './worker-terminal-close-eligibility'
