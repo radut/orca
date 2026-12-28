@@ -203,8 +203,10 @@ export function createNotificationDeliveryService(
         !alreadyRead &&
         deps.dispatchMobileNotification &&
         request.source !== 'test' &&
+        // Desktop only: phones get no settings for this alert.
+        request.source !== 'context-window' &&
         mobileFanout.prepare(dedupeKeyFor(request), request, desktopAllowed, deps.now())
-      if (mobile && deps.dispatchMobileNotification) {
+      if (mobile && deps.dispatchMobileNotification && request.source !== 'context-window') {
         const options = readNotificationOptions()
         const mobileWorktreeId = request.worktreeId
           ? unscopeSharedFolderWorkspaceKey(request.worktreeId)

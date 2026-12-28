@@ -3,6 +3,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Progress } from '@/components/ui/progress'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import {
   contextUsageRingReadout,
   formatContextTokenCount,
@@ -62,6 +64,9 @@ function useContextCardOpen(): {
   )
   return { open, setOpen, setOpenAfterHover }
 }
+
+const readAlertPercent = (settings: GlobalSettings | null | undefined): number | null =>
+  settings?.notifications?.contextWindowAlertPercent ?? null
 
 /** Keyed by the provider's stable row id; unknown or missing ids show the provider's name. */
 const CATEGORY_LABELS = new Map<string, (t: Translate) => string>([
@@ -151,6 +156,8 @@ export function NativeChatContextUsageRing({
 }): React.JSX.Element {
   const t = useTranslate()
   const { filled, critical, tokens } = contextUsageRingReadout(usage)
+  const alertPercent = useAppStoreKey('settings', readAlertPercent)
+  const pastAlert = alertPercent !== null && usage.percentage >= alertPercent
   const percent = String(Math.round(usage.percentage * 10) / 10)
   const label = tokens
     ? t(
@@ -189,9 +196,10 @@ export function NativeChatContextUsageRing({
             aria-expanded={open}
             data-native-chat-context-usage={usage.percentage}
             data-native-chat-context-usage-estimated={usage.estimated ? 'true' : undefined}
+            data-native-chat-context-usage-alert={pastAlert ? 'true' : undefined}
             className={cn(
               'flex size-7 items-center justify-center rounded-md text-muted-foreground outline-none hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:size-11',
-              critical && 'text-destructive'
+              critical ? 'text-destructive' : pastAlert && 'text-status-warning-text'
             )}
             // A read-only readout: clicking it must not pull focus out of the composer.
             onMouseDown={(event) => event.preventDefault()}
