@@ -36,7 +36,11 @@ import {
   isRepoHidden,
   withoutHiddenFilterRepoIds
 } from '../../../../src/shared/project/catalog/hidden-projects'
-import { filterWorktrees, phoneHiddenRowChecks } from './workspace-row-filtering'
+import {
+  filterWorktrees,
+  filterWorktreesTaggingHidden,
+  phoneHiddenRowChecks
+} from './workspace-row-filtering'
 import { buildSectionRepoMap } from './section-repo-map'
 import {
   NO_PROJECT_SECTION_CATALOG,
@@ -131,7 +135,16 @@ export function buildMobileWorkspacePlan({
       groupSearch.matchesRow,
       withDefaultWorkspaceStatuses(workspaceStatuses)
     )
-  const filtered = listRows(filters, search)
+  const { rows: filtered, tagFilterHidden } = filterWorktreesTaggingHidden(
+    worktrees,
+    filters,
+    search,
+    repoHostIdByRepoId,
+    hiddenProjects,
+    childrenByParentIdentity,
+    groupSearch.matchesRow,
+    withDefaultWorkspaceStatuses(workspaceStatuses)
+  )
   const hiddenRows = phoneHiddenRowChecks(repoHostIdByRepoId, hiddenProjects)
   // Same Recent ranking as the desktop: a hidden default-branch checkout's chats still count.
   let activityOnlyItems: Worktree[] = []
@@ -269,7 +282,7 @@ export function buildMobileWorkspacePlan({
       return occurrencePlan.sections.flatMap(({ items: _i, placement: _p, ...section }) => {
         const data = getMobileOccurrenceRows(occurrencePlan, section.key, eff, hostContextOf)
         const listed = placeInProjectGroupTree(
-          { ...section, data },
+          { ...section, data: tagFilterHidden(data) },
           groupTreePlacements.get(section.key),
           eff
         )

@@ -171,8 +171,7 @@ export async function startThread(destination: ThreadDestination, cancelled: () 
         const outcome = activateAndRevealWorkspaceWithOutcome(worktreeId, {
           executionHostId: host.id,
           providesInitialSurface: true,
-          revealInSidebar: false,
-          clearSidebarFilters: false
+          revealInSidebar: false
         })
         navigationRequested = workspaceNavigationRequested(outcome)
         return reportAgentWorkspaceActivation(outcome, agent)
