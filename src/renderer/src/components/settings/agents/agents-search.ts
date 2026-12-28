@@ -44,6 +44,7 @@ import {
   getCodexHistorySharingSearchKeywords,
   getCodexHistorySharingTitle
 } from './behavior/codex-history-sharing-copy'
+import { getSharedInstructionsSearchEntry } from './behavior/shared-instructions-copy'
 import {
   getDeleteAgentHistorySearchEntry,
   getDeleteOrcaChatsSearchEntry
@@ -205,6 +206,7 @@ const getAllAgentsPaneSearchEntries = createLocalizedCatalog(() => [
     description: getAgentWorkspaceTrustDescription(),
     keywords: getAgentWorkspaceTrustSearchKeywords()
   },
+  getSharedInstructionsSearchEntry(),
   {
     title: getCodexHistorySharingTitle(),
     description: getCodexHistorySharingDescription(),
