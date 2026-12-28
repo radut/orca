@@ -1,3 +1,5 @@
+import { replaceMergedSpans, type RedactionSpan } from './known-secret-redaction'
+
 const CREDENTIAL_ASSIGNMENT = /(?<![\w-])(?:\\?["'])?([\w-]+)(?:\\?["'])?\s*[:=]\s*/g
 const CREDENTIAL_NAME =
   /(?:apikey|token|secret|password|bearer|authorization|privkey|privatekey|secretkey)$/i
@@ -45,23 +47,12 @@ function credentialValueSpan(
   return { end, quoteSize, closed: false }
 }
 
-/** Run after every other rule: a value taken here could otherwise hide the start of a longer secret from them. */
-export function redactShortPasswordAssignments(input: string): string {
-  return SHORT_PASSWORD_LABEL.test(input)
-    ? redactCredentialAssignments(
-        input,
-        (name, valueStart) =>
-          isShortPasswordName(name) && !input.startsWith('[redacted:', valueStart)
-      )
-    : input
-}
-
-export function redactCredentialAssignments(
+/** Assignment values to mask, plus the label when it is a bare credential name. */
+export function findCredentialAssignmentSpans(
   input: string,
   isCredential: (name: string, valueStart: number) => boolean = isCredentialName
-): string {
-  const parts: string[] = []
-  let copiedThrough = 0
+): RedactionSpan[] {
+  const spans: RedactionSpan[] = []
   CREDENTIAL_ASSIGNMENT.lastIndex = 0
   for (
     let match = CREDENTIAL_ASSIGNMENT.exec(input);
@@ -75,19 +66,34 @@ export function redactCredentialAssignments(
     const span = credentialValueSpan(input, start)
     const quote = input.slice(start, start + span.quoteSize)
     // Compound labels retain quotes and .env ownership across repeated sink passes.
-    const preserveLabel = !BARE_CREDENTIAL_NAME.test(match[1]!)
-    parts.push(
-      input.slice(copiedThrough, match.index),
-      preserveLabel ? input.slice(match.index, start) + quote : '',
-      '[redacted:labeled-kv]',
-      preserveLabel && span.closed ? quote : ''
+    spans.push(
+      BARE_CREDENTIAL_NAME.test(match[1]!)
+        ? { start: match.index, end: span.end, mask: '[redacted:labeled-kv]' }
+        : {
+            start,
+            end: span.end,
+            mask: `${quote}[redacted:labeled-kv]${span.closed ? quote : ''}`
+          }
     )
-    copiedThrough = span.end
     CREDENTIAL_ASSIGNMENT.lastIndex = span.end
   }
-  if (parts.length === 0) {
-    return input
-  }
-  parts.push(input.slice(copiedThrough))
-  return parts.join('')
+  return spans
+}
+
+/** Run after every other rule: a value taken here could otherwise hide the start of a longer secret from them. */
+export function redactShortPasswordAssignments(input: string): string {
+  return SHORT_PASSWORD_LABEL.test(input)
+    ? redactCredentialAssignments(
+        input,
+        (name, valueStart) =>
+          isShortPasswordName(name) && !input.startsWith('[redacted:', valueStart)
+      )
+    : input
+}
+
+export function redactCredentialAssignments(
+  input: string,
+  isCredential?: (name: string, valueStart: number) => boolean
+): string {
+  return replaceMergedSpans(input, findCredentialAssignmentSpans(input, isCredential))
 }
