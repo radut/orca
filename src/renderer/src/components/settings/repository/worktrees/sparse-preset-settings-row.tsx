@@ -3,6 +3,7 @@ import type { SparsePreset } from '../../../../../../shared/worktree/create-type
 import { cn } from '@/lib/class-names'
 import { Button } from '../../../ui/button'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 
 type SparsePresetSettingsRowProps = {
   preset: SparsePreset
@@ -115,6 +116,8 @@ export function SparsePresetSettingsRow({
   )
 }
 
+const PRESET_DAY: Intl.DateTimeFormatOptions = { month: 'short', day: 'numeric', year: 'numeric' }
+
 function formatSparsePresetUpdatedAt(timestamp: number, intlLocale: string): string | null {
   if (!Number.isFinite(timestamp)) {
     return null
@@ -125,11 +128,7 @@ function formatSparsePresetUpdatedAt(timestamp: number, intlLocale: string): str
     return null
   }
 
-  return new Intl.DateTimeFormat(intlLocale, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric'
-  }).format(date)
+  return uiDateTimeFormat(PRESET_DAY, intlLocale).format(date)
 }
 
 function SparsePresetDirectoryPreview({
