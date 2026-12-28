@@ -29,6 +29,7 @@ import { translateWorkspaceBoardStatusLabel } from '../../workspace-status/prese
 import { VibeKanbanImportPreviewView } from './VibeKanbanImportPreviewView'
 import { VibeKanbanImportResultView } from './VibeKanbanImportResultView'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { errorMessage } from '../../../../../../shared/errors/error-message'
 
 type Phase =
   | { kind: 'loading' }
@@ -81,9 +82,7 @@ function VibeKanbanImportDialogOpen({
     setPhase({ kind: 'loading' })
     previewVibeKanbanImport(source.hostId, source.databasePath).then(
       (reply) => !cancelled && setPhase({ kind: 'preview', reply }),
-      (error: unknown) =>
-        !cancelled &&
-        setPhase({ kind: 'error', message: error instanceof Error ? error.message : String(error) })
+      (error: unknown) => !cancelled && setPhase({ kind: 'error', message: errorMessage(error) })
     )
     return () => {
       cancelled = true
@@ -106,7 +105,7 @@ function VibeKanbanImportDialogOpen({
       toast.success(t('vibeKanbanImport.toast.done', 'Imported from Vibe Kanban'))
     } catch (error) {
       if (mountedRef.current) {
-        setPhase({ kind: 'error', message: error instanceof Error ? error.message : String(error) })
+        setPhase({ kind: 'error', message: errorMessage(error) })
       }
     }
   }

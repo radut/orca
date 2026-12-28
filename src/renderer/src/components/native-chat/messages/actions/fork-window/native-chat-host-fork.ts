@@ -21,6 +21,7 @@ import { resumeClaudeCopyInNewTerminalTab } from '../native-chat-terminal-fork-l
 import { nameForkedStructuredChat } from '@/runtime/native-chat/naming/structured-chat-fork-name'
 import type { NativeChatForkWindowSource } from './native-chat-fork-window-source'
 import type { ChatForkSurface } from '../../../../../../../shared/native-chat/chat-fork-path'
+import { errorMessage } from '../../../../../../../shared/errors/error-message'
 
 // Export and commit run the SDK copy on the host, which may take up to two minutes there.
 const HOST_FORK_CALL_TIMEOUT_MS = 180_000
@@ -232,7 +233,7 @@ export async function runNativeChatHostFork(input: HostForkInput): Promise<boole
       description: translate(
         'components.native-chat.fork.host.launchFailed',
         'The chat was copied, but it didn’t open: {{reason}}. Open it from Session History on {{host}}.',
-        { host: input.hostLabel, reason: error instanceof Error ? error.message : String(error) }
+        { host: input.hostLabel, reason: errorMessage(error) }
       )
     })
   }

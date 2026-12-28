@@ -16,6 +16,7 @@ import { flowRpc } from '@/lib/flows/flow-rpc'
 import { openOrchestrationWorker } from '@/lib/open-orchestration-worker'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { FlowStep } from '../../../../shared/flows/flow-definition'
+import { errorMessage } from '../../../../shared/errors/error-message'
 
 const POLL_MS = 2_500
 
@@ -98,7 +99,7 @@ export function FlowDraftSection({
       })
       setState({ kind: 'working', draftId: id, dispatchId: null, chatSessionId: null })
     } catch (caught) {
-      setState({ kind: 'failed', error: caught instanceof Error ? caught.message : String(caught) })
+      setState({ kind: 'failed', error: errorMessage(caught) })
     }
   }
 
