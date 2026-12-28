@@ -24,7 +24,7 @@ import {
 import type { AccountSwitchSettings } from '../../../providers/accounts/automatic-account-switch'
 import { hostSelectionId } from '../../../providers/accounts/host-account-mutation-queue'
 import type { RateLimitService } from '../../../rate-limits/service/rate-limit-service'
-import { usesLinkedLogin } from '../../../agent-logins/agent-login-selection-route'
+import { usesLinkedLogin } from '../../../agent-login-route/agent-login-selection-route'
 import { linkedLoginAccountUsage } from './linked-login-usage-limit-accounts'
 import type { StructuredAgentSessionHostDeps } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host-types'
 import {

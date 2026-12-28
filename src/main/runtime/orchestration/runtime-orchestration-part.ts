@@ -51,7 +51,7 @@ import {
 } from './federation/lease/runtime-federation-leases'
 import type { WorkerTargetPick, WorkerTargetRequest } from './hosts/host-target-pick'
 import type { GatewayCertOutcome } from './hosts/credential-gateway/gateway-client-issuer'
-import { resumeFlowRunsOnce } from '../../flows/flow-session-hook'
+import { resumeFlowRunsOnce } from '../flows/flow-session-hook'
 import type { OrcaRuntimeService } from '../orca-runtime'
 
 export class RuntimeOrchestrationPart implements RuntimeOrchestration {
@@ -345,7 +345,7 @@ export class RuntimeOrchestrationPart implements RuntimeOrchestration {
 
 /** Saved flows carry on the runs left going; their runner loads only then. */
 async function resumeFlowRuns(runtime: OrcaRuntimeService): Promise<void> {
-  const { flowServices } = await import('../../flows/flow-runtime')
+  const { flowServices } = await import('../flows/flow-runtime')
   const { runner } = await flowServices(runtime)
   await runner.resume()
 }

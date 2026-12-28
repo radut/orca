@@ -9,7 +9,6 @@ import { createStructuredAgentSessionOperationId } from '#shared/agent-session/l
 import { structuredAgentSessionMessageSendMutation } from '#shared/agent-session/requests/structured-agent-session-send-mutation'
 import { readAgentJournalTurn } from '#shared/agent-session/lifecycle/records/agent-session-turn-record'
 import type { StructuredAgentSessionHost } from '../agent-session-wire/host/structured-agent-session-host'
-import { endedChatTurnRow } from '../../external-conversations/external-conversation-turn-opener'
 import { orcaUiBlocksOf } from '#shared/native-chat/cards/orca-ui-fence'
 import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { nativeChatScratchFolderFor } from '../conversation-files/native-chat-scratch-folder'
@@ -20,6 +19,18 @@ type RepairHost = Pick<
   StructuredAgentSessionHost,
   'subscribeTurnCompletions' | 'journalReads' | 'publishedWork' | 'currentWork' | 'send' | 'deps'
 >
+
+/** The ended turn's own row (external-conversations' endedChatTurnRow, kept here so chat cards do not import it). */
+function endedChatTurnRow(
+  items: readonly AgentJournalRenderItem[],
+  turnId: string
+): AgentJournalRenderItem | undefined {
+  return items.findLast(
+    (item) =>
+      isRootAgentJournalItem(item) &&
+      (readAgentJournalTurn(item.body)?.turnId === turnId || item.itemId === turnId)
+  )
+}
 
 function messageText(item: AgentJournalRenderItem, role: 'user' | 'assistant'): string | null {
   const { body } = item

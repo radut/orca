@@ -1,6 +1,6 @@
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../orca-runtime'
 import { WorkerStartParams } from '#shared/rpc-contract/orchestration/orchestration-worker-start-params'
-import { startWorker } from '../runtime/rpc/methods/orchestration/worker/worker-start-method'
+import { startWorker } from '../rpc/methods/orchestration/worker/worker-start-method'
 import type { FlowRunRecord } from '#shared/flows/flow-run-types'
 import { flowCaller, flowSessionId } from './flow-caller'
 

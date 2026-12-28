@@ -1,5 +1,5 @@
-import { getAgentLoginSlots } from '../../agent-logins/agent-login-slot-registry'
-import { resolveLinkedLoginUsageSource } from '../../agent-logins/agent-login-usage-source'
+import { getAgentLoginSlots } from '../../runtime/agent-logins/agent-login-slot-registry'
+import { resolveLinkedLoginUsageSource } from '../../runtime/agent-logins/agent-login-usage-source'
 import type { ClaudeRuntimeAuthPreparation } from '../../claude-accounts/runtime-auth/runtime-auth-types'
 import type { CodexRateLimitHomeResolution } from '../../codex-accounts/runtime-home/runtime-home-service-types'
 

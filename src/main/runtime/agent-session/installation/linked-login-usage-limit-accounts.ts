@@ -1,14 +1,14 @@
 import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
-import { linkedLoginSelection } from '../../../agent-logins/agent-login-selection-route'
+import { linkedLoginSelection } from '../../../agent-login-route/agent-login-selection-route'
 import {
   linkedChatAccount,
   noteLinkedChatUsageLimit
-} from '../../../agent-logins/agent-login-chat-account'
+} from '../../agent-logins/agent-login-chat-account'
 import {
   agentLoginWitness,
   getAgentLoginSlots,
   subscribeAgentLoginSwitches
-} from '../../../agent-logins/agent-login-slot-registry'
+} from '../../agent-logins/agent-login-slot-registry'
 import type { RateLimitService } from '../../../rate-limits/service/rate-limit-service'
 import { agyUsageLimitAccounts } from '../../../antigravity/accounts/agy-usage-limit-accounts'
 import { restartIdleAgyChats } from '../../rpc/methods/accounts/antigravity-chat-backend'
