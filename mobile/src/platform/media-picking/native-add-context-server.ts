@@ -1,7 +1,8 @@
+import { addContextParamsSchema } from '../../mobile-web-shell/bridge/native-capabilities/bridge-add-context-verbs'
 import {
-  BRIDGE_ADD_CONTEXT_VERB,
-  addContextParamsSchema
-} from '../../mobile-web-shell/bridge/native-capabilities/bridge-add-context-verbs'
+  BRIDGE_CHAT_ACT_VERB,
+  readBridgeChatAct
+} from '../../mobile-web-shell/bridge/native-capabilities/bridge-chat-act-verb'
 import { mediaPickResultSchema } from '../../mobile-web-shell/bridge/native-capabilities/bridge-media-verbs'
 import type { BridgeNativeVerb } from '../../mobile-web-shell/bridge/native-capabilities/bridge-native-verbs'
 import { createNativeMediaVerbServer, type NativeMediaDeps } from './native-media'
@@ -52,6 +53,8 @@ export function createAddContextMediaServer(
       tappedRecent = null
     }
   }
-  return (verb, params) =>
-    verb === BRIDGE_ADD_CONTEXT_VERB ? serveAddContext(params) : serveMedia(verb, params)
+  return (verb, params) => {
+    const act = verb === BRIDGE_CHAT_ACT_VERB ? readBridgeChatAct(params) : null
+    return act?.part === 'addContext' ? serveAddContext(act.params) : serveMedia(verb, params)
+  }
 }
