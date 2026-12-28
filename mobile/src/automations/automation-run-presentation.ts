@@ -12,6 +12,7 @@ import {
 } from './automation-offline-wsl-project-text'
 import { uiDateTimeFormat } from '../i18n/ui-intl-locale'
 import type { MobileAutomationRun } from './automation-reply-schema'
+import { FLEET_RUN_FAILURE_COPY } from './automation-run-fleet-failure-copy'
 import {
   regionalDateTimeFormat,
   DATE_TIME_NUMERIC
@@ -110,6 +111,7 @@ const COPY: Record<
       ? t('automations.runFailures.managedHostServer', EN.managedHostServer, { host })
       : null
   },
+  ...FLEET_RUN_FAILURE_COPY,
   missedGraceWindow: (_params, t) =>
     t('automations.runFailures.missedGraceWindow', EN.missedGraceWindow),
   targetMissing: (_params, t) => t('automations.runFailures.targetMissing', EN.targetMissing),
