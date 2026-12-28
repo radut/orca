@@ -8360,7 +8360,6 @@
           "b100311784": "Dagli un nome e Orca creerà un progetto vero e proprio con impostazioni predefinite ragionevoli.",
           "685b5eefe1": "{{kind}} in {{parent}}",
           "2a762f3b19": "Verifica di Git su questo host...",
-          "fe1e616c5b": "Per creare un progetto serve Git.",
           "c234df77f7": "Scegli o inserisci una cartella principale sull’host prima di creare.",
           "3a13f6e88b": "posizione non selezionata",
           "6ed14c0281": "cartella host non selezionata",
@@ -9220,7 +9219,6 @@
                   "5f9ffac036": "Clona un repository Git remoto",
                   "7edb8ebe24": "Clona da URL",
                   "serverSshTitle": "Progetto sull’host SSH di questo server",
-                  "serverSshAddOnThisComputer": "Non disponibile da un server. Aggiungi l’host SSH su questo computer per aprirne i progetti.",
                   "fb4fc5380e": "Progetto locale, repo Git o cartella con più repo",
                   "2281fdc8c7": "Sfoglia cartella",
                   "runtimeBrowseDescription": "Repository Git o cartella esistente su questo host"
