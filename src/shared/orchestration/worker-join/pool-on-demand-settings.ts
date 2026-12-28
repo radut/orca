@@ -10,7 +10,7 @@ export type JoinablePoolMode = (typeof JOINABLE_POOL_MODES)[number]
 
 /** What the manager of an on-demand pool reads from the coordinator; changes apply live. */
 export type OnDemandPoolSettings = {
-  /** Ready pods of the default size kept joined for fast starts; 0: pure on-demand. */
+  /** Free agent slots kept ready (on running pods first, else warm default-size pods); 0: pure on-demand. */
   minIdle: number
   /** Pods at once, busy and idle (like a runner's `concurrent`); starts beyond queue. */
   maxPods: number
