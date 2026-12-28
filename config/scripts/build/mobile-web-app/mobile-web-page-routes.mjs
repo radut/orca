@@ -192,8 +192,8 @@ const DECLARED_PAGE_ROUTES = [
       'native.audio.read',
       'native.audio.stop'
     ],
-    // Without native.context.open the page draws Add context itself, with no recent photos.
-    // Optional media.name falls back to the file type; terminalKeyRail falls back to the page's row; the image viewer drops its actions without native.image.act; the docked Files has no Share without native.file.share; dictation uses the computer without native.speech.act; without native.a11y.announce only the page's live region speaks; without native.link.open a link counts as opened once the shell takes it; without native.chat.fork the page's own Fork sheet offers only this host.
+    // Without native.chat.act a reply offers no Read aloud, the page's own Fork sheet offers only this host, and the page draws Add context itself, with no recent photos. One verb for the three keeps the list within the manifest's 16.
+    // Optional media.name falls back to the file type; terminalKeyRail falls back to the page's row; the image viewer drops its actions without native.image.act; the docked Files has no Share without native.file.share; dictation uses the computer without native.speech.act; without native.a11y.announce only the page's live region speaks; without native.link.open a link counts as opened once the shell takes it.
     optionalGrants: [
       'externalNavigation',
       'native.media.name',
@@ -202,14 +202,11 @@ const DECLARED_PAGE_ROUTES = [
       'native.document.view',
       'native.file.share',
       'native.video.save',
-      // Without native.voice.act a reply offers no Read aloud.
-      'native.voice.act',
       'native.image.act',
       'native.speech.act',
       'native.a11y.announce',
-      'native.chat.fork',
+      'native.chat.act',
       'native.link.open',
-      'native.context.open',
       'terminalKeyRail',
       DEVICE_STORE_GRANT
     ]

@@ -3,7 +3,6 @@ import { BRIDGE_MEDIA_MAX_LIVE_HANDLES, mediaItemSchema } from './bridge-media-v
 
 // The shell draws the Add context sheet itself, recent photos included, and answers only what the user tapped there.
 // The page never sees the photo library: no ids, no thumbnails, only staged handles for the photos chosen in the sheet.
-export const BRIDGE_ADD_CONTEXT_VERB = 'native.context.open'
 
 export const BRIDGE_ADD_CONTEXT_CHOICES = [
   'dismissed',
@@ -42,8 +41,3 @@ export const addContextResultSchema = z.strictObject({
 })
 
 export type BridgeAddContextResult = z.infer<typeof addContextResultSchema>
-
-// The verb's row in the shell's verb table.
-export const BRIDGE_ADD_CONTEXT_NATIVE_VERB = {
-  [BRIDGE_ADD_CONTEXT_VERB]: { params: addContextParamsSchema, result: addContextResultSchema }
-} as const
