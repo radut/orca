@@ -16,6 +16,8 @@ export type PlacementCandidate = HostWithLogins & {
   probeError: string | null
   /** Resources, commitments, locality and cost; absent where placement checks workers only. */
   fit?: HostFit
+  /** An on-demand pod its pool is removing or cleaning: it takes nothing new. */
+  closing?: boolean
 }
 
 export type PlacementRequest = {
@@ -89,6 +91,10 @@ function refusal(
   }
   if (host.draining) {
     return { why: 'is draining', room: false }
+  }
+  if (host.closing) {
+    // A cleaned pod takes work again, and a removed one makes room for a new pod.
+    return { why: 'is an on-demand pod being removed or cleaned', room: true }
   }
   const role = fleetRoleRefusal(host)
   if (role) {
