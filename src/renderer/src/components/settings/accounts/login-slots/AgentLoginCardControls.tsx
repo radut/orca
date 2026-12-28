@@ -10,7 +10,7 @@ import {
   changeAgentLoginSlots,
   useAgentLoginSlots,
   type LoginSlotsMethod
-} from './agent-login-slots-client'
+} from '../../../../runtime/provider-accounts/login-slots/agent-login-slots-client'
 import {
   agentLoginLabel,
   agentLoginReachText,

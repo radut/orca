@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Check } from 'lucide-react'
 import { toast } from 'sonner'
-import { ModalBoundary } from '@/app-shell/root-surfaces/app-root-surface-boundaries'
+import { RecoverableRenderErrorBoundary } from '@/components/error-boundaries/RecoverableRenderErrorBoundary'
 import {
   CommandDialog,
   CommandEmpty,
@@ -42,9 +42,14 @@ export default function WorkspaceStatusPicker(): React.JSX.Element | null {
     return null
   }
   return (
-    <ModalBoundary boundaryId="modal.workspace-status-picker" resetKey={visible}>
+    <RecoverableRenderErrorBoundary
+      surface="modal"
+      compact
+      boundaryId="modal.workspace-status-picker"
+      resetKey={visible}
+    >
       <WorkspaceStatusPickerContent visible={visible} />
-    </ModalBoundary>
+    </RecoverableRenderErrorBoundary>
   )
 }
 

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import { signInToClaudeAccount } from '@/lib/provider-accounts/claude-account-sign-in'
+import { signInToClaudeAccount } from '@/runtime/provider-accounts/sign-in/claude-account-sign-in'
 import { queueClaudeRestarts } from '@/lib/provider-accounts/claude-account-switch-prompt'
 import { PaneTopWarningBanner } from '../../appearance/pane-top-banner/PaneTopWarningBanner'
 import { openTerminalBesideTab } from '../../context-menu/open-terminal-beside-tab'
