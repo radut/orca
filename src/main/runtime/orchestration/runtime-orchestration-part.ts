@@ -50,7 +50,7 @@ import {
   stopRuntimeFederationLeases
 } from './federation/lease/runtime-federation-leases'
 import type { WorkerTargetPick, WorkerTargetRequest } from './hosts/host-target-pick'
-import type { RelayCertOutcome } from './hosts/relay/relay-client-issuer'
+import type { GatewayCertOutcome } from './hosts/credential-gateway/gateway-client-issuer'
 
 export class RuntimeOrchestrationPart implements RuntimeOrchestration {
   readonly crewChanges = new CrewChanges()
@@ -217,12 +217,12 @@ export class RuntimeOrchestrationPart implements RuntimeOrchestration {
     return pickWorkerTarget(this.deps.host.service, request)
   }
 
-  async relayUrlFor(environmentId: string, peerFingerprint: string): Promise<string | null> {
-    const [{ relayUrlFor }, server] = await Promise.all([
-      import('./hosts/relay/relay-host-address'),
+  async gatewayUrlFor(environmentId: string, peerFingerprint: string): Promise<string | null> {
+    const [{ gatewayUrlFor }, server] = await Promise.all([
+      import('./hosts/credential-gateway/gateway-host-address'),
       this.resolveOrchestrationWorkerServer(environmentId)
     ])
-    return relayUrlFor(
+    return gatewayUrlFor(
       this.getOrchestrationDb(),
       environmentId,
       peerFingerprint,
@@ -230,9 +230,10 @@ export class RuntimeOrchestrationPart implements RuntimeOrchestration {
     )
   }
 
-  async ensureRelayClientCert(environmentId: string): Promise<RelayCertOutcome> {
-    const { ensureRelayClientCert } = await import('./hosts/relay/relay-client-issuer')
-    return ensureRelayClientCert(this.deps.host.service, environmentId)
+  async ensureGatewayClientCert(environmentId: string): Promise<GatewayCertOutcome> {
+    const { ensureGatewayClientCert } =
+      await import('./hosts/credential-gateway/gateway-client-issuer')
+    return ensureGatewayClientCert(this.deps.host.service, environmentId)
   }
 
   verifyOrchestrationCompatibilityCaller(
