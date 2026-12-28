@@ -8725,7 +8725,6 @@
           "schedule": {
             "label": {
               "086a5a9fe2": "Pianificazione non valida",
-              "ba20c92073": "Pianificazione personalizzata",
               "a95afb7483": "Ogni ora a :{{minute}}",
               "280ccd2701": "Ogni giorno alle {{time}}",
               "3f1422adc1": "Nei giorni feriali alle {{time}}",
