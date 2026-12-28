@@ -12,6 +12,7 @@ import {
 import { getUnreadBadgeLabel } from './local-notifications-search'
 import { NotificationSettingToggle } from './NotificationSettingToggle'
 import { NotificationHostToggles } from './NotificationHostToggles'
+import { NotificationContextWindowAlertRow } from './NotificationContextWindowAlertRow'
 import { NotificationSoundSection } from './NotificationSoundSection'
 import { PerfNoticeToggles } from './PerfNoticeToggles'
 import { sendNotificationSettingsTestNotification } from '@/components/notifications/notification-test-delivery'
@@ -182,6 +183,14 @@ export function NotificationsPane({
             void updateNotificationSettings({
               terminalBell: !notificationSettings.terminalBell
             })
+          }
+        />
+
+        <NotificationContextWindowAlertRow
+          percent={notificationSettings.contextWindowAlertPercent}
+          disabled={!notificationSettings.enabled}
+          onChange={(contextWindowAlertPercent) =>
+            void updateNotificationSettings({ contextWindowAlertPercent })
           }
         />
 
