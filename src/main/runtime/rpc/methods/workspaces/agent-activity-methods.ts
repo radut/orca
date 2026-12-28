@@ -265,7 +265,7 @@ export const AGENT_ACTIVITY_METHODS = [
     name: AGENT_ACTIVITY_MARK_METHOD,
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'refused', teammate: { class: 'own', hostWindow: 'none' } },
+    callers: { phone: 'execution-host', teammate: { class: 'own', hostWindow: 'none' } },
     params: AgentActivityMarkParams,
     handler: (params, context) => callerActivityMarks(context).apply(params.patch)
   }),

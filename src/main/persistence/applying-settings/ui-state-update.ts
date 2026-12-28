@@ -85,6 +85,12 @@ export function updatePersistedUI(
       Date.now()
     )
   }
+  if (durableUpdates.snoozedAtByPaneKey !== undefined) {
+    durableUpdates.snoozedAtByPaneKey = capActivityReadMarks(
+      durableUpdates.snoozedAtByPaneKey,
+      Date.now()
+    )
+  }
   const activeViewChanged = operations.setActiveView(activeView)
   if (Object.keys(durableUpdates).length === 0) {
     if (activeViewChanged) {
