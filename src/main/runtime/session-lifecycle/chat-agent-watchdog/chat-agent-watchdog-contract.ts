@@ -40,8 +40,9 @@ export type ChatAgentWatch = {
   noteShellCommandFinishing(ptyId: string): void
   /** A command began in front of the shell: a stopped agent may be back (`fg`). */
   noteShellCommandStarted(ptyId: string): void
-  /** The hook server proved the pane's agent gone, which ends a stop it held. */
-  noteWorkerAgentExit(paneKey: string, endedProcess?: AgentProcessIdentity): void
+  /** The hook server proved the pane's agent gone, which ends a stop it held. Read before the exit retires the
+   *  pane's row, so the stop is matched against the conversation that ended; call the result after. */
+  beforeWorkerAgentExit(paneKey: string): (endedProcess?: AgentProcessIdentity) => void
   notePtyExit(ptyId: string): void
 }
 
