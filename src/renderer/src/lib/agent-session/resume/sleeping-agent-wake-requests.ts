@@ -16,6 +16,8 @@ import {
   hasClosedTerminalTabRecord,
   type ClosedTerminalTabTombstonesByTabId
 } from '../../../../../shared/workspace-layout/terminal-surfaces/closed-terminal-tab-tombstones'
+import { getProviderSessionClaimKey } from '../../../../../shared/agent-session/lifecycle/resume/sleeping-record-legacy-pane-key'
+import { isWorkspaceSleepRecord } from '../../../../../shared/workspace/lifecycle/workspace-sleep'
 
 export type RetainedWake = {
   host?: hosts.ExecutionHostId
@@ -24,6 +26,30 @@ export type RetainedWake = {
 }
 type TargetedWake = RetainedWake & { claim?: symbol }
 const requestedRecords = new WeakMap<SleepingAgentSessionRecord, TargetedWake | 'sweep'>()
+// When each record was first asked to wake; the ask expires so a pane that never mounts cannot block
+// the sweep from resuming its record forever (#48337).
+const requestedAt = new WeakMap<SleepingAgentSessionRecord, number>()
+const WAKE_REQUEST_TTL_MS = 5 * 60_000
+
+function noteWakeRequested(record: SleepingAgentSessionRecord): void {
+  if (!requestedAt.has(record)) {
+    requestedAt.set(record, Date.now())
+  }
+}
+
+/** A workspace-wide ask for one record; the first ask wins, as in the sweep below. */
+export function markSleepingAgentWakeRequest(record: SleepingAgentSessionRecord): void {
+  if (!requestedRecords.has(record)) {
+    requestedRecords.set(record, 'sweep')
+    noteWakeRequested(record)
+  }
+}
+
+/** Whether the dispatcher promised this record's pane a wake on mount - an ownership proof for the resume sweep. */
+export function hasSleepingAgentWakeRequest(record: SleepingAgentSessionRecord): boolean {
+  const at = requestedAt.get(record)
+  return requestedRecords.has(record) && at !== undefined && Date.now() - at <= WAKE_REQUEST_TTL_MS
+}
 
 export function getSleepingRecordTabId(record: SleepingAgentSessionRecord): string | null {
   return (
@@ -48,18 +74,31 @@ export function recordTabWasClosed(
   )
 }
 
-/** Asks the named tabs' sleeping agents to start when their panes mount hidden. */
+type RequestSleepingAgentWakeOnMountOptions = {
+  paneKey?: string
+  skipClaimKeys?: ReadonlySet<string>
+}
+
+/** Asks the named tabs' sleeping agents to start when their panes mount hidden. Skips claim keys the
+ *  host still holds live: waking them adds a second writer (STA-3859). */
 export function requestSleepingAgentWakeOnMount(
   worktreeId: string,
   tabIds: readonly string[],
-  paneKey?: string
+  options?: RequestSleepingAgentWakeOnMountOptions
 ): void {
+  const paneKey = options?.paneKey
+  const skipClaimKeys = options?.skipClaimKeys
   const wanted = new Set(tabIds)
   if (paneKey) {
-    // A targeted wake authorizes its one record, not the workspace's.
+    // A targeted wake authorizes its one record, not the workspace's, while still honoring host claims.
     const record = useAppStore.getState().sleepingAgentSessionsByPaneKey[paneKey]
     const tabId = record ? getSleepingRecordTabId(record) : null
-    if (record?.worktreeId === worktreeId && tabId !== null && wanted.has(tabId)) {
+    if (
+      record?.worktreeId === worktreeId &&
+      tabId !== null &&
+      wanted.has(tabId) &&
+      skipClaimKeys?.has(getProviderSessionClaimKey(record)) !== true
+    ) {
       requestPaneWake(record, paneKey)
     }
     return
@@ -68,14 +107,17 @@ export function requestSleepingAgentWakeOnMount(
     useAppStore.getState().sleepingAgentSessionsByPaneKey,
     worktreeId
   )) {
-    const tabId = getSleepingRecordTabId(record)
+    // Never mark explicit sleep (#11598), host-claimed (reattach) or main-owned workspace sleep.
     if (
-      record.worktreeId === worktreeId &&
-      tabId !== null &&
-      wanted.has(tabId) &&
-      !requestedRecords.has(record)
+      record.restoreOnTabOpenOnly === true ||
+      isWorkspaceSleepRecord(record) ||
+      skipClaimKeys?.has(getProviderSessionClaimKey(record)) === true
     ) {
-      requestedRecords.set(record, 'sweep')
+      continue
+    }
+    const tabId = getSleepingRecordTabId(record)
+    if (record.worktreeId === worktreeId && tabId !== null && wanted.has(tabId)) {
+      markSleepingAgentWakeRequest(record)
     }
   }
 }
@@ -134,6 +176,7 @@ export function requestPaneWake(
   const request = retainSleepingAgentWake(record, paneKey, host)
   if (request) {
     requestedRecords.set(record, request)
+    noteWakeRequested(record)
   }
 }
 
