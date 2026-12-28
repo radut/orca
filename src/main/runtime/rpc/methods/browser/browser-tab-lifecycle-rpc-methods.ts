@@ -1,8 +1,12 @@
 import { notShared, type RpcContext } from '../../core'
 import { isHostOwnPhone } from '../../callers/host-own-phone'
 import { isAgentRpcCaller } from '../../callers/rpc-caller-identity'
+import { isBrowserEngineSidecarLaunch } from '../../callers/browser-engine-sidecar-launch'
+import { BrowserError } from '../../../../browser/browser-error'
+import { forgetHandoffPage } from '../../../../browser/cookies/handoff/browser-handoff-page-access'
 import { defineLayoutWriteMethod } from '../../layout-write-method'
 import { selectsInList } from '../../../../bots/team-share/teammate-rules'
+import { loadClientPageOnHost } from '../../../browser/client-pages/client-page-load-on-host'
 import { TabClose } from '../../../../../shared/rpc-contract/browser/browser-params'
 import {
   BrowserOpenUrlParams,
@@ -36,17 +40,29 @@ export const BROWSER_TAB_LIFECYCLE_METHODS = [
     params: BrowserTabCreateParams,
     handler: async ({ useHomePage, ...params }, context) => {
       const { runtime, caller, pairedDeviceId, clientKind, signal, callerScope } = context
-      const homePage =
-        useHomePage && params.url === 'about:blank' && !params.placement
-          ? directPhoneHomePage(context)
-          : undefined
-      const tab = await runtime.browserTabCreate(homePage ? { ...params, url: homePage } : params, {
+      const tabCaller = {
         ...(pairedDeviceId ? { pairedDeviceId } : {}),
         clientKind,
         ...(pairedDeviceId && isAgentRpcCaller(caller) ? { agent: true as const } : {}),
         signal,
         selectsHostList: selectsInList(callerScope, 'host')
-      })
+      }
+      const { cookiesFromPage } = params
+      // Only an orcad asks this way, of its browser engine; elsewhere Load here (cookiesFromPage) opens one.
+      if (params.isolatedSession && !isBrowserEngineSidecarLaunch()) {
+        throw new BrowserError('forbidden', 'Only Load here opens a page in its own jar.')
+      }
+      if (cookiesFromPage) {
+        return loadClientPageOnHost(runtime, { ...params, cookiesFromPage }, tabCaller, context)
+      }
+      const homePage =
+        useHomePage && params.url === 'about:blank' && !params.placement
+          ? directPhoneHomePage(context)
+          : undefined
+      const tab = await runtime.browserTabCreate(
+        homePage ? { ...params, url: homePage } : params,
+        tabCaller
+      )
       return homePage ? { ...tab, homePageUsed: true } : tab
     }
   }),
@@ -65,6 +81,9 @@ export const BROWSER_TAB_LIFECYCLE_METHODS = [
     params: TabClose,
     handler: async (params, { runtime }) => {
       const closed = await runtime.browserTabClose(params)
+      if (params.page) {
+        forgetHandoffPage(params.page)
+      }
       // A served page's close is applied through a tracked write; the reply waits for it.
 
       await runtime.serveBrowserTabs.closesSettled()
