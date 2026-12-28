@@ -4,6 +4,7 @@ import * as z from 'zod'
 import { callAgentMethod } from '../agents/agent-conversations'
 import { AGENT_WAIT_CLIENT_GRACE_MS, agentMethodMissing } from '../agents/agent-send-wait'
 import { normalizeAgentReference } from '../tab-reference/copied-tab-reference'
+import { RuntimeClientError } from '../runtime/connection/types'
 import {
   AGENT_READ_MAX_LIMIT,
   type AgentListResult,
@@ -15,13 +16,36 @@ import type {
   RuntimeRepoList,
   RuntimeWorktreeListResult
 } from '../../shared/worktree/catalog/runtime-worktree-contracts'
-import { chatArg, hostArg, json, READ, type OrcaMcpHosts } from './orca-mcp-tool-args'
+import { guarded } from './orca-mcp-errors'
+import {
+  chatArg,
+  cut,
+  hostArg,
+  json,
+  READ,
+  terminalArg,
+  workspaceArg,
+  type OrcaMcpHosts
+} from './orca-mcp-tool-args'
 import { registerOrcaMcpChatWriteTools } from './orca-mcp-chat-write-tools'
+import { registerOrcaMcpAgentTools } from './orca-mcp-agent-tools'
+import {
+  registerOrcaMcpTerminalReadTool,
+  terminalHandlesByPane,
+  waitForTerminalAgent
+} from './orca-mcp-terminal-tools'
+import {
+  registerOrcaMcpCreateWorkspaceTool,
+  registerOrcaMcpWorkspaceStatusTool,
+  shortBranch
+} from './orca-mcp-workspace-tools'
 
 export const ORCA_MCP_WAIT_MAX_SECONDS = 300
 // Under the 60 s many clients allow a tool call, so a default wait answers `timed_out` itself.
 const WAIT_DEFAULT_SECONDS = 30
 const WORKSPACE_LIST_DEFAULT_LIMIT = 100
+const CHAT_LIST_DEFAULT_LIMIT = 50
+const LAST_REPLY_MAX_CHARS = 500
 
 export function registerOrcaMcpTools(
   server: McpServer,
@@ -36,18 +60,19 @@ export function registerOrcaMcpTools(
         'List the Orca hosts this computer can reach: this machine and each paired Orca server. Pass a `host` to the other tools to work there.',
       annotations: READ
     },
-    async () => json({ hosts: await hosts.list() })
+    guarded(async () => json({ hosts: await hosts.list() }))
   )
 
   server.registerTool(
     'list_projects',
     {
       title: 'List projects',
-      description: 'List the projects (repositories and folders) added to Orca on a host.',
+      description:
+        'List the projects (git repositories and folders) added to Orca on a host. Only `git` projects take create_workspace.',
       inputSchema: { host: hostArg },
       annotations: READ
     },
-    async ({ host }, { signal }) => {
+    guarded(async ({ host }, { signal }) => {
       const client = await hosts.client(host)
       const { result } = await client.call<RuntimeRepoList>('repo.list', {}, { signal })
       return json({
@@ -58,7 +83,7 @@ export function registerOrcaMcpTools(
           kind: repo.kind ?? 'git'
         }))
       })
-    }
+    })
   )
 
   server.registerTool(
@@ -74,7 +99,7 @@ export function registerOrcaMcpTools(
       },
       annotations: READ
     },
-    async ({ host, project, limit }, { signal }) => {
+    guarded(async ({ host, project, limit }, { signal }) => {
       const client = await hosts.client(host)
       const { result } = await client.call<RuntimeWorktreeListResult>(
         'worktree.list',
@@ -90,11 +115,11 @@ export function registerOrcaMcpTools(
           name: worktree.displayName,
           projectId: worktree.repoId,
           path: worktree.path,
-          branch: worktree.branch || null
+          branch: shortBranch(worktree.branch)
         })),
         truncated: result.truncated
       })
-    }
+    })
   )
 
   server.registerTool(
@@ -102,22 +127,34 @@ export function registerOrcaMcpTools(
     {
       title: 'List chats',
       description:
-        'List the agents in a host’s workspaces with their state (working, blocked, waiting, done) and last reply.',
+        'List the agents in a host’s workspaces, newest first, with their state and last reply. `blocked` and `waiting` mean it waits for a person in Orca (an approval or a question; read_chat shows it under `pending`). A terminal agent has a `terminal` handle for send_message, wait_for_chat and read_terminal.',
       inputSchema: {
         host: hostArg,
-        workspace: z.string().min(1).optional().describe('A workspace `id` from list_workspaces.'),
-        state: z.enum(AGENT_STATUS_STATES).optional()
+        workspace: workspaceArg.optional(),
+        state: z.enum(AGENT_STATUS_STATES).optional(),
+        limit: z.number().int().positive().max(500).optional()
       },
       annotations: READ
     },
-    async ({ host, workspace, state }) => {
+    guarded(async ({ host, workspace, state, limit }) => {
       const client = await hosts.client(host)
       const { result } = await callAgentMethod<AgentListResult>(client, 'agent.list', {
         ...(workspace ? { worktreeId: workspace } : {}),
         ...(state ? { state } : {})
       })
-      return json({ chats: result.agents, truncated: result.truncated })
-    }
+      const max = limit ?? CHAT_LIST_DEFAULT_LIMIT
+      const rows = [...result.agents].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, max)
+      // A terminal agent's handle is a nicety; the list still answers without it.
+      const handles = await terminalHandlesByPane(client, rows).catch(() => new Map())
+      return json({
+        chats: rows.map(({ paneKey, lastAssistantMessage, ...row }) => ({
+          ...row,
+          ...(handles.has(paneKey) ? { terminal: handles.get(paneKey) } : {}),
+          lastAssistantMessage: cut(lastAssistantMessage, LAST_REPLY_MAX_CHARS)
+        })),
+        truncated: result.truncated || result.agents.length > max
+      })
+    })
   )
 
   server.registerTool(
@@ -125,7 +162,7 @@ export function registerOrcaMcpTools(
     {
       title: 'Read a chat',
       description:
-        'Read a chat’s newest messages and the state of its latest turn (`working` means a reply may still be coming).',
+        'Read a chat’s newest messages and the state of its latest turn (`working` means a reply may still be coming). `pending` lists approvals and questions waiting for the person in Orca; answer them there, not here.',
       inputSchema: {
         host: hostArg,
         chat: chatArg,
@@ -133,31 +170,47 @@ export function registerOrcaMcpTools(
       },
       annotations: READ
     },
-    async ({ host, chat, limit }) => {
+    guarded(async ({ host, chat, limit }) => {
       const client = await hosts.client(host)
       const { result } = await callAgentMethod<AgentReadResult>(client, 'agent.read', {
         id: normalizeAgentReference(chat),
         ...(limit ? { limit } : {})
       })
-      return json(result)
-    }
+      const pending = result.entries.flatMap((entry) =>
+        (entry.kind === 'approval' || entry.kind === 'question') && entry.pending
+          ? [{ kind: entry.kind, text: entry.text }]
+          : []
+      )
+      return json({ ...result, ...(pending.length ? { pending } : {}) })
+    })
   )
 
   server.registerTool(
     'wait_for_chat',
     {
       title: 'Wait for a chat’s reply',
-      description: `Wait until the turn that took a send_message message ends, ${WAIT_DEFAULT_SECONDS} seconds by default and at most ${ORCA_MCP_WAIT_MAX_SECONDS}; keep it under your client's tool timeout. \`done\` with outcome \`success\` means it answered; read it with read_chat. \`timed_out\` means call it again to keep waiting.`,
+      description: `Wait until the turn that took a message ends: pass the \`requestId\` start_chat or send_message returned, or a terminal agent's \`terminal\`. Waits ${WAIT_DEFAULT_SECONDS} seconds by default and at most ${ORCA_MCP_WAIT_MAX_SECONDS}; keep it under your client's tool timeout. \`done\` with outcome \`success\` means it answered; read it with read_chat. \`timed_out\` means call it again (\`blockedOn\` says it waits for a person in Orca). \`refused\`, \`fenced\` or \`unproven\` mean the message never ran or cannot be tracked; read_chat shows why.`,
       inputSchema: {
         host: hostArg,
-        requestId: z.string().min(1).describe('The `requestId` send_message returned.'),
+        requestId: z
+          .string()
+          .min(1)
+          .optional()
+          .describe('The `requestId` start_chat or send_message returned.'),
+        terminal: terminalArg.optional(),
         timeoutSeconds: z.number().int().positive().max(ORCA_MCP_WAIT_MAX_SECONDS).optional()
       },
       annotations: READ
     },
-    async ({ host, requestId, timeoutSeconds }, { signal }) => {
+    guarded(async ({ host, requestId, terminal, timeoutSeconds }, { signal }) => {
+      if (!requestId === !terminal) {
+        throw new RuntimeClientError('invalid_argument', 'Pass either `requestId` or `terminal`.')
+      }
       const client = await hosts.client(host)
       const timeoutMs = (timeoutSeconds ?? WAIT_DEFAULT_SECONDS) * 1000
+      if (terminal) {
+        return waitForTerminalAgent(client, terminal, timeoutMs, signal)
+      }
       const { result } = await client
         .call<AgentWaitResult>(
           'agent.wait',
@@ -168,10 +221,14 @@ export function registerOrcaMcpTools(
           throw agentMethodMissing(error, client, 'wait', '')
         })
       return json(result)
-    }
+    })
   )
 
+  registerOrcaMcpAgentTools(server, hosts)
+  registerOrcaMcpWorkspaceStatusTool(server, hosts)
+  registerOrcaMcpTerminalReadTool(server, hosts)
   if (!options.readOnly) {
+    registerOrcaMcpCreateWorkspaceTool(server, hosts)
     registerOrcaMcpChatWriteTools(server, hosts)
   }
 }
