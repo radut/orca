@@ -29,6 +29,7 @@ import { getIntlLocale, translate } from '@/i18n/i18n'
 import { formatUiNarrowDuration } from '@/i18n/relative-time-format'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { appStoreActions } from '@/store/actions'
+import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 
 function formatDuration(ms: number, intlLocale: string): string {
   const narrow = (value: number, unit: 'day' | 'hour' | 'minute'): string =>
@@ -52,6 +53,12 @@ function formatDuration(ms: number, intlLocale: string): string {
   return narrow(totalMinutes, 'minute')
 }
 
+const TRACKING_SINCE_DAY: Intl.DateTimeFormatOptions = {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric'
+}
+
 function formatTrackingSince(
   timestamp: number | null,
   t: Translate = translate,
@@ -62,11 +69,7 @@ function formatTrackingSince(
   }
   const date = new Date(timestamp)
   return t('auto.components.stats.StatsPane.trackingSince', 'Tracking since {{value0}}', {
-    value0: date.toLocaleDateString(intlLocale, {
-      month: 'short',
-      day: 'numeric',
-      year: 'numeric'
-    })
+    value0: uiDateTimeFormat(TRACKING_SINCE_DAY, intlLocale).format(date)
   })
 }
 
