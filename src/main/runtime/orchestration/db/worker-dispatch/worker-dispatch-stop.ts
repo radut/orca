@@ -13,6 +13,8 @@ import { TURN_UNPROVEN_STAGE, isFencedByStop, isStopTurnUnproven } from './worke
 import { reconcileTaskAfterDispatchInterruption } from '../dispatch-context/task-dispatch-reconciliation'
 import { markUnreadFollowUpMail } from '../dispatch-context/worker-follow-up-lineage'
 import { releaseExitedWorkerTerminalInTransaction } from '../worker-terminal/worker-terminal-release'
+import { armWorkerTerminalAutoReleaseIfEnabled } from '../worker-terminal/worker-terminal-auto-release'
+import { settleStopUnknownWorkerTerminalAutoRelease } from '../worker-terminal/worker-terminal-auto-release'
 import {
   beginLifecycleWriteTransaction,
   commitLifecycleWriteTransaction,
@@ -171,6 +173,8 @@ export class WorkerStopStore extends OrchestrationStore {
         if (end?.processExited !== false) {
           releaseExitedWorkerTerminalInTransaction(this.orchestration, dispatchId)
         }
+        // A never-started worker, or a chat awaiting archive, closes like a finished worker unless kept open.
+        armWorkerTerminalAutoReleaseIfEnabled(this.orchestration, dispatchId)
         this.db.exec('COMMIT')
         return this.orchestration.workerDispatches.getWorkerDispatch(dispatchId)!
       } catch (error) {
@@ -273,7 +277,12 @@ export class WorkerStopStore extends OrchestrationStore {
     }
   }
 
-  markWorkerStopUnknown(dispatchId: string, reason: string): WorkerDispatchRow {
+  /** `processGone`: the stop proved the worker never started or its process absent, so its terminal closes. */
+  markWorkerStopUnknown(
+    dispatchId: string,
+    reason: string,
+    processGone = false
+  ): WorkerDispatchRow {
     return this.notifyCrewAfter('markWorkerStopUnknown', dispatchId, () => {
       const worker = this.orchestration.workerDispatches.getWorkerDispatch(dispatchId)
       if (!worker || worker.state !== 'stopping') {
@@ -292,6 +301,7 @@ export class WorkerStopStore extends OrchestrationStore {
             updated_at: new Date().toISOString()
           }
         })
+        settleStopUnknownWorkerTerminalAutoRelease(this.orchestration, dispatchId, processGone)
         this.db.exec('RELEASE mark_worker_stop_unknown')
         return this.orchestration.workerDispatches.getWorkerDispatch(dispatchId)!
       } catch (error) {
