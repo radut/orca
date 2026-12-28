@@ -13863,11 +13863,6 @@
           }
         },
         "WorkspaceDirectorySetting": {
-          "1a2b3c4d5e": "Predefinito del client",
-          "2b3c4d5e6f": "Applica a",
-          "3c4d5e6f7a": "Sostituisce il predefinito del client",
-          "4d5e6f7a8b": "Eredita il predefinito del client",
-          "5e6f7a8b9c": "Reimposta",
           "6f7a8b9cad": "Usa un percorso relativo (ad es. .orca/worktrees) per una posizione per progetto, o un percorso assoluto per un’unica cartella condivisa."
         },
         "agent-awake-copy": {
@@ -14014,8 +14009,6 @@
           "projectOnThisHost": "Progetto su questo host",
           "repositorySourceControlAi": "Queste impostazioni valgono per la configurazione di questo progetto ed ereditano dal client i valori predefiniti di IA per il controllo del codice sorgente finché non le personalizzi.",
           "agentLaunchDefaults": "Agente predefinito, comandi personalizzati, argomenti della CLI e ambiente di avvio vengono salvati sull’host selezionato.",
-          "hostOverride": "Impostazione dell’host",
-          "workspaceDirectory": "Il predefinito del client viene ereditato finché un host non ha bisogno di una propria cartella dei worktree.",
           "providerHost": "Host del provider",
           "providerAccounts": "Le credenziali e le verifiche dell’account appartengono al client locale o al server remoto selezionato che gestisce l’integrazione del provider.",
           "hostCollectionProjectScopes": "Raccolta dell’host + ambiti di progetto",
@@ -24371,10 +24364,7 @@
         "deny": "Nega",
         "once": "Consenti una volta",
         "thisServer": "questo server",
-        "title": "{{from}} vuole inviare un messaggio a {{to}} su questo computer",
-        "notNow": "Non ora",
-        "serverTitle": "Consentire agli agenti su {{server}} di scrivere ai bot presenti qui?",
-        "serverTitlePills": "Consentire agli agenti su <server>{{server}}</server> di scrivere ai bot presenti qui?"
+        "title": "{{from}} vuole inviare un messaggio a {{to}} su questo computer"
       },
       "clientAsk": {
         "declined": "Rifiutata",
@@ -30151,7 +30141,6 @@
       "hideBotWorkspaces": "Nascondi aree di lavoro dei bot",
       "hideBotWorkspacesAria": "Elenca le aree di lavoro di un bot, create o prese in carico, solo sotto il bot e non nel loro progetto",
       "madeBy": "Creata da {{name}}",
-      "botHeader": "Bot",
       "moveToProject": "Sposta nel progetto",
       "heading": "Aree di lavoro · {{total}}"
     },
