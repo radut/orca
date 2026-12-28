@@ -36,3 +36,25 @@ export function codeBlockTerminalScript(
     ? { script, shell }
     : null
 }
+
+// A line's first word as a program: a lowercase name or a path to one. Prompts ($, >, %), flags,
+// capitalized prose and `key: value` output don't match.
+const COMMAND_WORD = /^(?:[a-z][a-z0-9._+-]*|~?\.{0,2}\/[\w.+/-]+)(?=\s|$)/
+const ENV_PREFIX = /^(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)*/
+const UNLABELED_LINES_MAX = 30
+
+/** An unlabeled block whose every line starts like a command, as bash; null when any line may be
+ *  output or prose. Offered only behind an explicit "Run as shell", never as the block's Play. */
+export function unlabeledCodeBlockShellScript(code: string): CodeBlockScript | null {
+  const lines = code
+    .split(/\r\n?|\n/)
+    .map((line) => line.trim())
+    .filter(Boolean)
+  const commands = lines.filter((line) => !line.startsWith('#'))
+  if (commands.length === 0 || lines.length > UNLABELED_LINES_MAX) {
+    return null
+  }
+  return commands.every((line) => COMMAND_WORD.test(line.replace(ENV_PREFIX, '')))
+    ? codeBlockTerminalScript(code, 'bash')
+    : null
+}
