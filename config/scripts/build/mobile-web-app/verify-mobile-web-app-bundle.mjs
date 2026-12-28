@@ -59,8 +59,9 @@ export const MOBILE_WEB_APP_HOST_CATALOG_MAX_BYTES = 1024 * 1024
 // +32 KiB when main reached 12,960,875 after message replies (#42650) crossed the 12,959,744 fence (2026-12-04);
 // +128 KiB for the teammate shared-agent screens (~70 KB) on top of that;
 // +64 KiB for native chat cards (the A2UI core and its React Native components) (2026-12-05);
-// +64 KiB when the D88 stack reached 13,229,624, past the 13,189,120 fence (2026-12-27).
-export const MOBILE_WEB_APP_BUNDLE_MAX_EAGER_BYTES = 12 * 1024 * 1024 + 656 * 1024
+// +64 KiB when the D88 stack reached 13,229,624, past the 13,189,120 fence (2026-12-27);
+// +64 KiB when the D90 stack reached 13,429,407, past the 13,385,728 fence (2026-12-28).
+export const MOBILE_WEB_APP_BUNDLE_MAX_EAGER_BYTES = 12 * 1024 * 1024 + 720 * 1024
 export const MOBILE_WEB_APP_BUNDLE_MAX_ON_DEMAND_BYTES = 1024 * 1024
 export const MOBILE_WEB_APP_BUNDLE_MAX_ON_DEMAND_FILE_BYTES = 128 * 1024
 
