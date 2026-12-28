@@ -132,6 +132,7 @@ export async function copyClaudeConversation(
       ),
       // The pin's folder was checked; an account removed since must not get it back.
       ...(pinnedManaged ? { existingRoot: destinationHome } : {}),
+      ...(input.destinationCwd !== undefined ? { rewriteCwd: input.destinationCwd } : {}),
       title: input.title,
       signal
     })) ?? Promise.reject(unavailable())
