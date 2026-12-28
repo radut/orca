@@ -1,3 +1,4 @@
+import type { FederationLeasesHost } from '../federation-leases-host'
 import type { JoinLinkSummary } from '../../../../shared/orchestration/worker-join/worker-join-contract'
 import { WORKER_JOIN_ERROR_CODES as CODES } from '../../../../shared/orchestration/worker-join/worker-join-methods'
 import { poolMode } from '../../../../shared/orchestration/worker-join/pool-on-demand-settings'
@@ -16,7 +17,8 @@ import type { HelloPayloadValue } from './worker-tunnel-handshake'
 export type JoinRuntime = Pick<
   OrcaRuntimeService,
   'getOrchestrationDb' | 'resolveOrchestrationWorkerServer'
-> & { getFederationLeases?: () => unknown }
+> &
+  FederationLeasesHost
 
 export type JoinHello = Extract<HelloPayloadValue, { mode: 'join' }>
 
