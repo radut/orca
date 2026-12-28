@@ -135,7 +135,8 @@ const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
   >
 > = {
   'runtime-environment-store-worker-entry': 1650 * 1024,
-  'bots-db-worker-entry': 1700 * 1024,
+  // Stack code (fleet bots, remote hosts) adds ~7 KB to the bots DB worker over upstream.
+  'bots-db-worker-entry': 1720 * 1024,
   'foreign-sqlite-reader-entry': 1900 * 1024,
   'journal-sql-worker-entry': 2850 * 1024,
   // Main was 350 bytes under the limit; profile reopen and ZCode history import add shared code.
