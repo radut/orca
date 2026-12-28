@@ -34,18 +34,22 @@ import {
   buildRuntimeClientSettingsPatch,
   projectHostNotificationSettings,
   projectRuntimeClientSettingsDefaults,
-  projectRuntimeClientSettingsUpdateReply,
   runtimeClientSettingsUpdateMovesWorktreeRoots,
   type RuntimeClientSettings,
   type RuntimeClientSettingsUpdate,
-  type RuntimeHostDisplayLabelOverrides,
-  type RuntimeSharingServicePresence
+  type RuntimeHostDisplayLabelOverrides
 } from './runtime-client-settings-shape'
 import { projectClientReadableSettings } from './client-readable-settings'
+import { projectRuntimeClientSettingsUpdateReply } from './runtime-client-settings-update-reply'
 import { projectSourceControlLaunchRecipes } from './runtime-client-source-control-ai-projection'
 import * as hookReconcile from './runtime-client-settings-hook-reconcile'
 import { projectHostOwnedSettings } from '../../../../shared/settings/host-owned-settings'
 import { trackAutomaticAccountSwitchingSettingUpdate } from '../../../telemetry/automatic-account-switch-limit-telemetry'
+import { projectHostChatPreferences } from '../../../../shared/settings/host-chat-preferences'
+import {
+  withheldSharingSettings,
+  type RuntimeSharingServicePresence
+} from './runtime-sharing-withheld-settings'
 
 export class RuntimeClientSettingsController {
   private reconciliationGeneration = 0
@@ -69,13 +73,8 @@ export class RuntimeClientSettingsController {
     const { nativeChatLinkBareGitHubReferences, ...clientReadableSettings } =
       projectClientReadableSettings(settings)
     return {
-      // Withheld without a service: clients treat absence as "ask the host", which names the real cause.
-      ...projectHostOwnedSettings(settings, [
-        ...(this.sharingServices?.artifacts() === false
-          ? (['artifactSharingEnabled'] as const)
-          : []),
-        ...(this.sharingServices?.skills() === false ? (['agentSkillSharingEnabled'] as const) : [])
-      ]),
+      ...projectHostOwnedSettings(settings, withheldSharingSettings(this.sharingServices)),
+      ...projectHostChatPreferences(settings),
       defaultTuiAgent: settings.defaultTuiAgent ?? null,
       defaultWorktreeHostId: normalizeDefaultWorktreeHostId(settings.defaultWorktreeHostId),
       newWorkspaceSetupOnly: false,
