@@ -81,7 +81,7 @@ describe('SuspendedJobChild stderr net.Socket error listener', () => {
       fakeApi,
       {},
       { program: 'codex', args: [], cwd: dir, env: {}, stdio: ['pipe', 'pipe', 'pipe'] },
-      pipePrefix
+      { pipePrefix }
     )
     expect(suspended).not.toBeNull()
     if (!suspended) {
