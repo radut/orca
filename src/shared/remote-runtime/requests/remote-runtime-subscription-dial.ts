@@ -26,6 +26,7 @@ import type {
   RemoteRuntimeTransportSubscriptionCallbacks
 } from './remote-runtime-subscription-contract'
 import { errorMessage } from '../../errors/error-message'
+import { runBeforeSubscribe } from './remote-runtime-subscription-before-subscribe'
 
 type DialRemoteRuntimeSubscriptionParams<TResult> = {
   connection: PairedRuntimeConnection
@@ -76,10 +77,34 @@ export function dialRemoteRuntimeSubscription<TResult>({
         }),
       isSettled: () => terminalFailure || closing,
       serializedRequest,
+      deferInitialRequest: Boolean(options?.beforeSubscribe),
       requestId,
       send: (frame) => ws?.send(frame),
       fail: (error) => fail(error),
-      onAuthenticated: () => succeed(),
+      onAuthenticated: () => {
+        if (!options?.beforeSubscribe) {
+          succeed()
+          return
+        }
+        runBeforeSubscribe(() => options.beforeSubscribe!(requestChannel.send), {
+          live: () => !settled && !closing && !terminalFailure,
+          send: () => {
+            if (ws?.readyState === WebSocket.OPEN) {
+              ws.send(handshake.channel.sealText(serializedRequest))
+              succeed()
+            }
+          },
+          fail: (error) => {
+            terminalFailure = settled = true
+            clearTimeout(timeout)
+            requestChannel.rejectAll(
+              new RemoteRuntimeClientError('remote_runtime_unavailable', String(error))
+            )
+            closeSocketAfterCleanup()
+            reject(error)
+          }
+        })
+      },
       resolvePendingRequest: (response) => requestChannel.resolveResponse(response),
       callbacks
     })
@@ -108,9 +133,7 @@ export function dialRemoteRuntimeSubscription<TResult>({
       return socket
     }
 
-    const closeSocketAfterCleanup = (): void => {
-      closeRemoteRuntimeSocket(cleanupSocketListeners())
-    }
+    const closeSocketAfterCleanup = (): void => closeRemoteRuntimeSocket(cleanupSocketListeners())
 
     const timeout = setTimeout(() => {
       fail(
@@ -191,8 +214,9 @@ export function dialRemoteRuntimeSubscription<TResult>({
       if (settled) {
         close()
       } else {
-        settled = true
+        closing = settled = true
         clearTimeout(timeout)
+        requestChannel.rejectAll(new RemoteRuntimeClientError('request_aborted', 'Aborted.'))
         closeSocketAfterCleanup()
         reject(abortSignalReason(options!.signal!))
       }
