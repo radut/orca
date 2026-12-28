@@ -106,8 +106,9 @@ export async function readSessionModels(
   assertStructuredAgentResolutionCurrent(operation)
   observeAcpForkSupport(spec.agent, initialized)
   const deletes = Boolean(initialized.agentCapabilities?.sessionCapabilities?.delete)
-  const { persistsOnPrompt, argsInSessionFolder, discardSession } = listing
-  if (!deletes && !persistsOnPrompt && !argsInSessionFolder && !discardSession) {
+  const { persistsOnPrompt, argsInSessionFolder, discardSession, keepsListingSession } = listing
+  const keeps = persistsOnPrompt || argsInSessionFolder || discardSession || keepsListingSession
+  if (!deletes && !keeps) {
     throw new Error(`${spec.agent} cannot delete a session, so it lists its models only in chats`)
   }
   const auth = authContext
