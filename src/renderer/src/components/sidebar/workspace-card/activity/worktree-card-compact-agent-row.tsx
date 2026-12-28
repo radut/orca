@@ -29,7 +29,7 @@ import type { ProgramStatusPresentation } from '../../../../../../shared/program
 import { resolveRowProgramStatus } from '@/lib/program-status/agent-row-presentation'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { useAgentRowMenuTrigger } from '../../workspace-actions/context-menu/agent-row-menu-target'
-import { useWorkerRowRunsOn } from '@/components/host-run-location/WorkerHostChip'
+import { useWorkerRowRunsOn } from '@/components/sidebar/workspace-card/activity/WorkerHostChip'
 import { TerminalLimitResumeBadge } from './TerminalLimitResumeBadge'
 
 function getCompactAgentPrimary(
