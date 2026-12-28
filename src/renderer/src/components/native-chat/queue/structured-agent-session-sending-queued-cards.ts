@@ -1,5 +1,6 @@
 import { toast } from 'sonner'
 import { agentSessionSendBodyFingerprint } from '../../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
+import { scheduledSendHoldReason } from '../../../../../shared/agent-session/requests/agent-session-scheduled-send'
 import type { AgentJournalSubmission } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import type {
   AgentSessionQueuedMessage,
@@ -55,7 +56,8 @@ export function sendingQueuedMessageCards(
     position: Number.MAX_SAFE_INTEGER - entries.length + index,
     ...queuedMessageCardContent(entry.body, chatAgent),
     state: 'waiting',
-    hold: 'sending'
+    hold: 'sending',
+    ...(entry.sendAt !== undefined ? { pausedReason: scheduledSendHoldReason(entry.sendAt) } : {})
   }))
 }
 
@@ -64,6 +66,7 @@ export function pendingSendsOutsideQueuedCards<
   Send extends {
     clientMessageId: string
     delivery?: 'queue-if-active'
+    sendAt?: number
     phase?: string
     uploadState?: 'uploading' | 'failed'
   }
@@ -73,8 +76,7 @@ export function pendingSendsOutsideQueuedCards<
     (entry) =>
       !held.has(entry.clientMessageId) &&
       !(
-        isWorking &&
-        entry.delivery === 'queue-if-active' &&
+        ((isWorking && entry.delivery === 'queue-if-active') || entry.sendAt !== undefined) &&
         entry.phase !== 'unconfirmed' &&
         entry.uploadState === undefined
       )
@@ -102,7 +104,7 @@ export function pendingQueueSendsOnTheirWay(
       // The host's reply lands before the list that holds its card: keep this one drawn until then.
       (entry.phase === 'sending' || entry.recordedDisposition === 'queued') &&
       entry.uploadState === undefined &&
-      entry.delivery === 'queue-if-active' &&
+      (entry.delivery === 'queue-if-active' || entry.sendAt !== undefined) &&
       !recorded.has(entry.clientMessageId)
   )
 }

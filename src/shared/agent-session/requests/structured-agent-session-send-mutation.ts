@@ -24,6 +24,8 @@ export type StructuredAgentSessionSendControl = {
   usageLimitContinuationOfTurnItemId?: string
   failedTurnContinuationOfTurnItemId?: string
   usageLimitContinuation?: { turnItemId: string; resetsAt: number; resetFromSwitch: true }
+  /** Held as a card until this time (epoch ms); requires agent-session.scheduled-send.v1. */
+  sendAt?: number
 }
 
 export type StructuredAgentSessionTargetSelection = {
@@ -52,7 +54,8 @@ export function agentSessionSendControlFields(
     ...(send.failedTurnContinuationOfTurnItemId
       ? { failedTurnContinuationOfTurnItemId: send.failedTurnContinuationOfTurnItemId }
       : {}),
-    ...(send.usageLimitContinuation ? { usageLimitContinuation: send.usageLimitContinuation } : {})
+    ...(send.usageLimitContinuation ? { usageLimitContinuation: send.usageLimitContinuation } : {}),
+    ...(send.sendAt !== undefined ? { sendAt: send.sendAt } : {})
   }
 }
 

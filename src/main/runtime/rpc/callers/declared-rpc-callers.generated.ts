@@ -257,6 +257,10 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'agentSession.queuedMessageSchedule': {
+    phone: 'execution-host',
+    teammate: { class: 'scoped', hostWindow: 'none' }
+  },
   'agentSession.queuedMessageSend': {
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }

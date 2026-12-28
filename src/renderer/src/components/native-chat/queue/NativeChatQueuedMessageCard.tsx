@@ -7,6 +7,11 @@ import { nativeChatReplyQuoteOf } from '@/store/native-chat/replies/native-chat-
 import type { QueuedMessageDragPresentation } from '@/components/native-chat/queue/NativeChatQueuedMessageRows'
 import { useId, useState } from 'react'
 import { AlertCircle, ListEnd } from 'lucide-react'
+import {
+  NativeChatQueuedRescheduleTool,
+  queuedCardReschedule,
+  queuedMessageScheduleCaption
+} from '../send-later/NativeChatQueuedSchedule'
 import { cn } from '@/lib/class-names'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -54,6 +59,10 @@ export function queuedMessageCardCaption(
   t: Translate = translate,
   agentWorking = false
 ): string | null {
+  const scheduled = queuedMessageScheduleCaption(card, t)
+  if (scheduled !== null) {
+    return scheduled
+  }
   switch (card.hold) {
     case 'returned': {
       const notice = queuedMessageReturnedNotice(card, agentName, statedFailures)
@@ -105,6 +114,7 @@ export function NativeChatQueuedMessageCard({
   onSteer,
   onDelete,
   onEdit,
+  onReschedule,
   editor,
   editAttachTo,
   editDisabled = false,
@@ -133,6 +143,8 @@ export function NativeChatQueuedMessageCard({
   onDelete: () => void
   /** Absent when the host cannot edit in place: the card then offers no Edit at all. */
   onEdit?: () => void
+  /** A card set for later picks a new time. */
+  onReschedule?: () => void
   /** This card is being edited here: the editor replaces its text and its actions. */
   editor?: QueuedMessageInlineEditor
   /** The chat files added in the editor attach to. */
@@ -198,7 +210,8 @@ export function NativeChatQueuedMessageCard({
       />
     ) : null
   const editable = card.hold !== 'sending' && !card.notEditable && onEdit !== undefined
-  const toolCount = editable ? 2 : 1
+  const reschedule = queuedCardReschedule(card, onReschedule)
+  const toolCount = 1 + (editable ? 1 : 0) + (reschedule ? 1 : 0)
   return (
     <li
       ref={drag?.rowRef}
@@ -301,6 +314,9 @@ export function NativeChatQueuedMessageCard({
             busy={busy}
             deleting={pending === 'delete'}
             editDisabled={editDisabled}
+            leading={
+              reschedule && <NativeChatQueuedRescheduleTool busy={busy} onClick={reschedule} />
+            }
             onEdit={editable ? onEdit : undefined}
             onDelete={onDelete}
           />
