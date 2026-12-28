@@ -2761,7 +2761,6 @@
         "failed": "Fehlgeschlagen",
         "unexpected": "Unerwartet beendet",
         "stopping": "Wird gestoppt…",
-        "stateOnHost": "{{state}} · auf {{host}}",
         "unavailable": "Status unbekannt"
       },
       "steer": {
