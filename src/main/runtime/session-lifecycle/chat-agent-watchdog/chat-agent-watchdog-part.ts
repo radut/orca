@@ -213,10 +213,8 @@ export class ChatAgentWatchdogPart implements ChatAgentWatch {
       restart: (pane, record, stillWanted) => this.restartChatAgentPane(pane, record, stillWanted),
       autoRestartEnabled: () =>
         this.deps.host.store?.getSettings?.()?.nativeChatAgentAutoRestart !== false,
-      save: (records) => {
-        saveChatAgentWatchdogRecords(userDataPath, records)
-        history.retain(records.keys())
-      },
+      save: (records) =>
+        history.persist(records.keys(), () => saveChatAgentWatchdogRecords(userDataPath, records)),
       publish: (paneKey, state) => history.noteState(paneKey, state),
       now: () => Date.now(),
       schedule: (run, delayMs) => {
@@ -355,7 +353,7 @@ export class ChatAgentWatchdogPart implements ChatAgentWatch {
     }
     const providerSession = this.deps.restarts.paneAgentRestartSession(pty, pane.agent, {
       sessionId: record.state.sessionId,
-      transcriptPath: null
+      transcriptPath: record.state.transcriptPath ?? null
     })
     if (!providerSession) {
       return { ok: false, reason: 'no_resume' }
