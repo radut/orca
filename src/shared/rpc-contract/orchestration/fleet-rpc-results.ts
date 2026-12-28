@@ -95,4 +95,5 @@ export type FleetRpcResults = {
   'orchestration.workerShare': WorkerTransferReply
   'orchestration.workerTransferList': { transfers: WorkerTransfer[] }
   'orchestration.workspaceMove': WorkspaceMoveReceipt
+  'orchestration.workspaceMoveOrigin': { origin: string | null }
 }

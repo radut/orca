@@ -17,11 +17,10 @@ export async function loadWorkspaceMoveOrigin(
   from: string | null
 ): Promise<string | null> {
   try {
-    const answer = await callRuntimeRpc<{ origin: string | null }>(
-      LOCAL,
-      'orchestration.workspaceMoveOrigin',
-      { worktree: worktreeId, ...(from ? { from } : {}) }
-    )
+    const answer = await callRuntimeRpc(LOCAL, 'orchestration.workspaceMoveOrigin', {
+      worktree: worktreeId,
+      ...(from ? { from } : {})
+    })
     return answer.origin
   } catch {
     return null
