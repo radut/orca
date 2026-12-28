@@ -20,7 +20,9 @@ import {
   SettingsSection
 } from './settings-screen-frame'
 import {
+  HOST_CHAT_AUTOMATION_KEYS,
   HOST_CHAT_SWITCH_KEYS,
+  type HostChatAutomationKey,
   type HostChatSettingKey,
   type HostChatSettings,
   type HostChatSwitchKey
@@ -30,6 +32,11 @@ import { useHostChatQueueFollowUps } from './host-chat-queue-follow-ups'
 import { useHostWorkspaceSettingsSections } from './host-workspace-settings-sections'
 import { useHostAgentBehaviorEditor } from './host-agent-behavior-editor'
 import { useHostAgentLaunchEditor } from './host-agent-launch-editor'
+import {
+  automationRowCopy,
+  runSessionCloseLabel,
+  runSessionCloseOptions
+} from './host-chat-automation-rows'
 
 function idleStopLabel(minutes: number, t: Translate): string {
   if (minutes === NATIVE_CHAT_IDLE_STOP_NEVER) {
@@ -114,6 +121,7 @@ export default function HostChatSettingsScreen({
   const [settings, setSettings] = useState<HostChatSettings | null>(null)
   const [failed, setFailed] = useState(false)
   const [idlePickerOpen, setIdlePickerOpen] = useState(false)
+  const [automationPicker, setAutomationPicker] = useState<HostChatAutomationKey | null>(null)
 
   useEffect(() => {
     if (!client) {
@@ -175,6 +183,8 @@ export default function HostChatSettingsScreen({
   const title = t('settings.hostChatSettings.title', 'Settings on {{name}}', { name: hostName })
   const idleStop = settings?.nativeChatIdleStopMinutes
   const switches = HOST_CHAT_SWITCH_KEYS.filter((key) => settings?.[key] !== undefined)
+  const automationKeys = HOST_CHAT_AUTOMATION_KEYS.filter((key) => settings?.[key] !== undefined)
+  const pickedAutomation = automationPicker === null ? undefined : settings?.[automationPicker]
   const empty =
     settings !== null &&
     switches.length === 0 &&
@@ -183,7 +193,8 @@ export default function HostChatSettingsScreen({
     !workspace.hasRows &&
     !behavior.shown &&
     launch.loaded &&
-    !launch.available
+    !launch.available &&
+    automationKeys.length === 0
   const queueTitle = t('settings.hostChatSettings.queueFollowUpsTitle', 'Queue follow-ups')
 
   return (
@@ -203,6 +214,19 @@ export default function HostChatSettingsScreen({
             selected={idleStop === undefined ? '' : String(idleStop)}
             onSelect={(value) => void write('nativeChatIdleStopMinutes', Number(value))}
             onClose={() => setIdlePickerOpen(false)}
+          />
+          <PickerModal<string>
+            visible={automationPicker !== null && pickedAutomation !== undefined}
+            title={automationPicker ? automationRowCopy(automationPicker, t).title : ''}
+            subtitle={host?.name}
+            options={runSessionCloseOptions(pickedAutomation, t)}
+            selected={pickedAutomation === undefined ? '' : String(pickedAutomation)}
+            onSelect={(value) => {
+              if (automationPicker) {
+                void write(automationPicker, Number(value))
+              }
+            }}
+            onClose={() => setAutomationPicker(null)}
           />
         </>
       }
@@ -286,6 +310,34 @@ export default function HostChatSettingsScreen({
                 onPress={() => setIdlePickerOpen(true)}
                 testID="host-chat-idle-stop"
               />
+            </SettingsSection>
+          ) : null}
+          {automationKeys.length > 0 ? (
+            <SettingsSection
+              first={
+                switches.length === 0 && queueFollowUps.value === null && idleStop === undefined
+              }
+              title={t('settings.hostChatSettings.automationsTitle', 'Automations')}
+              footer={t(
+                'settings.hostChatSettings.automationsFooter',
+                'When a finished run’s terminal or chat closes, unless the automation sets its own times. Unless the automation keeps it, each new run also closes the previous run’s terminal or chat first, so a time longer than the gap between runs has no effect there. Run history keeps the output.'
+              )}
+            >
+              {automationKeys.map((key) => {
+                const copy = automationRowCopy(key, t)
+                const minutes = settings[key]
+                return (
+                  <ListRow
+                    key={key}
+                    title={copy.title}
+                    subtitle={copy.subtitle}
+                    value={minutes === undefined ? undefined : runSessionCloseLabel(minutes, t)}
+                    picker
+                    onPress={() => setAutomationPicker(key)}
+                    testID={`host-chat-${key}`}
+                  />
+                )
+              })}
             </SettingsSection>
           ) : null}
           {launch.sections}
