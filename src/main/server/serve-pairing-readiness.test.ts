@@ -25,7 +25,12 @@ describe('serve pairing readiness on a joined worker', () => {
       const createPairingOffer = vi.fn()
       const readiness = await buildServePairingReadiness(
         {},
-        { getWebSocketEndpoint: () => null, createPairingOffer },
+        {
+          getWebSocketEndpoint: () => null,
+          createPairingOffer,
+          getDeviceRegistry: () => null,
+          getE2EEPublicKey: () => null
+        },
         userData
       )
       expect(createPairingOffer).not.toHaveBeenCalled()
