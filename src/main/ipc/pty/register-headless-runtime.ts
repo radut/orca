@@ -49,5 +49,6 @@ export function registerHeadlessPtyRuntime(
     admitOwnership: admitPtySpawnOwnership,
     resolveSavedPaneOwner: resolvePersistedStablePaneOwner
   })
-  return store ? hydrateLocalPtyRegistryAtBoot(store) : Promise.resolve()
+  const hydrated = store ? hydrateLocalPtyRegistryAtBoot(store) : Promise.resolve()
+  return hydrated.finally(() => runtime.parts.chatAgentWatchdog.kickChatAgentHeartbeat())
 }
