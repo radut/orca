@@ -6,7 +6,10 @@ import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folde
 import { environment } from '@/components/sidebar/worktree-list/listing/host-status-test-fixtures'
 import { createUnreadBadgeCountSelector } from './unread-badge-count-selector'
 import { composeWorktreeHostIdentity } from '../../../../shared/worktree/host-qualified-identity'
-import type { ActivityStamps } from '@/store/slices/worktrees/session/workspace-activity-stamps'
+import {
+  stampWorkspaceActivity,
+  type ActivityStamps
+} from '@/store/slices/worktrees/session/workspace-activity-stamps'
 
 // Perf contract (#46026): activity stamps and host health writes arrive several times a second at 100+ agents.
 // Neither may cost the Dock any row reads, at N and 10N worktrees, folders and paired hosts alike, and a stamp
@@ -57,6 +60,22 @@ type Store = ReturnType<typeof createTestStore>
 
 const stampKeys = (stamps: ActivityStamps): string[] => [...stamps.table.byKey.keys()]
 
+// Why direct: a store bump warns once per new row (ambiguous host); 500 of them took 43 s on a loaded runner.
+function stampDirectly(store: Store, ids: readonly string[]): void {
+  const state = store.getState()
+  let slots: Parameters<typeof stampWorkspaceActivity>[0] = {
+    worktreesByRepo: state.worktreesByRepo,
+    folderWorkspaces: state.folderWorkspaces,
+    worktreeActivityStamps: state.worktreeActivityStamps,
+    folderActivityStamps: state.folderActivityStamps
+  }
+  const now = Date.now()
+  for (const id of ids) {
+    slots = { ...slots, ...stampWorkspaceActivity(slots, id, now) }
+  }
+  store.setState({ worktreeActivityStamps: slots.worktreeActivityStamps })
+}
+
 function storeOfSize(size: number): Store {
   const worktreesByRepo: Record<string, Worktree[]> = {}
   for (let index = 0; index < size; index += 1) {
@@ -104,9 +123,13 @@ it.each([100, 1_000])(
 
 it.each([100, 1_000])('a stamp writes into the held stamps without copying them at %i', (size) => {
   const store = storeOfSize(size)
-  for (let index = 0; index < size; index += 1) {
-    store.getState().bumpWorktreeActivity(`repo-${Math.floor(index / ROWS_PER_REPO)}::/wt-${index}`)
-  }
+  stampDirectly(
+    store,
+    Array.from(
+      { length: size },
+      (_, index) => `repo-${Math.floor(index / ROWS_PER_REPO)}::/wt-${index}`
+    )
+  )
   const before = store.getState().worktreeActivityStamps
   store.getState().bumpWorktreeActivity('repo-0::/wt-1')
   const after = store.getState().worktreeActivityStamps
