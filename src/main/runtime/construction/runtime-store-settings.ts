@@ -90,6 +90,7 @@ export type RuntimeStoreSettings = Partial<
   nativeChatQueueFollowUps?: GlobalSettings['nativeChatQueueFollowUps']
   botFollowUps?: GlobalSettings['botFollowUps']
   nativeChatInlineVisuals?: GlobalSettings['nativeChatInlineVisuals']
+  nativeChatAutoResurrect?: GlobalSettings['nativeChatAutoResurrect']
   experimentalSharedCodexServers?: GlobalSettings['experimentalSharedCodexServers']
   experimentalSharedCodexServersUserSet?: GlobalSettings['experimentalSharedCodexServersUserSet']
   aiVaultSearch?: GlobalSettings['aiVaultSearch']

@@ -326,6 +326,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'agentSession.resurrect': { phone: 'execution-host', teammate: 'refused' },
   'agentSession.reveal': {
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'callerNavigation' }
