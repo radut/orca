@@ -25,6 +25,7 @@ import {
 import { AgentLaunchModelButton } from './AgentLaunchModelButton'
 import { agentSurfaceName } from './AgentLaunchPickerTriggerLabel'
 import { terminalPendingLabel } from '@/lib/agent-session/launch/new-tab/new-tab-agent-menu-model'
+import { ProjectAccountRow } from './ProjectAccountRow'
 
 const loadPromptComposer = () => import('./AgentLaunchPromptComposer')
 const AgentLaunchPromptComposer = lazy(() =>
@@ -114,6 +115,9 @@ export function AgentLaunchCard({
   const sendShortcut = useAppStoreKey('settings', nativeChatSendShortcut)
   const enterAction = (event: React.KeyboardEvent) =>
     nativeChatEnterAction(event, sendShortcut, getShortcutPlatform() === 'darwin')
+  // Launches hold, while the prompt stays editable, until a project account pick saves.
+  const accountSave = useState(false)
+  const launchBlocked = accountSave[0]
   const composer = useRef<NativeChatComposerHandle>(null)
   const [uploading, setUploading] = useState(false)
   const locked = disabled || uploading
@@ -142,7 +146,8 @@ export function AgentLaunchCard({
   )
   // The send key launches the default way; a Launch button names its own before it submits the prompt.
   const surface = useRef(entry.defaultSurface)
-  const blocked = (next: AgentPickerSurface) => next === 'terminal' && Boolean(terminalBlocked)
+  const blocked = (next: AgentPickerSurface) =>
+    launchBlocked || (next === 'terminal' && Boolean(terminalBlocked))
   const launch = (next: AgentPickerSurface): void => {
     if (locked || blocked(next)) {
       return
@@ -179,6 +184,7 @@ export function AgentLaunchCard({
       // The menu around the card would take Tab, arrows and letters as its own.
       onKeyDown={(event) => event.stopPropagation()}
     >
+      <ProjectAccountRow {...{ entry, disabled }} save={accountSave} />
       <div
         onKeyDownCapture={(event) => {
           if (enterAction(event) === 'send') {
@@ -215,7 +221,7 @@ export function AgentLaunchCard({
         />
         <AgentLaunchSurfaceButtons
           {...{ entry, terminalBlocked }}
-          disabled={locked}
+          disabled={locked || launchBlocked}
           onLaunch={launch}
         />
       </div>

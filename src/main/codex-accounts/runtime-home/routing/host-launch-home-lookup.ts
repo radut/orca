@@ -2,7 +2,9 @@ import { usesLinkedLogin } from '../../../agent-logins/agent-login-selection-rou
 import { resolveOrcaManagedCodexHomePath } from '../../../codex/configuration/homes/codex-home-paths'
 import { hasCustomCodexHomeOverrideForLaunch } from '../../../codex/configuration/homes/codex-real-home-path'
 import { ManagedCodexHomeTemporarilyUnavailableError } from '../../managed-homes/host-codex-managed-home-ownership'
+import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
 import type { HostAccountSelection } from './host-account-selection'
+import type { PinnedHostHome } from './pinned-host-home'
 import {
   resolveHostLaunchHomeReadOnlyAsync,
   type ResolvedHostLaunchHome
@@ -18,11 +20,19 @@ export class HostLaunchHomeLookup {
       | 'isSystemDefaultRealHomeSelected'
       | 'resolveHome'
       | 'resolveHomeAsync'
-    >
+    >,
+    private readonly pinned: Pick<PinnedHostHome, 'getAccount' | 'resolveHome'>
   ) {}
 
   /** Resolve the launch home without side effects for catalog reads; null means real ~/.codex. */
-  resolveLaunchHome(launchEnv?: NodeJS.ProcessEnv): string | null {
+  resolveLaunchHome(
+    launchEnv?: NodeJS.ProcessEnv,
+    pinTarget?: CodexAccountSelectionTarget
+  ): string | null {
+    const pinned = this.pinned.getAccount(pinTarget)
+    if (pinned) {
+      return this.pinned.resolveHome(pinned)
+    }
     if (usesLinkedLogin('codex')) {
       return null
     }
@@ -43,8 +53,13 @@ export class HostLaunchHomeLookup {
 
   /** Resolves synchronously when no managed host account is selected, and asynchronously otherwise. */
   resolveLaunchHomeNonBlocking(
-    launchEnv?: NodeJS.ProcessEnv
+    launchEnv?: NodeJS.ProcessEnv,
+    pinTarget?: CodexAccountSelectionTarget
   ): string | null | Promise<string | null> {
+    const pinned = this.pinned.getAccount(pinTarget)
+    if (pinned) {
+      return this.pinned.resolveHome(pinned)
+    }
     if (usesLinkedLogin('codex')) {
       return null
     }
@@ -56,8 +71,13 @@ export class HostLaunchHomeLookup {
 
   resolveLaunchHomeAsync(
     launchEnv?: NodeJS.ProcessEnv,
-    failOnDrift = false
+    failOnDrift = false,
+    pinTarget?: CodexAccountSelectionTarget
   ): Promise<ResolvedHostLaunchHome> {
+    const pinned = this.pinned.getAccount(pinTarget)
+    if (pinned) {
+      return Promise.resolve({ homePath: this.pinned.resolveHome(pinned), selfContained: null })
+    }
     if (usesLinkedLogin('codex')) {
       return Promise.resolve({ homePath: null, selfContained: null })
     }
