@@ -12434,7 +12434,10 @@
             "suspended": "Resume this VM to set up projects",
             "waking": "VM is waking",
             "asleepWsl": "This WSL host is asleep. Wake it to set up projects."
-          }
+          },
+          "defaultFolderInvalid": "Use a path inside the worktree, such as apps/web.",
+          "defaultFolderHelp": "New terminals and agents start in this folder of each worktree when it exists. Leave empty for the root.",
+          "defaultFolderPlaceholder": "apps/web"
         },
         "RepositorySourceControlAiActionRows": {
           "548a6e1281": "Command template",
@@ -14684,7 +14687,12 @@
             "bbbe994528": "Remove project",
             "cedbe6c02c": "When to run setup",
             "eefc3e51ef": "GitHub account",
-            "f94afd4078": "Keep fork up to date"
+            "f94afd4078": "Keep fork up to date",
+            "defaultFolder": "Default folder",
+            "defaultFolderDescription": "Folder inside each worktree where new terminals and agents start.",
+            "workingDirectory": "working directory",
+            "cwd": "cwd",
+            "subfolder": "subfolder"
           }
         },
         "runtime": {

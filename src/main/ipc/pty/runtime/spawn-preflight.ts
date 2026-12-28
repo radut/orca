@@ -22,6 +22,7 @@ import {
   type RuntimePtySpawnState
 } from './spawn-state'
 import { localPtySpawnCwd } from '../../../pty/host-env/spawn-cwd'
+import { applyRepoDefaultFolderCwd } from '../../../pty/host-env/repo-default-folder-cwd'
 import { resolvePtySpawnStartupTarget } from '../../../pty/host-env/spawn-startup-target'
 import { resolvePtySpawnHostEnv } from '../spawn/spawn-host-env'
 import { droppedCodexResumeAgentCommand } from '../../../pty/host-env/codex-resume'
@@ -79,7 +80,19 @@ export async function prepareRuntimePtySpawn(
   // Runtime requests use planned command runtime, or project runtime plus explicit --shell; they have no renderer runtime.
   const target = await resolvePtySpawnStartupTarget({
     worktreeId: args.worktreeId,
-    cwd: args.cwd,
+    // A reattach or agent resume keeps its own folder; only a fresh start uses the repo's default.
+    cwd:
+      ctx.preAdoptedStablePane ||
+      (ctx.callerRequestedSessionId !== undefined && args.isNewSession !== true) ||
+      args.resumeProviderSession
+        ? args.cwd
+        : await applyRepoDefaultFolderCwd(
+            ctx.deps.store,
+            args.worktreeId,
+            args.cwd,
+            args.connectionId,
+            isRuntimeWslBackgroundStart(ctx)
+          ),
     sessionId: ctx.sessionId,
     connectionId: args.connectionId,
     shellOverride: args.shellOverride,

@@ -167,6 +167,13 @@ export function createRepoUpdateActions(
           if (hostDroppedRepoUpdate(sanitizedUpdates, updatedRepo)) {
             return false
           }
+          // A host from before per-repo default folders drops the field and still answers with its row.
+          if (
+            sanitizedUpdates.defaultFolder !== undefined &&
+            (updatedRepo?.defaultFolder ?? null) !== sanitizedUpdates.defaultFolder
+          ) {
+            return false
+          }
           set((s) => {
             const nextRepos = s.repos.map((r) => {
               const matchesOwner = ownerHasExplicitHost
@@ -196,6 +203,7 @@ export function createRepoUpdateActions(
                 agentWorktreeVisibility,
                 workspaceCleanupPolicy,
                 browserProfileId,
+                defaultFolder,
                 claudeAccountId,
                 codexAccountId,
                 agentSandbox,
@@ -262,6 +270,12 @@ export function createRepoUpdateActions(
               mergedRepo = mergeAgentSandbox(mergedRepo, agentSandbox)
               if (defaultTuiAgent !== undefined) {
                 mergedRepo = { ...mergedRepo, defaultTuiAgent: defaultTuiAgent ?? undefined }
+              }
+              if (defaultFolder === null) {
+                const { defaultFolder: _defaultFolder, ...repoWithoutDefaultFolder } = mergedRepo
+                mergedRepo = repoWithoutDefaultFolder
+              } else if (defaultFolder !== undefined) {
+                mergedRepo = { ...mergedRepo, defaultFolder }
               }
               return s.githubSourceCollections?.adopt(mergedRepo) ?? mergedRepo
             })

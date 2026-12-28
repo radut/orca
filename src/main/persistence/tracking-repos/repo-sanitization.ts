@@ -9,6 +9,7 @@ import {
 } from '#shared/agent-launch/sandbox/agent-sandbox-policy'
 import { normalizeProjectDefaultTuiAgent } from '#shared/agent-launch/choices/default-agent-settings'
 import type { RepoProjectHostSetupMethod } from '../../../shared/project/project-types'
+import { normalizeRepoDefaultFolder } from '#shared/repository/repo-default-folder'
 import type { Repo } from '../../../shared/repository/repo-types'
 import { editorFormatterSchema } from '../../../shared/editor/formatting/editor-formatter'
 import type { GitRemoteIdentity } from '../../../shared/git/remotes/git-remote-identity'
@@ -109,6 +110,7 @@ export function sanitizeRepoUpdatesForPersistence<
     agentWorkspaceTrust?: Repo['agentWorkspaceTrust'] | null
     agentSandbox?: AgentSandboxPolicy | null
     defaultTuiAgent?: Repo['defaultTuiAgent'] | null
+    defaultFolder?: string | null
   }
 >(updates: T): T {
   const sanitized = { ...updates }
@@ -161,6 +163,14 @@ export function sanitizeRepoUpdatesForPersistence<
       sanitized.worktreeBasePath = sanitized.worktreeBasePath.trim() || undefined
     } else {
       delete sanitized.worktreeBasePath
+    }
+  }
+  if ('defaultFolder' in sanitized) {
+    const defaultFolder = normalizeRepoDefaultFolder(sanitized.defaultFolder)
+    if (defaultFolder === undefined) {
+      delete sanitized.defaultFolder
+    } else {
+      sanitized.defaultFolder = defaultFolder
     }
   }
   if ('projectHostSetupMethod' in sanitized) {

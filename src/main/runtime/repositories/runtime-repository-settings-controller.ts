@@ -85,6 +85,7 @@ type RepositoryUpdates = Partial<
   agentWorkspaceTrust?: Repo['agentWorkspaceTrust'] | null
   agentSandbox?: AgentSandboxPolicy | null
   defaultTuiAgent?: Repo['defaultTuiAgent'] | null
+  defaultFolder?: string | null
   /** Changes this one hook setting, keeping the rest of the saved row's. */
   setupAgentStartupPolicy?: SetupAgentStartupPolicy
   importedExternalWorktreePathsBase?: string[]
