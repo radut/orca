@@ -85,6 +85,7 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
   /** Explicit waiver for a FAILED archive hook. Never implied by `force` — see #19334. */
   allowFailedArchiveHook: boolean
   allowUnverifiedPtyStop: boolean
+  discardSubmoduleWork?: boolean
   deleteBranch: boolean
   backgroundBranchProof?: boolean
   verifiedMergedBranch?: VerifiedMergedBranchHead
@@ -159,7 +160,7 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
     canonicalPath,
     args.force,
     hostId,
-    args.allowUnverifiedPtyStop
+    args.discardSubmoduleWork
   )
   const linkedPaths =
     archiveHookRan || archiveHookOverride
@@ -174,7 +175,7 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
     repo,
     registeredWorktree,
     force: args.force,
-    discardSubmoduleWork: args.allowUnverifiedPtyStop === true,
+    discardSubmoduleWork: args.discardSubmoduleWork === true,
     localOptions,
     hasLocalOptions: args.hasLocalOptions,
     checkoutGuard: args.target.checkoutGuard,
@@ -303,5 +304,5 @@ export type RuntimeLocalWorktreeRemovalFinishArgs = Pick<
   | 'finishRemoval'
 > & {
   target: Pick<RuntimeWorktreeRemovalTarget, 'id' | 'instanceId'>
-  allowUnverifiedPtyStop?: boolean
+  discardSubmoduleWork?: boolean
 }

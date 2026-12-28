@@ -24,6 +24,7 @@ export function resolveWorktreeRemovalPreference(
   return {
     forgetLocalOnly,
     force: alwaysForceDelete || force,
+    // Never discardSubmoduleWork: unpushed submodule commits need an explicit Force Delete.
     options: alwaysForceDelete ? { ...options, allowUnverifiedPtyStop: true } : options
   }
 }
