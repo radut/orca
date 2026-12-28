@@ -1,6 +1,7 @@
 import type { JoinLinkSummary, JoinablePoolDetails } from '../worker-join/worker-join-contract'
 import { WORKER_JOIN_ERROR_CODES } from '../worker-join/worker-join-methods'
 import type { FleetTranslate } from './fleet-dashboard-text'
+import { onDemandSettings, poolMode } from '../worker-join/pool-on-demand-settings'
 
 /** The machine reads the link from stdin, so it never lands in shell history or `ps`. */
 export const WORKER_JOIN_COMMAND = 'orca join'
@@ -77,8 +78,61 @@ export function joinablePoolDetailsText(details: JoinablePoolDetails): string {
     ...(pool.size.ephemeralMib > 0 ? [`ephemeralMib: ${pool.size.ephemeralMib}`] : []),
     pool.persistentStorage === false
       ? 'storage: temporary'
-      : `storage: ${pool.storageGib}Gi${pool.storageClass ? ` (${pool.storageClass})` : ''}`
+      : `storage: ${pool.storageGib}Gi${pool.storageClass ? ` (${pool.storageClass})` : ''}`,
+    ...onDemandLines(details)
   ].join('\n')
+}
+
+/** An on-demand pool's settings, manager, pods (with size) and queue, as plain lines. */
+function onDemandLines(details: JoinablePoolDetails): string[] {
+  if (poolMode(details.pool) !== 'on-demand') {
+    return []
+  }
+  const settings = onDemandSettings(details.pool)
+  const manager = details.manager ?? null
+  const counts = manager?.counts
+  return [
+    'mode: on-demand (one pod per worker)',
+    `minIdle: ${settings.minIdle}`,
+    `maxPods: ${settings.maxPods}`,
+    `idleTimeoutMinutes: ${settings.idleTimeoutMinutes}`,
+    `manager: ${manager?.connected ? 'connected' : 'not joined'}${manager?.lastError ? ` (${manager.lastError})` : ''}`,
+    ...(counts
+      ? [
+          `pods: ${counts.busy} busy, ${counts.idle} idle, ${counts.starting} starting, max ${counts.max}`,
+          `queued: ${counts.queued}`
+        ]
+      : []),
+    ...(manager?.pods ?? []).map(
+      (pod) =>
+        `- ${pod.name}: ${pod.size.cpu} CPU, ${pod.size.memoryMib} MiB, ${pod.state}${pod.problem ? ` (${pod.problem})` : ''}`
+    ),
+    ...(details.needsHelmUpgrade?.length
+      ? [`needsHelmUpgrade: ${details.needsHelmUpgrade.join(', ')}`]
+      : [])
+  ]
+}
+
+/** The pool row's value: seats for a fixed pool; busy / idle / starting of max for an on-demand one. */
+export function joinablePoolRowValue(t: FleetTranslate, details: JoinablePoolDetails): string {
+  if (poolMode(details.pool) !== 'on-demand') {
+    return t('fleet.host.workersOf', '{{n}} of {{max}}', {
+      n: details.members,
+      max: details.pool.maxMembers
+    })
+  }
+  const counts = details.manager?.counts ?? {
+    busy: 0,
+    idle: 0,
+    starting: 0,
+    max: onDemandSettings(details.pool).maxPods,
+    queued: 0
+  }
+  return t(
+    'fleet.join.ondemand.short',
+    '{{busy}} busy · {{idle}} idle · {{starting}} starting / {{max}}',
+    counts
+  )
 }
 
 /** The coordinator's refusal codes in words; anything else keeps its own message. */
