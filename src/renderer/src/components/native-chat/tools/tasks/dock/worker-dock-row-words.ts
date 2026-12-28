@@ -8,6 +8,7 @@ import {
 import { workerDockAgentFacts } from './worker-dock-agent-facts'
 import {
   workerDockKindLabel,
+  workerDockPlaceLabel,
   workerDockSpokenTitle,
   workerDockStateLabel
 } from './worker-dock-labels'
@@ -66,6 +67,7 @@ export function workerDockRowWords(
     row.facts ??
     (row.kind === 'worker' && row.model ? workerDockAgentFacts({ model: row.model }) : '')
   const lead = lineLead(row, state, note)
+  const place = workerDockPlaceLabel(t, row.where)
   return {
     title,
     label: joined([
@@ -73,13 +75,15 @@ export function workerDockRowWords(
       workerDockSpokenTitle(row.kind, title),
       row.kind === 'worker' ? agentLabel(row.agent, t) : '',
       run ? run.spoken : state,
+      place,
       datedNote,
       reason,
       facts,
       remoteOwnerHint(t, row),
       workerDockPlacementHint(t, row)
     ]),
-    detail: joined([lead, failure || doing]),
+    // Where it runs follows, so every row says which computer it is on.
+    detail: joined([lead, failure || doing, place]),
     lead,
     failure,
     facts,
@@ -93,7 +97,7 @@ export function workerDockRowWords(
       doing,
       note: datedNote,
       failure: reason,
-      facts
+      facts: joined([facts, place])
     }
   }
 }

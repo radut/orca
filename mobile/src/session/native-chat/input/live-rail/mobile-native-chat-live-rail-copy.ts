@@ -66,11 +66,26 @@ export function liveRailWorkerDetail(t: Translate, worker: LiveRailWorker): stri
     (badge ? workerActivityBadgeLabel(badge, t) : null) ||
     workerStateWords(t, worker.state) ||
     t('chat.liveRail.working', 'Working')
-  // The host the scheduler placed it on, when one did.
-  const host = worker.placement?.host
-  return host
-    ? t('components.native-chat.workerDock.stateOnHost', '{{state}} · on {{host}}', { state, host })
+  const place = workerPlaceLabel(t, worker)
+  return place
+    ? t('components.native-chat.workerDock.statePlace', '{{state}} · {{place}}', { state, place })
     : state
+}
+
+/** Where the worker runs, in the words the row shows; null when the host did not say. */
+function workerPlaceLabel(t: Translate, worker: LiveRailWorker): string | null {
+  const where = worker.where
+  if (!where) {
+    return worker.placement?.host ?? null
+  }
+  switch (where.kind) {
+    case 'local':
+      return t('components.native-chat.workerDock.thisComputer', 'This computer')
+    case 'pool':
+      return t('components.native-chat.workerDock.poolPod', 'Pool pod')
+    case 'host':
+      return where.name ?? t('components.native-chat.workerDock.pairedHost', 'Paired host')
+  }
 }
 
 export function liveRailTaskName(t: Translate, task: LiveRailTask): string {
