@@ -32,9 +32,8 @@ export function fleetTargetKey(target: RuntimeClientTarget): string {
   return target.kind === 'local' ? 'local' : `env:${target.environmentId}`
 }
 
-/** This computer while its own Fleet is on, then every paired server that advertises its fleet;
- *  the coordinator the page was opened for is always listed. */
-export function useFleetCoordinators(opened: FleetCoordinatorRef): FleetCoordinatorRef[] {
+/** This computer while its own Fleet is on, then every paired server that advertises its fleet. */
+export function useAvailableFleetCoordinators(): FleetCoordinatorRef[] {
   const localOn = useAppStoreKey(
     'settings',
     (settings) => settings?.experimentalFleetDashboard === true
@@ -51,8 +50,17 @@ export function useFleetCoordinators(opened: FleetCoordinatorRef): FleetCoordina
         list.push({ key: fleetTargetKey(target), target, label: environment.name })
       }
     }
-    return list.some((c) => c.key === opened.key) ? list : [opened, ...list]
-  }, [environments, localOn, opened, statuses])
+    return list
+  }, [environments, localOn, statuses])
+}
+
+/** The available coordinators; the one the page was opened for is always listed. */
+export function useFleetCoordinators(opened: FleetCoordinatorRef): FleetCoordinatorRef[] {
+  const list = useAvailableFleetCoordinators()
+  return useMemo(
+    () => (list.some((c) => c.key === opened.key) ? list : [opened, ...list]),
+    [list, opened]
+  )
 }
 
 /** What a plain open of Fleet shows: the host the focused workspace runs on, when that host
