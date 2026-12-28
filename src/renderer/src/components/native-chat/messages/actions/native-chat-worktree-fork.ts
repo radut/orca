@@ -85,15 +85,26 @@ export function nativeChatWorktreeForkPlan(
   }
 }
 
-/** What the subagent is asked to do, plus where to send its report: back into this chat. */
+/** What the subagent is asked to do, plus where to send its report: back into this chat.
+ *  Null (already reported) when the address can't be read: a subagent must not start without it. */
 export async function nativeChatSubagentFirstMessage(
   task: string,
   report: { target: RuntimeClientTarget; sessionId: string; label: string }
-): Promise<string> {
-  const address = await resolveStructuredSessionOrcaSessionId(
-    report.target,
-    report.sessionId
-  ).catch(() => null)
+): Promise<string | null> {
+  let address: string | null
+  try {
+    // Null only for a chat without an Orca session id, which has no address to report to.
+    address = await resolveStructuredSessionOrcaSessionId(report.target, report.sessionId)
+  } catch (error) {
+    toast.error(
+      translate(
+        'components.native-chat.fork.worktree.reportAddressFailed',
+        'Couldn’t find this chat’s address for the subagent to report back to'
+      ),
+      { description: error instanceof Error ? error.message : undefined }
+    )
+    return null
+  }
   return address
     ? `${task}\n\nWork on this on your own. When you are done, report what you did and found to the chat you were forked from.\n${agentReferenceNote(report.label, address)}`
     : task
@@ -174,20 +185,25 @@ export async function runNativeChatWorktreeFork(input: {
   /** With mode subagent: its task, and the chat it reports back to. */
   subagent?: { task: string; target: RuntimeClientTarget; sessionId: string; label: string }
 }): Promise<boolean> {
+  const subagent = input.mode === 'subagent' ? input.subagent : undefined
+  // Before the worktree exists, so a subagent never starts without its way to report back.
+  const question = subagent
+    ? await nativeChatSubagentFirstMessage(subagent.task, subagent)
+    : undefined
+  if (question === null) {
+    return false
+  }
   const createdId = await createNativeChatForkWorktree(input)
   if (createdId === null) {
     return false
   }
-  const subagent = input.mode === 'subagent' ? input.subagent : undefined
   if (!subagent) {
     activateAndRevealWorktree(createdId, { sidebarRevealBehavior: 'auto' })
   }
   const draft = subagent ? undefined : input.draft
   const outcome = await input.request(
     input.throughItemId,
-    subagent
-      ? { question: await nativeChatSubagentFirstMessage(subagent.task, subagent) }
-      : undefined,
+    question !== undefined ? { question } : undefined,
     { worktreeId: createdId },
     ...(draft ? [draft] : [])
   )
