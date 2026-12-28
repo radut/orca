@@ -304,6 +304,7 @@ export function useMobileHomeData(options?: { readAllBotAsks?: boolean }) {
     botAsks,
     accountsByHost,
     applyAgentActivity: agentActivity.apply,
+    showHiddenAgents: agentActivity.showHidden,
     activeAgents,
     activePending,
     activeKnown,

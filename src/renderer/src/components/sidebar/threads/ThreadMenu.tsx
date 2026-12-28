@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { AlarmClock, Check, RotateCcw, Trash2 } from 'lucide-react'
+import { AlarmClock, Check, EyeOff, RotateCcw, Trash2 } from 'lucide-react'
 import {
   ContextMenu,
   ContextMenuContent,
@@ -16,6 +16,7 @@ export function ThreadMenu({
   action,
   onToggle,
   onSnooze,
+  onHide,
   onDelete
 }: {
   disabled?: boolean
@@ -24,6 +25,7 @@ export function ThreadMenu({
   action: string
   onToggle?: () => void
   onSnooze?: () => void
+  onHide?: () => void
   onDelete: () => void
 }) {
   const t = useTranslate()
@@ -46,7 +48,13 @@ export function ThreadMenu({
             {t('threads.snooze', 'Snooze until next reply')}
           </ContextMenuItem>
         )}
-        {(onToggle || onSnooze) && <ContextMenuSeparator />}
+        {onHide && (
+          <ContextMenuItem onSelect={onHide}>
+            <EyeOff />
+            {t('threads.hide', 'Hide')}
+          </ContextMenuItem>
+        )}
+        {(onToggle || onSnooze || onHide) && <ContextMenuSeparator />}
         <ContextMenuItem disabled={disabled} variant="destructive" onSelect={onDelete}>
           <Trash2 />
           {t('threads.delete', 'Delete thread')}

@@ -74,6 +74,7 @@ export const ThreadRow = memo(function ThreadRow({
       action={action}
       onToggle={canToggle ? toggleDone : undefined}
       onSnooze={canSnooze ? () => appStoreActions.snoozeAgents([thread.paneKey]) : undefined}
+      onHide={canSnooze ? () => appStoreActions.hideAgents([thread.paneKey]) : undefined}
       disabled={deleteDisabled}
       onDelete={() => void deleteThread(thread)}
     >

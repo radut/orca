@@ -18,10 +18,16 @@ import type { AgentActivityFailure } from './use-agent-activity-writes'
 export function useAgentListRowActions(
   toastBottomInset: number,
   hosts: readonly HostProfile[],
-  applyActivity: (
-    rows: readonly AgentListRow[],
-    change: AgentActivityChange
-  ) => Promise<AgentActivityFailure[]>
+  {
+    applyAgentActivity: applyActivity,
+    showHiddenAgents: showHidden
+  }: {
+    applyAgentActivity: (
+      rows: readonly AgentListRow[],
+      change: AgentActivityChange
+    ) => Promise<AgentActivityFailure[]>
+    showHiddenAgents?: () => Promise<string[]>
+  }
 ) {
   const t = useMobileTranslation()
   const openMobileSession = useOpenMobileSession()
@@ -84,9 +90,17 @@ export function useAgentListRowActions(
         change(
           rows.filter((row) => row.clearable),
           { cleared: true }
-        )
+        ),
+      ...(showHidden && {
+        onShowHidden: () =>
+          void showHidden().then((failed) => {
+            if (failed.length > 0) {
+              showToast(t('agents.activity.failed', 'Couldn’t update the agent list.'))
+            }
+          })
+      })
     }),
-    [applyActivity, change, open]
+    [applyActivity, change, open, showHidden, showToast, t]
   )
 
   const title = target?.title
@@ -143,6 +157,14 @@ export function useAgentListRowActions(
       disabled: row.offline,
       hint: offlineHint,
       onPress: () => change([row], { setAside: 'snooze' })
+    },
+    {
+      id: 'hide',
+      label: t('agents.actions.hide', 'Hide'),
+      icon: EyeOff,
+      disabled: row.offline,
+      hint: offlineHint,
+      onPress: () => change([row], { setAside: 'hide' })
     },
     ...(row.clearable
       ? [
