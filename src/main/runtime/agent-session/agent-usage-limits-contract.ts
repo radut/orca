@@ -16,7 +16,9 @@ import type { PtyHost } from '../terminal/lifecycle/pty-host-contract'
 import type { HeadlessScreens } from '../terminal/output/headless-screens-contract'
 import type { TerminalOutput } from '../terminal/output/terminal-output-contract'
 import type { TerminalRecords } from '../terminal/records/terminal-records-contract'
-import type { TerminalUsageLimit } from '../terminal/recovery/terminal-usage-limit'
+import type { ResumableTerminalUsageLimit } from '../terminal/recovery/terminal-usage-limit-resumable'
+import type { TerminalLimitResumes } from '../terminal/recovery/terminal-limit-resumes'
+import type { RuntimeEvents } from '../events/runtime-events-contract'
 import type { RuntimeWindow } from '../window-ownership/runtime-window-contract'
 import type { SavedSessions } from '../workspaces/session-hosts/saved-sessions-contract'
 import type { PaneAgents } from './status/pane-agents-contract'
@@ -24,7 +26,9 @@ import type { PaneAgents } from './status/pane-agents-contract'
 /** Moves panes between accounts when one reaches its limit. */
 export type AgentUsageLimits = {
   readonly antigravityPaneMoves: AntigravityRunningPaneMoves
-  readonly terminalUsageLimit: TerminalUsageLimit
+  readonly terminalUsageLimit: ResumableTerminalUsageLimit
+  /** Usage-limited terminal agents Orca resumes at the earliest reset; kept across restarts. */
+  readonly terminalLimitResumes: TerminalLimitResumes
 
   onClaudeAccountSelected(
     change: ClaudeAccountSelectionChange
@@ -38,6 +42,7 @@ export type AgentUsageLimitsDeps = {
   window: RuntimeWindow
   host: RuntimeHost
   orchestration: RuntimeOrchestration
+  events: RuntimeEvents
   records: TerminalRecords
   ptyHost: PtyHost
   sessions: SavedSessions
