@@ -216,8 +216,9 @@ export class ManagedWorktreeCreation {
       worktree.hostId === repoHostId ? worktree : { ...worktree, hostId: repoHostId }
     )
 
+    const setupMayRun = (await args.beforeSetup?.(worktreePath)) ?? true
     const preparedSetup = await prepareRuntimeLocalWorktreeSetup({
-      request: args,
+      request: setupMayRun ? args : { ...args, runHooks: false, setupDecision: 'skip' },
       repo,
       worktreePath,
       settings: createSettings,
