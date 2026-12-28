@@ -20,7 +20,8 @@ export const SERVE_PAIRING_HANDLER_GROUPS: readonly HandlerGroup[] = [
       'orchestration join-links',
       'orchestration joined-workers',
       'orchestration worker-image',
-      'orchestration worker-image-set'
+      'orchestration worker-image-set',
+      'orchestration worker-chart-set'
     ],
     load: async () =>
       (await import('../orchestration/hosts/worker-join-handlers.js')).WORKER_JOIN_HANDLERS

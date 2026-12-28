@@ -1,3 +1,6 @@
 {{ .Values.replicas }} member(s) of pool {{ .Values.pool.name }} start and join {{ .Values.coordinator.address }}:{{ .Values.coordinator.port }}
 with the link in Secret {{ include "orca-worker-pool.joinSecret" . }} (key {{ .Values.join.key }}).
 They appear in Orca under Fleet > Pools > {{ .Values.pool.name }}. Scale with --set replicas=N (seats permitting).
+
+The pods meet the restricted Pod Security Standard. To have the namespace enforce it (helm's
+--create-namespace cannot label it): kubectl label namespace {{ .Release.Namespace }} pod-security.kubernetes.io/enforce=restricted
