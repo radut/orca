@@ -248,13 +248,13 @@ export class ClaudeWslProfileRouter {
   }
 
   /** Wait for setup so it cannot recreate the folder; guest rm preserves linked history.
-   *  A defined verifiedHome deletes only that profile home: `unchecked` when the home moved off it
-   *  or could not be read, so nothing was deleted. `left` when deleting failed, so removal goes on;
-   *  throws when the Claude login remains. */
+   *  A string verifiedHome deletes only that profile home and null deletes nothing: `unchecked`
+   *  when the home moved off it, could not be read or none was checked, so nothing was deleted.
+   *  `left` when deleting failed, so removal goes on; throws when the Claude login remains. */
   async removeAccount(
     distro: string,
     accountId: string,
-    verifiedHome?: string
+    verifiedHome?: string | null
   ): Promise<'removed' | 'unchecked' | 'left'> {
     this.removed.add(accountId)
     const folder = await this.removalFolder(distro, accountId, verifiedHome).catch(
@@ -287,11 +287,11 @@ export class ClaudeWslProfileRouter {
     throw new Error('The Claude login remains in the WSL account folder.')
   }
 
-  /** The folder removal deletes; null when the home moved off the checked one. */
+  /** The folder removal deletes; null when none was checked or the home moved off the checked one. */
   private async removalFolder(
     distro: string,
     accountId: string,
-    verifiedHome: string | undefined
+    verifiedHome: string | null | undefined
   ): Promise<string | null> {
     await this.setups.get(accountId)?.catch(() => {})
     await this.checks.remove(accountId)
