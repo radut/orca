@@ -1,4 +1,5 @@
-import type { Editor } from '@tiptap/core'
+import type { Editor, JSONContent } from '@tiptap/core'
+import { secretReferenceContent } from './native-chat-secret-reference-node'
 import { closeHistory } from '@tiptap/pm/history'
 import { EditorState, TextSelection } from '@tiptap/pm/state'
 import { Slice, type Node } from '@tiptap/pm/model'
@@ -248,19 +249,12 @@ export function createNativeChatPromptInput({
     }),
     applyTextEdit: (edit) =>
       isNativeChatComposerEditorDisposed(editor) ? false : applyPromptTextChanges(editor, edit),
-    insertSkill: whenLive((from, to, token, path) => {
-      const { doc } = editor.state
-      const range = { from: promptTextPosition(doc, from), to: promptTextPosition(doc, to) }
-      editor.view.dispatch(closeHistory(editor.state.tr))
-      editor
-        .chain()
-        .insertContentAt(range, [
-          { type: 'nativeChatSkill', attrs: { token, path: path ?? '' } },
-          { type: 'text', text: ' ' }
-        ])
-        .run()
-      editor.view.dispatch(closeHistory(editor.state.tr))
-    }),
+    insertSkill: whenLive((from, to, token, path) =>
+      insertPill(editor, from, to, { type: 'nativeChatSkill', attrs: { token, path: path ?? '' } })
+    ),
+    insertSecretReference: whenLive((from, to, name) =>
+      insertPill(editor, from, to, secretReferenceContent(name))
+    ),
     insertMention: whenLive((from, to, token, agent, lead) =>
       insertPromptMention(editor, from, to, token, agent, lead)
     ),
@@ -293,4 +287,16 @@ export function createNativeChatPromptInput({
     })
   }
   return input
+}
+
+/** Replaces text offsets `from`..`to` with the pill and a space, as its own undo step. */
+function insertPill(editor: Editor, from: number, to: number, pill: JSONContent): void {
+  const { doc } = editor.state
+  const range = { from: promptTextPosition(doc, from), to: promptTextPosition(doc, to) }
+  editor.view.dispatch(closeHistory(editor.state.tr))
+  editor
+    .chain()
+    .insertContentAt(range, [pill, { type: 'text', text: ' ' }])
+    .run()
+  editor.view.dispatch(closeHistory(editor.state.tr))
 }
