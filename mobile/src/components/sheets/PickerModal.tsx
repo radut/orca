@@ -43,6 +43,7 @@ type Props<T extends string = string> = {
   /** Set when loading failed; shown with Retry when `onRetry` is given. */
   error?: string | null
   onRetry?: () => void
+  searchPlaceholder?: string
 }
 
 type PickerModalContentProps<T extends string = string> = Pick<
@@ -56,6 +57,7 @@ type PickerModalContentProps<T extends string = string> = Pick<
   | 'loading'
   | 'error'
   | 'onRetry'
+  | 'searchPlaceholder'
 >
 
 export function PickerModal<T extends string = string>({
@@ -72,7 +74,8 @@ export function PickerModal<T extends string = string>({
   searchable,
   loading,
   error,
-  onRetry
+  onRetry,
+  searchPlaceholder
 }: Props<T>) {
   return (
     <BottomDrawer visible={visible} onClose={onClose} onAfterClose={onAfterClose} zIndex={zIndex}>
@@ -88,6 +91,7 @@ export function PickerModal<T extends string = string>({
         loading={loading}
         error={error}
         onRetry={onRetry}
+        searchPlaceholder={searchPlaceholder}
       />
     </BottomDrawer>
   )
@@ -102,7 +106,8 @@ function PickerModalContent<T extends string = string>({
   searchable,
   loading,
   error,
-  onRetry
+  onRetry,
+  searchPlaceholder
 }: PickerModalContentProps<T>) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
@@ -126,7 +131,7 @@ function PickerModalContent<T extends string = string>({
         <MobileSearchField
           value={query}
           onChangeText={setQuery}
-          placeholder={t('automations.mobile.searchOptions', 'Search options')}
+          placeholder={searchPlaceholder ?? t('automations.mobile.searchOptions', 'Search options')}
         />
       ) : null}
       {loading ? (

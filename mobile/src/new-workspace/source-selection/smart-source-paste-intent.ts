@@ -77,6 +77,12 @@ export function deriveRepoSlug(repo: {
   return null
 }
 
+export function toPasteRepoCandidate(
+  repo: { id: string; displayName: string } & Parameters<typeof deriveRepoSlug>[0]
+): PasteRepoCandidate {
+  return { id: repo.id, displayName: repo.displayName, slug: deriveRepoSlug(repo) }
+}
+
 function slugsEqual(a: RepoSlug | null, b: RepoSlug | null): boolean {
   if (!a || !b) {
     return false
