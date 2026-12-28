@@ -1,6 +1,5 @@
 import type { AgentPaneRestartRefusal } from './restart-agent-pane-types'
-import type { PaneRestartsDeps } from '../pane-restarts-contract'
-import type { PaneRestarts } from '../pane-restarts-contract'
+import type { PaneRestarts, PaneRestartsDeps } from '../pane-restarts-contract'
 import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import {
   isResumableTuiAgent,
