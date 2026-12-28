@@ -48,6 +48,7 @@ const SETTINGS_NAV_TARGETS = [
   'artifacts',
   'session-history',
   'share-skills',
+  'claude-plugins',
   'shared-links',
   'automations',
   'bots',
