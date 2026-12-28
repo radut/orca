@@ -10684,7 +10684,6 @@
     "budgetDialog": {
       "ram": "ワーカーの RAM（GiB）",
       "cpu": "ワーカーの CPU",
-      "max": "同時ワーカー数",
       "title": "{{name}} のワーカー予算"
     },
     "dialog": {
