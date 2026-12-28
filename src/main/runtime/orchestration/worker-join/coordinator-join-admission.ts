@@ -24,7 +24,8 @@ import {
   insertJoinedWorker,
   isInstallationRetired,
   resumeJoinedWorker,
-  forgetReplacedWorker
+  forgetReplacedWorker,
+  activePoolMembers
 } from './joined-worker-store'
 import { hashSecret, randomToken } from './worker-join-secrets'
 import type { TunnelAdmission, TunnelAdmitter } from './coordinator-worker-tunnels'
@@ -64,7 +65,7 @@ export function createJoinAdmitter(
     if (previous && isConnected(previous.tunnelId)) {
       return { ok: false, code: CODES.installationActive }
     }
-    return admitJoin(runtime, userDataPath(), hello, attach)
+    return admitJoin(runtime, userDataPath(), hello, attach, isConnected)
   }
 }
 
@@ -75,6 +76,8 @@ type PoolSettings = {
   maxWorkers: number | null
   /** Counted as its own old seat; holds only once the pairing proves the same runtime. */
   rejoinSeat?: { maxMembers: number }
+  /** On temporary disk, the same pod restarted empty: its old, disconnected member, whose seat it takes. */
+  staleMember?: { environmentId: string; tunnelId: string }
 }
 
 // Joins still pairing hold their seat, so concurrent joins through one pool link cannot overfill it.
@@ -99,8 +102,10 @@ function reserveSeat(pool: string | null): () => void {
 function poolSettings(
   runtime: JoinRuntime,
   pool: string | null,
-  installationId: string
+  hello: JoinHello,
+  isConnected: (tunnelId: string) => boolean
 ): PoolSettings | string {
+  const { installationId } = hello.facts
   if (pool === null) {
     return { pool: null, accepts: ['light', 'heavy'], labels: {}, maxWorkers: null }
   }
@@ -109,7 +114,16 @@ function poolSettings(
   if (!declared) {
     return CODES.poolUnknown
   }
-  const rejoining = activeMemberByInstallation(db, installationId)?.pool === pool ? 1 : 0
+  const stale =
+    declared.persistentStorage === false
+      ? activePoolMembers(db, pool).find(
+          (w) =>
+            w.name === hello.facts.name &&
+            w.installationId !== installationId &&
+            !isConnected(w.tunnelId)
+        )
+      : undefined
+  const rejoining = activeMemberByInstallation(db, installationId)?.pool === pool || stale ? 1 : 0
   const pending = pendingSeats.get(pool) ?? 0
   if (countActiveMembers(db, pool) + pending - rejoining >= declared.maxMembers) {
     return CODES.poolFull
@@ -119,7 +133,10 @@ function poolSettings(
     accepts: declared.accepts,
     labels: { ...declared.labels, pool },
     maxWorkers: declared.memberMaxWorkers,
-    ...(rejoining ? { rejoinSeat: { maxMembers: declared.maxMembers } } : {})
+    ...(rejoining ? { rejoinSeat: { maxMembers: declared.maxMembers } } : {}),
+    ...(stale
+      ? { staleMember: { environmentId: stale.environmentId, tunnelId: stale.tunnelId } }
+      : {})
   }
 }
 
@@ -144,7 +161,8 @@ async function admitJoin(
   runtime: JoinRuntime,
   userDataPath: string,
   hello: JoinHello,
-  attach: (tunnelId: string) => () => void
+  attach: (tunnelId: string) => () => void,
+  isConnected: (tunnelId: string) => boolean
 ): Promise<TunnelAdmission> {
   const db = runtime.getOrchestrationDb()
   const check = checkJoinLink(db, hello.tokenId, hello.secret)
@@ -154,7 +172,7 @@ async function admitJoin(
   if (isInstallationRetired(db, hello.facts.installationId)) {
     return { ok: false, code: CODES.installationRetired }
   }
-  const settings = poolSettings(runtime, check.link.pool, hello.facts.installationId)
+  const settings = poolSettings(runtime, check.link.pool, hello, isConnected)
   if (typeof settings === 'string') {
     return { ok: false, code: settings }
   }
@@ -171,7 +189,8 @@ async function admitJoin(
     return await pairJoin(runtime, userDataPath, hello, attach, {
       link: check.link,
       settings,
-      offer
+      offer,
+      isConnected
     })
   } finally {
     releaseSeat()
@@ -183,7 +202,17 @@ async function pairJoin(
   userDataPath: string,
   hello: JoinHello,
   attach: (tunnelId: string) => () => void,
-  { link, settings, offer }: { link: JoinLinkSummary; settings: PoolSettings; offer: PairingOffer }
+  {
+    link,
+    settings,
+    offer,
+    isConnected
+  }: {
+    link: JoinLinkSummary
+    settings: PoolSettings
+    offer: PairingOffer
+    isConnected: (tunnelId: string) => boolean
+  }
 ): Promise<TunnelAdmission> {
   const db = runtime.getOrchestrationDb()
   // Lower-case hex: the id becomes a hostname label, which URLs lower-case.
@@ -208,7 +237,12 @@ async function pairJoin(
       (await pinnedKeyOf(userDataPath, previous.environmentId)) === offer.publicKeyB64
     if (replaces) {
       forgetReplacedWorker(db, previous.environmentId)
-    } else if (rejoinOverfills(db, settings)) {
+    } else if (settings.staleMember && !isConnected(settings.staleMember.tunnelId)) {
+      // Still gone after pairing: its seat is this pod's. Forgotten, not retired, so a member wrongly
+      // taken for gone may join again; its old server is found lost and its work resumes elsewhere.
+      forgetReplacedWorker(db, settings.staleMember.environmentId)
+    }
+    if (!replaces && rejoinOverfills(db, settings)) {
       // A borrowed installation id gets no seat discount.
       throw new JoinRefusal(CODES.poolFull)
     }
