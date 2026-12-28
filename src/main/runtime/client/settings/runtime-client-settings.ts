@@ -50,6 +50,7 @@ import {
   withheldSharingSettings,
   type RuntimeSharingServicePresence
 } from './runtime-sharing-withheld-settings'
+import { assertWindowMaterial, projectPhonePreferences } from './client-terminal-preferences'
 
 export class RuntimeClientSettingsController {
   private reconciliationGeneration = 0
@@ -75,6 +76,7 @@ export class RuntimeClientSettingsController {
     return {
       ...projectHostOwnedSettings(settings, withheldSharingSettings(this.sharingServices)),
       ...projectHostChatPreferences(settings),
+      ...projectPhonePreferences(settings),
       defaultTuiAgent: settings.defaultTuiAgent ?? null,
       defaultWorktreeHostId: normalizeDefaultWorktreeHostId(settings.defaultWorktreeHostId),
       newWorkspaceSetupOnly: false,
@@ -133,6 +135,7 @@ export class RuntimeClientSettingsController {
         throw new Error('Artifact sharing is turned off by your team.')
       }
     }
+    assertWindowMaterial(updates.windowMaterial)
     const heldProof = hookReconcile.pendingBirthProof()
     const pending = hookReconcile.loadAgentHookEdit(this.store, updates, heldProof)
     const hooks = pending ? await pending : null
