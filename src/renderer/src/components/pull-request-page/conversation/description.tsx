@@ -1,7 +1,7 @@
 import { useGitHubImagePending } from '@/components/github/use-github-image-uploads'
 import type { GitHubImageUploadAddress } from '@/components/github/github-image-upload'
 import React from 'react'
-import { Check, LoaderCircle, Pencil, X } from 'lucide-react'
+import { Check, ImagePlus, LoaderCircle, Pencil, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import CommentMarkdown from '@/components/comment-markdown/CommentMarkdown'
@@ -13,9 +13,11 @@ import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import type { MentionOption } from '../page-types'
 import { MentionTextarea } from '../mentions/textarea'
 import { DescriptionBodyLoading } from './conversation-loading'
+import { PR_EVIDENCE_ACCEPT, usePrEvidencePicker } from './use-pr-evidence-picker'
 
 export function ConversationDescription({
   imageUploadAddress,
+  evidenceEnabled = false,
   authorLabel,
   updatedAt,
   canEditBody,
@@ -38,6 +40,7 @@ export function ConversationDescription({
   onDraftChange
 }: {
   imageUploadAddress?: GitHubImageUploadAddress | (() => GitHubImageUploadAddress)
+  evidenceEnabled?: boolean
   authorLabel: string
   updatedAt: string
   canEditBody: boolean
@@ -62,11 +65,51 @@ export function ConversationDescription({
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   const images = useGitHubImagePending()
+  const evidence = usePrEvidencePicker({
+    address: imageUploadAddress,
+    draft: resolvedBodyDraft,
+    onDraftChange
+  })
+  const evidenceInputRef = React.useRef<HTMLInputElement>(null)
+  const uploading = images.pending || evidence.pending
   const save = () => {
-    if (!images.pendingRef.current) {
+    if (!images.pendingRef.current && !evidence.pending) {
       onSave()
     }
   }
+  const addEvidenceLabel = t('auto.components.PullRequestPage.addEvidence', 'Add evidence')
+  const addEvidence = evidenceEnabled ? (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon-xs"
+          className="size-7"
+          disabled={bodySaving || evidence.pending}
+          onClick={() => {
+            if (!bodyEditing) {
+              onStartEdit()
+            }
+            evidenceInputRef.current?.click()
+          }}
+          aria-label={addEvidenceLabel}
+        >
+          {evidence.pending ? (
+            <LoaderCircle className="size-3.5 animate-spin" />
+          ) : (
+            <ImagePlus className="size-3.5" />
+          )}
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>
+        {t(
+          'auto.components.PullRequestPage.addEvidenceHint',
+          'Add screenshots or videos to the Verification section'
+        )}
+      </TooltipContent>
+    </Tooltip>
+  ) : null
   return (
     <div className="rounded-lg border border-border/50 bg-card shadow-xs">
       <div className="flex items-center gap-2 border-b border-border/50 px-3 py-2 text-[12px] text-muted-foreground">
@@ -79,6 +122,7 @@ export function ConversationDescription({
         {canEditBody && !loading && detailsLoaded && !bodyUnavailable ? (
           bodyEditing ? (
             <div className="ml-auto flex items-center gap-1">
+              {addEvidence}
               <Button
                 type="button"
                 variant="ghost"
@@ -94,7 +138,7 @@ export function ConversationDescription({
                 type="button"
                 size="xs"
                 className="gap-1.5"
-                disabled={bodySaving || !bodyChanged || images.pending}
+                disabled={bodySaving || !bodyChanged || uploading}
                 onClick={save}
               >
                 {bodySaving ? (
@@ -106,27 +150,44 @@ export function ConversationDescription({
               </Button>
             </div>
           ) : (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-xs"
-                  className="ml-auto size-7"
-                  onClick={onStartEdit}
-                  aria-label={t('auto.components.PullRequestPage.da9aaa8bcf', 'Edit description')}
-                >
-                  <Pencil className="size-3.5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent>
-                {t('auto.components.PullRequestPage.da9aaa8bcf', 'Edit description')}
-              </TooltipContent>
-            </Tooltip>
+            <div className="ml-auto flex items-center gap-1">
+              {addEvidence}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-xs"
+                    className="size-7"
+                    onClick={onStartEdit}
+                    aria-label={t('auto.components.PullRequestPage.da9aaa8bcf', 'Edit description')}
+                  >
+                    <Pencil className="size-3.5" />
+                  </Button>
+                </TooltipTrigger>
+                <TooltipContent>
+                  {t('auto.components.PullRequestPage.da9aaa8bcf', 'Edit description')}
+                </TooltipContent>
+              </Tooltip>
+            </div>
           )
         ) : canEditBody && loading && !detailsLoaded ? (
           // Why: holds the edit button's slot so the header does not reflow when the details land.
           <span aria-hidden="true" className="ml-auto size-7 shrink-0" />
+        ) : null}
+        {evidenceEnabled ? (
+          <input
+            ref={evidenceInputRef}
+            type="file"
+            multiple
+            accept={PR_EVIDENCE_ACCEPT}
+            className="hidden"
+            onChange={(event) => {
+              const files = Array.from(event.target.files ?? [])
+              event.target.value = ''
+              void evidence.attach(files)
+            }}
+          />
         ) : null}
       </div>
       <div className="px-4 py-4 text-[14px] leading-relaxed text-foreground">
