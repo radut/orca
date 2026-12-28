@@ -11389,6 +11389,7 @@
       "remoteHosts": "Hosts, not workers ({{n}})"
     },
     "agents": {
+      "title": "Agents ({{n}})",
       "showAllIdle": "Show all {{n}} idle"
     },
     "queuedMove": {

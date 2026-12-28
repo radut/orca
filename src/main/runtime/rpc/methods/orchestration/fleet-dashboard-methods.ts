@@ -94,7 +94,8 @@ export const ORCHESTRATION_FLEET_DASHBOARD_METHODS = [
         'fleet',
         context,
         () => emit({ type: 'end' }),
-        () => subscribeFleetStream(context.runtime.getOrchestrationDb(), emit, after)
+        () =>
+          subscribeFleetStream(context.runtime.getOrchestrationDb(), emit, after, context.runtime)
       )
     }
   }),
