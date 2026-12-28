@@ -9,6 +9,7 @@ import type {
   ProviderRateLimits,
   RateLimitWindow
 } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
 import type { StatusBarUsageMode } from '../../../../../shared/status-bar/status-bar-usage-mode'
 import { ProviderSegment } from './StatusBarProviderSegment'
 import { UsageRosterPanel } from './UsageRosterPanel'
@@ -142,3 +143,35 @@ export const chipsDetailed = chipsFixture('verbose')
 export const chipsCompact = chipsFixture('compact')
 export const rosterDetailed = rosterFixture('verbose')
 export const rosterCompact = rosterFixture('compact')
+
+const CAP_ROWS: { label: string; p: ProviderRateLimits }[] = [
+  { label: 'Under 70%', p: apiKey('claude', { costUsd: 4.2, month: '2026-12', monthCostUsd: 20 }) },
+  { label: 'Past 70%', p: apiKey('codex', { costUsd: 6.1, month: '2026-12', monthCostUsd: 37.5 }) },
+  {
+    label: 'Past 85%',
+    p: apiKey('opencode-go', { costUsd: 9.4, month: '2026-12', monthCostUsd: 46 })
+  }
+]
+
+export const chipsMonthlyCap = defineFixture({
+  width: 480,
+  store: {
+    settings: {
+      ...getDefaultSettings('/fixture'),
+      monthlySpendCapsUsd: { claude: 50, codex: 50, 'opencode-go': 50 }
+    }
+  },
+  render: () => (
+    <div className="flex flex-col gap-2 bg-background p-3 text-xs">
+      {CAP_ROWS.map((row) => (
+        <div
+          key={row.label}
+          className="flex items-center gap-3 whitespace-nowrap rounded border border-border px-2 py-1"
+        >
+          <span className="w-40 shrink-0 text-muted-foreground">{`${row.label} of $50`}</span>
+          <ProviderSegment p={row.p} compact={false} display="used" mode="verbose" />
+        </div>
+      ))}
+    </div>
+  )
+})
