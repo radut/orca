@@ -3,13 +3,23 @@ import type { StructuredAgentSessionForkSource } from '../../../../../src/shared
 import type { NativeChatMessage } from '../../../../../src/shared/native-chat/native-chat-types'
 import { isRootAgentJournalItem } from '../../../../../src/shared/agent-session/journal/agent-session-journal-producer'
 
-/** The fork a response offers: none, an empty held slot, drawn disabled, or pressable. */
-export type MobileNativeChatForkOffer = 'hidden' | 'reserved' | 'disabled' | 'available'
+/** The fork a response offers: none, an empty held slot, drawn disabled, its own fork running, or pressable. */
+export type MobileNativeChatForkOffer = 'hidden' | 'reserved' | 'disabled' | 'forking' | 'available'
 
-/** Runs one fork from a response; the hook owns the single-fork-at-a-time gate around it. */
+/** Runs one fork from a response; the hook owns the single-fork-at-a-time gate around it.
+ *  `retry` runs the same fork again, for a failure's Retry. */
 export type MobileNativeChatForkRun = (
   agent: TuiAgent,
-  forkFrom: StructuredAgentSessionForkSource
+  forkFrom: StructuredAgentSessionForkSource,
+  retry: () => void
+) => Promise<void>
+
+/** The chat's own fork beside it, with the Retry its failure offers. */
+export type MobileNativeChatForkCreate = (
+  agent: TuiAgent,
+  forkFrom: StructuredAgentSessionForkSource,
+  recap: undefined,
+  retry: () => void
 ) => Promise<void>
 
 /** A copy of the chat's own history here, its transcript relayed to another host, or a recap of it. */

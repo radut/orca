@@ -19,6 +19,7 @@ import { useOpenMobileSession } from '../../session/use-open-mobile-session'
 import { useRpcClientContext } from '../../transport/connection/client-context'
 import { useHostClient } from '../../transport/connection/host-client-hooks'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
+import { toastContent } from '../../components/feedback/toast-content'
 
 type Pending = {
   params: BridgeChatForkParams
@@ -173,7 +174,8 @@ async function runOnOtherHost(
         acquireHost: deps.acquireHost,
         openSession: deps.openSession,
         onProgress: deps.onProgress,
-        showToast: say
+        // The page shows the shell's notices as words; a Retry stays with the page's own Fork button.
+        showToast: (toast) => say(toastContent(toast).message)
       },
       target,
       params.forkFrom
