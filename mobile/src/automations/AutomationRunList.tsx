@@ -70,7 +70,7 @@ const AutomationRunRow = memo(function AutomationRunRow(props: {
       }
       value={time}
       navigates
-      accessibilityLabel={precheck ? `${label}, ${precheck}` : label}
+      accessibilityLabel={[label, session, precheck].filter(Boolean).join(', ')}
       onPress={() => props.onSelect(run)}
     />
   )
