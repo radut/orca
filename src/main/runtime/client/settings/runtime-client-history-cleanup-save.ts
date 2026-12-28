@@ -37,15 +37,20 @@ export class HistoryCleanupSave {
   /** Runs after the update's reconciliation. An update naming no setting finishes an earlier save,
    *  which is how a client retries without resending values; an unrelated update doesn't wait for it.
    *  The reply waits a bounded time: a slower or failed save doesn't fail the update, which already
-   *  applied, so the reply reports it unsaved and a save that lands later clears that. */
-  async save(store: FlushStore, updates: WorkspaceChatHistorySettings): Promise<void> {
+   *  applied, so the reply reports it unsaved and a save that lands later clears that. Null when
+   *  there is nothing to save, so other updates reply without yielding to a later one. */
+  save(store: FlushStore, updates: WorkspaceChatHistorySettings): Promise<void> | null {
     const retry = this.unsaved && Object.values(updates).every((value) => value === undefined)
     if ((!touchesHistoryCleanup(updates) && !retry) || !store.flushPendingOrThrowAsync) {
-      return
+      return null
     }
+    return this.waitForSave(store.flushPendingOrThrowAsync.bind(store))
+  }
+
+  private async waitForSave(flush: () => Promise<void>): Promise<void> {
     const covered = this.applied
     // Drains to a stable generation, so a save that lands covers every change applied before it.
-    const landed = store.flushPendingOrThrowAsync().then(
+    const landed = flush().then(
       () => {
         this.saved = Math.max(this.saved, covered)
       },
