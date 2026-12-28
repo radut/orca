@@ -2521,6 +2521,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'orchestration.workspaceArchiveSettle': { phone: 'refused', teammate: 'refused' },
   'orchestration.workspaceMove': { phone: 'execution-host', teammate: 'refused' },
   'orchestration.workspaceMoveDescribe': { phone: 'refused', teammate: 'refused' },
+  'orchestration.workspaceMoveOrigin': { phone: 'execution-host', teammate: 'refused' },
   'orchestration.workspaceMovePrecheck': { phone: 'refused', teammate: 'refused' },
   'pairedServerAsks.decide': { phone: 'execution-host', teammate: 'refused' },
   'pairedServerAsks.list': { phone: 'execution-host', teammate: 'refused' },
