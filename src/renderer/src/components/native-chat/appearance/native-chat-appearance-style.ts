@@ -1,5 +1,5 @@
 import './native-chat-appearance.css'
-import { useEffect, useMemo, type CSSProperties } from 'react'
+import { useMemo, type CSSProperties } from 'react'
 import { useShallow } from '@/store/shallow'
 import {
   DEFAULT_NATIVE_CHAT_FONT_SIZE,
@@ -17,7 +17,7 @@ import { resolveEditorFontStack } from '../../../../../shared/editor/editor-typo
 import { getSystemPrefersDark } from '@/lib/terminal/appearance/terminal-theme'
 import { isTerminalBackgroundLight } from '../../../../../shared/terminal-themes/terminal-title-contrast'
 import { useSystemPrefersDark } from '../../../hooks/theme/use-system-prefers-dark'
-import { ensureEmojiFallbackFont, preferEmojiFallback } from './native-chat-emoji-fallback-font'
+import { preferEmojiFallback } from './native-chat-emoji-fallback-font'
 import { terminalChatSelectionMix } from '@/app-shell/appearance/chat-selection-mix'
 import {
   CHAT_FAINT_MIX,
@@ -321,7 +321,6 @@ export function useNativeChatAppearanceStyle(
   settings: NativeChatAppearanceStyleSettings | null | undefined,
   measuredColumnWidthPx?: number | null
 ): NativeChatAppearanceStyle {
-  useEffect(ensureEmojiFallbackFont, [])
   const selectInputs = useShallow(selectNativeChatAppearanceSettings)
   const inputs = selectInputs(settings)
   const systemPrefersDark = useSystemPrefersDark()
