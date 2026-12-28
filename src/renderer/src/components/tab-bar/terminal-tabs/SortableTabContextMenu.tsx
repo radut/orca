@@ -16,6 +16,7 @@ import { CopyTabIdMenuItem } from '../pane-actions/CopyTabIdMenuItem'
 import { useAllowAutoClose } from './use-allow-auto-close'
 import { CloseSplitPaneMenuItem } from '../pane-actions/CloseSplitPaneMenuItem'
 import { TabColorPickerRow } from './TabColorPickerRow'
+import { NativeChatMarkdownExportMenuItems } from '../../native-chat/pane/actions/NativeChatMarkdownExportMenuItems'
 
 type SortableTabContextMenuProps = {
   tab: Pick<TerminalTab, 'id' | 'worktreeId' | 'color'>
@@ -136,6 +137,15 @@ export function SortableTabContextMenu({
           chatShortcut={isActive && !canToggleViewMode ? nativeChatShortcut : null}
           onComplete={onSessionSwitchComplete}
         />
+      ) : null}
+      {nativeChat ? (
+        <>
+          <ContextMenuSeparator />
+          <NativeChatMarkdownExportMenuItems
+            subject={{ worktreeId: tab.worktreeId, sessionId: nativeChat.sessionId }}
+            menuKind="context"
+          />
+        </>
       ) : null}
       <ContextMenuSeparator />
       {closable && (canPin || isPinned) ? (
