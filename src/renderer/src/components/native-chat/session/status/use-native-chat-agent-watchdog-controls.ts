@@ -47,6 +47,7 @@ function holdHistoryPrompt(paneKey: string, prompt: string): () => () => void {
     return () => removeNativeChatHeldSend(paneKey, prompt)
   }
 }
+import { closeMountedTerminalLeaf } from '@/components/terminal-pane/layout/close/mounted-terminal-leaf-close-registry'
 
 /** What the exit notice can do beyond Resume / Start fresh: stop the host's retries, restart with the old
  *  history, drop kept messages, or close the chat. */
@@ -91,10 +92,13 @@ export function useNativeChatAgentWatchdogControls(args: {
             }
           : {}),
       onClose: () => {
-        const tabId = parsePaneKey(paneKey)?.tabId
-        if (tabId) {
+        const pane = parsePaneKey(paneKey)
+        if (pane) {
           discardNativeChatHeldSends(paneKey)
-          useAppStore.getState().closeTab(tabId)
+          // Only this chat's pane: a split tab keeps its other shells and agents.
+          if (!closeMountedTerminalLeaf(pane.tabId, pane.leafId)) {
+            useAppStore.getState().closeTab(pane.tabId)
+          }
         }
       }
     }),

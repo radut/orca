@@ -2,8 +2,9 @@ import { isChatAgentSuspension } from '#shared/native-chat/agent-presence/chat-a
 
 const FINISH_MAX_AGE_MS = 30_000
 
-/** `endedStopped`: the stopped agent ended without coming back to the front, so no finish code is its own. */
-type Finish = { exitCode: number | null; at: number; endedStopped?: true }
+/** `endedStopped`: the stopped agent ended without coming back to the front, so no finish code is its own.
+ *  `confirming`: the agent's finish awaits its foreground read. */
+type Finish = { exitCode: number | null; at: number; endedStopped?: true; confirming?: true }
 
 /** The shell's last reported exit code per terminal, for an exit a later foreground read confirms. */
 export class ChatAgentShellFinishes {
@@ -14,7 +15,23 @@ export class ChatAgentShellFinishes {
   note(ptyId: string, exitCode: number | null, at: number): void {
     const current = this.byPty.get(ptyId)
     if (!current || (!isChatAgentSuspension(current.exitCode) && !current.endedStopped)) {
-      this.byPty.set(ptyId, { exitCode, at })
+      this.byPty.set(ptyId, {
+        exitCode,
+        at,
+        ...(isChatAgentSuspension(exitCode) ? {} : { confirming: true as const })
+      })
+    }
+  }
+
+  /** The agent's finish awaits its foreground read: a shell command finishing meanwhile is not the agent's. */
+  isConfirming(ptyId: string): boolean {
+    return this.byPty.get(ptyId)?.confirming === true
+  }
+
+  settle(ptyId: string, at: number): void {
+    const finish = this.byPty.get(ptyId)
+    if (finish?.at === at && finish.confirming) {
+      this.byPty.set(ptyId, { exitCode: finish.exitCode, at: finish.at })
     }
   }
 
