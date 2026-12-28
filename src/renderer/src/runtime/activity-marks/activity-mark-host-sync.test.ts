@@ -65,7 +65,8 @@ it('keeps the newest local pane edit through a failed send and stale host snapsh
     acknowledgedAgentsByPaneKey: {},
     activityClearedAtByPaneKey: {},
     manuallyUnreadTurnsByPaneKey: {},
-    snoozedAtByPaneKey: {}
+    snoozedAtByPaneKey: {},
+    hiddenAtByPaneKey: {}
   }
   const failedSend = Promise.withResolvers<void>()
   let first = true

@@ -53,6 +53,7 @@ export type AllAgentPaneThreadsStoreData = Pick<
   | 'acknowledgedAgentsByPaneKey'
   | 'activityClearedAtByPaneKey'
   | 'snoozedAtByPaneKey'
+  | 'hiddenAtByPaneKey'
   | 'acknowledgeAgents'
   | 'unacknowledgeAgents'
 > & {
@@ -112,6 +113,7 @@ const activityProjectionKeys: readonly (keyof AppState)[] = [
   'acknowledgedAgentsByPaneKey',
   'activityClearedAtByPaneKey',
   'snoozedAtByPaneKey',
+  'hiddenAtByPaneKey',
   'acknowledgeAgents',
   'unacknowledgeAgents',
   ...workspaceOwnerKeys
@@ -217,6 +219,7 @@ export function selectAllAgentPaneThreadStoreData(s: AppState): AllAgentPaneThre
     acknowledgedAgentsByPaneKey: s.acknowledgedAgentsByPaneKey,
     activityClearedAtByPaneKey: s.activityClearedAtByPaneKey,
     snoozedAtByPaneKey: s.snoozedAtByPaneKey,
+    hiddenAtByPaneKey: s.hiddenAtByPaneKey,
     acknowledgeAgents: s.acknowledgeAgents,
     unacknowledgeAgents: s.unacknowledgeAgents,
     generatedTitlesEnabled: s.settings?.tabAutoGenerateTitle === true
