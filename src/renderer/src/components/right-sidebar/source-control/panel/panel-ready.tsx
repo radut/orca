@@ -22,6 +22,7 @@ import { SourceControlViewModeToggle } from './view-mode-toggle'
 import { SourceControlOperationRow } from './panel-operation-row'
 import { ProjectSecretsMissingBanner } from './ProjectSecretsMissingBanner'
 import { Collapse } from '@/components/ui/collapse'
+import { AiReviewButton } from '@/components/ai-review/AiReviewButton'
 
 export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
   const { currentWorktreeId, model, worktreePath } = props
@@ -183,6 +184,12 @@ export function SourceControlPanelReady(props: SourceControlPanelReadyProps) {
           }
           toolsInFileListHeader={isGitHistoryVisible}
         />
+
+        {activeWorktreeId && (
+          <div className="flex justify-end px-2 pb-0.5">
+            <AiReviewButton worktreeId={activeWorktreeId} branchBaseRef={compareBaseRef ?? null} />
+          </div>
+        )}
 
         <Collapse
           open={Boolean(activeWorktreeId && worktreePath && diffCommentCount > 0)}

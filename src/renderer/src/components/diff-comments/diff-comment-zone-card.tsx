@@ -27,6 +27,7 @@ export function getRenderSignature(
     body: comment.body,
     sentAt: comment.sentAt ?? null,
     author: comment.author ?? null,
+    aiReview: comment.aiReview ?? null,
     authorAvatarUrl: comment.authorAvatarUrl ?? null,
     postedAt: comment.postedAt ?? null,
     url: comment.url ?? null,
@@ -95,6 +96,7 @@ export function renderDiffCommentZoneCard(
           body={comment.body}
           sentAt={comment.sentAt}
           author={comment.author}
+          aiReview={comment.aiReview}
           postedAt={comment.postedAt}
           url={comment.url}
           onDelete={
