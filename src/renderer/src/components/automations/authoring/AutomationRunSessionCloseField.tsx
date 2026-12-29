@@ -25,6 +25,11 @@ type AutomationRunSessionCloseFieldProps = {
   onDraftChange: (updater: (current: AutomationDraft) => AutomationDraft) => void
 }
 
+function withoutTimer(close: AutomationRunSessionClose, key: TimerKey): AutomationRunSessionClose {
+  const { [key]: _dropped, ...rest } = close
+  return rest
+}
+
 export function AutomationRunSessionCloseField({
   draft,
   pickerTriggerClassName,
@@ -37,7 +42,7 @@ export function AutomationRunSessionCloseField({
   const setClose = (next: AutomationRunSessionClose): void =>
     onDraftChange((current) => ({ ...current, runSessionClose: next }))
   const setTimer = (key: TimerKey, value: string): void => {
-    const { [key]: _dropped, ...rest } = close
+    const rest = withoutTimer(close, key)
     setClose(value === DEFAULT_CHOICE ? rest : { ...rest, [key]: Number(value) })
   }
   const timerSelect = (key: TimerKey, label: string): React.JSX.Element => {
