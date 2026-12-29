@@ -7,6 +7,11 @@ export function formatLocalDay(date: Date): string {
   return `${year}-${month}-${day}`
 }
 
+/** The first day of a YYYY-MM-DD day's calendar month. */
+export function monthStartDay(day: string): string {
+  return `${day.slice(0, 8)}01`
+}
+
 /** Moves a YYYY-MM-DD day by whole calendar days. */
 export function shiftDay(day: string, days: number): string {
   const date = new Date(`${day}T00:00:00Z`)

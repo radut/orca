@@ -4,6 +4,7 @@ import type {
 } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import {
   formatApiSpend,
+  formatApiSpendUsd,
   type ApiSpendDisplay
 } from '../../../../../shared/agent-usage/display/api-spend-format'
 import { formatContextTokenCount } from '../../../../../shared/native-chat/native-chat-context-usage-summary'
@@ -117,4 +118,30 @@ export function formatApiSpendChipTitle(
         )
       : t('auto.components.status.bar.usageChipTitle.listPrices', 'Estimated at API list prices')
   ].join('\n')
+}
+
+/** "This month: ~$42.10 of $50.00 cap (84%)", or "no estimate" when the host sent none. */
+export function formatMonthlySpendCapLine(
+  spend: ProviderApiSpend,
+  cap: number,
+  t: Translate,
+  locale: string
+): string {
+  const capText = formatApiSpendUsd(cap, locale)
+  if (!spend.month || typeof spend.monthCostUsd !== 'number') {
+    return t(
+      'auto.components.status.bar.usageChipTitle.monthlyCapUnknown',
+      'Monthly cap {{cap}}: no estimate for this month yet',
+      { cap: capText }
+    )
+  }
+  return t(
+    'auto.components.status.bar.usageChipTitle.monthlyCap',
+    'This month: ~{{amount}} of {{cap}} cap ({{percent}}%)',
+    {
+      amount: formatApiSpendUsd(spend.monthCostUsd, locale),
+      cap: capText,
+      percent: Math.round((spend.monthCostUsd / cap) * 100)
+    }
+  )
 }
