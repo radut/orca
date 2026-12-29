@@ -17,6 +17,8 @@ export type AgentSessionCapabilities = {
   compactBesideBackgroundTasks?: boolean
   /** `/mcp` opens Orca's panel for the agent's MCP servers (`agentSession.mcp`). */
   mcpServers?: boolean
+  /** `/reload` re-reads skills in the running agent (`agentSession.reloadSkills`). */
+  reloadSkills?: boolean
   /** A goal the user can set and change on the thread. */
   threadGoal: boolean
   /** Turns report how much of the context window they used. */
