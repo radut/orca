@@ -96,12 +96,12 @@ describe('a worker waiting on its own background task', () => {
     vi.useRealTimers()
   })
 
-  // One Orca process: a restart is a new one over the same database.
+  // One Orca process: a restart is a new one over the same database, its restart offers read.
   function startOrca(
     incarnation = 'incarnation_1',
     retryGoneReport?: (id: string, retry: () => Promise<boolean>) => void
   ): WorkerBackgroundWaits {
-    return new WorkerBackgroundWaits({
+    const waits = new WorkerBackgroundWaits({
       getDb: () => db,
       retryGoneReport,
       isWaitingForMail: () => false,
@@ -120,6 +120,8 @@ describe('a worker waiting on its own background task', () => {
         return { cancel: () => (timer.cancelled = true) }
       }
     })
+    waits.custody.settled()
+    return waits
   }
 
   function advanceTo(at: number): void {
@@ -135,6 +137,9 @@ describe('a worker waiting on its own background task', () => {
       }
     }
   }
+
+  const quietReports = () =>
+    escalations().filter((m) => m.subject === 'Worker went quiet waiting on its background task')
 
   function escalations(): { subject: string; body: string }[] {
     return db.db
@@ -207,9 +212,7 @@ describe('a worker waiting on its own background task', () => {
     )
     advanceTo(TURN_END + 120 * MINUTE)
     expect(errors()).toHaveLength(1)
-    expect(
-      escalations().filter((m) => m.subject === 'Worker is still waiting on its background task')
-    ).toEqual([])
+    expect(quietReports()).toEqual([])
 
     // The lead's next turn, still under the live task, is work again.
     row = leadWorkingRow(TURN_END + 121 * MINUTE)
