@@ -86,7 +86,7 @@ export const ORCHESTRATION_WORKER_MOVE_METHODS = [
     access: { kind: 'localOnly', targets: {} },
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'refused', teammate: 'refused' },
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: WorkerMoveTargetsParams,
     handler: async (_params, { runtime }) => {
       refuseWhenWorkerFleetOff(runtime, 'Moving a worker')
