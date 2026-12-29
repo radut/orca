@@ -45,6 +45,7 @@ import type {
 } from '../../../../../shared/agent-session/agent-session-wire'
 import type { StructuredAgentSessionCreateParams } from '../../../../../shared/agent-session/lifecycle/operations/structured-agent-session-create'
 import { errorMessage } from '../../../../../shared/errors/error-message'
+import { AGENT_SESSION_FORK_CREATE_TIMEOUT_MS } from '../../../../../shared/agent-session/lifecycle/operations/agent-session-fork-create-timeout'
 import type { StructuredAgentSessionLaunchIntent } from './structured-agent-session-launch-intent'
 import type { StructuredAgentLaunchReceipt } from './structured-agent-session-launch-recovery'
 
@@ -238,7 +239,10 @@ export async function launchStructuredAgentSession(
       intent.target,
       'agentSession.create',
       params,
-      ...(forkOptions ? ([forkOptions] as const) : ([] as const))
+      // A host answers a fork only once its copy is done, past a paired host's default wait.
+      ...(params.forkFrom
+        ? ([{ ...forkOptions, timeoutMs: AGENT_SESSION_FORK_CREATE_TIMEOUT_MS }] as const)
+        : ([] as const))
     )
   } catch (error) {
     if (
