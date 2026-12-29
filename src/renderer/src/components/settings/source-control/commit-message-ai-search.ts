@@ -91,12 +91,12 @@ export const getAiReviewSettingsSearchEntry = createLocalizedCatalog((): Setting
     'aiReview.settings.description',
     'Prompt and custom command reviewers for AI review passes on a workspace’s changes.'
   ),
-  keywords: [
-    ...translateSearchKeyword('aiReview.settings.keywordReview', 'review'),
-    ...translateSearchKeyword('aiReview.settings.keywordReviewer', 'reviewer'),
-    ...translateSearchKeyword('aiReview.settings.keywordPrompt', 'prompt'),
-    ...translateSearchKeyword('aiReview.settings.keywordFindings', 'findings')
-  ]
+  keywords: searchKeywords([
+    ['aiReview.settings.keywordReview', 'review'],
+    ['aiReview.settings.keywordReviewer', 'reviewer'],
+    ['aiReview.settings.keywordPrompt', 'prompt'],
+    ['aiReview.settings.keywordFindings', 'findings']
+  ])
 }))
 
 export const getCommitMessageAiPaneSearchEntries = createLocalizedCatalog(
