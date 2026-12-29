@@ -1,4 +1,5 @@
 import { helmValue, renderHelmSets, shellWord } from '../helm/helm-command-words'
+import { pinnedChartRef } from '../worker-join/worker-chart-pin'
 
 /** What the Create coordinator form asks; every field starts at COORDINATOR_INSTALL_DEFAULTS. */
 export type CoordinatorInstallForm = {
@@ -167,8 +168,7 @@ export function renderCoordinatorInstallCommand(
     bootstrapLink,
     'ORCA_INSTALL_LINK',
     [
-      `helm upgrade --install ${shellWord(form.name)} ${shellWord(chart.ref)}`,
-      `--version ${shellWord(chart.version)}`,
+      `helm upgrade --install ${shellWord(form.name)} ${shellWord(pinnedChartRef(chart))}`,
       `--namespace ${namespace}`,
       ...renderHelmSets(coordinatorChartValues(form)),
       `--set-string ${shellWord(`pairing.existingSecret=${helmValue(secret)}`)}`
@@ -183,8 +183,7 @@ export function renderCoordinatorUpgradeCommand(
 ): string {
   assertCopyable(form)
   return [
-    `helm upgrade ${shellWord(form.name)} ${shellWord(chart.ref)}`,
-    `--version ${shellWord(chart.version)}`,
+    `helm upgrade ${shellWord(form.name)} ${shellWord(pinnedChartRef(chart))}`,
     `--namespace ${shellWord(form.namespace)} --reuse-values`,
     ...renderHelmSets(coordinatorChartValues(form))
   ].join(' \\\n  ')
