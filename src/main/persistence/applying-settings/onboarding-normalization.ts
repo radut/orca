@@ -7,6 +7,7 @@ import type { NotificationSettings } from '../../../shared/notifications/notific
 import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
 import { getDefaultNotificationSettings } from '../../../shared/notifications/notification-settings-defaults'
 import { normalizeVisibleExecutionHostIds } from '../../../shared/execution-host/execution-host'
+import { normalizeContextWindowAlertPercent } from '../../../shared/notifications/context-window-alert'
 import {
   getDefaultOnboardingState,
   ONBOARDING_FINAL_STEP,
@@ -70,7 +71,11 @@ export function normalizeNotificationSettings(value: unknown): NotificationSetti
       candidate.notifyHiddenWorkspaces,
       defaults.notifyHiddenWorkspaces
     ),
-    dockUnreadBadge: booleanOr(candidate.dockUnreadBadge, defaults.dockUnreadBadge)
+    dockUnreadBadge: booleanOr(candidate.dockUnreadBadge, defaults.dockUnreadBadge),
+    contextWindowAlertPercent: normalizeContextWindowAlertPercent(
+      candidate.contextWindowAlertPercent,
+      defaults.contextWindowAlertPercent
+    )
   }
 }
 
@@ -109,8 +114,10 @@ export function persistedNotificationSettingsRepaired(
   return Object.entries(normalized).some(
     ([key, normalizedValue]) =>
       // Why: a missing Dock flag reads as off; writing it alone is not worth an upgrade-time profile save.
-      !(key === 'dockUnreadBadge' && raw[key] === undefined) &&
-      !sameNotificationSettingValue(raw[key], normalizedValue)
+      !(
+        (key === 'dockUnreadBadge' || key === 'contextWindowAlertPercent') &&
+        raw[key] === undefined
+      ) && !sameNotificationSettingValue(raw[key], normalizedValue)
   )
 }
 
