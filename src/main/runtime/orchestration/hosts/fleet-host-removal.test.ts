@@ -47,9 +47,9 @@ function fakeRuntime(lease: { state: string }): OrcaRuntimeService {
           list: () => ({ servers: [{ environmentId: ENV, state: lease.state }] }),
           forgetServer: () => undefined
         })
-      }
-    },
-    getRuntimeId: () => 'runtime-1'
+      },
+      host: { getRuntimeId: () => 'runtime-1' }
+    }
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: removal uses only these runtime members.
   return runtime as unknown as OrcaRuntimeService
