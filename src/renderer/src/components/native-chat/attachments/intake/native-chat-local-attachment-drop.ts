@@ -15,8 +15,8 @@ import {
   type IntakeRefusalInput
 } from '../uploads/native-chat-upload-refusal-copy'
 import {
-  AttachmentReadTimeout,
   readBeforeDeadline,
+  readRefusalKind,
   isWslDocument
 } from './native-chat-wsl-attachment-read'
 import {
@@ -126,14 +126,6 @@ function uploadFiles(
     return
   }
   return attachNativeChatSessionAttachmentPaths({ ...args, pending, owner: args.owner, setNotice })
-}
-
-function readRefusalKind(error: unknown): NamedRefusalKind {
-  if (error instanceof AttachmentReadTimeout) {
-    return 'timed-out'
-  }
-  const message = error instanceof Error ? error.message : String(error ?? '')
-  return /\bENOENT\b|no such file/i.test(message) ? 'missing' : 'permission-denied'
 }
 
 async function checkPendingAttachments(
