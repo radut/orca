@@ -3,16 +3,16 @@ import { useAppStore } from '@/store/index'
 import {
   toRuntimeExecutionHostId,
   type ExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
-import { slugifyForWorkspaceName } from '../../../../../shared/workspace/naming/workspace-name'
-import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
-import type { WorkspaceSource } from '../../../../../shared/workspace/creation/workspace-source'
-import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
-import { pickApprovedSetupHashes } from '../../../../../shared/worktree/creation/approved-setup-hashes'
-import { setupHooksCreateSource } from '../../../../../shared/worktree/setup-hooks-create-source'
+} from '#shared/execution-host/execution-host'
+import { slugifyForWorkspaceName } from '#shared/workspace/naming/workspace-name'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '#shared/workspace/identity/floating-workspace-id'
+import type { WorkspaceSource } from '#shared/workspace/creation/workspace-source'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import { pickApprovedSetupHashes } from '#shared/worktree/creation/approved-setup-hashes'
+import { setupHooksCreateSource } from '#shared/worktree/setup-hooks-create-source'
 import { confirmWorkspaceSetupDecision } from './setup/workspace-setup-trust'
 import { translate } from '@/i18n/i18n'
-import { sliceAtCodeUnitLimit } from '../../../../../shared/text/surrogate-safe-text-slice'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 
 /** A fork's name: its source's, marked as a fork. */
 export function forkWorkspaceName(sourceName: string): string {
