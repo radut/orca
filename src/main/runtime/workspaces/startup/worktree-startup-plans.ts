@@ -10,9 +10,11 @@ import {
   buildWorktreeStartupForDraft,
   resolveWorktreeStartupDraftAgent
 } from './runtime-worktree-agent-startup'
+import type { StartupForAgentInputs } from './startup-for-agent-inputs'
 
 export type WorktreeStartupPlansHost = {
   getStore(): RuntimeStore | null
+  hostLaunchEnvFor(agent: TuiAgent): Readonly<Record<string, string>>
   resolveLaunchRuntime(
     repo: Repo,
     agent: TuiAgent,
@@ -72,29 +74,21 @@ export class WorktreeStartupPlans {
     agent: TuiAgent,
     prompt: string | undefined,
     launchPreferences?: AgentLaunchPreferences,
-    launchInputs?: {
-      agentArgs?: string | null
-      sessionOptions?: Parameters<typeof buildWorktreeStartupForAgent>[0]['sessionOptions']
-      extraAgentArgs?: string
-      suppressStartupUpdatePrompt?: boolean
-      launchSource?: string
-      onPromptCarry?: (carried: boolean) => void
-      forceLine?: true
-      /** The existing workspace it starts in; absent is a new workspace of `repo`. */
-      launchScope?: TerminalWorkspaceLaunchScope
-    }
+    launchInputs?: StartupForAgentInputs
   ): ReturnType<typeof buildWorktreeStartupForAgent> {
     const store = this.host.getStore()
     if (!store) {
       throw new Error('runtime_unavailable')
     }
-    const { launchScope, ...startupInputs } = launchInputs ?? {}
+    const { launchScope, accountEnv, baseRef, ...startupInputs } = launchInputs ?? {}
     return buildWorktreeStartupForAgent({
       repo,
       agent,
       ...(prompt !== undefined ? { prompt } : {}),
       ...(launchPreferences ? { launchPreferences } : {}),
       ...startupInputs,
+      launchEnv: { ...this.host.hostLaunchEnvFor(agent), ...accountEnv },
+      baseRef: baseRef ?? repo.worktreeBaseRef,
       settings: store.getSettings(),
       getLaunchRuntime: (agent) => this.host.resolveLaunchRuntime(repo, agent, launchScope),
       toSessionOptions: toAgentSessionOptions
