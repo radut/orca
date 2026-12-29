@@ -8,6 +8,7 @@ import {
 } from '../../../../shared/agent-launch/permissions/agent-chat-permission-support'
 import type { AgentChatPermissionChoice } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import type { StructuredAgentSessionHostDeps } from '../host/structured-agent-session-host-types'
+import { isBypassPermissionsBlockedByPolicy } from '../../../orca-profiles/managed-policy/managed-runtime-policy'
 
 /** null for unregistered agents or agents without permission modes. */
 export async function structuredAgentSessionLaunchPermission(
@@ -28,9 +29,14 @@ export function structuredAgentSessionImmediatePermission(
   }
   // A read-only run (a look or a tidy-up) launches asking whatever its chat chose, and Orca's
   // allow-list answers its approvals only under Ask; reading the chat's mode would replace it.
-  return deps.isReadOnlySession?.(record.sessionId)
-    ? 'ask'
-    : savedChatPermissionMode(support, record.permissionMode)
+  if (deps.isReadOnlySession?.(record.sessionId)) {
+    return 'ask'
+  }
+  const saved = savedChatPermissionMode(support, record.permissionMode)
+  // Every launch reads this, so a chat saved in Full access runs at the policy's ceiling instead.
+  return saved === 'full-access' && isBypassPermissionsBlockedByPolicy()
+    ? (support.modes.findLast((mode) => mode !== 'full-access') ?? 'ask')
+    : saved
 }
 
 /** Only the exact live, positively unwritten input pins its acquisition compiler to Auto. */

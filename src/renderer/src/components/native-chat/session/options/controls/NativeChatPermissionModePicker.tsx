@@ -65,12 +65,13 @@ export function NativeChatPermissionModeName(props: {
 
 export function NativeChatPermissionModeItems({
   modes,
+  managedModes,
   agent,
   disabled,
   onSelect
 }: Pick<
   NativeChatPermissionModePickerProps,
-  'modes' | 'agent' | 'disabled' | 'onSelect'
+  'modes' | 'managedModes' | 'agent' | 'disabled' | 'onSelect'
 >): React.JSX.Element {
   const t = useTranslate()
   return (
@@ -79,8 +80,15 @@ export function NativeChatPermissionModeItems({
         <PermissionChoiceRadioItem
           key={mode}
           value={mode}
-          description={nativeChatPermissionModeDescription(mode, agent, t)}
-          disabled={disabled}
+          description={
+            managedModes?.includes(mode)
+              ? t(
+                  'components.native-chat.composer.permissionBlockedByOrganization',
+                  "Blocked by your organization's policy on this host"
+                )
+              : nativeChatPermissionModeDescription(mode, agent, t)
+          }
+          disabled={disabled || managedModes?.includes(mode)}
           onSelect={() => onSelect(mode)}
         >
           <NativeChatPermissionModeName mode={mode} />
@@ -95,6 +103,8 @@ export type NativeChatPermissionModePickerProps = {
   /** The mode the agent reports running in when `current` is Own. */
   reported?: string
   modes: readonly AgentChatPermissionMode[]
+  /** Modes the host's managed policy refuses: listed, never selectable. */
+  managedModes?: readonly AgentChatPermissionMode[]
   /** Whose descriptions to show; absent describes every agent's. */
   agent?: string | null
   disabled?: boolean
@@ -117,6 +127,7 @@ function NativeChatPermissionModePickerInner({
   current,
   reported,
   modes,
+  managedModes,
   agent,
   disabled = false,
   onSelect,
@@ -298,6 +309,7 @@ function NativeChatPermissionModePickerInner({
           ) : null}
           <NativeChatPermissionModeItems
             modes={modes}
+            managedModes={managedModes}
             agent={agent}
             disabled={disabled}
             onSelect={(mode) => {
@@ -327,6 +339,8 @@ export function composerPermissionChoices(
   modes: AgentChatPermissionMode[]
   /** Picking for an agent the chat switches to: none of this chat's values apply. */
   switching: boolean
+  /** Modes the host's managed policy refuses: listed, never selectable. */
+  managedModes: AgentChatPermissionMode[]
 } | null {
   const descriptor = snapshot.find((entry) => entry.id === AGENT_CHAT_PERMISSION_MODE_OPTION_ID)
   if (!descriptor || descriptor.kind.type !== 'select') {
@@ -347,7 +361,11 @@ export function composerPermissionChoices(
     reported: switchAgent ? undefined : descriptor.kind.reportedValue,
     settingsAgent: descriptor.kind.settingsAgent,
     modes,
-    switching: switchSupport !== null
+    switching: switchSupport !== null,
+    managedModes: descriptor.kind.choices
+      .filter((choice) => choice.managed)
+      .map((choice) => choice.value)
+      .filter(isAgentChatPermissionMode)
   }
 }
 
@@ -370,7 +388,7 @@ export function NativeChatComposerPermissionPicker({
   if (!surface || !choices) {
     return null
   }
-  const { descriptor, current, reported, settingsAgent, modes, switching } = choices
+  const { descriptor, current, reported, settingsAgent, modes, switching, managedModes } = choices
   return (
     <NativeChatPermissionModePicker
       current={current}
@@ -378,6 +396,7 @@ export function NativeChatComposerPermissionPicker({
       shortcut={shortcut}
       appearance="icon"
       modes={modes}
+      managedModes={managedModes}
       activeValue={
         !switchAgent && descriptor.valueSource === 'dispatched' ? descriptor.activeValue : undefined
       }

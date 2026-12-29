@@ -76,6 +76,8 @@ export type StructuredAgentSessionOptionState = AgentSessionChildPermissionField
   /** The latest listing failed because the agent isn't signed in, so no models can show yet. */
   catalogSignedOut?: boolean
   fastModeRestricted?: boolean
+  /** Modes the chat's host refuses under its managed policy. */
+  managedLockedPermissionModes?: readonly string[]
 }
 
 /** Seed definitions supply geometry; only accepted input or host inventory can name a model. */
@@ -242,6 +244,7 @@ export function applyStructuredAgentSessionOptions(
         ? result.listedModelIds
         : undefined,
     permissionMode: result.current.permissionMode ?? null,
+    managedLockedPermissionModes: result.managedLockedPermissionModes,
     reportedPermissionMode: result.current.reportedPermissionMode
   }
 }
