@@ -25,13 +25,13 @@ const AGENT_RESTART_REQUEST_TIMEOUT_MS = 30_000
 
 /** A history prompt an open attempt queued: `lost` once its reply was lost, `detached` once its chat unmounted. */
 type HeldPrompt = { undo: () => void; lost?: true; detached?: true }
-// Per terminal: the history prompt of the newest attempt whose outcome is still open; one prompt waits at most.
+// Per chat, by pane (kept across an in-place restart's new terminal): the history prompt of the newest attempt whose outcome is still open; one prompt waits at most.
 // Kept apart from the hook, which another chat reuses, so a restart there never takes this chat's prompt.
-const heldPromptByTerminal = new Map<string, HeldPrompt>()
+const heldPromptByChat = new Map<string, HeldPrompt>()
 
-function dropHeldPrompt(terminal: string): void {
-  const held = heldPromptByTerminal.get(terminal)
-  heldPromptByTerminal.delete(terminal)
+function dropHeldPrompt(chat: string): void {
+  const held = heldPromptByChat.get(chat)
+  heldPromptByChat.delete(chat)
   held?.undo()
 }
 
@@ -81,6 +81,7 @@ export function useMobileNativeChatAgentRestart(args: {
   tracked: MobileNativeChatAgentPresence
 }): MobileNativeChatAgentRestart {
   const { client, terminal, pane, agent, shownSessionId, tracked } = args
+  const chat = pane ?? terminal
   const { presence, readNow, lastRead, dismissRestart } = tracked
   const exited = presence.exit !== null
   // After Orca restarts the chat knows no session; the host's watchdog saved the one its agent ran.
@@ -119,8 +120,8 @@ export function useMobileNativeChatAgentRestart(args: {
     (mode: PaneAgentRestartMode, prepare?: MobileNativeChatAgentRestartPrepare) => {
       const operation = ++operationRef.current
       // A new attempt replaces the last one's history prompt, so the agent that comes back gets one.
-      if (terminal) {
-        dropHeldPrompt(terminal)
+      if (chat) {
+        dropHeldPrompt(chat)
       }
       const report = (next: MobileNativeChatAgentRestartPhase): void => {
         if (operationRef.current === operation) {
@@ -152,8 +153,8 @@ export function useMobileNativeChatAgentRestart(args: {
       let undo: (() => void) | void = undefined
       // Only while it still owns the prompt: a newer attempt already took it back and holds its own.
       const takeBack = (): void => {
-        if (terminal && undo && heldPromptByTerminal.get(terminal)?.undo === undo) {
-          dropHeldPrompt(terminal)
+        if (chat && undo && heldPromptByChat.get(chat)?.undo === undo) {
+          dropHeldPrompt(chat)
         }
       }
       void (prepare ? prepare().catch(() => null) : Promise.resolve(() => {}))
@@ -166,8 +167,8 @@ export function useMobileNativeChatAgentRestart(args: {
             return null
           }
           undo = commit()
-          if (undo) {
-            heldPromptByTerminal.set(terminal, { undo })
+          if (undo && chat) {
+            heldPromptByChat.set(chat, { undo })
           }
           return nativeChatTerminalAgentRestart.request(
             client,
@@ -193,11 +194,11 @@ export function useMobileNativeChatAgentRestart(args: {
           // A lost reply may still have restarted the agent: the prompt stays for it, and no retry is offered
           // until the chat shows it running or a read asked after the settle wait finds it still gone.
           if (isRpcDeliveryUnknown(error)) {
-            const held = heldPromptByTerminal.get(terminal)
-            if (held && held.undo === undo) {
+            const held = chat ? heldPromptByChat.get(chat) : undefined
+            if (chat && held && held.undo === undo) {
               // With the chat gone no wait is left to decide, so the prompt goes.
               if (held.detached) {
-                dropHeldPrompt(terminal)
+                dropHeldPrompt(chat)
               } else {
                 held.lost = true
               }
@@ -213,7 +214,7 @@ export function useMobileNativeChatAgentRestart(args: {
           report(failed('failed'))
         })
     },
-    [client, terminal, agent, sessionId, phase]
+    [client, terminal, chat, agent, sessionId, phase]
   )
   useEffect(() => {
     if (phase.kind !== 'restarting') {
@@ -233,8 +234,8 @@ export function useMobileNativeChatAgentRestart(args: {
         return
       }
       // Its prompt must not wait for whichever agent comes next.
-      if (terminal) {
-        dropHeldPrompt(terminal)
+      if (chat) {
+        dropHeldPrompt(chat)
       }
       setPhase({
         kind: 'failed',
@@ -244,7 +245,7 @@ export function useMobileNativeChatAgentRestart(args: {
       })
     }, AGENT_RESTART_READ_MS)
     return () => clearInterval(reads)
-  }, [phase, readNow, lastRead, terminal])
+  }, [phase, readNow, lastRead, chat])
   const canResume = sessionId !== null && agent !== null && isResumableTuiAgent(agent)
   // The conversation the notice offers: a host whose chat moved on cancels nothing and returns no history.
   const offeredSessionId = tracked.watchdog?.sessionId ?? null
@@ -299,14 +300,14 @@ export function useMobileNativeChatAgentRestart(args: {
     () => () => {
       // A restart still preparing its history commits nothing: no prompt is queued and no restart is sent.
       operationRef.current += 1
-      const held = terminal ? heldPromptByTerminal.get(terminal) : undefined
-      if (terminal && held?.lost && phaseRef.current.kind === 'restarting') {
-        dropHeldPrompt(terminal)
+      const held = chat ? heldPromptByChat.get(chat) : undefined
+      if (chat && held?.lost && phaseRef.current.kind === 'restarting') {
+        dropHeldPrompt(chat)
       } else if (held) {
         held.detached = true
       }
     },
-    [terminal]
+    [chat]
   )
   return useMemo(
     () => ({ phase, canResume, restart, stopRetrying, close, fetchSavedHistory }),
