@@ -1,5 +1,5 @@
 import { createElement } from 'react'
-import { act, create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer'
+import { act, create, type ReactTestInstance } from 'react-test-renderer'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { RuntimeWorktreeAgentRow } from '../../../../../src/shared/worktree/catalog/runtime-worktree-contracts'
 import { WorktreeAgentRow } from './WorktreeAgentRow'
@@ -33,15 +33,16 @@ const press = (node: ReactTestInstance) =>
   act(() => node.props.onPress({ stopPropagation: () => {} }))
 
 describe('WorktreeAgentRow child toggle', () => {
-  let renderer: ReactTestRenderer | null = null
+  const renderers: ReturnType<typeof create>[] = []
 
   afterEach(() => {
-    act(() => renderer?.unmount())
-    renderer = null
+    act(() => renderers.forEach((renderer) => renderer.unmount()))
+    renderers.length = 0
   })
 
   function render(onPress?: (paneKey: string) => void) {
     const onToggle = vi.fn()
+    let renderer!: ReturnType<typeof create>
     act(() => {
       renderer = create(
         createElement(WorktreeAgentRow, {
@@ -53,9 +54,10 @@ describe('WorktreeAgentRow child toggle', () => {
           childToggle: { count: 2, expanded: true, onToggle }
         })
       )
+      renderers.push(renderer)
     })
-    const pressables = renderer!.root.findAll((node) => String(node.type) === 'Pressable')
-    const timeToggle = renderer!.root.findAll(
+    const pressables = renderer.root.findAll((node) => String(node.type) === 'Pressable')
+    const timeToggle = renderer.root.findAll(
       (node) => String(node.type) === 'Text' && node.props.children === 'just now'
     )[0]!.parent!
     return { onToggle, outer: pressables[0]!, timeToggle }
