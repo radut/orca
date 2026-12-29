@@ -172,8 +172,10 @@ function MobileChatProviderAccountSheet({
     },
     ...saved.map((account) => {
       const label = getManagedAccountPrimaryLabel(account)
+      const reading = readingFor?.(account) ?? null
       const signedOut =
-        snapshot !== null && accountSignedOut(provider, account, activeId || null, snapshot)
+        snapshot !== null &&
+        accountSignedOut(provider, account, activeId || null, snapshot, reading)
       // Codex logins can share an email across workspaces; the Accounts page tells them apart the same way.
       const workspace =
         provider === 'codex'
@@ -189,7 +191,7 @@ function MobileChatProviderAccountSheet({
         label,
         detail: detail.filter(Boolean).join(' · ') || undefined,
         signedOut,
-        usage: signedOut ? null : (readingFor?.(account) ?? null)
+        usage: signedOut ? null : reading
       }
     })
   ]
