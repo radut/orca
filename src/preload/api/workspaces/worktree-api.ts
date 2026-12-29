@@ -135,6 +135,7 @@ export type WorktreeApi = {
     approvedNestedWorktrees?: NestedWorktreeRemovalApproval[]
     // Only explicit Force Delete waives PTY-stop proof; force merely skips dirty-file prompts.
     allowUnverifiedPtyStop?: boolean
+    discardSubmoduleWork?: boolean
     skipArchive?: boolean
     // Waives a failed hook, unlike skipArchive; force does not imply this approval.
     allowFailedArchiveHook?: boolean
