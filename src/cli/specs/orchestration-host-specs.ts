@@ -130,13 +130,14 @@ export const ORCHESTRATION_HOST_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['orchestration', 'host-repo-link'],
-    summary: 'Link a host’s repository to this Orca’s checkout of it, for git through the relay',
+    summary:
+      'Link a host’s repository to this Orca’s checkout of it, for git through the credential gateway',
     usage:
       'orca orchestration host-repo-link --host <name> --host-repo <selector on the host> (--repo <repo here> | --remove) [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'host', 'host-repo', 'repo', 'remove'],
     booleanFlags: ['remove'],
     notes: [
-      'Work started on the host with --repo <selector> gets git through the coordinator only from the linked checkout here: fetch from its remotes (and submodules), push only to its push remote. Without a link that work has no git through the relay.',
+      'Work started on the host with --repo <selector> gets git through the coordinator only from the linked checkout here: fetch from its remotes (and submodules), push only to its push remote. Without a link that work has no git through the credential gateway.',
       '--host-repo is compared without case, a trailing slash or .git; --repo is this Orca’s repository by ID, path or exact name.',
       'Adding a link is done by a person in the Orca app or on a paired phone (the CLI may only --remove), like raising trust.'
     ],
