@@ -45,6 +45,34 @@ export class ProviderSessionHolders {
     legacyOwnPaneKey?: string | null,
     listing?: object
   ): Promise<boolean> {
+    const holderPaneKeys = this.holderPaneKeys(session, ownPaneKey, legacyOwnPaneKey, listing)
+    if (holderPaneKeys.length === 0) {
+      return false
+    }
+    // Agents can exit while shells live; proven hook exit releases the hold.
+    const checkPresence = this.host.getAgentPresenceCheck()
+    const verdicts = await Promise.all(
+      holderPaneKeys.map((paneKey) =>
+        checkPresence ? checkPresence(paneKey, 0).catch(() => null) : Promise.resolve(null)
+      )
+    )
+    return verdicts.some((verdict) => verdict !== 'exited')
+  }
+
+  /** True once a pane that did not hold this conversation at the call holds it, read synchronously. */
+  watch(session: ResumedAgentSession | null, ownPaneKey: string | null): () => boolean {
+    const holders = () => (session ? this.holderPaneKeys(session, ownPaneKey) : [])
+    const before = new Set(holders())
+    return () => holders().some((key) => !before.has(key))
+  }
+
+  /** Panes other than `ownPaneKey` whose hook rows hold this conversation, sampled synchronously. */
+  private holderPaneKeys(
+    session: ResumedAgentSession,
+    ownPaneKey: string | null,
+    legacyOwnPaneKey?: string | null,
+    listing?: object
+  ): string[] {
     const otherPaneKeys = new Set(
       this.host
         .getRowsForSession(session.agent, session.providerSession)
@@ -58,7 +86,7 @@ export class ProviderSessionHolders {
         .map((row) => row.paneKey)
     )
     if (otherPaneKeys.size === 0) {
-      return false
+      return []
     }
     // Only a listing shares this snapshot. The restart always checks current bindings.
     let panePtyIdsByPaneKey = listing && this.paneIdsByListing.get(listing)
@@ -78,19 +106,8 @@ export class ProviderSessionHolders {
       }
     }
     // Only proven exit releases holders; dropped relays or unhydrated PTYs may still write the transcript.
-    const holderPaneKeys = [...otherPaneKeys].filter((paneKey) =>
+    return [...otherPaneKeys].filter((paneKey) =>
       this.host.paneHoldsSession(paneKey, panePtyIdsByPaneKey.get(paneKey) ?? [])
     )
-    if (holderPaneKeys.length === 0) {
-      return false
-    }
-    // Agents can exit while shells live; proven hook exit releases the hold.
-    const checkPresence = this.host.getAgentPresenceCheck()
-    const verdicts = await Promise.all(
-      holderPaneKeys.map((paneKey) =>
-        checkPresence ? checkPresence(paneKey, 0).catch(() => null) : Promise.resolve(null)
-      )
-    )
-    return verdicts.some((verdict) => verdict !== 'exited')
   }
 }
