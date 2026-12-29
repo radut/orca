@@ -13,6 +13,7 @@ import {
   type WorkerAccountGrantRefValue
 } from '../../../../shared/orchestration/worker-accounts/worker-account-grant'
 import { OrchestrationError } from '../orchestration-error'
+import { prepareWorkerClaudeHome } from './worker-claude-home-setup'
 import { gatewayForwarderUrl } from '../../../credential-gateway/credential-gateway-host-forwarder'
 import { adoptLegacyGatewayDir } from '../../../credential-gateway/credential-gateway-legacy-dir'
 import { CREDENTIAL_GATEWAY_TOKEN_ENV } from '../../../credential-gateway/credential-gateway-env'
@@ -173,8 +174,7 @@ export async function putWorkerAccountGrant(
       token: credential.token,
       ...(gatewayUrl ? { gatewayUrl } : {})
     }
-    await mkdir(workerClaudeHome(userDataPath, peer), { recursive: true, mode: 0o700 })
-
+    await prepareWorkerClaudeHome(workerClaudeHome(userDataPath, peer))
     await stageCredentialFile(file, JSON.stringify(stored), {
       createDirectory: true,
       durable: true
