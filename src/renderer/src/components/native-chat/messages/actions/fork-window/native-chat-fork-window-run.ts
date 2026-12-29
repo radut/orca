@@ -1,7 +1,7 @@
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
 import { useAppStore } from '@/store'
-import type { TuiAgent } from '../../../../../../../shared/agent-launch/catalog/tui-agent'
-import type { ExecutionHostId } from '../../../../../../../shared/execution-host/execution-host'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   createNativeChatForkWorktree,
   nativeChatSubagentFirstMessage,
@@ -9,8 +9,8 @@ import {
   type NativeChatWorktreeForkBase,
   type NativeChatWorktreeForkSource
 } from '../native-chat-worktree-fork'
-import type { ChatForkSurface } from '../../../../../../../shared/native-chat/chat-fork-path'
-import type { ChatForkRecapScope } from '../../../../../../../shared/agent-session/conversation-context/chat-fork-recap'
+import type { ChatForkSurface } from '#shared/native-chat/chat-fork-path'
+import type { ChatForkRecapScope } from '#shared/agent-session/conversation-context/chat-fork-recap'
 import type {
   NativeChatForkRoute,
   NativeChatForkRunAs,
