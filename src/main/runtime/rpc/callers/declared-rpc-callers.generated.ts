@@ -1230,6 +1230,8 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'orchestration.joinablePoolDelete': CALLERS_1,
   'orchestration.joinablePoolInstallCommand': CALLERS_0,
   'orchestration.joinablePoolList': CALLERS_1,
+  'orchestration.joinablePoolUpdate': CALLERS_0,
+  'orchestration.joinablePoolUpgradeCommand': CALLERS_0,
   'orchestration.joinablePoolValues': CALLERS_0,
   'orchestration.joinedWorkerList': CALLERS_1,
   'orchestration.joinedWorkerRemove': CALLERS_1,
@@ -1241,6 +1243,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'orchestration.peerMailReturn': CALLERS_7,
   'orchestration.peerRunCancel': CALLERS_0,
   'orchestration.poolList': CALLERS_0,
+  'orchestration.poolManagerSync': CALLERS_0,
   'orchestration.poolRemove': CALLERS_0,
   'orchestration.poolSet': CALLERS_1,
   'orchestration.projectLimitList': CALLERS_0,
@@ -1654,6 +1657,8 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'workspaceSpace.cancel': CALLERS_0,
   'workspaceSpace.getAnalysisPage': CALLERS_0,
   'workspaceSpace.getCachedAnalysis': CALLERS_0,
+  'workspaceSpace.reclaimApply': CALLERS_0,
+  'workspaceSpace.reclaimScan': CALLERS_0,
   'worktree.activate': {
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'callerNavigation' }
