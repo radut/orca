@@ -57,6 +57,7 @@ const SERVICE_GROUPS = [
     ['workspacePorts.'],
     async () => (await import('./workspace-ports/workspace-ports')).WORKSPACE_PORT_METHODS
   ),
+  group(['needsYou.'], async () => (await import('./needs-you/needs-you')).NEEDS_YOU_METHODS),
   group(
     [],
     async () =>
