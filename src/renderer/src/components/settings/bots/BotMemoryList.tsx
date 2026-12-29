@@ -26,8 +26,13 @@ import { botErrorMessage } from '@/components/bots/core/bot-presentation'
 import type { BotHomeFile } from './use-bot-home-file'
 import { useSaveBeforeWindowClose } from '@/app-shell/shutdown/use-save-before-window-close'
 import { useSaveOnClose } from '@/app-shell/shutdown/use-save-on-close'
+import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
+import {
+  SHORT_MONTH_DAY,
+  type RegionalDateTimeFormat
+} from '../../../../../shared/i18n/regional-date-time-format'
 
-function shortDate(date: string, formatter: Intl.DateTimeFormat): string {
+function shortDate(date: string, formatter: RegionalDateTimeFormat): string {
   const [year, month, day] = date.split('-').map(Number)
   return formatter.format(new Date(year, month - 1, day))
 }
@@ -73,7 +78,7 @@ export function BotMemoryList({
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
-  const dayFormat = new Intl.DateTimeFormat(intlLocale, { month: 'short', day: 'numeric' })
+  const dayFormat = uiDateTimeFormat(SHORT_MONTH_DAY, intlLocale)
   const [quickAdd, setQuickAdd] = useState('')
   // An edit names its fact by content: the bot may move or remove lines while the owner types.
   const [editing, setEditing] = useState<BotMemoryFact | null>(null)

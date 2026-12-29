@@ -32,6 +32,7 @@ import { BotChatPaging, BotChatRowEnd } from './BotChatRowControls'
 import { BotChatTreeWorkerRow } from './BotChatTreeWorkerRow'
 import { BotChatContextMenu, BotChatMoreButton, botChatHasMenu } from './BotChatRowMenu'
 import { openWorkspaceChatRow } from '../chats/bot-session-open'
+import { SHORT_MONTH_DAY } from '../../../../../shared/i18n/regional-date-time-format'
 
 function replyStatus(t: ReturnType<typeof useTranslate>, chat: BotChatTreeChat): string {
   return chat.waitsOnBackground
@@ -96,7 +97,7 @@ function BotChatPreview({
   const t = useTranslate()
   const closed = chat.closedAt
     ? t('bots.chats.closedOn', 'closed {{date}}', {
-        date: uiDateTimeFormat({ month: 'short', day: 'numeric' }).format(chat.closedAt)
+        date: uiDateTimeFormat(SHORT_MONTH_DAY).format(chat.closedAt)
       })
     : null
   const preview =

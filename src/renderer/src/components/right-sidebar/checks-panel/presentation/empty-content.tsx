@@ -25,6 +25,7 @@ import { localizedHostedReviewCopy } from '@/i18n/hosted-review-localized-copy'
 import { isGitHubPRSuppressed } from '../../../../../../shared/worktree/hosted-review/github-pr-suppression'
 import { useNow } from '@/lib/window-activity/use-now'
 import type { ChecksPanelGroups } from '../panel/panel-groups'
+import { checksPanelAutoRetryText } from './checks-panel-auto-retry-text'
 
 export function ChecksPanelEmptyContent({
   workspace,
@@ -208,14 +209,12 @@ export function ChecksPanelEmptyContent({
           description: refreshFailure
         }
       : { title: reviewState.title, description: reviewState.description }
-    const reviewStateAutoRetryText =
-      reviewState.autoRetryAt !== undefined && reviewState.autoRetryAt > now
-        ? t(
-            'auto.components.right.sidebar.ChecksPanel.review.auto_retry',
-            'Orca will retry at {{time}}.',
-            { time: new Date(reviewState.autoRetryAt).toLocaleTimeString(intlLocale) }
-          )
-        : null
+    const reviewStateAutoRetryText = checksPanelAutoRetryText(
+      t,
+      reviewState.autoRetryAt,
+      now,
+      intlLocale
+    )
     const reviewRecoveryRetryDisabled =
       reviewState.retryDisabledUntil !== undefined && now < reviewState.retryDisabledUntil
     const actions = checksPanelEmptyReviewActions(reviewState, refreshFailure, canPublishBranch)
