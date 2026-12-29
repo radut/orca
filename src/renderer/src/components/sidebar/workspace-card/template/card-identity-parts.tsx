@@ -31,7 +31,7 @@ import {
   WorktreeCardFolderPath
 } from '../metadata/worktree-card-meta-items'
 import { CardHostBadge } from '../host/CardHostBadge'
-import { WorkerHostChip } from '@/components/host-run-location/WorkerHostChip'
+import { WorkerHostChip } from '@/components/sidebar/workspace-card/activity/WorkerHostChip'
 import { WorktreeTitleInlineRename } from '../identity/WorktreeTitleInlineRename'
 import {
   useWorktreeCardRolledUpUnread,
