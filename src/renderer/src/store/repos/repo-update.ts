@@ -1,3 +1,4 @@
+import { withSanitizedToolAllowlist } from '../../../../shared/agent-launch/permissions/agent-tool-allowlist'
 import type { AppState, AppStoreGet, AppStoreSet } from '../types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { withAgentAccountPins } from '../../../../shared/agent-accounts/agent-account-pin'
@@ -101,7 +102,7 @@ export function sanitizeRepoUpdate(updates: RepoUpdate): RepoUpdate {
       sanitized.worktreeVisibilitySourcePreferences = preferences
     }
   }
-  return sanitized
+  return withSanitizedToolAllowlist(sanitized)
 }
 
 /** Servers without this capability may ignore the policy-only field, so they get the row's whole settings. */
