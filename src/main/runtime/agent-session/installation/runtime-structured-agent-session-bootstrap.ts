@@ -32,6 +32,7 @@ import { structuredChatWorkspaceTrustDecision } from '../../../agent-launch/trus
 import { claudeCliFlagSupport } from '../../../claude/cli-capabilities/claude-cli-flag-support'
 import { keepOpenClaudeConversations } from '../../../claude/transcripts/claude-open-chat-retention'
 import { nativeChatIdleStopMs } from '../../../../shared/native-chat/settings/native-chat-idle-stop'
+import { nativeChatLowMemoryHoldMib } from '../../../../shared/native-chat/settings/native-chat-low-memory-hold'
 import type { prWatchWorkspaceSources } from '../lifecycle/pr-watch-workspace-sources'
 import { workerDockFailureSink } from '../../orchestration/dock/worker-dock-provider-failures'
 import { botStructuredSessionWiring } from '../../../bots/chats/bot-structured-session-wiring'
@@ -178,6 +179,7 @@ export async function ensureRuntimeStructuredAgentSessionHost(
         workspaceRecordGone(context.requireStore(), workspaceId, hostId),
       idleSweep: {
         idleMs: () => nativeChatIdleStopMs(context.requireStore().getSettings()),
+        lowMemoryHoldMib: () => nativeChatLowMemoryHoldMib(context.requireStore().getSettings()),
         onTick: context.onIdleSweepTick
       },
       idleCompaction: {
