@@ -213,7 +213,10 @@ function savedAccounts(rows: Partial<ClaudeManagedAccount>[], configDir?: string
         mkdirSync(home(id), { recursive: true })
         return { configDir: home(id), readPath: home(id) }
       }),
-      removeAccountFolder: (id) => router.removeAccount(id),
+      removeAccountFolder: async (id) => {
+        await router.removeAccount(id)
+        return 'removed' as const
+      },
       getRuntimeConfigDir: () => join(root, '.claude')
     },
     login
