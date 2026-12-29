@@ -186,3 +186,24 @@ export const fleetHostMemoryRead = bindDeferredRpcOperation(
     read: rpcResultVariant('fleet-host-memory', z.unknown())
   })
 )
+
+// Read with readFleetHostReclaimScan; the coordinator scans the host when a person opens it.
+export const fleetHostReclaimScan = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'orchestration.fleet-host-reclaim-scan',
+    method: 'orchestration.fleetHostReclaimScan',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('fleet-host-reclaim-scan', z.unknown())
+  })
+)
+
+export const fleetHostReclaimApply = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'orchestration.fleet-host-reclaim-apply',
+    method: 'orchestration.fleetHostReclaimApply',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('fleet-host-reclaim-apply', z.unknown())
+  })
+)
