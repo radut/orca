@@ -140,6 +140,7 @@ export class RepoUpdatePersistenceOperations {
       browserProfileId?: string | null
       agentWorkspaceTrust?: Repo['agentWorkspaceTrust'] | null
       agentSandbox?: AgentSandboxPolicy | null
+      defaultTuiAgent?: Repo['defaultTuiAgent'] | null
     } & ExternalWorktreeImportBase
   ): Repo | null {
     const repo = findRepoRowForHostScopedWrite(
@@ -226,6 +227,7 @@ export class RepoUpdatePersistenceOperations {
     }
     const nullClears = [
       'browserProfileId',
+      'defaultTuiAgent',
       'agentWorkspaceTrust',
       'agentSandbox',
       'ghAccount',

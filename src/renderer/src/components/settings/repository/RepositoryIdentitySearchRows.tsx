@@ -18,6 +18,7 @@ import { RepositoryAgentAccountSection } from './RepositoryAgentAccountSection'
 import { RepositoryToolAllowlistSection } from './RepositoryToolAllowlistSection'
 import { RepositoryAgentSandboxSection } from './RepositoryAgentSandboxSection'
 import { RepositoryBrowserProfileSection } from './RepositoryBrowserProfileSection'
+import { RepositoryDefaultAgentSection } from './RepositoryDefaultAgentSection'
 import { RepositoryWindowsRuntimeSection } from './runtime/RepositoryWindowsRuntimeSection'
 import { RepositoryForkSyncSection } from './source-control/RepositoryForkSyncSection'
 import { RepositoryGitHubAccountSection } from './source-control/RepositoryGitHubAccountSection'
@@ -112,6 +113,11 @@ export function RepositoryIdentitySearchRows(
 
       <RepositoryJiraProjectSection
         key={`${selectedHostId}:${repo.id}`}
+        repo={repo}
+        updateRepo={updateSelectedRepo}
+        forceVisible={forceVisible}
+      />
+      <RepositoryDefaultAgentSection
         repo={repo}
         updateRepo={updateSelectedRepo}
         forceVisible={forceVisible}

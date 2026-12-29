@@ -1,3 +1,4 @@
+import { normalizeProjectDefaultTuiAgent } from '../../../../src/shared/agent-launch/choices/default-agent-settings'
 import * as z from 'zod'
 import type { TuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-agent-config'
@@ -78,6 +79,15 @@ export async function requestServerAgentPolicy(
     return () => null
   }
   return () => agentLaunchPolicyRead.interpret(reply).settings
+}
+
+/** The project's own default agent wins over the host's global one. */
+export function withProjectDefaultAgent<T>(settings: T, projectDefault: unknown): T {
+  const agent = normalizeProjectDefaultTuiAgent(projectDefault)
+  if (!agent || typeof settings !== 'object' || settings === null) {
+    return settings
+  }
+  return Object.assign({}, settings, { defaultTuiAgent: agent })
 }
 
 export function withServerAgentPolicy(

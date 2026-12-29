@@ -90,6 +90,7 @@ export function registerRepoUpdateHandler(
           browserProfileId?: string | null
           setupAgentStartupPolicy?: SetupAgentStartupPolicy
           agentSandbox?: AgentSandboxPolicy | null
+          defaultTuiAgent?: Repo['defaultTuiAgent'] | null
           importedExternalWorktreePathsBase?: string[]
           forgottenWorktreePathsRestore?: string[]
         } & AgentAccountPinUpdates
