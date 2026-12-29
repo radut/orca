@@ -106,6 +106,7 @@ export type RepositoryApi = {
       setupAgentStartupPolicy?: SetupAgentStartupPolicy
       agentSandbox?: AgentSandboxPolicy | null
       defaultTuiAgent?: Repo['defaultTuiAgent'] | null
+      defaultFolder?: string | null
       importedExternalWorktreePathsBase?: string[]
       forgottenWorktreePathsRestore?: string[]
     }

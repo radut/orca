@@ -141,6 +141,7 @@ export class RepoUpdatePersistenceOperations {
       agentWorkspaceTrust?: Repo['agentWorkspaceTrust'] | null
       agentSandbox?: AgentSandboxPolicy | null
       defaultTuiAgent?: Repo['defaultTuiAgent'] | null
+      defaultFolder?: string | null
     } & ExternalWorktreeImportBase
   ): Repo | null {
     const repo = findRepoRowForHostScopedWrite(
@@ -227,6 +228,7 @@ export class RepoUpdatePersistenceOperations {
     }
     const nullClears = [
       'browserProfileId',
+      'defaultFolder',
       'defaultTuiAgent',
       'agentWorkspaceTrust',
       'agentSandbox',
