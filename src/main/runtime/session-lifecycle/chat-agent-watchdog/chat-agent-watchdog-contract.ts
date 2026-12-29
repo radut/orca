@@ -27,8 +27,8 @@ export type ChatAgentWatch = {
   chatAgentSavedHistory(target: { paneKey?: string; terminal?: string }): Promise<string | null>
   chatAgentResumeRecord(handle: string): Promise<ChatAgentWatchdogRecord | null>
   chatSendRefusal(handle: string, chatInput: true | undefined): Promise<'agent-exited' | undefined>
-  cancelChatAgentAutoRestart(handle: string): Promise<void>
-  cancelChatAgentAutoRestartForPaneKey(paneKey: string): Promise<void>
+  cancelChatAgentAutoRestart(handle: string, sessionId?: string): Promise<void>
+  cancelChatAgentAutoRestartForPaneKey(paneKey: string, sessionId?: string): Promise<void>
   /** A Ctrl+Z'd agent still holds its session until `fg`: a Resume would run it twice. */
   isPaneAgentSuspended(ptyId: string): boolean
 }
