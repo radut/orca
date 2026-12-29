@@ -13,6 +13,7 @@ import { buildSetupAgentStartupHookSettings } from '#shared/workspace-setup/repo
 import {
   type ExecutionHostId,
   getRepoExecutionHostId,
+  LOCAL_EXECUTION_HOST_ID,
   normalizeExecutionHostId
 } from '../../../shared/execution-host/execution-host'
 import { normalizeRepoBadgeColor } from '../../../shared/repository/appearance/repo-badge-color'
@@ -32,6 +33,7 @@ import { commitProvenRepoKindChange } from '../../workspaces/catalog/folder-repo
 import { normalizeDictationTerms } from '../../../shared/speech/dictation/dictation-dictionary'
 import { invalidateAuthorizedRootsCache } from '../../workspaces/authorized-roots/registered-worktree-roots-cache'
 import { notifyReposChanged } from '../../runtime/events/repos-changed-notification'
+import { assertHostAccountPinUpdates } from '../../providers/accounts/workspace-account-pin'
 import {
   assertWslMoveProjectWritable,
   isWslMoveSourceHost
@@ -214,28 +216,14 @@ export function registerRepoUpdateHandler(
       ) {
         delete updates.externalWorktreeVisibilityPromptDismissedAt
       }
-      // Null clears discovery suppression across the transport.
-      if (
-        'externalWorktreeDiscoverySuppressedAt' in updates &&
-        updates.externalWorktreeDiscoverySuppressedAt === null
-      ) {
-        updates.externalWorktreeDiscoverySuppressedAt = undefined
-      } else if (
-        'externalWorktreeDiscoverySuppressedAt' in updates &&
-        updates.externalWorktreeDiscoverySuppressedAt !== undefined &&
-        (typeof updates.externalWorktreeDiscoverySuppressedAt !== 'number' ||
-          !Number.isFinite(updates.externalWorktreeDiscoverySuppressedAt))
-      ) {
-        delete updates.externalWorktreeDiscoverySuppressedAt
-      }
-      if ('hiddenAt' in updates && updates.hiddenAt === null) {
-        updates.hiddenAt = undefined
-      } else if (
-        'hiddenAt' in updates &&
-        updates.hiddenAt !== undefined &&
-        (typeof updates.hiddenAt !== 'number' || !Number.isFinite(updates.hiddenAt))
-      ) {
-        delete updates.hiddenAt
+      // Null clears these timestamps across the transport.
+      for (const key of ['externalWorktreeDiscoverySuppressedAt', 'hiddenAt'] as const) {
+        const value: unknown = updates[key]
+        if (value === null) {
+          updates[key] = undefined
+        } else if (value !== undefined && (typeof value !== 'number' || !Number.isFinite(value))) {
+          delete updates[key]
+        }
       }
       if (
         'externalWorktreeInboxBaselinePaths' in updates &&
@@ -282,6 +270,10 @@ export function registerRepoUpdateHandler(
         : store.getRepo(args.repoId)
       if (!target) {
         return null
+      }
+      // Only this computer's own accounts can be judged here; another host checks its pins itself.
+      if (getRepoExecutionHostId(target) === LOCAL_EXECUTION_HOST_ID) {
+        assertHostAccountPinUpdates(updates)
       }
       const write = (proven: Pick<Repo, 'folderUpgradeGitRootPath'>): Repo | null => {
         if (isWslMoveSourceHost(args.hostId)) {
