@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, Text, View } from 'react-native'
 import {
   ActionSheetContent,
@@ -11,6 +11,7 @@ import type { Translate } from '../../i18n/mobile-i18n'
 import type { UnvalidatedRpcRequestPort } from '../../transport/rpc/unvalidated-rpc-request-port'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
 import {
+  SYSTEM_DEFAULT_ACCOUNT_PIN,
   agentAccountPinField,
   type AgentAccountPinAgent
 } from '../../../../src/shared/agent-accounts/agent-account-pin'
@@ -44,15 +45,22 @@ export function WorkspaceAccountSheet({
   const [editing, setEditing] = useState<{ level: Level; agent: AgentAccountPinAgent } | null>(null)
   const [saving, setSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
+  // Reads can settle out of order, so only the latest one may show its result.
+  const latestRead = useRef(0)
   const reload = useCallback(async () => {
+    const read = ++latestRead.current
     if (!client) {
       setLoad({ kind: 'failed', message: offlineText(t) })
       return
     }
+    let next: Load
     try {
-      setLoad({ kind: 'ready', state: await readWorkspaceAccountState(client, row.worktreeId) })
+      next = { kind: 'ready', state: await readWorkspaceAccountState(client, row.worktreeId) }
     } catch (error) {
-      setLoad({ kind: 'failed', message: errorText(t, error) })
+      next = { kind: 'failed', message: errorText(t, error) }
+    }
+    if (read === latestRead.current) {
+      setLoad(next)
     }
   }, [client, row.worktreeId, t])
   useEffect(() => {
@@ -60,8 +68,23 @@ export function WorkspaceAccountSheet({
   }, [reload])
 
   if (load.kind !== 'ready' || load.state === null) {
+    // A reconnect can keep the same client, so a failed read needs its own way to try again.
+    const retry: ActionSheetAction[] =
+      load.kind === 'failed' && client
+        ? [
+            {
+              id: 'retry',
+              label: t('common.retry', 'Retry'),
+              skipAutoClose: true,
+              onPress: () => {
+                setLoad({ kind: 'loading' })
+                void reload()
+              }
+            }
+          ]
+        : []
     return (
-      <ActionSheetContent title={t('hostScreen.workspaceAccount.title', 'Account')} actions={[]}>
+      <ActionSheetContent title={t('hostScreen.workspaceAccount.title', 'Account')} actions={retry}>
         <View style={styles.message}>
           {load.kind === 'loading' ? (
             <ActivityIndicator />
@@ -80,11 +103,16 @@ export function WorkspaceAccountSheet({
     )
   }
   const state = load.state
-  const labelOf = (agent: AgentAccountPinAgent, id: string | null | undefined) =>
-    id
+  const systemDefaultLabel = t('accounts.pin.systemDefault', 'System default')
+  const labelOf = (agent: AgentAccountPinAgent, id: string | null | undefined) => {
+    if (id === SYSTEM_DEFAULT_ACCOUNT_PIN) {
+      return systemDefaultLabel
+    }
+    return id
       ? (state.choices[agent].find((choice) => choice.id === id)?.label ??
-        t('accounts.pin.removedAccount', 'Removed account'))
+          t('accounts.pin.removedAccount', 'Removed account'))
       : null
+  }
   const activeLabel = (agent: AgentAccountPinAgent) => {
     const label = labelOf(agent, state.active[agent])
     return label
@@ -140,7 +168,10 @@ export function WorkspaceAccountSheet({
         skipAutoClose: true,
         onPress: () => save(level, agent, null)
       },
-      ...state.choices[agent].map((choice) => ({
+      ...[
+        { id: SYSTEM_DEFAULT_ACCOUNT_PIN, label: systemDefaultLabel },
+        ...state.choices[agent]
+      ].map((choice) => ({
         id: choice.id,
         label: choice.label,
         checked: choice.id === current,
@@ -167,8 +198,10 @@ export function WorkspaceAccountSheet({
     )
   }
 
+  // A pin to a removed account refuses launches, so its rows stay to clear it.
   const overview: ActionSheetAction[] = AGENTS.filter(
-    (agent) => state.choices[agent].length > 0
+    (agent) =>
+      state.choices[agent].length > 0 || pinOf('workspace', agent) || pinOf('project', agent)
   ).flatMap((agent) => {
     const levels: Level[] = state.project ? ['workspace', 'project'] : ['workspace']
     return levels.map((level) => ({

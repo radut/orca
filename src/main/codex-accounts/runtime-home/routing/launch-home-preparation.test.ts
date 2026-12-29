@@ -60,7 +60,14 @@ describe('LaunchHomePreparation.prepareWithHistory (WSL)', () => {
           preparedHomes.push(homePath)
         })
       },
-      pinned: { getAccount: vi.fn(() => null), resolveHome: vi.fn(), prepareForLaunch: vi.fn() },
+      pinned: {
+        getAccount: vi.fn(() => null),
+        hasPin: vi.fn(() => false),
+        pinsSystemDefault: vi.fn(() => false),
+        prepareLaunch: vi.fn(),
+        prepareWithHistory: vi.fn(),
+        resolveHome: vi.fn()
+      },
       legacyWslDrains: {
         start: vi.fn(async () => {
           drainCalls += 1
