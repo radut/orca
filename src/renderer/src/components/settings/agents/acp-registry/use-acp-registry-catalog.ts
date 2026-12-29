@@ -166,6 +166,22 @@ export function useAcpRegistryCatalog(target: RuntimeClientTarget, open: boolean
     })
   }, [open, running, refresh])
 
+  // An operation this browser didn't follow to its end (a failed status read, a successor) still
+  // changes Chat's agents, so each host seen running reloads them once its listing shows none,
+  // even after the view went to another host and came back.
+  const owedReloadsRef = useRef(new Set<string>())
+  const listed = current.catalog !== null
+  useEffect(() => {
+    if (!listed) {
+      return
+    }
+    if (running) {
+      owedReloadsRef.current.add(targetKey)
+    } else if (owedReloadsRef.current.delete(targetKey)) {
+      void reloadHostStructuredAgents(targetRef.current)
+    }
+  }, [listed, running, targetKey])
+
   const act = useCallback(
     async (method: AcpRegistryAction, id: string): Promise<void> => {
       const actTarget = targetRef.current
@@ -178,9 +194,19 @@ export function useAcpRegistryCatalog(target: RuntimeClientTarget, open: boolean
         () => void refresh()
       ).then(
         (failed) =>
-          failed && failed !== 'unknown'
-            ? (failed.error ?? t('settings.agents.acpRegistry.failed', 'It didn’t finish.'))
-            : null,
+          failed === 'unknown'
+            ? method === 'acpRegistry.install'
+              ? t(
+                  'settings.agents.acpRegistry.installUnknown',
+                  'Orca couldn’t confirm the installation finished.'
+                )
+              : t(
+                  'settings.agents.acpRegistry.removalUnknown',
+                  'Orca couldn’t confirm the removal finished.'
+                )
+            : failed
+              ? (failed.error ?? t('settings.agents.acpRegistry.failed', 'It didn’t finish.'))
+              : null,
         (failure: unknown) => (failure instanceof Error ? failure.message : String(failure))
       )
       // New chat menus list the host's agents from their own read; an install or removal changes them.
