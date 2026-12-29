@@ -2,6 +2,7 @@ import {
   JoinablePoolCreateParams,
   JoinablePoolListParams,
   JoinablePoolNameParams,
+  WorkerChartSetParams,
   WorkerImageGetParams,
   WorkerImageSetParams
 } from '../../../../../shared/orchestration/worker-join/worker-join-params'
@@ -67,5 +68,34 @@ export const ORCHESTRATION_JOINABLE_POOL_METHODS = [
     callers: { phone: 'refused', teammate: 'refused' },
     params: WorkerImageSetParams,
     handler: async (params, ctx) => (await admin()).setWorkerImageAsOwner(ctx.runtime, params, ctx)
+  }),
+  defineOrchestrationMethod({
+    name: WORKER_JOIN_METHODS.workerChartSet,
+    callers: { phone: 'refused', teammate: 'refused' },
+    access: { kind: 'localOnly', targets: {} },
+    permission: 'workspace',
+    share: 'not-shared',
+    params: WorkerChartSetParams,
+    handler: async (params, ctx) => (await admin()).setWorkerChartAsOwner(ctx.runtime, params, ctx)
+  }),
+  defineOrchestrationMethod({
+    name: WORKER_JOIN_METHODS.poolInstallCommand,
+    callers: { phone: 'refused', teammate: 'refused' },
+    access: { kind: 'localOnly', targets: {} },
+    permission: 'workspace',
+    share: 'not-shared',
+    params: JoinablePoolNameParams,
+    handler: async (params, ctx) =>
+      (await admin()).joinablePoolInstallCommandAsOwner(ctx.runtime, params.pool, ctx)
+  }),
+  defineOrchestrationMethod({
+    name: WORKER_JOIN_METHODS.poolValues,
+    callers: { phone: 'refused', teammate: 'refused' },
+    access: { kind: 'localOnly', targets: {} },
+    permission: 'workspace',
+    share: 'not-shared',
+    params: JoinablePoolNameParams,
+    handler: async (params, ctx) =>
+      (await admin()).joinablePoolValuesAsOwner(ctx.runtime, params.pool, ctx)
   })
 ]
