@@ -324,7 +324,7 @@ export function TerminalPaneSurface({ groups }: { groups: TerminalPaneGroups }):
             onToggleExpand={contextMenu.onToggleExpand}
             onCopyTerminalId={() => void contextMenu.onCopyTerminalId()}
             onCopyPaneId={contextMenu.onCopyPaneId}
-            {...terminalPaneMenuAgentIdProps(contextMenu, menuAgentIds)}
+            {...terminalPaneMenuAgentIdProps(contextMenu, menuAgentIds, worktreeId)}
           />
         </Suspense>
       ) : null}
