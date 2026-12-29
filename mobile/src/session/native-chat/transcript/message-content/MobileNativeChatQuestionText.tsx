@@ -4,6 +4,7 @@ import { stylesSheet } from '../../../../components/markdown/mobile-markdown-sty
 import { type, typography } from '../../../../theme/mobile-theme'
 import { MobileNativeChatMarkdown } from './MobileNativeChatMarkdown'
 import { useThemedStyles } from '../../../../theme/themed-styles'
+import { MobileCodeBlockRunContext } from '../../../../components/markdown/blocks/mobile-code-block-run'
 
 const NO_MARKDOWN_IMAGES = (): null => null
 
@@ -35,19 +36,22 @@ export function MobileNativeChatQuestionText({
   const size = title ? type.rowTitle.fontSize : fontSize
   return (
     <View style={style}>
-      <MobileNativeChatMarkdown
-        content={content}
-        rangeSelectable={rangeSelectable}
-        tone={title ? 'strong' : tone}
-        textScale={size / paragraph.fontSize}
-        // The prose's leading scaled to the title's own line height.
-        lineSpacing={
-          title
-            ? type.rowTitle.lineHeight / ((paragraph.lineHeight * size) / paragraph.fontSize)
-            : undefined
-        }
-        renderImage={renderImages ? undefined : NO_MARKDOWN_IMAGES}
-      />
+      {/* An agent's question waits for an answer, not a run. */}
+      <MobileCodeBlockRunContext.Provider value={null}>
+        <MobileNativeChatMarkdown
+          content={content}
+          rangeSelectable={rangeSelectable}
+          tone={title ? 'strong' : tone}
+          textScale={size / paragraph.fontSize}
+          // The prose's leading scaled to the title's own line height.
+          lineSpacing={
+            title
+              ? type.rowTitle.lineHeight / ((paragraph.lineHeight * size) / paragraph.fontSize)
+              : undefined
+          }
+          renderImage={renderImages ? undefined : NO_MARKDOWN_IMAGES}
+        />
+      </MobileCodeBlockRunContext.Provider>
     </View>
   )
 }
