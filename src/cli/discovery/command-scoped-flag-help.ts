@@ -112,6 +112,10 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
     'include-archived': '--include-archived     Include archived workspaces',
     limit: '--limit <n>            Maximum matching workspaces (default 50)'
   },
+  'pr attach-media': {
+    pr: '--pr <number|url>      The GitHub PR; also accepted positionally',
+    file: '--file <path|url>      A screenshot, video or URL to add; repeat for several'
+  },
   'worktree create': {
     'parent-worktree':
       '--parent-worktree <selector> Parent selector such as identity:<identity>, active/current, id:<repo-id>::<path>, branch:<branch>, issue:<number>, path:<path>, folder:<id>, or worktree:<worktreeId>',
