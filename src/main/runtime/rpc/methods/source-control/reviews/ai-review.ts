@@ -82,17 +82,14 @@ export const AI_REVIEW_METHODS = [
       const target = await runtime.parts.commands.resolveAiReviewTarget(params.worktree)
       const notes =
         runtime.parts.host.requireStore().getWorktreeMeta(target.worktreeId)?.diffComments ?? []
-      const findings = notes.filter((note) => {
-        const tag = note.aiReview
-        return (
-          tag !== undefined &&
-          (params.includeSent === true || note.sentAt === undefined) &&
-          (!params.runId || tag.runId === params.runId) &&
-          (!params.origin || tag.origin === params.origin) &&
-          (!params.reviewerId ||
-            tag.reviewerId === params.reviewerId ||
-            (tag.also ?? []).some((entry) => entry.reviewerId === params.reviewerId))
-        )
+      const { aiReviewNoteForFilter } =
+        await import('../../../../../../shared/ai-review/ai-review-note-merge')
+      const findings = notes.flatMap((note) => {
+        const shown =
+          params.includeSent === true || note.sentAt === undefined
+            ? aiReviewNoteForFilter(note, params)
+            : null
+        return shown ? [shown] : []
       })
       return { worktreeId: target.worktreeId, findings }
     }
