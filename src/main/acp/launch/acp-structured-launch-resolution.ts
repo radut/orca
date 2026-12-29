@@ -1,3 +1,4 @@
+import { isBuiltinAcpAgent } from './acp-agent-id'
 import {
   antigravityChatAuthEnvironment,
   launchAntigravityChatAuth
@@ -74,7 +75,7 @@ async function readAcpLaunchInvocation(
   accountHome: AgentSessionAccountHome,
   deps: AcpLaunchInvocationDeps
 ): Promise<AcpLaunchInvocation> {
-  const baseSpec = acpLaunchSpecForAccount(agentSpec, accountHome)
+  const baseSpec = { ...acpLaunchSpecForAccount(agentSpec, accountHome) } // settings edit custom specs live
   assertStructuredAgentResolutionCurrent(deps.operation)
   const base = await deps.resolveEnvironment()
   assertStructuredAgentResolutionCurrent(deps.operation)
@@ -124,7 +125,9 @@ async function readAcpLaunchInvocation(
     invocation = { command: spec.command, prefixArgs: [], kept: 'only' }
   }
   assertStructuredAgentResolutionCurrent(deps.operation)
-  const defaultEnv = commandSettings?.agentDefaultEnv?.[spec.agent]
+  const defaultEnv = isBuiltinAcpAgent(spec.agent)
+    ? commandSettings?.agentDefaultEnv?.[spec.agent]
+    : undefined
   const baseInvocation = {
     ...invocation,
     ...resolved,

@@ -5,7 +5,6 @@ import { resolveCliCommandAsync } from '../../../shared/shell/command-resolution
 import { homedir } from 'node:os'
 import type { AgentSessionAccountHome } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { resolveCliCommand } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
-import { hasExplicitTuiLaunchCommand } from '../../../shared/agent-launch/startup/tui-agent-launch-command-override'
 import {
   resolveStructuredAgentCommandAsync,
   type StructuredAgentCommand,
@@ -28,6 +27,7 @@ import {
   readWindowsDiscoveryPath
 } from '../../pty/environment/windows-app-path'
 import { resolvePastNamesakes } from './acp-launch-namesakes'
+import { builtinCommandOverride } from './acp-agent-id'
 import type {
   AcpHostBackendInput,
   AcpHostBackendSettings,
@@ -82,7 +82,7 @@ export async function resolveAcpLaunchCommand(
       )
     )
   const { managedRuntime } = spec
-  const explicit = hasExplicitTuiLaunchCommand(settings, spec.agent)
+  const explicit = builtinCommandOverride(settings, spec.agent)
   if (!managedRuntime || explicit) {
     // A Command setting names the user's own program; only the stock name has namesakes.
     return spec.refusedVersionIsAnotherProgram && !explicit
@@ -234,8 +234,7 @@ export async function acpHostBackendInput(
   let prefixArgs: string[] = []
   let commandResolutionError: Error | undefined
   const explicitCommand =
-    !backend.spec.ignoreAgentCommandSetting &&
-    hasExplicitTuiLaunchCommand(settings, backend.spec.agent)
+    !backend.spec.ignoreAgentCommandSetting && builtinCommandOverride(settings, backend.spec.agent)
   if (explicitCommand) {
     try {
       const resolved = await resolveAcpLaunchCommand(backend.spec, env, {
