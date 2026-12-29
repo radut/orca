@@ -6,7 +6,8 @@ import {
   createNativeChatForkWorktree,
   nativeChatSubagentFirstMessage,
   runNativeChatWorktreeFork,
-  type NativeChatWorktreeForkBase
+  type NativeChatWorktreeForkBase,
+  type NativeChatWorktreeForkSource
 } from '../native-chat-worktree-fork'
 import type { ChatForkSurface } from '../../../../../../../shared/native-chat/chat-fork-path'
 import type { ChatForkRecapScope } from '../../../../../../../shared/agent-session/conversation-context/chat-fork-recap'
@@ -33,7 +34,13 @@ export type NativeChatForkWindowSelection = {
   recapScope: ChatForkRecapScope
   workspace: NativeChatForkWorkspaceChoice
   runAs: NativeChatForkRunAs
-  newWorktree: { name: string; displayName: string; base: NativeChatWorktreeForkBase }
+  newWorktree: {
+    name: string
+    displayName: string
+    base: NativeChatWorktreeForkBase
+    /** The source as the window opened; the new worktree is created on its host from its branch. */
+    source: NativeChatWorktreeForkSource | null
+  }
   task: string
   /** The forked chat's name; empty keeps the name the host gives it. */
   chatName: string
@@ -55,6 +62,7 @@ async function runSameHostFork(
   if (workspace.kind === 'new-worktree') {
     return runNativeChatWorktreeFork({
       sourceWorktreeId: source.worktreeId,
+      source: selection.newWorktree.source,
       base: selection.newWorktree.base,
       agent: source.agent,
       throughItemId,
@@ -100,6 +108,7 @@ async function forkTargetWorktree(
   }
   return createNativeChatForkWorktree({
     sourceWorktreeId: source.worktreeId,
+    source: selection.newWorktree.source,
     base: selection.newWorktree.base,
     agent: selection.agent,
     name: selection.newWorktree.name,
