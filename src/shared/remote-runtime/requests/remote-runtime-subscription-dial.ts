@@ -26,7 +26,7 @@ import type {
   RemoteRuntimeTransportSubscriptionCallbacks
 } from './remote-runtime-subscription-contract'
 import { errorMessage } from '../../errors/error-message'
-import { runBeforeSubscribe } from './remote-runtime-subscription-before-subscribe'
+import { runBeforeSubscribe, sendSubscriptionHello } from './remote-runtime-subscription-dial-steps'
 
 type DialRemoteRuntimeSubscriptionParams<TResult> = {
   connection: PairedRuntimeConnection
@@ -241,7 +241,7 @@ export function dialRemoteRuntimeSubscription<TResult>({
     }
 
     function onOpen(): void {
-      ws?.send(handshake.helloText())
+      sendSubscriptionHello(ws, handshake, fail)
     }
 
     function onError(error: Error): void {
