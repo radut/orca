@@ -5,6 +5,10 @@ import { translate } from '@/i18n/i18n'
 import { searchKeywords } from '../search/settings-search-keywords'
 import { getActivityCenterSearchEntry } from '../../activity/settings/activity-center-search-entry'
 import { getEphemeralVmsSearchEntry } from '../virtual-machines/recipes/ephemeral-vms-search'
+import {
+  getFleetExperimentalSearchEntry,
+  getWorkerFleetExperimentalSearchEntry
+} from '../../fleet/fleet-experimental-search'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 
@@ -182,7 +186,9 @@ export const getExperimentalSearchEntry = createLocalizedCatalog(
           ['settings.experimental.unifiedSidebar.kw.archive', 'archive'],
           ['settings.unifiedSidebar.newChatsStartIn', 'New chats start in']
         ])
-      }
+      },
+      fleetDashboard: getFleetExperimentalSearchEntry(),
+      workerFleet: getWorkerFleetExperimentalSearchEntry()
     }) satisfies Record<string, SettingsSearchEntry>
 )
 
