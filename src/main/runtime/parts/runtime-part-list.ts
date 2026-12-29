@@ -48,6 +48,7 @@ import type { PtyEndingPart } from '../terminal/lifecycle/pty-ending-part'
 import type { PtyRegistryPart } from '../terminal/lifecycle/pty-registry-part'
 import type { PtyExitsPart } from '../terminal/lifecycle/pty-exits-part'
 import type { ChatAgentWatchdogPart } from '../session-lifecycle/chat-agent-watchdog/chat-agent-watchdog-part'
+import type { ChatHeartbeatsPart } from '../session-lifecycle/chat-heartbeat/chat-heartbeats-part'
 import type { WindowGraphPart } from '../session-graph/window-graph-part'
 
 /** Every part of the runtime, in the order they are built. */
@@ -153,6 +154,8 @@ export type RuntimeParts = {
   readonly workspaceCreation: WorkspaceCreationsPart
   /** Watches each chat pane's agent and resumes one that was killed. */
   readonly chatAgentWatchdog: ChatAgentWatchdogPart
+  /** Nudges idle chats and terminal agents on a heartbeat. No other part calls it. */
+  readonly chatHeartbeats: ChatHeartbeatsPart
 
   // sequences
   /** Takes each chunk of terminal output through every step, in order. */
