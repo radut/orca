@@ -190,6 +190,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'accounts.zcodePlanSaveApiKey': CALLERS_0,
   'acpRegistry.install': CALLERS_0,
   'acpRegistry.list': CALLERS_0,
+  'acpRegistry.operation': CALLERS_0,
   'acpRegistry.remove': CALLERS_0,
   'agent.launch': CALLERS_4,
   'agent.launchReplay': CALLERS_4,
