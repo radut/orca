@@ -4,7 +4,7 @@ import { getSettingsFocusedExecutionHostId } from '../../../../../shared/executi
 import { getWorktreeIdsWithLiveAgent } from '@/lib/workspace/activity/worktree-activity-state'
 import type { useAppStore } from '@/store/index'
 import type { RuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
-import { getWorktreeIdsWithStructuredChat } from './visible-worktree-activity-inputs'
+import { getStructuredChatWorktreeIds } from './visible-worktree-activity-inputs'
 import {
   EMPTY_PAIRED_DEVICE_IDS_BY_ENVIRONMENT,
   getPairedDeviceIdsByEnvironment
@@ -18,6 +18,8 @@ import {
 } from '@/lib/workspace/ownership/window-ownership-client'
 import { getWindowOwnershipIndex } from '@/lib/workspace/ownership/window-ownership-index'
 import { indexHiddenProjects } from '../../../../../shared/project/catalog/hidden-projects'
+
+const NO_WORKTREE_IDS: ReadonlySet<string> = new Set()
 
 /** Isolate store reads so sidebar, palette and keyboard shortcuts can share the pure visibility filter. */
 export function buildVisibleWorktreeOptionsFromState(
@@ -37,12 +39,12 @@ export function buildVisibleWorktreeOptionsFromState(
     tabsByWorktree: state.tabsByWorktree,
     ptyIdsByTabId: state.ptyIdsByTabId,
     browserTabsByWorktree: state.browserTabsByWorktree,
-    worktreeIdsWithLiveAgent: getWorktreeIdsWithLiveAgent(
-      state.agentStatusByPaneKey,
-      state.tabsByWorktree,
-      Date.now()
-    ),
-    worktreeIdsWithStructuredChat: getWorktreeIdsWithStructuredChat(
+    // Why skipped while sleeping rows show: only the sleeping sweep reads these scans.
+    worktreeIdsWithLiveAgent: state.showSleepingWorkspaces
+      ? NO_WORKTREE_IDS
+      : getWorktreeIdsWithLiveAgent(state.agentStatusByPaneKey, state.tabsByWorktree, Date.now()),
+    worktreeIdsWithStructuredChat: getStructuredChatWorktreeIds(
+      state.showSleepingWorkspaces,
       state.unifiedTabsByWorktree,
       state.structuredChatSleptAtByPaneKey
     ),
