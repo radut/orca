@@ -19,6 +19,8 @@ import {
   fleetWorkerMoveCancel
 } from './fleet-operations'
 import type { HostTrustTier } from '../../../src/shared/orchestration/hosts/host-registry-contract'
+import { setFleetHostTrust } from '../../../src/shared/orchestration/fleet-dashboard/fleet-host-trust-set'
+import { fleetTrustChoice } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-text'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import {
   queuedMoveAnswer,
@@ -155,10 +157,36 @@ export function useMobileFleetActions(
           await fleetHostSet.request(c, budgetParams(host.environmentId, field, value))
         )
       ),
+    // Sent to this screen's coordinator, the one whose fleet lists the host; a refusal or a tier
+    // that did not hold is toasted.
     setTrust: (host: FleetHost, trust: HostTrustTier) =>
-      run(async (c) =>
-        fleetHostSet.interpret(await fleetHostSet.request(c, { host: host.environmentId, trust }))
-      ),
+      run(async (c) => {
+        const outcome = await setFleetHostTrust(
+          async (coordinator: RpcClient) =>
+            fleetHostSet.interpret(
+              await fleetHostSet.request(coordinator, { host: host.environmentId, trust })
+            ),
+          c,
+          host.environmentId,
+          trust
+        )
+        if (outcome.kind === 'refused') {
+          throw new Error(
+            t('fleet.action.failed', 'The coordinator refused: {{reason}}', {
+              reason: outcome.reason
+            })
+          )
+        }
+        if (outcome.kind === 'kept') {
+          throw new Error(
+            t(
+              'fleet.trustDialog.kept',
+              '{{name}} is still at {{tier}}: the coordinator did not keep the change.',
+              { name: host.name, tier: fleetTrustChoice(t, outcome.trust ?? host.trust).label }
+            )
+          )
+        }
+      }),
     useAsWorker: (host: FleetHost) =>
       run(async (c) =>
         fleetHostUseAsWorker.interpret(
