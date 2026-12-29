@@ -1,3 +1,4 @@
+import type { OrcaPromptOrigin } from '../agent-session/prompt-origin/orca-prompt-origin'
 import type { BotTidyUpNote } from '../bots/soul-memory/bot-tidy-up'
 import type { LookAroundOffNote, TidyUpOffNote } from '../bots/look-around/bot-look-around-off-note'
 import type { TookOverNotice } from './took-over-notice'
@@ -322,6 +323,8 @@ export type NativeChatMessage = NativeChatJournalRowFields & {
   tookOver?: TookOverNotice
   /** On a bot automation run's message: the run, drawn as the automation's row, never the person's. */
   automationRun?: AutomationRunMessage
+  /** Display only: the origin line Orca wrote on a prompt it sent for something other than a person. */
+  promptOrigin?: OrcaPromptOrigin
   /** Projected creation fact, never a user turn or provider input. */
   agentStartDispatchId?: string
   agentStart?: true
