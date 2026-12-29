@@ -21,7 +21,7 @@ import {
   durableWriteTempPath,
   renameDurable,
   writeTempFileDurable
-} from '../filesystem/durable-file-write'
+} from '../../filesystem/durable-file-write'
 
 const BACKUPS_KEPT = 10
 

@@ -1,4 +1,4 @@
-import { usesLinkedLogin } from '../../../agent-logins/agent-login-selection-route'
+import { usesLinkedLogin } from '../../../agent-login-route/agent-login-selection-route'
 import { resolveOrcaManagedCodexHomePath } from '../../../codex/configuration/homes/codex-home-paths'
 import { hasCustomCodexHomeOverrideForLaunch } from '../../../codex/configuration/homes/codex-real-home-path'
 import { ManagedCodexHomeTemporarilyUnavailableError } from '../../managed-homes/host-codex-managed-home-ownership'

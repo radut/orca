@@ -1,4 +1,4 @@
-import { withLinkedAccountView } from '../../../agent-logins/agent-login-account-view'
+import { withLinkedAccountView } from '../../agent-logins/agent-login-account-view'
 import type { ClaudeAccountSwitchRunningSessions } from '../../../../shared/agent-accounts/claude/claude-account-switch-settings'
 import { hasAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
 import { getManagedDataAccountService } from '../../../managed-data-accounts/service'

@@ -1,4 +1,4 @@
-import { noteFlowSessionWorkersChanged } from '../../../flows/flow-session-hook'
+import { noteFlowSessionWorkersChanged } from '../../flows/flow-session-hook'
 import { OrchestrationChangeAnnouncements } from '../db/orchestration-change-announcements'
 import type { DispatchRowNotice } from '../db/worker-status-notice'
 import { getWorkerTerminalAutoReleaseScheduler } from '../terminal-authority/release/worker-terminal-auto-release-scheduler'
