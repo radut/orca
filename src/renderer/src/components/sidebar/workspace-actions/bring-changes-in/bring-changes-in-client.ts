@@ -1,6 +1,6 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import { translate } from '@/i18n/i18n'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import { toRuntimeWorktreeSelector } from '@/runtime/rpc/targets/runtime-worktree-selector'
 import { useAppStore } from '@/store'
 import { runtimeTargetForWorktreeOwner } from '@/store/slices/worktrees/listing/worktree-owner-target'
@@ -33,7 +33,7 @@ async function call<T>(
       { timeoutMs, wake: true }
     )
   } catch (error) {
-    if (error instanceof RuntimeRpcCallError && error.code === 'method_not_found') {
+    if (isMethodMissing(error, HOSTS_BEFORE.v1_4_327)) {
       throw new Error(
         translate(
           'components.sidebar.bringChangesIn.needsNewerHost',

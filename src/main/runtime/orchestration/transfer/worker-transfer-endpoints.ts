@@ -23,7 +23,11 @@ function refused(code: string, message: string): OrchestrationError {
 }
 
 function here(runtime: OrcaRuntimeService): TransferEndpoint {
-  return { kind: 'here', environmentId: COORDINATOR_HOST_ID, name: runtime.readMachineName() }
+  return {
+    kind: 'here',
+    environmentId: COORDINATOR_HOST_ID,
+    name: runtime.parts.host.readMachineName()
+  }
 }
 
 /** Where a worker of this coordinator runs, and its Run. */
@@ -31,7 +35,7 @@ export function dispatchEndpoint(
   runtime: OrcaRuntimeService,
   dispatchId: string
 ): { endpoint: TransferEndpoint; runId: string } {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const remote = getRemoteDispatch(db, dispatchId)
   if (remote) {
     const link = getRemoteRunLink(db, remote.conversation_id)
@@ -74,8 +78,11 @@ export async function hostEndpoint(
     return here(runtime)
   }
   const server = await checkStartTarget(runtime, host, { refuseUntrusted: true })
-  const link = openRemoteRunLink(runtime.getOrchestrationDb(), runId, server, (handle, type) =>
-    runtime.notifyMessageArrived(handle, type)
+  const link = openRemoteRunLink(
+    runtime.parts.orchestration.getOrchestrationDb(),
+    runId,
+    server,
+    (handle, type) => runtime.parts.mail.notifyMessageArrived(handle, type)
   )
   return { kind: 'server', link, environmentId: server.environmentId, name: server.name }
 }
@@ -110,7 +117,7 @@ export function callerDispatch(
     ...(from ? [from] : []),
     ...(session ? [`${ORCA_SESSION_ADDRESS_PREFIX}${session}`] : [])
   ]
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   for (const handle of handles) {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the SELECT below names these columns; SQLite returns them with these types.
     const row = db.db

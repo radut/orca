@@ -12,7 +12,7 @@ import {
   effortLevelUnderUltracode,
   effortSliderLevels,
   ULTRACODE_EFFORT
-} from './native-chat-effort-levels'
+} from '../../../../../../../shared/native-chat/input/session-options/native-chat-effort-levels'
 
 export type ChatModeStop = AgentChatPermissionMode | 'plan'
 

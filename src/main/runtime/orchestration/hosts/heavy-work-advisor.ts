@@ -74,7 +74,7 @@ async function adviceInputs(
   hosts: AdviceHost[]
   pools: { name: string; takesHeavy: boolean; maxPodRamMib: number | null }[]
 }> {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const listed = await listRegisteredHosts(runtime, {
     refresh: 'stale',
     maxAgeMs: HOST_RESOURCES_MAX_AGE_MS
@@ -133,7 +133,7 @@ export async function adviseUnplacedStart(
   runtime: OrcaRuntimeService,
   values: Values
 ): Promise<HeavyAdvised> {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const estimate = estimateStart(db, values)
   const needsRamMib = neededRamMib(values, estimate)
   if (estimate.weight === 'light') {

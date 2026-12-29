@@ -34,22 +34,22 @@ afterEach(() => db.close())
 
 function fakeRuntime(lease: { state: string }): OrcaRuntimeService {
   const runtime = {
-    getOrchestrationDb: () => db,
-    resolveOrchestrationWorkerServer: async (selector: string) => {
-      if (!paired.ids.has(ENV) || (selector !== ENV && selector !== 'pod-1-ab12')) {
-        throw new Error('unknown server')
-      }
-      return { environmentId: ENV, name: 'pod-1-ab12', peerFingerprint: 'fp' }
-    },
     parts: {
       orchestration: {
+        getOrchestrationDb: () => db,
+        resolveOrchestrationWorkerServer: async (selector: string) => {
+          if (!paired.ids.has(ENV) || (selector !== ENV && selector !== 'pod-1-ab12')) {
+            throw new Error('unknown server')
+          }
+          return { environmentId: ENV, name: 'pod-1-ab12', peerFingerprint: 'fp' }
+        },
         getFederationLeases: () => ({
           list: () => ({ servers: [{ environmentId: ENV, state: lease.state }] }),
           forgetServer: () => undefined
         })
-      }
-    },
-    getRuntimeId: () => 'runtime-1'
+      },
+      host: { getRuntimeId: () => 'runtime-1' }
+    }
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: removal uses only these runtime members.
   return runtime as unknown as OrcaRuntimeService

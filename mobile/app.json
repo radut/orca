@@ -2,7 +2,7 @@
   "expo": {
     "name": "Orca",
     "slug": "orca-mobile",
-    "version": "0.0.85",
+    "version": "0.0.86",
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -22,8 +22,7 @@
       "pt-BR": "./locales/pt-BR.json",
       "ru": "./locales/ru.json",
       "tr": "./locales/tr.json",
-      "de": "./locales/de.json",
-      "it": "./locales/it.json"
+      "de": "./locales/de.json"
     },
     "splash": {
       "image": "./assets/splash-icon.png",
@@ -95,7 +94,7 @@
         "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"
       ],
       "package": "dev.orca.app",
-      "versionCode": 49,
+      "versionCode": 50,
       "googleServicesFile": "./google-services.json"
     },
     "plugins": [
@@ -104,40 +103,14 @@
         "expo-localization",
         {
           "supportedLocales": {
-            "ios": [
-              "en",
-              "zh-Hans",
-              "zh-Hant",
-              "ja",
-              "ko",
-              "es",
-              "fr",
-              "pt-BR",
-              "ru",
-              "tr",
-              "de",
-              "it"
-            ]
+            "ios": ["en", "zh-Hans", "zh-Hant", "ja", "ko", "es", "fr", "pt-BR", "ru", "tr", "de"]
           }
         }
       ],
       [
         "./plugins/android-locale-config.js",
         {
-          "locales": [
-            "en",
-            "zh-Hans",
-            "zh-Hant",
-            "ja",
-            "ko",
-            "es",
-            "fr",
-            "pt-BR",
-            "ru",
-            "tr",
-            "de",
-            "it"
-          ]
+          "locales": ["en", "zh-Hans", "zh-Hant", "ja", "ko", "es", "fr", "pt-BR", "ru", "tr", "de"]
         }
       ],
       "expo-notifications",

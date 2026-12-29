@@ -40,7 +40,7 @@ export type OwnLoginReason = (why: string) => void
 
 /** Give a paired worker a scoped gateway grant or leave it on its own account. */
 export async function grantWorkerAccountOnServer(args: {
-  runtime: Pick<OrcaRuntimeService, 'getAccountsSnapshot'>
+  runtime: Pick<OrcaRuntimeService, 'parts'>
   params: { account?: string; agent?: string }
   serverName: string
   grantId: string
@@ -74,7 +74,7 @@ export async function grantWorkerAccountOnServer(args: {
 
 /** The credential gateway path: the host gets a per-launch token and the credential gateway's address, never a login. */
 export async function grantGatewayLaunch(args: {
-  runtime: Pick<OrcaRuntimeService, 'getAccountsSnapshot'>
+  runtime: Pick<OrcaRuntimeService, 'parts'>
   params: { account?: string }
   agent: WorkerAccountAgent
   serverName: string
@@ -95,7 +95,7 @@ export async function grantGatewayLaunch(args: {
   const pick = pickWorkerAccount(
     choice,
     workerAccountCandidates(
-      rememberWorkerAccountsSnapshot(await args.runtime.getAccountsSnapshot()),
+      rememberWorkerAccountsSnapshot(await args.runtime.parts.host.accounts.getSnapshot()),
       args.agent,
       () => false
     )
@@ -212,7 +212,7 @@ export async function grantRemoteOwnedWorkerAccount(
         }
       })
   if (accountGrant) {
-    recordWorkerAccountHandout(runtime.getOrchestrationDb(), {
+    recordWorkerAccountHandout(runtime.parts.orchestration.getOrchestrationDb(), {
       grant_id: accountGrant.grantId,
       conversation_id: link.conversation_id,
       account_id: accountGrant.accountId,

@@ -24,7 +24,7 @@ export function fenceHostWork(
   environmentId: string,
   name: string
 ): number {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const work = listActiveHostWork(db, environmentId)
   const gone = `${name} was removed from the fleet`
   let fenced = 0
@@ -65,7 +65,10 @@ export function fenceHostWork(
         abandonRemoteDispatchStop(db, item.dispatchId)
         revokeGatewayTokensOfDispatch(db, remote.conversation_id, item.dispatchId)
       } else {
-        db.workerAbandonment.abandonWorkerDispatch(item.dispatchId, runtime.getRuntimeId())
+        db.workerAbandonment.abandonWorkerDispatch(
+          item.dispatchId,
+          runtime.parts.host.getRuntimeId()
+        )
       }
       runtime.parts.orchestration
         .getFederationLeases()

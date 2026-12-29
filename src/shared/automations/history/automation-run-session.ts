@@ -152,7 +152,7 @@ export function decideRunSessionClose(
 
 /** A new run closes earlier runs' sessions unless the automation keeps them or reuses its session. */
 export function closesPreviousRunSessions(
-  automation: { reuseSession: boolean; runSessionClose?: AutomationRunSessionClose },
+  automation: { reuseSession?: boolean; runSessionClose?: AutomationRunSessionClose },
   previous: AutomationRunSessionState | undefined
 ): boolean {
   return (

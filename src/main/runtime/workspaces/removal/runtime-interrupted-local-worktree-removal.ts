@@ -150,6 +150,7 @@ async function finishInterruptedLocalWorktreeRemoval(
     localOptions,
     force: record.force,
     discardSubmoduleWork: args.discardSubmoduleWork,
+    keepCompanionChanges: record.keepCompanionChanges,
     backgroundBranchProof,
     deleteBranch: record.deleteBranch,
     target: { id: record.worktreeId, instanceId: args.removedMeta?.instanceId }

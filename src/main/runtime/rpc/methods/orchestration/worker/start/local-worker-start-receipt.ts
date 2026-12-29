@@ -1,3 +1,4 @@
+import type { WorkerStartReceipt } from '#shared/orchestration/workers/orchestration-worker-start-result'
 import type { OrcaRuntimeService } from '../../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'
 import type { LinkedBotItem } from '../../../bots/items/worker-origin'
@@ -8,14 +9,14 @@ import { withTerminalUsage } from './worker-start-terminal-usage'
 import { carryArchivedResumeSession, withRestoredBranch } from './worker-start-archive-resume'
 import type { WorkerStartInput } from './worker-start-input'
 
-type Wrap = (receipt: unknown) => unknown
+type Wrap = (receipt: WorkerStartReceipt) => WorkerStartReceipt
 
 /** A local start's answer: item note, next steps, link and Run, and its archived session carried. */
 export function localWorkerStartReceipt(
   runtime: OrcaRuntimeService,
   db: OrchestrationDb,
   start: {
-    receipt: unknown
+    receipt: WorkerStartReceipt
     params: WorkerStartInput
     checked: { itemUid: string; linkedItem: LinkedBotItem } | undefined
     chatLineage: boolean
@@ -23,7 +24,7 @@ export function localWorkerStartReceipt(
     withLink: Wrap
     withRun: Wrap
   }
-): unknown {
+): WorkerStartReceipt {
   const { receipt, params, checked } = start
   const note = {
     itemUid: checked?.itemUid,
@@ -34,7 +35,7 @@ export function localWorkerStartReceipt(
     console.warn('[orchestration] item fallback note failed', error)
   })
   const next = withKeepOpenDefault(runtime, params.worktree, withWorkerStartNext(receipt))
-  const started = withTerminalUsage(runtime, start.withLink(start.withRun(next)))
+  const started = withTerminalUsage(runtime.parts.records, start.withLink(start.withRun(next)))
   carryArchivedResumeSession(db, started, start.archived.archivedResume)
   return checked && started && typeof started === 'object'
     ? { ...started, linkedItem: checked.linkedItem }

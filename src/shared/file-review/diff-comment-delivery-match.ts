@@ -44,8 +44,11 @@ export function matchesDeliveredDiffComment(
 ): boolean {
   // The sent text includes the review tag, so a reviewer that joined since makes it another note.
   // Older clients send no tag and keep matching as before.
+  // Moving a Markdown document during delivery does not edit its notes.
+  const moved =
+    comment.source === 'markdown' ? { ...comment, filePath: snapshot.filePath } : comment
   return (
-    sameNoteText(comment, snapshot) &&
+    sameNoteText(moved, snapshot) &&
     (snapshot.aiReview === undefined ||
       stableJson(comment.aiReview) === stableJson(snapshot.aiReview))
   )

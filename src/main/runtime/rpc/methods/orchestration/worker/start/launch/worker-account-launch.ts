@@ -20,7 +20,7 @@ export type WorkerAccountCaller = { kind?: string; peerRun?: { peer_fingerprint:
  * A coordinator's grant names the login it put here first; `--account` names one saved here.
  */
 export async function resolveWorkerAccountLaunchEnv(
-  runtime: Pick<OrcaRuntimeService, 'getAccountsSnapshot' | 'requireStore'>,
+  runtime: Pick<OrcaRuntimeService, 'parts'>,
   params: AccountStart,
   launchAgent: string | undefined,
   caller?: WorkerAccountCaller
@@ -50,7 +50,7 @@ export async function resolveWorkerAccountLaunchEnv(
       peer
     )
   }
-  const snapshot = await runtime.getAccountsSnapshot()
+  const snapshot = await runtime.parts.host.accounts.getSnapshot()
   const pick = pickWorkerAccount(
     params.account,
     workerAccountCandidates(snapshot, agent, () => false)
@@ -60,7 +60,11 @@ export async function resolveWorkerAccountLaunchEnv(
   }
   return pick.kind === 'host-default'
     ? undefined
-    : localWorkerAccountPinEnv(agent, pick.accountId, runtime.requireStore().getSettings())
+    : localWorkerAccountPinEnv(
+        agent,
+        pick.accountId,
+        runtime.parts.host.requireStore().getSettings()
+      )
 }
 
 /** A chat worker keeps its host's account; one given its own account runs in a terminal for now. */

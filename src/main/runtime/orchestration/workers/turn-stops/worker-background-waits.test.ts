@@ -409,6 +409,7 @@ describe('a worker waiting on its own background task', () => {
               reportRestingPane: async () => {}
             }),
             reportUnconfirmedStart: async () => {},
+            observeAgentExit: () => {},
             notifyOffersChanged: () => {}
           }).reportOnce()
         }

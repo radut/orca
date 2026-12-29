@@ -23,7 +23,7 @@ import {
 } from '../../../../../../../shared/native-chat/input/session-options/native-chat-session-option-labels'
 import { sayNativeChatSessionOptionTranslated as say } from './native-chat-session-option-labels-text'
 import type { NativeChatOptionPickerRequest } from './native-chat-option-picker-request'
-import { effortSliderLevels } from './native-chat-effort-levels'
+import { steppedEffortLevel } from '#shared/native-chat/input/session-options/native-chat-effort-levels'
 import { useEffortLabel } from './NativeChatEffortLabel'
 import {
   type PendingPick,
@@ -120,25 +120,18 @@ function useEffortShortcut(
       harnessSwitch?.pendingSwitch ||
       harnessSwitch?.queuedSwitch ||
       harnessSwitch?.switching ||
-      !effort?.settable ||
-      effort.category !== 'thought_level' ||
-      effort.action ||
-      effort.kind.type !== 'select' ||
-      effort.valueSource === 'unknown'
+      !effort
     ) {
       return false
     }
-    const { choices, currentValue } = effort.kind
-    const { stops } = effortSliderLevels(choices)
-    const index = stops.findIndex((stop) => stop.value === currentValue)
-    if (stops.length < 2 || index === -1) {
+    const next = steppedEffortLevel(effort, direction)
+    if (next === undefined) {
       return false
     }
-    const next = stops[index + direction]
-    if (!next || pendingIds.has(effort.id) || pendingIds.has(model.id)) {
+    if (next === null || pendingIds.has(effort.id) || pendingIds.has(model.id)) {
       return true
     }
-    onSet(effort, next.value)
+    onSet(effort, next)
     return true
   })
 }

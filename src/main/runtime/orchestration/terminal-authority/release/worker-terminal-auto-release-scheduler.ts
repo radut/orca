@@ -44,7 +44,7 @@ export class WorkerTerminalAutoReleaseScheduler {
     if (options?.sweepKeptLimit) {
       this.queueKeptLimitSweep()
     }
-    const next = this.runtime
+    const next = this.runtime.parts.orchestration
       .getOrchestrationDb()
       .terminalAutoRelease.nextWorkerTerminalAutoReleaseAtMs()
     if (this.timer && this.timerDeadlineMs === next) {
@@ -72,7 +72,7 @@ export class WorkerTerminalAutoReleaseScheduler {
 
   async releaseDue(): Promise<void> {
     try {
-      const claimed = this.runtime
+      const claimed = this.runtime.parts.orchestration
         .getOrchestrationDb()
         .terminalAutoRelease.claimDueWorkerTerminalAutoReleases(
           Date.now(),
@@ -88,7 +88,7 @@ export class WorkerTerminalAutoReleaseScheduler {
       warnAutoReleaseFailure(error)
     }
     try {
-      const federated = this.runtime
+      const federated = this.runtime.parts.orchestration
         .getOrchestrationDb()
         .federatedAutoReleases.claimDueFederatedHomeAutoReleases(Date.now())
       await Promise.all(
@@ -123,7 +123,7 @@ export class WorkerTerminalAutoReleaseScheduler {
     // The notice comes from inside the write, so read and restart after it.
     queueMicrotask(() => {
       try {
-        const db = this.runtime.getExistingOrchestrationDb()
+        const db = this.runtime.parts.orchestration.getExistingOrchestrationDb()
         if (!db || db.workerDispatches.getWorkerDispatch(dispatchId)?.state === 'starting') {
           return
         }
@@ -162,7 +162,7 @@ export class WorkerTerminalAutoReleaseScheduler {
 
   private async releaseOverKeptLimit(): Promise<void> {
     try {
-      const claimed = this.runtime
+      const claimed = this.runtime.parts.orchestration
         .getExistingOrchestrationDb()
         ?.terminalAutoRelease.claimWorkerTerminalsOverKeptLimit((resource) =>
           this.runtime.parts.workers.isWorkerAgentInTurn(resource)

@@ -7,9 +7,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import CommentMarkdown from '@/components/comment-markdown/CommentMarkdown'
 import { gitHubEmojiMarkdown } from '@/components/github/github-emoji-shortcodes'
 import { isScreenSubmitShortcut } from '@/lib/keyboard/screen-submit-shortcut'
-import { formatRelativeTime } from '@/components/github/work-item-state-presentation'
+import { RelativeTimeLabel } from '@/components/relative-time-label'
 import { WorkItemDescriptionUnavailable } from '@/components/github-item-dialog/load-item-details/work-item-details-error-pane'
-import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { useTranslate } from '@/i18n/use-translate'
 import type { MentionOption } from '../page-types'
 import { MentionTextarea } from '../mentions/textarea'
 import { DescriptionBodyLoading } from './conversation-loading'
@@ -63,7 +63,6 @@ export function ConversationDescription({
   onDraftChange: (value: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const intlLocale = useIntlLocale()
   const images = useGitHubImagePending()
   const evidence = usePrEvidencePicker({
     address: imageUploadAddress,
@@ -115,9 +114,11 @@ export function ConversationDescription({
       <div className="flex items-center gap-2 border-b border-border/50 px-3 py-2 text-[12px] text-muted-foreground">
         <span className="font-medium text-foreground">{authorLabel}</span>
         <span>
-          {t('auto.components.PullRequestPage.updatedRelativeTime', 'updated {{time}}', {
-            time: formatRelativeTime(updatedAt, intlLocale)
-          })}
+          <RelativeTimeLabel at={updatedAt}>
+            {(time) =>
+              t('auto.components.PullRequestPage.updatedRelativeTime', 'updated {{time}}', { time })
+            }
+          </RelativeTimeLabel>
         </span>
         {canEditBody && !loading && detailsLoaded && !bodyUnavailable ? (
           bodyEditing ? (

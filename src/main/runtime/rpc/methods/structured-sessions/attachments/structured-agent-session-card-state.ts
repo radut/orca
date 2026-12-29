@@ -13,7 +13,10 @@ export const STRUCTURED_AGENT_SESSION_CARD_STATE_METHODS = [
     name: 'agentSession.readCardStates',
     permission: 'workspace',
     share: SHARE_BY_SESSION,
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: {
+      phone: 'execution-host',
+      teammate: { class: 'scoped', hostWindow: 'none', member: true }
+    },
     params: ReadCardStatesParams,
     handler: async (params, ctx): Promise<AgentSessionReadCardStatesResult> => {
       const host = await requireInstalledStructuredHost(ctx, params.sessionId, true)
@@ -36,7 +39,10 @@ export const STRUCTURED_AGENT_SESSION_CARD_STATE_METHODS = [
     name: 'agentSession.writeCardState',
     permission: 'workspace',
     share: SHARE_BY_SESSION,
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: {
+      phone: 'execution-host',
+      teammate: { class: 'scoped', hostWindow: 'none', member: false }
+    },
     params: WriteCardStateParams,
     handler: async (params, ctx): Promise<AgentSessionWriteCardStateResult> => {
       const host = await requireInstalledStructuredHost(ctx, params.sessionId)

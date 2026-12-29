@@ -14,8 +14,8 @@ import type {
 import { putWorkerAccountGrant, readStoredGrant } from './worker-account-grant-store'
 
 type SwitchRuntime = {
-  getOrchestrationDb: () => OrchestrationDb
   parts: {
+    orchestration: { getOrchestrationDb: () => OrchestrationDb }
     tabClose: { closeTerminal: (handle: string) => Promise<unknown> }
     recovery: {
       resumeWorkerOnSwitchedAccount: (
@@ -73,7 +73,7 @@ async function switchOnce(
   params: z.infer<typeof WorkerAccountSwitchParams>,
   peerRun: { run_id: string; peer_fingerprint: string }
 ): Promise<{ state: WorkerAccountSwitchState }> {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const dispatch = db.dispatches.getDispatchContextById(params.dispatchId)
   if (dispatch?.run_id !== peerRun.run_id) {
     throw new OrchestrationError(

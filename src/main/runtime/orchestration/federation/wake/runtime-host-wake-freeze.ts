@@ -20,12 +20,12 @@ export function runtimeHostWakeFreeze(runtime: WakeFreezeRuntime): HostWakeFreez
     freeze = new HostWakeFreeze({
       db: () => {
         try {
-          return runtime.getOrchestrationDb()
+          return runtime.parts.orchestration.getOrchestrationDb()
         } catch {
           return null
         }
       },
-      resolvePty: (handle) => runtime.resolveLeafForHandle(handle)?.ptyId ?? null,
+      resolvePty: (handle) => runtime.parts.records.resolveLeafForHandle(handle)?.ptyId ?? null,
       signalPty: async (ptyId, signal) => {
         await getProviderForPty(ptyId).sendSignal(ptyId, signal)
       },
@@ -60,7 +60,8 @@ export function runtimeWakeHolds(
   // Work held after this host restarted is answered the same way, whether or not the freeze runs.
   const restarted = restartHoldsForHome(runtime, callerFingerprint)
   const freeze = freezes.get(runtime)
-  const db = freeze && callerFingerprint ? runtime.getExistingOrchestrationDb() : null
+  const db =
+    freeze && callerFingerprint ? runtime.parts.orchestration.getExistingOrchestrationDb() : null
   if (!freeze || !callerFingerprint || !db) {
     return restarted
   }
@@ -95,7 +96,7 @@ export function runtimeHostGatewayPause(
     pause = new HostGatewayPause({
       db: () => {
         try {
-          return runtime.getOrchestrationDb()
+          return runtime.parts.orchestration.getOrchestrationDb()
         } catch {
           return null
         }
@@ -107,7 +108,7 @@ export function runtimeHostGatewayPause(
         const response = await fetch(healthUrl, { signal: AbortSignal.timeout(3_000) })
         return response.ok
       },
-      resolvePty: (handle) => runtime.resolveLeafForHandle(handle)?.ptyId ?? null,
+      resolvePty: (handle) => runtime.parts.records.resolveLeafForHandle(handle)?.ptyId ?? null,
       signalPty: (ptyId, signal) => getProviderForPty(ptyId).sendSignal(ptyId, signal)
     })
     gatewayPauses.set(runtime, pause)

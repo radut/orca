@@ -26,7 +26,7 @@ import type { FleetRunOutcome } from './automation-fleet-watch'
 type Completion = NonNullable<AutomationLaunch['completion']> extends Promise<infer T> ? T : never
 
 export type FleetLauncherDeps = {
-  runtime: Pick<OrcaRuntimeService, 'requireStore'>
+  runtime: Pick<OrcaRuntimeService, 'parts'>
   /** The bot a bot automation runs as, for its own "Runs on" choice. */
   botOf: (automation: Automation) => Pick<Bot, 'runsOn' | 'permissionMode' | 'launch'> | null
   closeDefaults: () => Partial<RunSessionCloseDefaults>

@@ -41,7 +41,7 @@ async function readPreview(
   return {
     status: 'ok',
     preview: buildVibeKanbanImportPreview(read.snapshot, {
-      repoPaths: runtime
+      repoPaths: runtime.parts.host
         .requireStore()
         .getRepos()
         .filter(isRepoOnCatalogHost)
@@ -92,7 +92,7 @@ export const VIBE_KANBAN_IMPORT_METHODS = [
           updateRepo: (repo, updates) => runtime.updateRepo(`id:${repo.id}`, updates),
           readWorktreeMeta: async (path) => {
             const worktree = await runtime.parts.catalog.showManagedWorktree(`path:${path}`)
-            return runtime.requireStore().getWorktreeMeta?.(worktree.id)
+            return runtime.parts.host.requireStore().getWorktreeMeta?.(worktree.id)
           },
           updateWorktree: async (path, updates) => {
             await runtime.parts.workspaces.updateManagedWorktreeMeta(

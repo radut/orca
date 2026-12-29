@@ -30,13 +30,6 @@
   {
     "filePath": "src/renderer/src/components/settings/appearance/appearance-search.ts",
     "kind": "object-property:keywords",
-    "text": "Lingua",
-    "dynamic": false,
-    "count": 1
-  },
-  {
-    "filePath": "src/renderer/src/components/settings/appearance/appearance-search.ts",
-    "kind": "object-property:keywords",
     "text": "언어",
     "dynamic": false,
     "count": 1
@@ -178,6 +171,13 @@
     "filePath": "src/renderer/src/components/bots/connectors/bot-connectors.ts",
     "kind": "object-property:label",
     "text": "Slack",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/bots/connectors/bot-connectors.ts",
+    "kind": "object-property:label",
+    "text": "Microsoft Teams",
     "dynamic": false,
     "count": 1
   },

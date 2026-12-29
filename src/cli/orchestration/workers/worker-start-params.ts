@@ -6,7 +6,6 @@ import {
   getPresentStringFlag
 } from '../../arguments/flags'
 import { RuntimeClientError } from '../../runtime/connection/types'
-import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 import {
   ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY,
   ORCHESTRATION_WORKER_NO_PUSH_RUNTIME_CAPABILITY
@@ -28,7 +27,7 @@ export async function buildWorkerStartParams(
   const effort = getOptionalStringFlag(flags, 'effort')
   const noPush = flags.has('no-push')
   if (model || effort || noPush) {
-    const status = await client.call<RuntimeStatus>('status.get')
+    const status = await client.call('status.get')
     const capabilities = status.result.capabilities ?? []
     if (
       (model || effort) &&

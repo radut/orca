@@ -50,7 +50,8 @@ export type Automation = {
   creationKey?: string
   name: string
   prompt: string
-  precheck: AutomationPrecheck | null
+  /** Hosts before v1.4.36 omit it. */
+  precheck?: AutomationPrecheck | null
   agentId: TuiAgent
   surface?: 'chat' | 'terminal'
   launchSetup?: AutomationLaunchSetup
@@ -87,7 +88,8 @@ export type Automation = {
   setupDecision?: SetupDecision
   /** Hash of the setup content approved with `run`; a run whose branch content differs skips setup. Older automations omit it. */
   setupTrustHash?: string
-  reuseSession: boolean
+  /** Hosts before v1.4.11 omit it. */
+  reuseSession?: boolean
   /** When its runs' sessions close; absent follows the host's defaults. Older hosts ignore it. */
   runSessionClose?: AutomationRunSessionClose
   /** With the worker fleet on, the fleet host or selector its runs go to; absent runs here (a bot
@@ -110,6 +112,9 @@ export type Automation = {
   updatedAt: number
   createdBy?: AutomationCreator
 }
+
+/** What this version stores and sends, with the fields older hosts omit. */
+export type SentAutomation = Automation & Required<Pick<Automation, 'precheck' | 'reuseSession'>>
 
 export type AutomationCreateInput = {
   /** Optional idempotency key; repeated creates return the original record. */

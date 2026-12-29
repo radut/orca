@@ -88,7 +88,7 @@ export async function placeWorkerStart(
   if (on === undefined) {
     return { values, release: NO_HOLD }
   }
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const { weight, needs, source } = startNeeds(values, (kind) => observedRamMib(db, kind))
   const weighed = weighStart(db, values)
   const agent = typeof values.agent === 'string' ? values.agent : null
@@ -115,7 +115,7 @@ export async function placeWorkerStart(
       needs,
       key,
       waitMs,
-      projectKeys: projectKeysOf(runtime.getOrchestrationDb(), values)
+      projectKeys: projectKeysOf(runtime.parts.orchestration.getOrchestrationDb(), values)
     })
     return {
       values: paramsFor(withLentAccount(runtime, values, server), environmentId),
@@ -124,7 +124,9 @@ export async function placeWorkerStart(
       weighed
     }
   }
-  const earlier = key ? findHostPlacement(runtime.getOrchestrationDb(), key) : null
+  const earlier = key
+    ? findHostPlacement(runtime.parts.orchestration.getOrchestrationDb(), key)
+    : null
   const placed = earlier
     ? { pin: earlier, release: NO_HOLD, note: undefined, explanation: undefined }
     : await placeBySelector(runtime, {
@@ -141,7 +143,7 @@ export async function placeWorkerStart(
         prefer: typeof values.prefer === 'string' ? values.prefer : undefined,
         sizeSource: source,
         viaCoordinatorAccount: typeof values.account === 'string' && reportsLogins(agent),
-        projectKeys: projectKeysOf(runtime.getOrchestrationDb(), values)
+        projectKeys: projectKeysOf(runtime.parts.orchestration.getOrchestrationDb(), values)
       })
   try {
     const server =

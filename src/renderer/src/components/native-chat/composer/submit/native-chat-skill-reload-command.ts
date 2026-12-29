@@ -1,10 +1,7 @@
 import { translate } from '@/i18n/i18n'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
-import {
-  AGENT_SESSION_RELOAD_SKILLS_METHOD,
-  type AgentSessionSkillReloadResult
-} from '#shared/agent-session/options/protocol/agent-session-skill-reload'
+import { AGENT_SESSION_RELOAD_SKILLS_METHOD } from '#shared/agent-session/options/protocol/agent-session-skill-reload'
 import {
   agentSessionSkillReloadFailedNotice,
   agentSessionSkillReloadNotice
@@ -20,11 +17,7 @@ export function nativeChatSkillReloadCommand(
     return undefined
   }
   return () =>
-    callStructuredAgentSession<AgentSessionSkillReloadResult>(
-      target,
-      AGENT_SESSION_RELOAD_SKILLS_METHOD,
-      { sessionId }
-    ).then(
+    callStructuredAgentSession(target, AGENT_SESSION_RELOAD_SKILLS_METHOD, { sessionId }).then(
       (result) => {
         refreshCommands?.()
         return agentSessionSkillReloadNotice(result, translate)

@@ -9,6 +9,7 @@ import type {
 } from '../../../shared/git/clone/clone-target-check'
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
 import type { GhAccountBinding } from '../../../shared/github/accounts/account-binding'
+import type { SetupAgentStartupPolicy } from '#shared/workspace-setup/orca-yaml-hook-types'
 import type {
   NestedRepoScanResult,
   ProjectGroup,
@@ -102,6 +103,7 @@ export type RepositoryApi = {
       codexAccountId?: string | null
       workspaceCleanupPolicy?: Repo['workspaceCleanupPolicy'] | null
       browserProfileId?: string | null
+      setupAgentStartupPolicy?: SetupAgentStartupPolicy
       agentSandbox?: AgentSandboxPolicy | null
       defaultTuiAgent?: Repo['defaultTuiAgent'] | null
       defaultFolder?: string | null

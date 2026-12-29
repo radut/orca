@@ -59,9 +59,13 @@ export const BROWSER_EXTRA_METHODS = [
     name: 'browser.cookie.import',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'ownOrShownHostPage' } },
+    callers: {
+      phone: 'refused',
+      teammate: { class: 'scoped', hostWindow: 'ownOrShownHostPage', member: false }
+    },
     params: CookieImport,
-    handler: async (params, { runtime }) => runtime.browserCookieImport(params)
+    handler: async (params, { runtime }) =>
+      runtime.parts.browser.edgeCommands.browserCookieImport(params)
   }),
   defineMethod({
     name: 'browser.cookie.delete',

@@ -55,7 +55,7 @@ export function useMobileNativeChatResurrection(
     }
     setPending(true)
     setResult(null)
-    void callAgentSession<{ ok?: boolean }>(client, 'agentSession.resurrect', { sessionId })
+    void callAgentSession(client, 'agentSession.resurrect', { sessionId })
       .then(
         (answer): 'ok' | 'failed' => (answer?.ok ? 'ok' : 'failed'),
         (): 'ok' | 'failed' => 'failed'

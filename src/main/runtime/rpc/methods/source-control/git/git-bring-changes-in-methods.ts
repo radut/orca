@@ -20,11 +20,11 @@ export const GIT_BRING_CHANGES_IN_METHODS = [
     name: 'git.bringChangesInPreview',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none', member: false } },
     params: WorktreeSelector,
     handler: async (params, context) => {
       callerId(context)
-      return context.runtime.bringChangesInRuntimeGit({
+      return context.runtime.parts.commands.gitCommands.bringChangesInRuntimeGit({
         action: 'preview',
         worktree: params.worktree
       })
@@ -34,10 +34,10 @@ export const GIT_BRING_CHANGES_IN_METHODS = [
     name: 'git.bringChangesInApply',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none', member: false } },
     params: GitBringChangesInApply,
     handler: async (params, context) =>
-      context.runtime.bringChangesInRuntimeGit({
+      context.runtime.parts.commands.gitCommands.bringChangesInRuntimeGit({
         action: 'apply',
         callerId: callerId(context),
         ...params
@@ -47,10 +47,10 @@ export const GIT_BRING_CHANGES_IN_METHODS = [
     name: 'git.bringChangesInUndo',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none', member: false } },
     params: GitBringChangesInUndo,
     handler: async (params, context) =>
-      context.runtime.bringChangesInRuntimeGit({
+      context.runtime.parts.commands.gitCommands.bringChangesInRuntimeGit({
         action: 'undo',
         callerId: callerId(context),
         ...params

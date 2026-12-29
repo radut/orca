@@ -164,6 +164,9 @@ function handleRuntimeClientEventResponse(
     ) {
       automaticAccountSwitchChanged.emit(toRuntimeExecutionHostId(environmentId))
     }
+    if (Array.isArray(message.keys)) {
+      onEvent(message)
+    }
     // An install from another client changes the agents this host's new chat menus list.
     if (Array.isArray(message.keys) && message.keys.includes('customAcpAgents')) {
       emitHostCustomAcpAgentsChanged(environmentId)

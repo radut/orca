@@ -14,7 +14,7 @@ export const STRUCTURED_AGENT_SESSION_TURN_UNDO_METHODS = [
     name: 'agentSession.turnUndo',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none', member: false } },
     params: TurnUndoParams,
     handler: async (params, ctx) => {
       requireStructuredCapability(ctx)

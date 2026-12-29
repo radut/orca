@@ -3,7 +3,6 @@
 
 import { useMemo } from 'react'
 import type { NativeChatMessage } from '../../../../../src/shared/native-chat/native-chat-types'
-import type { AgentSessionReadCardStatesResult } from '../../../../../src/shared/rpc-contract/structured-agent-session/agent-session-card-state-params'
 import type { OrcaUiCardHost } from '../../../../../src/shared/native-chat/cards/use-orca-ui-chat-cards'
 import {
   cachedMobileNativeChatVisual,
@@ -30,11 +29,10 @@ function cardHost(source: MobileNativeChatVisualSource): OrcaUiCardHost {
         read.kind === 'ready' ? read.html : null
       ),
     readStates: (surfaceIds) =>
-      callAgentSession<AgentSessionReadCardStatesResult>(
-        source.client,
-        'agentSession.readCardStates',
-        { sessionId: source.sessionId, surfaceIds }
-      ).catch((error: unknown) => {
+      callAgentSession(source.client, 'agentSession.readCardStates', {
+        sessionId: source.sessionId,
+        surfaceIds
+      }).catch((error: unknown) => {
         if (error instanceof RpcRefusedError) {
           return null
         }

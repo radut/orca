@@ -1,3 +1,4 @@
+import type { UnifiedSidebarView } from './unified-sidebar-view'
 import type { SettingsFileState } from './settings-file/settings-file-types'
 import type { SidebarSectionsIntro } from './sidebar-sections-intro'
 import type { SharedInstructionsSettings } from '../agent-instructions/shared-instructions-settings'
@@ -170,6 +171,11 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     experimentalSlackQuestionCards?: boolean
     /** Experimental: combine pack files in shallow clones too. Host-owned; default off. */
     experimentalShallowCloneRepack?: boolean
+    /** Experimental: threads and workspaces share one sidebar list. Unset means no choice, so a
+     *  later default can still apply. */
+    experimentalUnifiedSidebar?: boolean
+    /** Absent until a choice is made in the Unified sidebar. */
+    unifiedSidebarView?: Partial<UnifiedSidebarView>
   } & WslDriveRuntimeAskSetting &
   WslBridgeRemovalNoticeSetting &
   WslRuntimeRetiredNoticeSetting &

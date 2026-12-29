@@ -40,6 +40,7 @@ export function buildComposerCardProps(groups: ComposerGroups) {
     selectedRepoProjectId,
     selectedRepoRequiresConnection,
     selectedTargetNeedsVisibleHost,
+    restoringEphemeralVmRecipe,
     selectedRepoSshStatus,
     setSelectedEphemeralVmRecipeId
   } = groups.runtimeTargetSelection
@@ -74,9 +75,9 @@ export function buildComposerCardProps(groups: ComposerGroups) {
     setAdvancedOpen,
     setCreateMultiple
   } = groups.asyncComposerState
-  const { workspaceSeedName, groupSetup } = groups.derivedComposerState
-  const { detectedAgentIds, sparseCheckout } = groups
-  const { onConnectSelectedProjectGroup, onConnectSelectedRepo } = groups.hostRuntimeEffects
+  const { workspaceSeedName } = groups.derivedComposerState
+  const { detectedAgentIds, groupSetup, sparseCheckout } = groups
+  const { onConnectSelectedProjectGroup, onConnectSelectedRepo } = groups.sshConnectActions
   const { handleBranchNameOverrideChange, handleNameValueChange } = groups.sourceIdentityActions
   const { handleFolderSourceRepoChange, handleProjectHostSetupChange, handleRepoChange } =
     groups.targetChangeActions
@@ -117,7 +118,9 @@ export function buildComposerCardProps(groups: ComposerGroups) {
     // Why: checkout options only apply to a new worktree.
     sparseError: startsInExistingWorkspace ? null : sparseCheckout.error
   })
-  const createDisabled = isProjectGroupTarget ? folderCreateDisabled : repoCreateDisabled
+  const createDisabled = isProjectGroupTarget
+    ? folderCreateDisabled
+    : repoCreateDisabled || restoringEphemeralVmRecipe
   const cardProps: ComposerCardSourceProps & ComposerCardActionProps = {
     existingWorkspaceScope: existingWorkspaceTarget.scope,
     existingWorkspace: existingWorkspaceTarget.existingWorkspace,
@@ -184,7 +187,7 @@ export function buildComposerCardProps(groups: ComposerGroups) {
               }) !== false
             ) {
               closeModal()
-              onCreated?.()
+              onCreated?.('elsewhere')
             }
           }
         : undefined,

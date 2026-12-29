@@ -57,13 +57,15 @@ export const TERMINAL_RESTART_AGENT_METHODS = [
     handler: async (params, { runtime }): Promise<{ restart: PaneAgentRestartResult }> => {
       // The terminal is taken with the pane, before any await: the restart is for this one, not whatever runs
       // there once it acts.
-      const paneKey = runtime.getLiveTerminalPaneKey(params.terminal)
+      const paneKey = runtime.parts.records.getLiveTerminalPaneKey(params.terminal)
       const livePtyId = paneKey
         ? runtime.parts.records.resolveLiveLeafForHandle(params.terminal)?.ptyId
         : null
       const expectedTerminal: PaneAgentRestartTerminal | null = livePtyId
         ? { ptyId: livePtyId }
         : null
+      // Read before awaiting: a pane that got a new terminal meanwhile is not restarted again.
+      const ptyId = runtime.parts.records.resolveLiveLeafForHandle(params.terminal)?.ptyId
       // The user's own Resume or Start new replaces any automatic resume still waiting to run.
       await runtime.parts.chatAgentWatchdog.cancelChatAgentAutoRestart(params.terminal)
       if (!paneKey) {
@@ -89,7 +91,7 @@ export const TERMINAL_RESTART_AGENT_METHODS = [
       }
       let windowId: number | null = null
       try {
-        windowId = runtime.graphAuthority.requireLiveWindowId()
+        windowId = runtime.parts.window.graphAuthority.requireLiveWindowId()
       } catch {
         // A serve host has no window: it restarts the pane itself.
       }
@@ -99,7 +101,7 @@ export const TERMINAL_RESTART_AGENT_METHODS = [
           {
             channel: 'terminal:requestPaneAgentRestart',
             replyChannel: 'terminal:paneAgentRestartReply',
-            payload: { paneKey, ...request },
+            payload: { paneKey, ...(ptyId ? { ptyId } : {}), ...request },
             timeoutMs: PANE_AGENT_RESTART_TIMEOUT_MS,
             timeoutMessage: 'Agent restart timed out'
           }

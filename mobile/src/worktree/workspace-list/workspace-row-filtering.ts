@@ -24,6 +24,7 @@ import { DEFAULT_WORKSPACE_STATUSES } from '../../../../src/shared/workspace/sta
 import { resolveWorktreeHostId } from '../row-presentation/worktree-host-context-labels'
 import { withFilteredOutAncestors } from './workspace-lineage-ancestors'
 import { getWorktreeRowIdentity } from '../row-presentation/worktree-host-row-identity'
+import { shortBranchName } from '../row-presentation/worktree-display-name'
 
 // Idle prompts have no recent output; live terminals or unread output still count as active.
 export function isWorktreeActive(
@@ -146,7 +147,11 @@ export type SearchFilteredWorktrees = {
 const NO_FILTER_HIDDEN: ReadonlySet<string> = new Set()
 
 function matchesSearch(w: Worktree, q: NameSearchQuery): boolean {
-  return nameSearchMatches(q, [w.displayName, w.branch, w.repo], WORKSPACE_NAME_SEARCH_PAIRS)
+  return nameSearchMatches(
+    q,
+    [w.displayName, shortBranchName(w.branch), w.repo],
+    WORKSPACE_NAME_SEARCH_PAIRS
+  )
 }
 
 /** Text matches, plus a project-group match and the rows nested under one, among the listed rows. */

@@ -63,12 +63,17 @@ function preferencesForWorkspace(state: AppState, workspace: ProspectiveWorkspac
   return { desktop, owner }
 }
 
-function cachedPreferencesForWorkspace(state: AppState, workspace: ProspectiveWorkspace) {
+function cachedPreferencesForWorkspace(
+  state: AppState,
+  workspace: ProspectiveWorkspace,
+  read: 'answer' | 'fresh'
+) {
   const { desktop, owner } = preferencesForWorkspace(state, workspace)
   const snapshot = owner
     ? cachedSnapshot(
         owner.environmentId,
-        snapshotKey(owner.environmentId, owner.pairingRevision, owner.runtimeId)
+        snapshotKey(owner.environmentId, owner.pairingRevision, owner.runtimeId),
+        read
       )
     : null
   return { desktop, owner, snapshot }
@@ -79,7 +84,7 @@ export function readAgentLaunchPreferencesForWorkspace(
   state: AppState,
   workspace: ProspectiveWorkspace
 ): AgentLaunchPreferences {
-  const { desktop, owner, snapshot } = cachedPreferencesForWorkspace(state, workspace)
+  const { desktop, owner, snapshot } = cachedPreferencesForWorkspace(state, workspace, 'answer')
   return withProjectDefaultTuiAgent(
     effectiveAgentLaunchPreferences(owner, desktop, snapshot),
     readProjectDefaultTuiAgent(state, workspace)
@@ -91,7 +96,7 @@ export function readAnsweredAgentLaunchPreferencesForWorkspace(
   state: AppState,
   workspace: ProspectiveWorkspace
 ): AgentLaunchPreferences | null {
-  const { desktop, owner, snapshot } = cachedPreferencesForWorkspace(state, workspace)
+  const { desktop, owner, snapshot } = cachedPreferencesForWorkspace(state, workspace, 'fresh')
   return owner && snapshot === null
     ? null
     : withProjectDefaultTuiAgent(
@@ -197,7 +202,7 @@ export function useHostAgentMenuSettings(
   )
   const key = snapshotKey(environmentId, pairingRevision, runtimeId)
   const effectiveSnapshot = useShallow(() => {
-    const snapshot = cachedSnapshot(environmentId, key)
+    const snapshot = cachedSnapshot(environmentId, key, 'snapshot')
     const preferences = effectiveAgentLaunchPreferences(
       environmentId ? { environmentId, pairingRevision, runtimeId: runtimeId ?? undefined } : null,
       {

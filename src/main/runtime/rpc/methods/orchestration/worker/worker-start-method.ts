@@ -1,3 +1,4 @@
+import type { AddedReplyField } from '#shared/rpc-contract/added-reply-field'
 import { stopHelperAfterStart } from './worker-stop'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import type { z } from 'zod'
@@ -6,6 +7,7 @@ import { defineOrchestrationMethod } from '../access/orchestration-method-access
 import { startFederatedWorker } from '../../../../orchestration/legacy-remote-home/federated-worker-start'
 import { startLocalWorker } from './start/local-worker-start'
 import type { WorkerFollowUp } from './follow-up/worker-follow-up-placement'
+import type { WorkerStartReceipt } from '#shared/orchestration/workers/orchestration-worker-start-result'
 import { resolveOrchestrationCaller } from '../runs/run-scope'
 import {
   assertHelperStartScope,
@@ -23,6 +25,7 @@ import {
 } from '../../../../../../shared/orchestration/orchestration-timing-budgets'
 import { buildOrchestrationTaskDisplayMetadata } from '../../../../../../shared/orchestration/orchestration-task-display'
 import { assertWorkerStartTaskSpecWithinPromptBudget } from './start/admission/worker-start-prompt-budget'
+import { sessionCallerOf } from '../../../../orchestration/addressing/orchestration-caller-identity'
 import { resolveDispatchCreator } from '../runs/dispatch-creator'
 import { checkedWorkerOrigin, withCheckedWorkerOrigin } from '../../bots/items/worker-origin'
 import { decideStartMode } from './start/worker-chat-lineage'
@@ -37,6 +40,7 @@ import type { WorkerStartInput } from './start/worker-start-input'
 import { assertRemoteWorkerStartParams } from './start/remote-worker-start-params'
 import { snapshotCoordinatorChatPermission } from './start/worker-chat-permission'
 import { prepareCodeWorkTip } from './start/worker-code-work-tip'
+import { handoffOfWorkerStart } from './start/worker-handoff-link'
 import { prepareWorkerQuestionLink } from './start/worker-question-link'
 import { withArchiveResume } from './start/worker-start-archive-resume'
 import { localWorkerStartReceipt } from './start/local-worker-start-receipt'
@@ -76,7 +80,7 @@ export async function startWorker(
   startParams: z.infer<typeof WorkerStartParams>,
   ctx: WorkerStartContext,
   startFollowUp?: WorkerFollowUp
-): Promise<unknown> {
+): Promise<WorkerStartReceipt> {
   const { runtime, orchestrationMutation, orchestrationCaller } = ctx
   refuseItemWorkerOnRemote(startParams)
   if (startParams.noPush && startParams.terminal) {
@@ -110,13 +114,20 @@ export async function startWorker(
   )
   const { params, followUp, coordinator, bindRun, helperCreator, taskDeps, existingTask, withRun } =
     prepared
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const { linkedParams, withLink } = prepareWorkerQuestionLink(
     db,
     params,
     coordinator,
     followUp?.of
   )
+  const handoffMessageId =
+    followUp || params.retryOf
+      ? undefined
+      : await handoffOfWorkerStart(runtime, db, sessionCallerOf(orchestrationCaller)?.sessionId, {
+          item: checked?.itemHandoff,
+          named: startParams.origin !== undefined || startParams.forQuestion !== undefined
+        })
   const decided = decideStartMode(runtime, db, params, orchestrationCaller, followUp)
   const mode = workerModeForAccount(decided.mode, params)
   if (params.on) {
@@ -131,7 +142,8 @@ export async function startWorker(
       taskDeps,
       orchestrationMutation,
       callerSession: orchestrationCaller,
-      callerScope: ctx.callerScope
+      callerScope: ctx.callerScope,
+      handoffMessageId
     })
     await stopHelperAfterStart(runtime, receipt, orchestrationMutation)
     const placed = receipt && typeof receipt === 'object' ? { ...receipt, mode } : receipt
@@ -156,6 +168,7 @@ export async function startWorker(
     chatLineage: decided.chatLineage,
     helperCreator,
     itemWaitEvent: checked?.itemWaitEvent,
+    handoffMessageId,
     followUp
   }).catch(attached.fail)
   await stopHelperAfterStart(runtime, receipt, orchestrationMutation)
@@ -214,7 +227,7 @@ export async function prepareWorkerStart(
   if (params.worktree !== undefined || !params.retryOf) {
     assertPeerWorkerPlacement(orchestrationCaller, followUp, params, placement)
   }
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const coordinator = resolveOrchestrationCaller(runtime, {
     callerTerminalHandle: params.from,
     callerEvidence: orchestrationCompatibilityEvidence,
@@ -252,12 +265,15 @@ export async function prepareWorkerStart(
         taskReferences: [...(params.parent ? [params.parent] : []), ...(taskDeps ?? [])]
       })
   // Name the Run in every receipt so a reused, stale binding is visible.
-  const withRun = (receipt: unknown): unknown => {
+  const withRun = <T>(receipt: T): T => {
     if (!receipt || typeof receipt !== 'object') {
       return receipt
     }
     const { run, created } = bindRun()
-    return { ...receipt, run: { id: run.id, objective: run.objective, created } }
+    return {
+      ...receipt,
+      run: { id: run.id, objective: run.objective, created }
+    } satisfies AddedReplyField<WorkerStartReceipt, 'run'>
   }
   const existingTask = params.task ? db.tasks.getTask(params.task) : undefined
   // --task excludes --spec, so this never creates a Run.

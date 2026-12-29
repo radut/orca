@@ -77,11 +77,13 @@ const CONTROLS_CSS = [
 ].join('')
 
 // Grow frames to fit, hide their scrollbar unless capped, and inherit the thread background; later visual CSS may override defaults.
+// Fitted frames get their gutter from the host: padding in here would make 100vh content grow its own frame.
 function visualBaseCss(fitFrame: boolean): string {
   const scrollbars = fitFrame
     ? '}html:not(.orca-visual-capped){scrollbar-width:none}html:not(.orca-visual-capped)::-webkit-scrollbar{display:none}'
     : '}'
-  return `html{background:var(--background);color:var(--foreground);font-family:var(--font-sans);font-size:14px;line-height:1.5${scrollbars}body{margin:0}code,pre,kbd,samp{font-family:var(--font-mono)}${CONTROLS_CSS}`
+  const gutter = fitFrame ? '' : ';padding:16px;box-sizing:border-box'
+  return `html{background:var(--background);color:var(--foreground);font-family:var(--font-sans);font-size:14px;line-height:1.5${scrollbars}body{margin:0${gutter}}code,pre,kbd,samp{font-family:var(--font-mono)}${CONTROLS_CSS}`
 }
 
 export const nativeChatVisualGuestTheme = (

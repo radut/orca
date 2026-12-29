@@ -1,23 +1,24 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import type {
   ClaudeRateLimitAccountsState,
   CodexRateLimitAccountsState
 } from '#shared/agent-accounts/managed-account-types'
 import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
-import { RuntimeRpcCallError } from '../../rpc/calls/runtime-rpc-result'
 import { translate } from '@/i18n/i18n'
 import { REMOTE_ACCOUNT_MUTATION_TIMEOUT_MS } from './runtime-provider-accounts-client'
 
 type ProviderAccountRename = { accountId: string; displayName: string | null }
 
-async function renameOnHost<T>(
+async function renameOnHost<Method extends 'accounts.renameClaude' | 'accounts.renameCodex'>(
   target: Extract<RuntimeClientTarget, { kind: 'environment' }>,
-  method: 'accounts.renameClaude' | 'accounts.renameCodex',
+  method: Method,
   rename: ProviderAccountRename,
   hostLabel: string | null
-): Promise<T> {
+): Promise<RpcResultByMethod[Method]> {
   try {
-    return await callRuntimeRpc<T>(target, method, rename, {
+    return await callRuntimeRpc<RpcResultByMethod[Method]>(target, method, rename, {
       timeoutMs: REMOTE_ACCOUNT_MUTATION_TIMEOUT_MS
     })
   } catch (error) {
@@ -27,7 +28,7 @@ async function renameOnHost<T>(
 
 /** Hosts older than account names lack the rename methods; say what to do instead of the raw RPC error. */
 export function renameUnsupportedOnOldHost(error: unknown, hostLabel: string | null): unknown {
-  if (!(error instanceof RuntimeRpcCallError && error.code === 'method_not_found')) {
+  if (!isMethodMissing(error, HOSTS_BEFORE.v1_4_292)) {
     return error
   }
   return new Error(

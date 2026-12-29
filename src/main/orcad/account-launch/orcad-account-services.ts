@@ -131,7 +131,7 @@ export async function createOrcadAccountServices(args: {
           (await clientCodexHomes.selectLaunchHome(undefined, launchEnv, {
             assertHome,
             reusePreparedLaunch
-          })) ?? prepareCodexHome(undefined, launchEnv, context)
+          })) ?? prepareCodexHome({ worktreeId }, launchEnv, context)
         )
       },
       resolveCodexStructuredLaunchHome: ({ launchEnv, worktreeId }) => {
@@ -168,18 +168,22 @@ export async function createOrcadAccountServices(args: {
     listCodexSessionHomes: () => codexRuntimeHome.getHostCodexHomePathsForSessionDiscovery(),
     attachToRuntime: (runtime) => {
       usageLimits = runtime.parts.usageLimits
-      runtime.setAccountServices({
+      runtime.parts.host.accounts.setServices({
         claudeAccounts: services.claudeAccounts,
         codexAccounts: services.codexAccounts,
         rateLimits: services.rateLimits
       })
-      runtime.setCommitMessageAgentEnvironmentResolvers({
+      runtime.parts.host.accounts.setCommitMessageAgentEnvironment({
         prepareForCodexLaunch: prepareCodexHome,
         prepareForClaudeLaunch: prepareClaudeAuth,
         resolveBaseEnvironment: () => resolveHostAgentBaseEnvironment(store.getSettings())
       })
       bindAgentLoginNotices(
-        (notice) => runtime.dispatchOwnerNotice(notice, store.getSettings().notifications),
+        (notice) =>
+          runtime.parts.events.mobileNotifications.dispatchOwnerNotice(
+            notice,
+            store.getSettings().notifications
+          ),
         (agent) => runtime.parts.records.hasRunningAccountTerminal(agent)
       )
       // The fleet's host, pool and worker-account pieces bind once the runtime has its accounts.

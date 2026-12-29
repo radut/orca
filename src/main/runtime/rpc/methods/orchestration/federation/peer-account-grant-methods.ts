@@ -99,7 +99,7 @@ export const ORCHESTRATION_PEER_ACCOUNT_GRANT_METHODS = [
         )
       }
       return setWorkerReviewPolicyHere(
-        runtime.getOrchestrationDb(),
+        runtime.parts.orchestration.getOrchestrationDb(),
         params,
         orchestrationCaller.peerRun
       )

@@ -18,7 +18,7 @@ type ListParams = ReturnType<typeof HostRepoLinkListParams.parse>
 
 /** One of this coordinator's repos by ID, path or exact name; its checkout path. */
 function coordinatorCheckout(runtime: OrcaRuntimeService, selector: string): string {
-  const repos = runtime.requireStore().getRepos()
+  const repos = runtime.parts.host.requireStore().getRepos()
   const matches = repos.filter(
     (repo) => repo.id === selector || repo.path === selector || repo.displayName === selector
   )
@@ -52,8 +52,8 @@ export async function setHostRepoLink(
       { effectsApplied: false }
     )
   }
-  const server = await runtime.resolveOrchestrationWorkerServer(params.host)
-  const db = runtime.getOrchestrationDb()
+  const server = await runtime.parts.orchestration.resolveOrchestrationWorkerServer(params.host)
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   if (params.remove) {
     unlinkHostRepo(db, server.environmentId, params.hostRepo)
   } else {
@@ -75,7 +75,10 @@ export async function listRepoLinks(
   params: ListParams
 ): Promise<{ links: HostRepoLink[] }> {
   const environmentId = params.host
-    ? (await runtime.resolveOrchestrationWorkerServer(params.host)).environmentId
+    ? (await runtime.parts.orchestration.resolveOrchestrationWorkerServer(params.host))
+        .environmentId
     : undefined
-  return { links: listHostRepoLinks(runtime.getOrchestrationDb(), environmentId) }
+  return {
+    links: listHostRepoLinks(runtime.parts.orchestration.getOrchestrationDb(), environmentId)
+  }
 }

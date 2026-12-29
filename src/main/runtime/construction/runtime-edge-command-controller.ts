@@ -16,7 +16,11 @@ import {
 } from './lazy-edge-command-bindings'
 
 type PublicMethods<T> = Pick<T, keyof T>
-type BrowserSurface = Omit<PublicMethods<RuntimeBrowserCommands>, 'browserScreencast'> & {
+// Cookie import is reached through the edge controller, not the runtime.
+type BrowserSurface = Omit<
+  PublicMethods<RuntimeBrowserCommands>,
+  'browserScreencast' | 'browserCookieImport'
+> & {
   browserScreencast(
     params: Parameters<RuntimeBrowserCommands['browserScreencast']>[0],
     options: {
@@ -91,7 +95,6 @@ const BROWSER_COMMAND_NAMES = [
   'browserFullScreenshot',
   'browserCookieGet',
   'browserCookieSet',
-  'browserCookieImport',
   'browserCookieDelete',
   'browserSetViewport',
   'browserSetGeolocation',
@@ -223,6 +226,13 @@ export class RuntimeEdgeCommandController {
       browserScreencast: async (params, options) =>
         (await this.loadScreencasts()).start(params, options)
     } as RuntimeEdgeCommandSurface
+  }
+
+  /** Copies cookies into a host browser tab's profile. */
+  browserCookieImport(
+    ...args: Parameters<RuntimeBrowserCommands['browserCookieImport']>
+  ): ReturnType<RuntimeBrowserCommands['browserCookieImport']> {
+    return this.browser.browserCookieImport(...args)
   }
 
   private loadJira(): Promise<RuntimeJiraCommands> {

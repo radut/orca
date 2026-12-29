@@ -1,5 +1,6 @@
 import { ORCHESTRATION_READINESS_TIMEOUT_MS } from '#shared/orchestration/orchestration-timing-budgets'
-import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { TerminalRecordsPart } from '../../../terminal/records/terminal-records-part'
+import type { RuntimeOrchestrationPart } from '../../runtime-orchestration-part'
 import type { PaneAgentsPart } from '../../../agent-session/status/pane-agents-part'
 import type { SessionTabClosingPart } from '../../../session-lifecycle/close/session-tab-closing-part'
 import type { TerminalInputPart } from '../../../terminal/input/terminal-input-part'
@@ -10,21 +11,21 @@ import { paneConversation, paneLiveSessions } from './pane-runs-conversation'
 import { sendRestartContinuePrompt } from './restart-continue-prompt'
 import type { TerminalWorkerRestartResumeDeps } from './terminal-worker-restart-resume'
 
-type ReopenedWorkerRuntime = Pick<
-  OrcaRuntimeService,
-  | 'getOrchestrationDispatchAuthority'
-  | 'getTerminalPaneKey'
-  | 'getTerminalProcessIncarnation'
-  | 'getTerminalHandleForPaneKey'
-  | 'getExistingOrchestrationDb'
-> &
-  Pick<LaunchedAgentReadinessRuntime, 'parts'> & {
-    parts: {
-      agents: Pick<PaneAgentsPart, 'getAgentStatusRowsForPane'>
-      input: Pick<TerminalInputPart, 'sendTerminal' | 'sendTerminalAgentPrompt'>
-      tabClose: Pick<SessionTabClosingPart, 'closeTerminal'>
-    }
+type ReopenedWorkerRuntime = Pick<LaunchedAgentReadinessRuntime, 'parts'> & {
+  parts: {
+    records: Pick<
+      TerminalRecordsPart,
+      'getTerminalPaneKey' | 'getTerminalProcessIncarnation' | 'getTerminalHandleForPaneKey'
+    >
+    orchestration: Pick<
+      RuntimeOrchestrationPart,
+      'getOrchestrationDispatchAuthority' | 'getExistingOrchestrationDb'
+    >
+    agents: Pick<PaneAgentsPart, 'getAgentStatusRowsForPane'>
+    input: Pick<TerminalInputPart, 'sendTerminal' | 'sendTerminalAgentPrompt'>
+    tabClose: Pick<SessionTabClosingPart, 'closeTerminal'>
   }
+}
 
 type TerminalSteps =
   | 'getDb'
@@ -44,7 +45,7 @@ const AGENT_STOP_WAIT_MS = 15_000
 /** Ends the agent in a worker's terminal (two interrupts end an idle agent CLI): proven only when its
  *  pane reported a live conversation before and none after, so a resume never shares one with it. */
 async function stopWorkerAgent(runtime: ReopenedWorkerRuntime, handle: string): Promise<boolean> {
-  const paneKey = runtime.getTerminalPaneKey(handle)
+  const paneKey = runtime.parts.records.getTerminalPaneKey(handle)
   // Proof needs a pane that reported its live conversation before; without it nothing is proven.
   if (!paneKey || paneLiveSessions(runtime.parts.agents, paneKey).length === 0) {
     return false
@@ -72,7 +73,7 @@ export function reopenedWorkerTerminals(
   mobileTerminals: Pick<MobileTerminals, 'resumeAgentSessionInWorkspace'>
 ): Pick<TerminalWorkerRestartResumeDeps, TerminalSteps> {
   return {
-    getDb: () => runtime.getExistingOrchestrationDb(),
+    getDb: () => runtime.parts.orchestration.getExistingOrchestrationDb(),
     closeTerminal: (handle) => runtime.parts.tabClose.closeTerminal(handle),
     setTimer: startUnrefTimeout,
     reopen: async (worktreeId, session, mutationId, dispatchId, switchTo) => {
@@ -80,16 +81,16 @@ export function reopenedWorkerTerminals(
         await import('../../../rpc/methods/orchestration/worker/follow-up/worker-follow-up-placement')
       const { withDispatchAccount } =
         await import('../../worker-accounts/worker-account-dispatch-env')
-      const db = runtime.getExistingOrchestrationDb()
+      const db = runtime.parts.orchestration.getExistingOrchestrationDb()
       const resumed = await withDispatchAccount(db, dispatchId, session, switchTo)
       return reopenWorkerTerminal(mobileTerminals, worktreeId, resumed, mutationId)
     },
     stopAgent: (handle) => stopWorkerAgent(runtime, handle),
     terminalAuthority: (handle) => {
-      const authority = runtime.getOrchestrationDispatchAuthority(handle)
-      const paneKey = authority?.paneKey ?? runtime.getTerminalPaneKey(handle)
+      const authority = runtime.parts.orchestration.getOrchestrationDispatchAuthority(handle)
+      const paneKey = authority?.paneKey ?? runtime.parts.records.getTerminalPaneKey(handle)
       const processIncarnation =
-        authority?.processIncarnation ?? runtime.getTerminalProcessIncarnation(handle)
+        authority?.processIncarnation ?? runtime.parts.records.getTerminalProcessIncarnation(handle)
       return paneKey && processIncarnation
         ? {
             paneKey,
@@ -98,7 +99,7 @@ export function reopenedWorkerTerminals(
           }
         : null
     },
-    handleForPane: (paneKey) => runtime.getTerminalHandleForPaneKey(paneKey),
+    handleForPane: (paneKey) => runtime.parts.records.getTerminalHandleForPaneKey(paneKey),
     paneConversation: (paneKey, sessionId) =>
       paneConversation(runtime.parts.agents, paneKey, sessionId),
     paneSessions: (paneKey) => paneLiveSessions(runtime.parts.agents, paneKey),

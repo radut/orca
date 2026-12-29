@@ -14,10 +14,7 @@ const BYTES_PER_MIB = 1024 * 1024
 const MAX_SAMPLE_MIB = 64 * 1024
 const MAX_SAMPLE_CPU = 256
 
-type SamplerRuntime = Pick<
-  OrcaRuntimeService,
-  'getOrchestrationDb' | 'callOrchestrationWorkerServer'
->
+type SamplerRuntime = Pick<OrcaRuntimeService, 'parts'>
 
 type RunningWork = {
   dispatchId: string
@@ -42,7 +39,7 @@ const RUNNING_SQL = `SELECT d.dispatch_id, d.environment_id, d.worktree_id, d.ag
   GROUP BY d.dispatch_id`
 
 function listRunningWork(runtime: SamplerRuntime): RunningWork[] {
-  return runtime
+  return runtime.parts.orchestration
     .getOrchestrationDb()
     .db.prepare(RUNNING_SQL)
     .all()
@@ -70,12 +67,12 @@ function listRunningWork(runtime: SamplerRuntime): RunningWork[] {
  *  runs move into their kind's history. A host that does not answer is skipped this time. */
 export async function sampleWorkUsage(runtime: SamplerRuntime): Promise<void> {
   const running = listRunningWork(runtime)
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const byHost = Map.groupBy(running, (work) => work.environmentId)
   await Promise.all(
     [...byHost].map(async ([environmentId, works]) => {
       try {
-        const reply = await runtime.callOrchestrationWorkerServer(
+        const reply = await runtime.parts.orchestration.callOrchestrationWorkerServer(
           environmentId,
           'diagnostics.memory',
           undefined,
@@ -109,7 +106,7 @@ export async function sampleWorkUsage(runtime: SamplerRuntime): Promise<void> {
 const timers = new WeakMap<object, ReturnType<typeof setTimeout>>()
 
 function hasOpenPeaks(runtime: SamplerRuntime): boolean {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   return !!db.db.prepare('SELECT 1 FROM work_usage_peaks LIMIT 1').get() || hasOpenWeightRuns(db)
 }
 

@@ -21,7 +21,7 @@ const POLL_MS = 15_000
 const MAX_POLL_MS = 120_000
 
 export type FleetWatchDeps = {
-  runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb'> & Parameters<typeof stopRemoteWorker>[0]
+  runtime: Pick<OrcaRuntimeService, 'parts'> & Parameters<typeof stopRemoteWorker>[0]
   now?: () => number
   after?: (run: () => void, ms: number) => { cancel: () => void }
   isLost?: (dispatchId: string) => boolean
@@ -37,7 +37,7 @@ function sqliteTime(value: string | null): number | null {
 }
 
 function waitingSince(deps: FleetWatchDeps, dispatchId: string): boolean {
-  const row = deps.runtime
+  const row = deps.runtime.parts.orchestration
     .getOrchestrationDb()
     .db.prepare(
       'SELECT 1 AS open FROM remote_owned_questions WHERE dispatch_id = ? AND ended IS NULL LIMIT 1'
@@ -87,7 +87,10 @@ export function watchFleetRun(
   const stop =
     deps.stop ??
     (async (record: RemoteDispatchRow) => {
-      const link = getRemoteRunLink(deps.runtime.getOrchestrationDb(), record.conversation_id)
+      const link = getRemoteRunLink(
+        deps.runtime.parts.orchestration.getOrchestrationDb(),
+        record.conversation_id
+      )
       if (link) {
         await stopRemoteWorker(deps.runtime, link, record.dispatch_id, undefined)
       }
@@ -114,7 +117,10 @@ export function watchFleetRun(
       }
     }
     const inspect = () => {
-      const record = getRemoteDispatch(deps.runtime.getOrchestrationDb(), dispatchId)
+      const record = getRemoteDispatch(
+        deps.runtime.parts.orchestration.getOrchestrationDb(),
+        dispatchId
+      )
       const state = record
         ? `${record.worker_state}|${record.status}|${record.progress_updated_at}|${record.updated_at}`
         : ''

@@ -1,3 +1,4 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import { errorMessage } from '#shared/errors/error-message'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { RpcContext } from '../../rpc/core'
@@ -17,7 +18,6 @@ import {
 import { probeSpaceReclaimGit } from '../../../workspaces/space-reclaim/space-reclaim-git-probe'
 import { takeSpaceReclaimPlan } from '../../../workspaces/space-reclaim/space-reclaim-plan'
 import { queueWorkspaceDelete } from '../../workspaces/lifecycle/workspace-lifecycle-commands'
-import { OrchestrationError } from '../orchestration-error'
 import { fleetHostId } from './fleet-owner-gate'
 
 // A first scan sizes every idle checkout with du; a large disk can take minutes.
@@ -32,10 +32,6 @@ function failed(error: unknown): SpaceReclaimApplyResult {
   }
 }
 
-function isMethodMissing(error: unknown): boolean {
-  return error instanceof OrchestrationError && error.code === 'method_not_found'
-}
-
 /** One host's reclaim list, scanned on that host when a person opens it; an unreachable host throws. */
 export async function scanFleetHostReclaim(
   runtime: OrcaRuntimeService,
@@ -45,11 +41,13 @@ export async function scanFleetHostReclaim(
   if (environmentId === COORDINATOR_HOST_ID) {
     return {
       kind: 'ok',
-      result: await scanSpaceReclaim(runtime.requireStore(), { idleDays: params.idleDays })
+      result: await scanSpaceReclaim(runtime.parts.host.requireStore(), {
+        idleDays: params.idleDays
+      })
     }
   }
   try {
-    const reply = await runtime.callOrchestrationWorkerServer(
+    const reply = await runtime.parts.orchestration.callOrchestrationWorkerServer(
       environmentId,
       'workspaceSpace.reclaimScan',
       params.idleDays === undefined ? {} : { idleDays: params.idleDays },
@@ -60,7 +58,7 @@ export async function scanFleetHostReclaim(
     }
     return { kind: 'ok', result: reply }
   } catch (error) {
-    if (isMethodMissing(error)) {
+    if (isMethodMissing(error, HOSTS_BEFORE.v1_4_327)) {
       return { kind: 'needs-update' }
     }
     throw error
@@ -120,7 +118,7 @@ async function removeHostWorktree(
   environmentId: string,
   worktreeId: string
 ): Promise<SpaceReclaimApplyResult> {
-  await runtime.callOrchestrationWorkerServer(
+  await runtime.parts.orchestration.callOrchestrationWorkerServer(
     environmentId,
     'worktree.rm',
     { worktree: `id:${worktreeId}`, deleteBranch: false, waitForBackgroundRemoval: true },
@@ -148,7 +146,7 @@ export async function applyFleetHostReclaim(
     if (params.worktreeId) {
       return await removeHostWorktree(runtime, environmentId, params.worktreeId)
     }
-    const reply = await runtime.callOrchestrationWorkerServer(
+    const reply = await runtime.parts.orchestration.callOrchestrationWorkerServer(
       environmentId,
       'workspaceSpace.reclaimApply',
       { scanId: params.scanId, candidateId: params.candidateId },

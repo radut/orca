@@ -33,12 +33,8 @@ const RUNS_READ = 100
 const AUTOMATION_LINE_MAX = 200
 const AUTOMATION_PROMPT_MAX = 500
 
-export type HostBotCopyRuntime = Pick<
-  OrcaRuntimeService,
-  'getOrchestrationDb' | 'callOrchestrationWorkerServer' | 'listOrchestrationWorkerServers'
-> & {
-  requireStore?: OrcaRuntimeService['requireStore']
-  pairedBotRosters: Pick<OrcaRuntimeService['pairedBotRosters'], 'remember'>
+export type HostBotCopyRuntime = Pick<OrcaRuntimeService, 'parts'> & {
+  requireStore?: OrcaRuntimeService['parts']['host']['requireStore']
 }
 
 const BotLooks = lazyZodSchema(() =>
@@ -102,7 +98,12 @@ async function ask<T>(
 ): Promise<T | null> {
   try {
     const parsed = schema.safeParse(
-      await runtime.callOrchestrationWorkerServer(environmentId, method, params, READ_TIMEOUT_MS)
+      await runtime.parts.orchestration.callOrchestrationWorkerServer(
+        environmentId,
+        method,
+        params,
+        READ_TIMEOUT_MS
+      )
     )
     return parsed.success ? parsed.data : null
   } catch {
@@ -213,7 +214,7 @@ export function keepHostBotCopy(runtime: HostBotCopyRuntime, roster: CachedPaire
   state.reading.add(roster.environmentId)
   void readHostBots(runtime, roster)
     .then((read) => {
-      saveHostBotRead(runtime.getOrchestrationDb(), read)
+      saveHostBotRead(runtime.parts.orchestration.getOrchestrationDb(), read)
       state.readAt.set(roster.environmentId, Date.now())
     })
     .catch((error: unknown) => console.warn('[bots] keeping a host bot copy failed', error))
@@ -248,8 +249,8 @@ export function armHostBotCopySweep(runtime: HostBotCopyRuntime): void {
     if (!isWorkerFleetOn(runtime)) {
       return
     }
-    void readPairedBotRosters(runtime, only)
-      .then((rosters) => runtime.pairedBotRosters.remember(rosters, { complete: !only }))
+    void readPairedBotRosters(runtime.parts.orchestration, only)
+      .then((rosters) => runtime.parts.bots.pairedBotRosters.remember(rosters, { complete: !only }))
       .catch((error: unknown) => console.warn('[bots] host bot copy sweep failed', error))
   }
   setTimeout(() => sweep(), FIRST_SWEEP_MS).unref?.()
@@ -269,7 +270,8 @@ export function armHostBotCopySweep(runtime: HostBotCopyRuntime): void {
 /** The paired servers' roster cache; each roster a server answers refreshes this coordinator's copy
  *  of that server's bots. */
 export function pairedBotRosterCacheKeepingCopies(
-  runtime: PairedBotServers & HostBotCopyRuntime
+  orchestration: PairedBotServers,
+  runtime: HostBotCopyRuntime
 ): PairedBotRosterCache {
-  return pairedBotRosterCache(runtime, (roster) => keepHostBotCopy(runtime, roster))
+  return pairedBotRosterCache(orchestration, (roster) => keepHostBotCopy(runtime, roster))
 }

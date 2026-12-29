@@ -35,12 +35,6 @@ export const HOST_CHAT_PREFERENCE_KEYS = [
   'nativeChatAppearance'
 ] as const satisfies readonly (keyof GlobalSettings)[]
 
-/** Newly reported keys a paired browser keeps as its own, so a settings.update reply never overwrites them. */
-export const HOST_CHAT_PREFERENCE_BROWSER_LOCAL_KEYS: readonly (keyof GlobalSettings)[] = [
-  ...HOST_CHAT_PREFERENCE_SWITCH_KEYS.filter((key) => key !== 'nativeChatCiResultLines'),
-  'nativeChatAppearance'
-]
-
 export type HostChatPreferences = Record<HostChatPreferenceSwitchKey, boolean> & {
   nativeChatAppearance: Required<NativeChatAppearanceSettings>
 }

@@ -22,7 +22,7 @@ function receiptTaskId(receipt: unknown): string | null {
 
 /** The Task a start made: from its receipt, else the newest Task of that title no attempt owns. */
 export function findStepTask(
-  runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb'>,
+  runtime: Pick<OrcaRuntimeService, 'parts'>,
   record: FlowRunRecord,
   title: string,
   receipt?: unknown
@@ -34,7 +34,9 @@ export function findStepTask(
   const owned = new Set(
     Object.values(record.attempts).flatMap((attempts) => attempts.map((a) => a.taskId))
   )
-  const tasks = runtime.getOrchestrationDb().tasks.listTasks({ runId: record.runId })
+  const tasks = runtime.parts.orchestration
+    .getOrchestrationDb()
+    .tasks.listTasks({ runId: record.runId })
   return (
     tasks.toReversed().find((task) => task.task_title === title && !owned.has(task.id))?.id ?? null
   )
@@ -42,14 +44,15 @@ export function findStepTask(
 
 /** Whether the start under this key reached the database before Orca stopped. */
 export function stepStartCommitted(
-  runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb'>,
+  runtime: Pick<OrcaRuntimeService, 'parts'>,
   record: FlowRunRecord,
   requestId: string
 ): boolean {
   const caller = flowCaller(flowSessionId(record.id), record.workspaceId)
   return (
-    runtime.getOrchestrationDb().mutationReceipts.getMutationReceipt(caller.address, requestId) !==
-    undefined
+    runtime.parts.orchestration
+      .getOrchestrationDb()
+      .mutationReceipts.getMutationReceipt(caller.address, requestId) !== undefined
   )
 }
 

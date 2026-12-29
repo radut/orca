@@ -11,8 +11,6 @@ import {
 } from '../../../../../shared/native-chat/settings/native-chat-providers'
 import { normalizeAutoRenameBranchFromWorkDefaultOn } from '../../../../../shared/source-control/ai/settings/auto-rename-branch-from-work-settings'
 import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
-import { HOST_CHAT_PREFERENCE_BROWSER_LOCAL_KEYS } from '#shared/settings/host-chat-preferences'
-import { HOST_TERMINAL_PREFERENCE_BROWSER_LOCAL_KEYS } from '#shared/settings/host-terminal-preferences'
 
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { normalizeTerminalCustomThemes } from '../../../../../shared/terminal-themes/terminal-custom-themes'
@@ -62,40 +60,6 @@ export function stripRetiredWebChatSettings(
     'experimentalNativeChat',
     'experimentalStructuredNativeChat',
     'openAgentTabsInChatByDefault'
-  ]) {
-    Reflect.deleteProperty(current, key)
-  }
-  return current
-}
-
-/** Browser-local keys that unrelated host settings.update replies must not overwrite. */
-export function stripBrowserLocalRuntimeSettings(
-  settings: Partial<GlobalSettings>
-): Partial<GlobalSettings> {
-  const current = stripRetiredWebChatSettings(settings)
-  for (const key of [
-    'nativeChatAutoContinueAfterUsageLimit',
-    'agentDefaultSurface',
-    'nativeChatProviders',
-    'voice',
-    'hostNotifications',
-    'newTabMenuLayout',
-    'floatingTerminalNewTabMenuLayout',
-    'terminalThemeDark',
-    'terminalThemeLight',
-    'terminalUseSeparateLightTheme',
-    'terminalScrollbackRows',
-    'terminalWordSeparator',
-    'terminalCopyTrimsGutter',
-    'defaultWorktreeHostId',
-    'terminalRemotePredictiveEcho',
-    'terminalRemotePredictiveEchoStyle',
-    'hostSettingOverrides',
-    ...HOST_CHAT_PREFERENCE_BROWSER_LOCAL_KEYS,
-    ...HOST_TERMINAL_PREFERENCE_BROWSER_LOCAL_KEYS,
-    'windowMaterialChoices',
-    // What the host accepts from a desktop; a browser never writes those, so it keeps no copy.
-    'hostSettingWrites'
   ]) {
     Reflect.deleteProperty(current, key)
   }
@@ -230,7 +194,9 @@ export function mergeSettings(
 /** Chat settings the host acts on: its new-chat permission default (kept only when a known mode) and whether its
  *  watchdog restarts exited chat agents. */
 export function runtimeChatHostSettings(
-  settings: Partial<GlobalSettings>,
+  settings: Partial<
+    Pick<GlobalSettings, 'nativeChatPermissionMode' | 'nativeChatAgentAutoRestart'>
+  >,
   _includeAgentOverrides = true
 ): Pick<GlobalSettings, 'nativeChatPermissionMode' | 'nativeChatAgentAutoRestart'> {
   return {
@@ -257,7 +223,7 @@ export function isStoredSettingsObject(raw: string | null): boolean {
 
 /** Workspace root and nesting settings owned by the paired serving host. */
 export function runtimeWorkspaceDirectorySettings(
-  settings: Partial<GlobalSettings>
+  settings: Partial<Pick<GlobalSettings, 'workspaceDir' | 'nestWorkspaces'>>
 ): Partial<Pick<GlobalSettings, 'workspaceDir' | 'nestWorkspaces'>> {
   return {
     ...(typeof settings.workspaceDir === 'string' ? { workspaceDir: settings.workspaceDir } : {}),
@@ -287,13 +253,4 @@ export function isSameRuntimeEnvironment(
     (current.pairingRevision ?? current.createdAt) ===
       (requested.pairingRevision ?? requested.createdAt)
   )
-}
-
-export function stripStaleEnvironmentRuntimeSettings(settings: Partial<GlobalSettings>): void {
-  delete settings.worktreeCardDetailsRow
-  delete settings.experimentalWorktreeCardV2
-  delete settings.worktreeCardStyleInSettings
-  delete settings.experimentalNewWorktreeCardStyle
-  delete settings.workspaceDir
-  delete settings.nestWorkspaces
 }

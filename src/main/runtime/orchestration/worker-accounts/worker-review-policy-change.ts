@@ -23,7 +23,7 @@ function revokeReviewGrants(runtime: OrcaRuntimeService, requestKey: string): vo
   if (gateway) {
     grantIds.forEach((grantId) => gateway.tokens.revokeGrant(grantId))
   } else {
-    deleteStoredGatewayLaunches(runtime.getOrchestrationDb(), { grantIds })
+    deleteStoredGatewayLaunches(runtime.parts.orchestration.getOrchestrationDb(), { grantIds })
   }
 }
 
@@ -38,7 +38,7 @@ export async function setRemoteWorkerReviewPolicy(
   dispatchId: string,
   choice: WorkerReviewChoice | null
 ): Promise<{ state: 'set' | 'cleared' }> {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const dispatch = getRemoteDispatch(db, dispatchId)
   const link = dispatch ? getOpenRemoteRunLink(db, dispatch.conversation_id) : undefined
   const placement = dispatch ? getRemotePlacement(db, dispatch.task_id) : undefined

@@ -89,6 +89,8 @@ export type KeybindingActionId =
   | 'tab.openQuickCommandsMenu'
   | 'browser.find'
   | 'chat.find'
+  | 'chat.increaseEffort'
+  | 'chat.decreaseEffort'
   | 'chat.exportMarkdown'
   | 'chat.cyclePermissionMode'
   | 'chat.raiseEffort'

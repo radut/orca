@@ -291,7 +291,10 @@ export const SetOptionParams = lazyZodSchema(() =>
 export const SetTargetSelectionParams = lazyZodSchema(() =>
   z.strictObject({
     envelope: MutationEnvelope,
-    targetSelection: PickedAgent.extend({ options: AgentSessionOptions.optional() }).nullable()
+    targetSelection: PickedAgent.extend({
+      options: AgentSessionOptions.optional(),
+      confirmedHomeSwitch: z.literal(true).optional()
+    }).nullable()
   })
 )
 

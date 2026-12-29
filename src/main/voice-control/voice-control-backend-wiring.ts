@@ -45,7 +45,7 @@ export function createVoiceControlBackendFactory(args: {
   const { store, runtime } = args
 
   return ({ sessionId, gate, send }) => {
-    const db = runtime.getOrchestrationDb()
+    const db = runtime.parts.orchestration.getOrchestrationDb()
     return new VoiceControlSessionBackendImpl({
       sessionId,
       gate,
@@ -57,18 +57,19 @@ export function createVoiceControlBackendFactory(args: {
         runtime: {
           sendTerminalAgentPrompt: (handle, prompt, options) =>
             runtime.parts.input.sendTerminalAgentPrompt(handle, prompt, options),
-          getNestedWorkerMaxDepth: () => runtime.getNestedWorkerMaxDepth(),
+          getNestedWorkerMaxDepth: () => runtime.parts.orchestration.getNestedWorkerMaxDepth(),
           isTerminalRunningAgent: (handle) => runtime.parts.agents.isTerminalRunningAgent(handle),
           getTerminalOrchestrationCliCommand: (handle) =>
-            runtime.getTerminalOrchestrationCliTarget(handle).cliCommand
+            runtime.parts.orchestration.getTerminalOrchestrationCliTarget(handle).cliCommand
         },
-        terminalHandleForPaneKey: (paneKey) => runtime.getTerminalHandleForPaneKey(paneKey)
+        terminalHandleForPaneKey: (paneKey) =>
+          runtime.parts.records.getTerminalHandleForPaneKey(paneKey)
       },
       launch: {
         db,
-        getNestedWorkerMaxDepth: () => runtime.getNestedWorkerMaxDepth(),
+        getNestedWorkerMaxDepth: () => runtime.parts.orchestration.getNestedWorkerMaxDepth(),
         getOrchestrationCliCommand: (handle) =>
-          runtime.getTerminalOrchestrationCliTarget(handle).cliCommand,
+          runtime.parts.orchestration.getTerminalOrchestrationCliTarget(handle).cliCommand,
         launchAgentTerminal: (opts) =>
           runtime.parts.launches.launchAgentTerminal(`id:${opts.worktreeId}`, {
             agent: opts.agent,

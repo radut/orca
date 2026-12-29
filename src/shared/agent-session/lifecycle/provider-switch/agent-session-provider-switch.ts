@@ -88,6 +88,8 @@ export type AgentSessionProviderSwitchFields = {
   providerSwitchDivider?: AgentSessionHarnessSwitchRow
   /** Passive next-turn agent pick staged on the record; inherited by non-composer wakes. */
   stagedTargetSelection?: StructuredAgentSessionStagedTargetSelection
+  /** The confirmed Home agent and the saved bot setup it can override. */
+  confirmedHomeKey?: string
   defaultSwitchDismissedAt?: number
   pendingModelChange?: AgentSessionPendingModelChange
 }
@@ -308,6 +310,7 @@ export function hasValidOptionalProviderSwitchFields(record: {
   providerSwitchedAtFence?: unknown
   providerSwitchDivider?: unknown
   stagedTargetSelection?: unknown
+  confirmedHomeKey?: unknown
   defaultSwitchDismissedAt?: unknown
   pendingModelChange?: unknown
 }): boolean {
@@ -322,6 +325,7 @@ export function hasValidOptionalProviderSwitchFields(record: {
         record.providerSwitchedAtFence > 0)) &&
     (record.stagedTargetSelection === undefined ||
       isStructuredAgentSessionTargetSelection(record.stagedTargetSelection)) &&
+    (record.confirmedHomeKey === undefined || typeof record.confirmedHomeKey === 'string') &&
     (record.defaultSwitchDismissedAt === undefined ||
       isNonNegativeSafeInteger(record.defaultSwitchDismissedAt)) &&
     (record.pendingModelChange === undefined ||

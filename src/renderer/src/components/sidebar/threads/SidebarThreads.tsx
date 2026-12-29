@@ -10,7 +10,7 @@ import { BOTS_GROUP_KEY } from '../../../../../shared/sidebar-list/sections/grou
 import { useAllAgentPaneThreads } from '../../activity/threads/use-agent-pane-threads'
 import { SidebarSectionSplit } from '../SidebarBotsSplit'
 import { SidebarSectionHeader } from '../SidebarSectionHeader'
-import { sidebarThreads } from './sidebar-threads'
+import { sidebarThreads, workerThread } from './sidebar-threads'
 import { NewThreadButton, ThreadDestinationPicker } from './ThreadDestinationPicker'
 import { ThreadDisplayMenu } from './ThreadDisplayMenu'
 import { useThreadHistory } from './thread-history'
@@ -59,7 +59,12 @@ export default function SidebarThreads({
       ),
     [allThreads, storeData, names, t, isBotWorkspace]
   )
-  const history = useThreadHistory(live, storeData, isBotWorkspace, allThreads)
+  const orchestration = storeData.runtimeAgentOrchestrationByPaneKey
+  const workers = useMemo(
+    () => allThreads.filter((thread) => workerThread(thread, orchestration)),
+    [allThreads, orchestration]
+  )
+  const history = useThreadHistory(live, storeData, isBotWorkspace, workers)
   const { threads, doneThreads } = useWithoutSetAsideThreads(history, storeData)
   const { listRef, restoreFocusAfterMove } = useThreadMoveFocus(threads, doneThreads)
   const toggleFold = useCallback(() => appStoreActions.toggleCollapsedGroup(FOLD_KEY), [])

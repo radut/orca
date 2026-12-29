@@ -5,10 +5,7 @@ import { getRuntimeTargetForWorktreeOwner } from '@/lib/files/access/file-owner-
 import { getConnectionIdFromState } from '@/lib/workspace/ownership/connection-owner-resolution'
 import { useAppStore } from '@/store/index'
 import { chatWorkspaceByTabId as findTerminalTabWorktreeId } from '../../../../lib/agent-session/tab-identity/structured-chat-tab-index'
-import type {
-  AgentConversationRow,
-  AgentListResult
-} from '#shared/agent-conversations/agent-conversation-contracts'
+import type { AgentConversationRow } from '#shared/agent-conversations/agent-conversation-contracts'
 import type { RuntimeTerminalSummaryWithoutPreview } from '#shared/terminal/runtime/runtime-terminal-contracts'
 
 /** Where a composer's chat lives: its terminal tab, or its structured chat's workspace. */
@@ -65,7 +62,7 @@ export function readHostSessionLists(
     return kept.read
   }
   const read = Promise.allSettled([
-    callRuntimeRpc<AgentListResult>(target, 'agent.list', {}, { timeoutMs: LIST_TIMEOUT_MS }),
+    callRuntimeRpc(target, 'agent.list', {}, { timeoutMs: LIST_TIMEOUT_MS }),
     callRuntimeRpc(
       target,
       'terminal.list',

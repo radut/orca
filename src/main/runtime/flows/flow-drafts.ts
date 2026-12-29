@@ -27,12 +27,12 @@ export class FlowDrafts {
     agents: string[]
     description: string
   }): string {
-    if (isInBotHome(this.runtime.bots, { workspaceId: args.workspaceId })) {
+    if (isInBotHome(this.runtime.parts.bots.records, { workspaceId: args.workspaceId })) {
       throw new Error('Flows cannot run in an agent’s home folder. Pick another workspace.')
     }
     const id = `flowdraft_${randomUUID()}`
     const sessionId = flowSessionId(id)
-    const run = this.runtime.getOrchestrationDb().runs.createRun({
+    const run = this.runtime.parts.orchestration.getOrchestrationDb().runs.createRun({
       objective: DRAFT_TITLE,
       coordinatorHandle: null,
       coordinatorPaneKey: null,
@@ -80,7 +80,9 @@ export class FlowDrafts {
       return { state: 'failed', error: draft.error }
     }
     const taskId = findStepTask(this.runtime, draft.record, DRAFT_TITLE)
-    const task = taskId ? this.runtime.getOrchestrationDb().tasks.getTask(taskId) : undefined
+    const task = taskId
+      ? this.runtime.parts.orchestration.getOrchestrationDb().tasks.getTask(taskId)
+      : undefined
     const workers = await readSessionWorkers(this.runtime, draft.record.sessionId, {
       lostTerminalsEnded: true
     })

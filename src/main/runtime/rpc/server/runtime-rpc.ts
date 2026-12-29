@@ -51,10 +51,10 @@ export class OrcaRuntimeRpcServer implements BotShareDevices {
     const { runtime, userDataPath } = options
     this.servePairingAddress = options.serveNetworkSources?.pairingAddress ?? null
     this.parts = createRuntimeRpcParts(options)
-    runtime.configureNotificationDismissalStore(userDataPath)
-    runtime.setHasPairedRemoteClients?.(this.parts.identity.hasPairedRemoteClients)
+    runtime.parts.events.mobileNotifications.configureDismissalStore(userDataPath)
+    runtime.parts.host.setHasPairedRemoteClients(this.parts.identity.hasPairedRemoteClients)
     // Its share device store owns teammates' devices; the share list and connector reach them here.
-    runtime.botShareDevices = this
+    runtime.parts.host.botShareDevices = this
     this.parts.sharingCutoff.follow()
   }
 

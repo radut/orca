@@ -7,7 +7,12 @@ import {
   dispatchCreatedWorkspaceAgentLaunch,
   resolveCreatedWorkspaceOtherOwner
 } from '@/runtime/window-ownership/window-ownership-created-elsewhere-toast'
-import { createForkWorktree, forkableWorktreeBranch } from '@/lib/workspace/creation/fork-worktree'
+import { findRepoOfTwinSafeWorktree } from '@/store/repos/repo-host-identity'
+import {
+  createForkWorktree,
+  forkCreationHostId,
+  forkableWorktreeBranch
+} from '@/lib/workspace/creation/fork-worktree'
 import { useAppStore } from '@/store/index'
 import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import { TUI_AGENT_CONFIG } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
@@ -87,7 +92,10 @@ export async function copyAgentSessionForkContext(
 export async function startAgentSessionFork(fork: PreparedAgentSessionFork): Promise<boolean> {
   refreshGitBashBeforeCreate()
   const store = useAppStore.getState()
-  const sourceWorktree = store.getKnownWorktreeById(fork.worktreeId)
+  const creationHostId = forkCreationHostId(store, fork.worktreeId)
+  const sourceWorktree =
+    store.getKnownWorktreeById(fork.worktreeId, creationHostId) ??
+    store.getKnownWorktreeById(fork.worktreeId)
   if (!sourceWorktree) {
     toast.error(
       translate(
@@ -97,8 +105,16 @@ export async function startAgentSessionFork(fork: PreparedAgentSessionFork): Pro
     )
     return false
   }
-  const sourceRepo = store.repos.find((repo) => repo.id === sourceWorktree.repoId)
-  const sourceProjectRuntime = getLocalProjectExecutionRuntimeContext(store, fork.worktreeId)
+  const sourceRepo = findRepoOfTwinSafeWorktree(store.repos, {
+    ...sourceWorktree,
+    hostId: sourceWorktree.hostId ?? creationHostId
+  })
+  const sourceProjectRuntime =
+    sourceRepo &&
+    getLocalProjectExecutionRuntimeContext(store, fork.worktreeId, undefined, undefined, {
+      worktree: sourceWorktree,
+      repo: sourceRepo
+    })
   const sourceBranch = forkableWorktreeBranch(sourceWorktree, sourceRepo, fork.worktreeId)
   if (!sourceBranch) {
     toast.error(
@@ -162,7 +178,10 @@ export async function startAgentSessionFork(fork: PreparedAgentSessionFork): Pro
   }
 
   if (!fork.agent) {
-    activateAndRevealWorktree(forkWorktreeId, { sidebarRevealBehavior: 'auto' })
+    activateAndRevealWorktree(forkWorktreeId, {
+      sidebarRevealBehavior: 'auto',
+      ...(creationHostId ? { executionHostId: creationHostId } : {})
+    })
     return copyAgentSessionForkContext(fork)
   }
   const launchPlatform = getForkAgentLaunchPlatform({
@@ -173,6 +192,7 @@ export async function startAgentSessionFork(fork: PreparedAgentSessionFork): Pro
   return await launchSessionForkInWindow({
     requestId: createNonSecureContextUuid(),
     worktreeId: forkWorktreeId,
+    ...(creationHostId ? { executionHostId: creationHostId } : {}),
     agent: fork.agent,
     prompt: fork.prompt,
     launchPlatform,

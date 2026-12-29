@@ -64,7 +64,7 @@ export function queueTransferHome(
   ctx: Caller,
   input: ({ kind: 'share' } & ShareInput) | ({ kind: 'send-files' } & SendFilesInput)
 ): QueuedHomeTransfer | null {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const caller = callerDispatch(runtime, ctx, input.from)
   const source = input.dispatch ?? caller?.dispatchId
   const dispatch = source ? db.dispatches.getDispatchContextById(source) : undefined
@@ -165,7 +165,7 @@ export function runTransferHomeRequest(
       body: `Orca could not run the ${request.kind} ${request.dispatch} asked for: ${why}`,
       runId
     })
-    runtime.notifyMessageArrived(`run:${runId}`, 'escalation')
+    runtime.parts.mail.notifyMessageArrived(`run:${runId}`, 'escalation')
   })
 }
 

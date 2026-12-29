@@ -4,7 +4,6 @@ import type { ActionSheetAction } from '../../../components/sheets/ActionSheetMo
 import type { Translate } from '../../../i18n/mobile-i18n'
 import type { MobileSessionGroups } from '../../mobile-session-groups'
 import { callAgentSession } from '../agent-session/mobile-structured-agent-session-rpc'
-import type { AgentSessionHistoryResult } from '../../../../../src/shared/agent-session/agent-session-wire'
 import { formatAgentTypeLabel } from '../../../../../src/shared/agent-status/presentation/agent-type-label'
 import type { NativeChatMarkdownCopy } from '../../../../../src/shared/native-chat/transcript/export/native-chat-markdown-export'
 import { nativeChatMarkdownFromHistory } from '../../../../../src/shared/native-chat/transcript/export/native-chat-markdown-from-history'
@@ -45,8 +44,7 @@ export function getMobileNativeChatMarkdownShareActions(args: {
     try {
       const markdown = await nativeChatMarkdownFromHistory({
         sessionId: tab.sessionId,
-        readPage: (request) =>
-          callAgentSession<AgentSessionHistoryResult>(client, 'agentSession.history', request),
+        readPage: (request) => callAgentSession(client, 'agentSession.history', request),
         title,
         agentLabel: formatAgentTypeLabel(tab.agent),
         copy: markdownCopy(t)

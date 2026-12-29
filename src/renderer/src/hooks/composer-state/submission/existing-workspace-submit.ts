@@ -126,7 +126,7 @@ export function useExistingWorkspaceSubmit(
           if (createMultiple) {
             resetForNextCreate()
           } else {
-            onCreated?.()
+            onCreated?.('created')
           }
         },
         onError: setCreateError

@@ -14,11 +14,7 @@ import {
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { HelloPayloadValue } from './worker-tunnel-handshake'
 
-export type JoinRuntime = Pick<
-  OrcaRuntimeService,
-  'getOrchestrationDb' | 'resolveOrchestrationWorkerServer'
-> &
-  FederationLeasesHost
+export type JoinRuntime = Pick<OrcaRuntimeService, 'parts'> & FederationLeasesHost
 
 export type JoinHello = Extract<HelloPayloadValue, { mode: 'join' }>
 
@@ -67,7 +63,7 @@ export function poolSettings(
   if (pool === null) {
     return { pool: null, accepts: ['light', 'heavy'], labels: {}, maxWorkers: null }
   }
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const declared = getJoinablePool(db, pool)
   if (!declared) {
     return CODES.poolUnknown

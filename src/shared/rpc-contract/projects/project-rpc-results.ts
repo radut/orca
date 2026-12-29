@@ -50,6 +50,7 @@ export type ProjectRpcResults = {
   'folderWorkspace.delete': FolderWorkspaceDeleteResult
   'folderWorkspace.getPathStatus': { status: FolderWorkspacePathStatus }
   'folderWorkspace.list': { folderWorkspaces: FolderWorkspace[] }
+  'folderWorkspace.show': { folderWorkspace: FolderWorkspace | null }
   'folderWorkspace.update': { folderWorkspace: FolderWorkspace | null }
   'project.checkSecretsReadiness': ProjectSecretsReadinessResponse
   'project.deleteSecretBinding': { deleted: boolean }
@@ -67,6 +68,7 @@ export type ProjectRpcResults = {
   'projectGroup.scanNested': NestedRepoScanResult
   'projectGroup.update': { group: ProjectGroup | null }
   'projectGroup.updateMany': { groups: ProjectGroup[] | null }
+  'projectHostSetup.clone': { result: ProjectHostSetupResult }
   'projectHostSetup.create': { result: ProjectHostSetupCreateResult }
   'projectHostSetup.delete': { result: ProjectHostSetupDeleteResult }
   'projectHostSetup.findExistingCheckouts': { suggestions: ExistingCheckoutSuggestion[] }

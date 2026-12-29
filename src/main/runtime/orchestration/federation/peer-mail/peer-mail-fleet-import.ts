@@ -24,10 +24,10 @@ export async function importRemoteRunItem(
   environmentId: string,
   item: RemoteRunItem
 ): Promise<ImportedRemoteRunMail | undefined> {
-  const server = await runtime.resolveOrchestrationWorkerServer(environmentId)
+  const server = await runtime.parts.orchestration.resolveOrchestrationWorkerServer(environmentId)
   const imported = importRemoteOwnedItem(db, remoteServerPin(server), item, {
     name: server.name,
-    notify: (handle, type) => runtime.notifyMessageArrived(handle, type),
+    notify: (handle, type) => runtime.parts.mail.notifyMessageArrived(handle, type),
     deletedChat: deletedCoordinatorChat
   })
   pullRemoteTurnAfterMail(runtime, item.conversationId, item.payload)

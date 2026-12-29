@@ -216,7 +216,9 @@ export function createRuntimeAutomationRunTerminalObserver(
   return {
     onBlocked,
     resolveRunTerminal: (run) =>
-      run.terminalPaneKey ? runtime.getTerminalHandleForPaneKey(run.terminalPaneKey) : null,
+      run.terminalPaneKey
+        ? runtime.parts.records.getTerminalHandleForPaneKey(run.terminalPaneKey)
+        : null,
     observeCompletion: async (handle, { signal, run }) => {
       const startedAt = Date.now()
       const runStartedAt = run?.startedAt ?? run?.dispatchedAt ?? startedAt
@@ -243,7 +245,8 @@ export function createRuntimeAutomationRunTerminalObserver(
           if (continuedFrom === null) {
             return await watch
           }
-          terminal = runtime.getTerminalHandleForPaneKey(run.terminalPaneKey) ?? terminal
+          terminal =
+            runtime.parts.records.getTerminalHandleForPaneKey(run.terminalPaneKey) ?? terminal
           watched = { ...run, dispatchedAt: continuedFrom + 1 }
           agentStartedAt = Date.now()
         } finally {
@@ -306,7 +309,11 @@ async function observeTerminalRun(
         return observationOf(judgeRunExit(exit, judged), await readTail(runtime, handle), judged)
       }
       // A window reload unpublishes the graph for a moment; the run's terminal survives it.
-      if (!signal.aborted && isGraphUnavailable(error) && runtime.canOpenRunTerminals()) {
+      if (
+        !signal.aborted &&
+        isGraphUnavailable(error) &&
+        runtime.parts.window.canOpenRunTerminals()
+      ) {
         await sleep(AGENT_EVIDENCE_POLL_INTERVAL_MS, signal)
         continue
       }

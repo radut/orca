@@ -1,3 +1,4 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import type {
   AppMemory,
   HostMemory,
@@ -5,7 +6,6 @@ import type {
   UsageValues
 } from '../../../../../shared/diagnostics/process-stats-types'
 import { isPlainRecord } from '../../../../../shared/validation/plain-record'
-import { hasErrorCode } from '../../../../../shared/errors/errno-code'
 import {
   parseMemorySnapshotUnattributedCount,
   parseMemorySnapshotWorktrees
@@ -33,7 +33,7 @@ export async function readRuntimeHostResources(
     const snapshot = parseRuntimeHostSnapshot(reply)
     return snapshot ? { status: 'sampled', snapshot } : { status: 'update-required' }
   } catch (error) {
-    return hasErrorCode(error, 'method_not_found')
+    return isMethodMissing(error, HOSTS_BEFORE.v1_4_40)
       ? { status: 'update-required' }
       : { status: 'unreachable' }
   }

@@ -41,7 +41,10 @@ export type ArchivedWorkerResume = {
 }
 
 /** A resumed start names the branch it continues on, so its pushes can be bound to it. */
-export function withRestoredBranch(receipt: unknown, branch: string | undefined): unknown {
+export function withRestoredBranch<T>(
+  receipt: T,
+  branch: string | undefined
+): T | (T & { restoredBranch: string }) {
   return branch && receipt && typeof receipt === 'object'
     ? { ...receipt, restoredBranch: branch }
     : receipt

@@ -39,7 +39,7 @@ async function resolveIdleWorkspace(
   const summary = ps.worktrees.find(
     (row) => row.worktreeId === worktreeId && summaryHostId(row) === LOCAL_EXECUTION_HOST_ID
   )
-  const store = runtime.requireStore()
+  const store = runtime.parts.host.requireStore()
   const repo = summary
     ? store.getRepos().find((candidate: Repo) => candidate.id === summary.repoId)
     : undefined

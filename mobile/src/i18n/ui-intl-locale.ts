@@ -11,7 +11,6 @@ const INTL_LOCALE: Record<SupportedUiLocale, string> = {
   de: 'de',
   es: 'es',
   fr: 'fr',
-  it: 'it',
   ja: 'ja',
   ko: 'ko',
   pt: 'pt-BR',

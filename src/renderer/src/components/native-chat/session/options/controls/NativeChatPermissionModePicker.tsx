@@ -32,6 +32,7 @@ import {
   nativeChatPermissionModeLabel,
   nativeChatPermissionPickerTitle
 } from '@/lib/agent-session/options/native-chat-permission-mode-labels'
+import { useNativeChatPickerFocusReturn } from '@/components/native-chat/composer/focus/native-chat-picker-focus-return'
 import { runSessionOptionSurfaceCall } from './native-chat-session-option-surface-call'
 import { PermissionChoiceRadioItem } from './PermissionChoiceRadioItem'
 
@@ -114,6 +115,8 @@ export type NativeChatPermissionModePickerProps = {
   onSelect: (mode: AgentChatPermissionMode) => void
   /** A first choice that sets no mode; shown as current while `current` is absent. */
   inherit?: { label: string; description: string; onSelect: () => void }
+  /** Where focus lands after a pick; see `useNativeChatPickerFocusReturn`. */
+  focusComposer?: () => void
   /** The chord that cycles modes from the composer, shown in the tooltip. */
   shortcut?: string | null
 }
@@ -132,9 +135,12 @@ function NativeChatPermissionModePickerInner({
   appearance = 'compact',
   inherit,
   activeValue,
-  shortcut
+  shortcut,
+  focusComposer
 }: NativeChatPermissionModePickerProps): React.JSX.Element {
   const t = useTranslate()
+  const { triggerRef, notePick, onInteractOutside, onCloseAutoFocus } =
+    useNativeChatPickerFocusReturn(focusComposer)
   useUiLanguageRevision()
   const title = nativeChatPermissionPickerTitle(t)
   // Own shows the mode the agent reports when it has a translated name; until then it names the agent's settings.
@@ -208,6 +214,7 @@ function NativeChatPermissionModePickerInner({
         <TooltipTrigger asChild>
           <DropdownMenuTrigger asChild disabled={disabled}>
             <Button
+              ref={triggerRef}
               type="button"
               variant={appearance === 'form' ? 'outline' : 'ghost'}
               size={iconOnly ? 'icon-sm' : 'xs'}
@@ -276,6 +283,8 @@ function NativeChatPermissionModePickerInner({
         side="top"
         collisionPadding={8}
         className="w-72 max-w-(--radix-dropdown-menu-content-available-width)"
+        onInteractOutside={onInteractOutside}
+        onCloseAutoFocus={onCloseAutoFocus}
       >
         <DropdownMenuRadioGroup
           aria-label={title}
@@ -303,7 +312,10 @@ function NativeChatPermissionModePickerInner({
             managedModes={managedModes}
             agent={agent}
             disabled={disabled}
-            onSelect={onSelect}
+            onSelect={(mode) => {
+              notePick()
+              onSelect(mode)
+            }}
           />
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
@@ -362,12 +374,14 @@ export function NativeChatComposerPermissionPicker({
   surface,
   snapshot,
   agent,
-  switchAgent
+  switchAgent,
+  focusComposer
 }: {
   surface: SessionOptionsSurface | null
   snapshot: readonly SessionOptionDescriptor[]
   agent?: string
   switchAgent?: string
+  focusComposer?: () => void
 }): React.JSX.Element | null {
   const shortcut = useOptionalShortcutLabel('chat.cyclePermissionMode')
   const choices = composerPermissionChoices(snapshot, switchAgent)
@@ -388,6 +402,7 @@ export function NativeChatComposerPermissionPicker({
       }
       agent={switching ? switchAgent : (agent ?? settingsAgent ?? null)}
       disabled={!descriptor.settable}
+      focusComposer={focusComposer}
       onSelect={(mode) => {
         // The report can match a new explicit pick while the chat still follows agent settings.
         runSessionOptionSurfaceCall(mode, NO_PENDING_MARK, () =>

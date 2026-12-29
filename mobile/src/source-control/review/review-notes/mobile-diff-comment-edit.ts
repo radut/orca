@@ -37,8 +37,8 @@ export function markMobileDiffCommentsSent(
   delivered: readonly DiffComment[],
   sentAt: number
 ): DiffComment[] {
-  const isDelivered = createDeliveredDiffCommentMatcher(delivered)
-  return comments.map((comment) => (isDelivered(comment) ? { ...comment, sentAt } : comment))
+  const wasDelivered = createDeliveredDiffCommentMatcher(delivered)
+  return comments.map((comment) => (wasDelivered(comment) ? { ...comment, sentAt } : comment))
 }
 
 export function clearSentMobileDiffComments(comments: readonly DiffComment[]): DiffComment[] {

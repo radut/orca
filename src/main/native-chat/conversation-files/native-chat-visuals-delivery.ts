@@ -91,7 +91,7 @@ export function withNativeChatVisualsEnv(
 
 /** Per-chat scratch folder instruction for shared servers that cannot set ORCA_CHAT_SCRATCH_DIR in process env. */
 export function nativeChatVisualsScratchNote(scratchFolder: string): string {
-  return `\`ORCA_CHAT_SCRATCH_DIR\` is intentionally unset in this shared server process environment; ignore any check for it and save inline visual HTML files directly to \`${scratchFolder}\`.`
+  return `\`ORCA_CHAT_SCRATCH_DIR\` is intentionally unset in this shared server process environment; ignore any check for it and save visual HTML files directly to \`${scratchFolder}\`.`
 }
 
 /** Points an agent that loads the skill at it: a listing with many skills can drop its description. */
@@ -106,9 +106,9 @@ export function nativeChatVisualsSection(
   const file = join(skill.skillsRoot, NATIVE_CHAT_VISUALS_SKILL_NAME, 'SKILL.md')
   const cards = join(skill.skillsRoot, NATIVE_CHAT_CARDS_SKILL_NAME, 'SKILL.md')
   return [
-    '## Inline visuals',
+    '## Visuals',
     '',
-    `Orca can show a chart, diagram, table, report or mockup inline in this chat as an HTML page. When a visual would help, read ${file} first and follow it.`,
+    `Orca can show a chart, diagram, table, report or mockup in this chat as a standalone HTML page. When a visual would help, read ${file} first and follow it.`,
     `Orca can also draw native interactive cards (choices, short forms, tables, metrics, charts) from an \`orca-ui\` code block, and sends the user's click back to you. When the user should pick, confirm or fill in something, read ${cards} first and follow it.`,
     ...(scratchFolder ? [nativeChatVisualsScratchNote(scratchFolder)] : [])
   ].join('\n')
@@ -121,6 +121,6 @@ export function nativeChatSharedToolVisualsSection(
 ): string {
   return [
     nativeChatVisualsSection(skill),
-    `Save inline visual HTML files directly in this chat's scratch folder: \`${scratchFolder}\` (also set in tool shells as \`${NATIVE_CHAT_SCRATCH_DIR_ENV}\`).`
+    `Save visual HTML files directly in this chat's scratch folder: \`${scratchFolder}\` (also set in tool shells as \`${NATIVE_CHAT_SCRATCH_DIR_ENV}\`).`
   ].join('\n')
 }

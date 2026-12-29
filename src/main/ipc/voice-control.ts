@@ -149,7 +149,7 @@ export function registerVoiceControlHandlers(store: Store, runtime: OrcaRuntimeS
       // Snapshot the wake target now: the stop that opens this watcher releases the live
       // owner slot right after, and the reply may arrive long after that.
       wakeRecipient = ownerWebContents
-      const db = runtime.getOrchestrationDb()
+      const db = runtime.parts.orchestration.getOrchestrationDb()
       const pump = new VoiceControlReplyPump(
         {
           waitForMessage: (handle, options) => runtime.waitForMessage(handle, options),

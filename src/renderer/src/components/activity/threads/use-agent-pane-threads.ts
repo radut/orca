@@ -115,6 +115,17 @@ export function partitionVisibleActivityThreads(args: {
   return { visibleThreads, hiddenChildCandidates }
 }
 
+export function useActivityThreadInputs(mode: 'all' | 'live' | 'history', readsOverflow: boolean) {
+  const subscribe = useCallback(
+    (listener: () => void) => subscribeActivityThreads(mode, listener),
+    [mode]
+  )
+  const getInputs = useCallback(() => getActivityThreadInputs(mode), [mode])
+  const inputs = useSyncExternalStore(subscribe, getInputs)
+  useEffect(() => (readsOverflow ? holdInboxOverflowThreads() : undefined), [readsOverflow])
+  return inputs
+}
+
 /** Every Activity thread before any view filter, read from the window's shared projection. */
 export function useAllAgentPaneThreads({
   badgeOnly = false,
@@ -125,14 +136,8 @@ export function useAllAgentPaneThreads({
   inbox?: boolean
 } = {}): ActivityThreadSnapshot {
   const mode = badgeOnly ? 'live' : 'all'
-  const subscribe = useCallback(
-    (listener: () => void) => subscribeActivityThreads(mode, listener),
-    [mode]
-  )
-  const getInputs = useCallback(() => getActivityThreadInputs(mode), [mode])
-  const inputs = useSyncExternalStore(subscribe, getInputs)
   const readsOverflow = inbox && mode === 'all'
-  useEffect(() => (readsOverflow ? holdInboxOverflowThreads() : undefined), [readsOverflow])
+  const inputs = useActivityThreadInputs(mode, readsOverflow)
   return readsOverflow
     ? readActivityInboxThreadSnapshot(inputs)
     : readActivityThreadSnapshot(mode, inputs)

@@ -202,12 +202,33 @@ export function MobileNativeChatView({
   // Lock only terminal-backed Send (shown or deferred): it can answer an agent prompt, while drafting is harmless and structured sends queue.
   const hasPrompt = promptShown || promptDeferred
   const member = isBotGroupMemberSession(sessionId)
+  const { onStructuredSendSettled } = tail
+  const sendStructured = useCallback<typeof onSend>(
+    async (text, intent) => {
+      let clientMessageId: string | undefined
+      try {
+        return await onSend(text, {
+          ...intent,
+          onCreated: (id) => {
+            clientMessageId = id
+            intent?.onCreated?.(id)
+          }
+        })
+      } finally {
+        if (clientMessageId) {
+          onStructuredSendSettled(clientMessageId)
+        }
+      }
+    },
+    [onSend, onStructuredSendSettled]
+  )
+  const sendToHost = structuredActivityUi ? sendStructured : onSend
   const offlineQueue = useMobileNativeChatOfflineQueue({
     scope: draftKey,
     inputLockReason: inputLockReason ?? null,
     agentExited,
     held: member || (structuredActivityUi ? status !== 'ready' : waitingOnYou),
-    send: onSend,
+    send: sendToHost,
     readTargetSelection: useCallback(() => pickedTargetSelection, [pickedTargetSelection])
   })
   // Typed card fallbacks still need the host's refusal. Never add them to a member's queue.
@@ -215,9 +236,9 @@ export function MobileNativeChatView({
     async (...send: Parameters<typeof onSend>): Promise<boolean> => {
       // Retire the previous notice before this action can report a new one.
       onClearSendError?.()
-      return sendWithPin(() => (member ? onSend : offlineQueue.send)(...send))
+      return sendWithPin(() => (member ? sendToHost : offlineQueue.send)(...send))
     },
-    [member, onSend, offlineQueue.send, onClearSendError, sendWithPin]
+    [member, sendToHost, offlineQueue.send, onClearSendError, sendWithPin]
   )
 
   const dictating = Boolean(micActive || micStarting || micProcessing)

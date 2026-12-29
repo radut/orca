@@ -4,7 +4,9 @@ import {
   useEffect,
   useMemo,
   type ContextType,
-  type KeyboardEvent
+  type Dispatch,
+  type KeyboardEvent,
+  type SetStateAction
 } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import {
@@ -35,6 +37,7 @@ import {
   type NativeChatMentionFiles
 } from './composer/pickers/use-native-chat-mention-files'
 import { useNativeChatMentionChatDrill } from './composer/pickers/use-native-chat-mention-chat-drill'
+import { useNativeChatPreferredSuggestion } from './composer/pickers/use-native-chat-preferred-suggestion'
 import { nativeChatMentionChatOptions } from './composer/pickers/NativeChatMentionChatList'
 import type { NativeChatMentionToken } from './composer/editor/native-chat-composer-input'
 import {
@@ -84,6 +87,7 @@ export function useNativeChatComposerMentions(
     caretState,
     notices = NO_NOTICES,
     self,
+    setActiveSuggestion,
     ...files
   }: {
     terminalTabId: string
@@ -95,6 +99,7 @@ export function useNativeChatComposerMentions(
     self?: HostSessionSelf
     /** The composer's own notices; a picked chat that can't go adds its own. */
     notices?: readonly NativeChatComposerNotice[]
+    setActiveSuggestion: Dispatch<SetStateAction<number>>
   }
 ) {
   const t = useTranslate()
@@ -185,7 +190,10 @@ export function useNativeChatComposerMentions(
   const replies = room?.replies
   const label = useMemo(() => replies?.label(draft), [replies, draft])
   const replyControl = useMemo(
-    () => (label === undefined ? null : replies?.render(label)),
+    () =>
+      replies && label !== undefined
+        ? (focusComposer?: () => void) => replies.render(label, focusComposer)
+        : null,
     [replies, label]
   )
   const chats = useMemo(
@@ -269,6 +277,14 @@ export function useNativeChatComposerMentions(
         : picker.autocomplete,
     [drilled, parentFrom, picker.autocomplete, query]
   )
+  // Not `listed`: a bot's chats keep their own highlight, and going back returns to the bot's row.
+  const navigateSuggestion = useNativeChatPreferredSuggestion(
+    autocomplete,
+    mentionFiles.files,
+    draft,
+    caret,
+    setActiveSuggestion
+  )
   // While a bot's chats show, the focused editor names their highlighted option, not a bot's.
   const shown = drillPicker?.shown
   const chatOptions = useMemo(
@@ -309,6 +325,8 @@ export function useNativeChatComposerMentions(
     listed,
     /** The highlighted option among `listed` while a bot's chats show; else the composer's own. */
     activeIndex: drilled ? drill.activeIndex : null,
+    /** Arrow-key and hover highlight moves; rows that change keep the row they land on until the next edit. */
+    navigateSuggestion,
     mentionFiles,
     chooseMention,
     roomContext,

@@ -26,7 +26,6 @@ import type { AgentPaneThread } from '@/components/activity/threads/activity-thr
 import { createActivityThreadActions } from '@/components/activity/thread-list/activity-thread-actions'
 import type { Bot } from '#shared/bot-types'
 import type { BotItem } from '#shared/bots/items/bot-items'
-import type { BotItemsListRead } from '#shared/bots/items/bot-item-schema'
 import { nextNeedsYou } from '#shared/needs-you/needs-you-queue'
 
 export type DesktopNeedsYouEntry =
@@ -64,7 +63,7 @@ export function accessNeedsYouEntries(
 
 async function botNeedsYouItems(bot: Bot, now: number): Promise<BotItem[]> {
   // A fresh read: a kept list from an Items tab closed earlier can miss answers given since.
-  const read = await callBotRpc<BotItemsListRead>(bot, 'bots.items.owner.list', {
+  const read = await callBotRpc(bot, 'bots.items.owner.list', {
     botId: bot.id,
     person: null,
     summary: true,

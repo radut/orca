@@ -11,7 +11,10 @@ export const STRUCTURED_AGENT_SESSION_SKILL_RELOAD_METHODS = [
     name: AGENT_SESSION_RELOAD_SKILLS_METHOD,
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
+    callers: {
+      phone: 'execution-host',
+      teammate: { class: 'scoped', hostWindow: 'none', member: false }
+    },
     params: AgentSessionReloadSkillsParams,
     // Asks the running agent directly, outside the conversation's mutation queue, like `/mcp`.
     handler: async ({ sessionId }, ctx): Promise<AgentSessionSkillReloadResult> => {

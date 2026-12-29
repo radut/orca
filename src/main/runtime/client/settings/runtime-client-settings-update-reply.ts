@@ -2,10 +2,8 @@ import {
   withoutSettingsLeftOutOfUpdateReply,
   type SettingLeftOutOfUpdateReply
 } from './client-readable-settings'
-import type {
-  RuntimeClientSettings,
-  RuntimeClientSettingsUpdate
-} from './runtime-client-settings-shape'
+import type { RuntimeClientSettings } from '#shared/rpc-contract/client-ui/client-settings-rpc-results'
+import type { RuntimeClientSettingsUpdate } from './runtime-client-settings-shape'
 
 export type HostTerminalThemeSettingKey =
   | 'terminalThemeDark'

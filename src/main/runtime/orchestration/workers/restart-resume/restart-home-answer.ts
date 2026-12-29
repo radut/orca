@@ -6,7 +6,7 @@ import {
 } from '../../federation/wake/restart-holds'
 import type { HomeAnswer } from './restart-resume-deps'
 
-type HomeRuntime = { getOrchestrationDb(): OrchestrationDb }
+type HomeRuntime = { parts: { orchestration: { getOrchestrationDb(): OrchestrationDb } } }
 
 /**
  * Work another Orca placed here (a peer Run) resumes after a restart only once that Orca says go:
@@ -16,7 +16,7 @@ export function awaitHomeAnswer(
   runtime: HomeRuntime,
   dispatchId: string
 ): Promise<HomeAnswer> | null {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const taskId = db.dispatches.getDispatchContextById(dispatchId)?.task_id
   const runId = taskId ? db.tasks.getTask(taskId)?.run_id : undefined
   if (!runId || !db.peerRuns.getPeerRun(runId)) {

@@ -40,9 +40,11 @@ export class ManagedWorktreeRemoval {
     options: RemoveManagedWorktreeOptions = {}
   ): Promise<RemoveWorktreeResult & { warning?: string }> {
     const { force = false, runHooks = false, allowUnverifiedPtyStop = false } = options
+    const { keepCompanionChanges } = options
     const removalPolicy = {
       force,
       allowUnverifiedPtyStop,
+      keepCompanionChanges,
       discardSubmoduleWork: options.discardSubmoduleWork === true
     }
     const allowFailedArchiveHook = options.allowFailedArchiveHook ?? false

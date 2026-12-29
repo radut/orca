@@ -45,6 +45,7 @@ import {
 import type { ManagedAccountNameProvider } from '../../../../shared/agent-accounts/managed-account-display-names'
 import type { AccountsSnapshot, RuntimeAccountServices } from './runtime-account-services'
 import { withCodexUsageRetry } from '../../../rate-limits/providers/codex/codex-usage-refresh-retry'
+import type { AddedReplyField } from '#shared/rpc-contract/added-reply-field'
 import {
   toCodexRateLimitResetRpcResult,
   type CodexRateLimitResetRpcResult
@@ -235,7 +236,12 @@ export class RuntimeAccountController {
       ...(options.answersAsk && options.answersAskId ? { answersAskId: options.answersAskId } : {})
     })
     const shown = withLinkedAccountView('claude', after)
-    return runningSessions ? { ...shown, runningSessions } : shown
+    return runningSessions
+      ? ({ ...shown, runningSessions } satisfies AddedReplyField<
+          ClaudeAccountSelectResult,
+          'runningSessions'
+        >)
+      : shown
   }
 
   async selectCodex(accountId: string | null): Promise<CodexRateLimitAccountsState> {
@@ -302,6 +308,16 @@ export class RuntimeAccountController {
     return this.requireServices().codexAccounts.removeAccount(accountId, ...expected)
   }
 
+  renameAccount(
+    provider: 'claude',
+    id: string,
+    name: string | null
+  ): Promise<ClaudeRateLimitAccountsState>
+  renameAccount(
+    provider: 'codex',
+    id: string,
+    name: string | null
+  ): Promise<CodexRateLimitAccountsState>
   renameAccount(provider: ManagedAccountNameProvider, id: string, name: string | null) {
     const { claudeAccounts, codexAccounts } = this.requireServices()
     return provider === 'claude'

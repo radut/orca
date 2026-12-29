@@ -2,10 +2,7 @@ import { toast } from 'sonner'
 import { agentSessionSendBodyFingerprint } from '../../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import { scheduledSendHoldReason } from '#shared/agent-session/requests/agent-session-scheduled-send'
 import type { AgentJournalSubmission } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
-import type {
-  AgentSessionQueuedMessage,
-  AgentSessionQueuedMessageDeleteResult
-} from '../../../../../shared/agent-session/requests/agent-session-queued-message-wire'
+import type { AgentSessionQueuedMessage } from '../../../../../shared/agent-session/requests/agent-session-queued-message-wire'
 import { handedOffQueuedMessageIds } from '../../../../../shared/agent-session/view/structured-agent-session-draft-hand-off'
 import {
   queuedMessageCardContent,
@@ -13,7 +10,6 @@ import {
 } from '../../../../../shared/agent-session/view/structured-agent-session-queued-cards'
 import { translate } from '@/i18n/i18n'
 import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
-import type { AgentSessionSendResult } from '../../../../../shared/agent-session/agent-session-wire'
 import { agentSessionWriteFailureText } from '@/lib/agent-session/failure-text/agent-session-write-notice-text'
 import {
   findStructuredAgentSessionPendingSend,
@@ -24,6 +20,7 @@ import {
   pendingStructuredAgentSessionSendSettlement,
   stopStructuredAgentSessionPendingSend
 } from '@/lib/agent-session/messaging/structured-delivery/structured-agent-session-message-sender'
+import type { StructuredAgentSessionWriteFields } from '#shared/rpc-contract/structured-agent-session/structured-agent-session-write-method'
 import type {
   AdmitStructuredAgentSessionAction,
   StructuredAgentSessionMutate
@@ -177,11 +174,10 @@ export async function sendQueuedMessageCard(args: {
       ? { expectedBodyFingerprint: agentSessionSendBodyFingerprint(args.sessionId, body) }
       : {}
   if ((await awaitSendingQueuedCardRecorded({ ...args, unconfirmedKind: 'send' })) === 'queued') {
-    await args.mutate?.<AgentSessionSendResult>(
-      'agentSession.queuedMessageSend',
-      'agentSession.queuedMessageSend',
-      { messageId, ...reviewed }
-    )
+    await args.mutate?.('agentSession.queuedMessageSend', 'agentSession.queuedMessageSend', {
+      messageId,
+      ...reviewed
+    })
   }
 }
 
@@ -206,7 +202,7 @@ export async function deleteQueuedMessageCard(args: {
   if (state !== 'queued') {
     return
   }
-  const result = await args.mutate?.<AgentSessionQueuedMessageDeleteResult>(
+  const result = await args.mutate?.(
     'agentSession.queuedMessageDelete',
     'agentSession.queuedMessageDelete',
     { messageId: args.messageId }
@@ -270,7 +266,11 @@ export function queuedCommandStop(
     run(['\u0000command-stop'], 'send', async () => {
       const action = admit()
       const method = 'agentSession.cancel'
-      const fields = { turnId: 'background-tasks', scope: 'background-tasks', commandsOnly: true }
+      const fields = {
+        turnId: 'background-tasks',
+        scope: 'background-tasks',
+        commandsOnly: true
+      } satisfies StructuredAgentSessionWriteFields<'agentSession.cancel'>
       // Consent was for this runtime; a newer one needs its own.
       return action?.fence === fence ? action.mutate(method, method, fields) : null
     })

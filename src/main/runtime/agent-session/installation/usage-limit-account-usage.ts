@@ -6,6 +6,8 @@ import { normalizeRuntimePathForComparison } from '../../../../shared/file-acces
 import * as demandEval from '../../../../shared/agent-accounts/next-account-in-order'
 import * as cdCodec from '../../../../shared/agent-accounts/account-cooldown-codec'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
+import { switchDestinationBlock } from '../../../../shared/agent-accounts/switch-destination'
+import { readPausedAccountIds } from '../../../../shared/settings/paused-accounts'
 import { automaticAccountSwitchAfter } from '../../../../shared/settings/host-owned-settings'
 import {
   createAccountRecoveryDeps,
@@ -205,6 +207,21 @@ export function usageLimitAutoContinueSwitchDeps(
       ((provider === 'claude' || provider === 'codex') && usesLinkedLogin(provider)),
     manualSwitchAt: (provider: string) =>
       isSwitchProvider(provider) ? (settings().automaticAccountSwitchFloors?.[provider] ?? 0) : 0,
+    followsPickedAccount: (provider: string) => {
+      const s = settings()
+      if (s.automaticAccountSwitching !== true || (provider !== 'claude' && provider !== 'codex')) {
+        return false
+      }
+      const picked = hostSelectionId(provider, s)
+      const accounts =
+        (provider === 'claude' ? s.claudeManagedAccounts : s.codexManagedAccounts) ?? []
+      return accounts.some(
+        (a) =>
+          a.id === picked &&
+          (a.signedOutAt ?? -Infinity) < a.lastAuthenticatedAt &&
+          !switchDestinationBlock(a, readPausedAccountIds(s, provider))
+      )
+    },
     isAutomaticAccountSwitchingOn: () => settings().automaticAccountSwitching === true,
     ...createAccountRecoveryDeps(settings, rateLimits, updateSettings, recovery),
     allowSwitchForCut: (provider: string | undefined, turnEndedAt?: number) => {

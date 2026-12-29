@@ -1,5 +1,4 @@
 import React from 'react'
-import { ComposerMemberBaseBranchesSection } from '../branch-selection/ComposerMemberBaseBranchesSection'
 import { ComposerExistingWorkspacePicker } from './ComposerExistingWorkspacePicker'
 import { NewWorkspaceComposerNameSection } from './NewWorkspaceComposerNameSection'
 import {
@@ -11,13 +10,14 @@ import {
 export function NewWorkspaceComposerStartFields({
   onNamePlainEnter,
   disabled,
+  newWorkspaceFields,
   ...props
 }: NewWorkspaceComposerCardProps & {
   onNamePlainEnter: () => void
   disabled: boolean
+  newWorkspaceFields: React.ReactNode
 }): React.JSX.Element {
   const { existingWorkspaceScope, existingWorkspace, onExistingWorkspaceChange } = props
-  const projectId = props.selectedProjectId ?? props.selectedRepoProjectId ?? null
   return (
     <>
       {existingWorkspaceScope && onExistingWorkspaceChange ? (
@@ -34,25 +34,12 @@ export function NewWorkspaceComposerStartFields({
           <NewWorkspaceComposerNameSection
             {...props}
             {...EXISTING_WORKSPACE_NAME_OVERRIDES}
+            startPage={undefined}
             onNamePlainEnter={onNamePlainEnter}
           />
         ) : null
       ) : (
-        <>
-          <NewWorkspaceComposerNameSection {...props} onNamePlainEnter={onNamePlainEnter} />
-          <ComposerMemberBaseBranchesSection
-            key={JSON.stringify([
-              projectId,
-              props.repoId,
-              props.selectedRepoExecutionHostId,
-              props.selectedEphemeralVmRecipeId
-            ])}
-            isVm={Boolean(props.selectedEphemeralVmRecipeId)}
-            projectId={projectId}
-            repoId={props.repoId}
-            executionHostId={props.selectedRepoExecutionHostId}
-          />
-        </>
+        newWorkspaceFields
       )}
     </>
   )

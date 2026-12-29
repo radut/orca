@@ -149,18 +149,6 @@ export const HOST_TERMINAL_PREFERENCE_KEYS = Object.keys(
 /** A reported value: what the host's terminals use, or null for an "Auto" ratio or default arguments. */
 export type HostTerminalPreferenceValue = boolean | number | string | readonly string[] | null
 
-/** Already reported before this list, so paired browsers keep merging them as before. */
-const REPORTED_BEFORE: ReadonlySet<string> = new Set([
-  'terminalCopyTrimsGutter',
-  'terminalScrollbackRows',
-  'terminalWordSeparator',
-  'terminalAgentExitResumePrompt'
-])
-
-/** Newly reported keys a paired browser keeps as its own, so a settings.update reply never overwrites them. */
-export const HOST_TERMINAL_PREFERENCE_BROWSER_LOCAL_KEYS: readonly (keyof GlobalSettings)[] =
-  HOST_TERMINAL_PREFERENCE_KEYS.filter((key) => !REPORTED_BEFORE.has(key))
-
 function specFor(key: string): HostTerminalPreferenceSpec | undefined {
   return Object.hasOwn(HOST_TERMINAL_PREFERENCE_SPECS, key)
     ? // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: checked own key of the spec table.
@@ -226,7 +214,7 @@ export type HostTerminalPreferenceSource = Partial<Pick<GlobalSettings, HostTerm
 export function projectHostTerminalPreferences(
   settings: HostTerminalPreferenceSource,
   platform: string
-): Partial<Record<HostTerminalPreferenceKey, HostTerminalPreferenceValue>> {
+): HostTerminalPreferenceUpdate {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: read only through each key's spec.
   const record = settings as Readonly<Record<string, unknown>>
   return Object.fromEntries(

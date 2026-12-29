@@ -15,7 +15,6 @@ import {
   StructuredAgentSessionCreateRefusalError,
   StructuredAgentSessionCreateUnknownOutcomeError
 } from './structured-agent-session-launch-errors'
-import type { AgentSessionHistoryResult } from '../../../../../shared/agent-session/agent-session-wire'
 import { readAgentSessionFullHistory } from '#shared/agent-session/view/agent-session-full-history-read'
 import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { StructuredAgentSessionLaunchIntent } from './structured-agent-session-launch-intent'
@@ -96,11 +95,7 @@ async function requiresInheritedOriginal(
     return false
   }
   const pages = await readAgentSessionFullHistory(source.sessionId, (request) =>
-    callStructuredAgentSession<AgentSessionHistoryResult>(
-      intent.target,
-      'agentSession.history',
-      request
-    )
+    callStructuredAgentSession(intent.target, 'agentSession.history', request)
   )
   const items: AgentJournalRenderItem[] = pages.flatMap((page) => page.items)
   if (!items.some((item) => item.itemId === source.throughItemId)) {

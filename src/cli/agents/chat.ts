@@ -1,3 +1,4 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import type { CommandHandler } from '../dispatch/dispatch'
 import {
   getPresentNonBlankStringFlag,
@@ -18,9 +19,6 @@ import {
   type ChatHeartbeatSetInput,
   type ChatHeartbeatSetResult
 } from '#shared/native-chat/chat-heartbeat/chat-heartbeat-contract'
-
-type ChatRenameResult = { name: string | null; applied: boolean }
-type ChatCloseResult = { ok: true }
 
 export const CHAT_HANDLERS: Record<string, CommandHandler> = {
   'chat attach': async ({ flags, client, json }) => {
@@ -58,7 +56,7 @@ export const CHAT_HANDLERS: Record<string, CommandHandler> = {
     const reference = normalizeAgentReference(rawSessionId)
     const sessionId = parseOrcaSessionAddress(reference) ?? reference
     const result = await client
-      .call<ChatRenameResult>('agentSession.rename', { sessionId, name })
+      .call('agentSession.rename', { sessionId, name })
       .catch((error: unknown) => {
         throw explainChatRefusal(error, sessionId, 'rename')
       })
@@ -71,7 +69,7 @@ export const CHAT_HANDLERS: Record<string, CommandHandler> = {
     // Never this chat by default: an agent must not close itself by leaving a flag out.
     const sessionId = getRequiredStringFlag(flags, 'session')
     const result = await client
-      .call<ChatCloseResult>('agentSession.close', { sessionId })
+      .call('agentSession.close', { sessionId })
       .catch((error: unknown) => {
         throw explainChatRefusal(error, sessionId, 'close')
       })
@@ -176,7 +174,7 @@ function explainChatRefusal(
   }
   if (
     error.message === 'structured_agent_session_unsupported' ||
-    error.code === 'method_not_found'
+    isMethodMissing(error, HOSTS_BEFORE.v1_4_241)
   ) {
     return new RuntimeClientError(
       'incompatible_runtime',

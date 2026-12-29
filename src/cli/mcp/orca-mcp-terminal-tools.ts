@@ -6,10 +6,7 @@ import { callAgentMethod } from '../agents/agent-conversations'
 import { sendTerminalInput } from '../terminals/terminal-send'
 import type { RuntimeClient } from '../runtime/client'
 import { RuntimeClientError } from '../runtime/connection/types'
-import type {
-  AgentConversationRow,
-  AgentListResult
-} from '#shared/agent-conversations/agent-conversation-contracts'
+import type { AgentConversationRow } from '#shared/agent-conversations/agent-conversation-contracts'
 import { guarded } from './orca-mcp-errors'
 import { hostArg, json, READ, terminalArg, type OrcaMcpHosts } from './orca-mcp-tool-args'
 
@@ -36,7 +33,7 @@ export async function terminalHandlesByPane(
 async function requireTerminalAgent(client: RuntimeClient, terminal: string, signal?: AbortSignal) {
   const shown = await client.call('terminal.show', { terminal }, { signal })
   const { tabId, leafId, handle } = shown.result.terminal
-  const { result } = await callAgentMethod<AgentListResult>(client, 'agent.list', {
+  const { result } = await callAgentMethod(client, 'agent.list', {
     worktreeId: shown.result.terminal.worktreeId
   })
   const row = result.agents.find(

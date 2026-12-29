@@ -14,13 +14,13 @@ const SELECTION_KEY = /^active(Claude|Codex)ManagedAccountId/
  * pinned to one account stay. Returns the stop.
  */
 export function followGatewaySelection(
-  runtime: Pick<OrcaRuntimeService, 'getAccountsSnapshot' | 'requireStore'>,
+  runtime: Pick<OrcaRuntimeService, 'parts'>,
   tokens: CredentialGatewayLaunchTokens,
   log: (line: string) => void
 ): () => void {
   let queue: Promise<void> = Promise.resolve()
   const reconcile = async (): Promise<void> => {
-    const snapshot = rememberWorkerAccountsSnapshot(await runtime.getAccountsSnapshot())
+    const snapshot = rememberWorkerAccountsSnapshot(await runtime.parts.host.accounts.getSnapshot())
     for (const agent of WORKER_ACCOUNT_AGENTS) {
       const selected = selectedWorkerAccountId(snapshot, agent)
       const moved = selected === undefined ? 0 : tokens.followSelection(agent, selected)
@@ -36,7 +36,7 @@ export function followGatewaySelection(
     })
   }
   run()
-  const stop = runtime.requireStore().onSettingsChanged?.((updates) => {
+  const stop = runtime.parts.host.requireStore().onSettingsChanged?.((updates) => {
     if (Object.keys(updates).some((key) => SELECTION_KEY.test(key))) {
       run()
     }

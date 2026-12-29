@@ -63,7 +63,7 @@ export const PROJECT_RUNTIME_METHODS = [
       // Members are validated before any write; a Git member never sources from a Windows drive.
       await refuseWindowsDriveGitMembers(
         params.updates.members,
-        (repoId) => context.runtime.requireStore?.().getRepo(repoId)?.path
+        (repoId) => context.runtime.parts.host.requireStore().getRepo(repoId)?.path
       )
       return {
         project: context.runtime.updateProject(params.projectId, params.updates)
@@ -110,7 +110,8 @@ export const PROJECT_RUNTIME_METHODS = [
     share: 'not-shared',
     callers: { phone: 'refused', teammate: 'refused' },
     params: ProjectHostSetupFindExistingCheckouts,
-    handler: (params, { runtime }) => runtime.findExistingProjectCheckouts(params)
+    handler: (params, { runtime }) =>
+      runtime.parts.projects.repositories.nestedImport.findExistingCheckouts(params)
   }),
   defineMethod({
     name: 'projectHostSetup.clone',

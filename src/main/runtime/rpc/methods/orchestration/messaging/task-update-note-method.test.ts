@@ -26,7 +26,9 @@ describe('orchestration.taskUpdate passive --note and self-dispatch invariants',
   // Why: a status send ensures the chat host for its bot check; the real one's import and install can outlast the timeout on a loaded runner.
   function setup() {
     const state = harness.setup()
-    vi.spyOn(state.runtime, 'ensureStructuredAgentSessionHost').mockResolvedValue(undefined)
+    vi.spyOn(state.runtime.parts.chatHost, 'ensureStructuredAgentSessionHost').mockResolvedValue(
+      undefined
+    )
     return state
   }
 

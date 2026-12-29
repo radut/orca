@@ -9,11 +9,15 @@ export function runtimeAiReviewHost(runtime: OrcaRuntimeService): AiReviewHost {
   return {
     resolveTarget: async (selector) => {
       const target = await runtime.parts.commands.resolveAiReviewTarget(selector)
-      const instanceId = runtime.requireStore().getWorktreeMeta(target.worktreeId)?.instanceId
+      const instanceId = runtime.parts.host
+        .requireStore()
+        .getWorktreeMeta(target.worktreeId)?.instanceId
       return instanceId ? { ...target, instanceId } : target
     },
-    readNotes: (worktreeId) => runtime.requireStore().getWorktreeMeta(worktreeId)?.diffComments,
-    readInstanceId: (worktreeId) => runtime.requireStore().getWorktreeMeta(worktreeId)?.instanceId,
+    readNotes: (worktreeId) =>
+      runtime.parts.host.requireStore().getWorktreeMeta(worktreeId)?.diffComments,
+    readInstanceId: (worktreeId) =>
+      runtime.parts.host.requireStore().getWorktreeMeta(worktreeId)?.instanceId,
     // Same shape worktree.set sends: the base lets the store merge edits made while the reviewer ran.
     writeNotes: async (selector, next, base, beforeCommit) => {
       let stored = false
@@ -78,7 +82,7 @@ export async function writeAiAutoReview(
   change: { enabled: boolean; reviewers?: string[]; reason?: string }
 ): Promise<AiAutoReviewState> {
   const target = await runtime.parts.commands.resolveAiReviewTarget(worktree)
-  const store = runtime.requireStore()
+  const store = runtime.parts.host.requireStore()
   if (!store.updateSettings) {
     throw new Error('This host cannot save settings.')
   }

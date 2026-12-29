@@ -1,7 +1,7 @@
 /** What the run observer needs from the runtime to read a run's terminal. */
 export type AutomationRunTerminalHost = {
-  getTerminalHandleForPaneKey(paneKey: string): string | null
   parts: {
+    records: { getTerminalHandleForPaneKey(paneKey: string): string | null }
     input: {
       waitForTerminal(
         handle: string,
@@ -11,7 +11,9 @@ export type AutomationRunTerminalHost = {
     queries: {
       readTerminal(handle: string, opts?: { limit?: number }): Promise<{ tail: string[] }>
     }
+    window: {
+      /** False only once no window graph can hold the run's terminal; a reloading graph still can. */
+      canOpenRunTerminals(): boolean
+    }
   }
-  /** False only once no window graph can hold the run's terminal; a reloading graph still can. */
-  canOpenRunTerminals(): boolean
 }

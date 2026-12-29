@@ -235,7 +235,7 @@ export async function launchStructuredAgentSession(
   }
   intent.awaiting = 'agentSession.create'
   try {
-    result = await callStructuredAgentSession<AgentSessionMutationResult<AgentSessionAttachResult>>(
+    result = await callStructuredAgentSession(
       intent.target,
       'agentSession.create',
       params,

@@ -1,5 +1,7 @@
 import {
+  classifyChatAgentExit,
   isChatAgentSuspension,
+  isDeliberateChatAgentExit,
   isPlannedChatAgentExit
 } from '#shared/native-chat/agent-presence/chat-agent-watchdog-policy'
 import type {
@@ -25,6 +27,8 @@ import { ReplacedChatTerminalShells } from './replaced-chat-terminal-shells'
 const RESTART_PROOF_MS = 45_000
 /** An OSC 133;D is believed once the shell leads; the prompt's own commands lead it briefly first. */
 const FINISH_CONFIRM_DELAY_MS = 400
+/** How far an agent's finish mark can trail the heartbeat read that already saw its shell. */
+const LATE_FINISH_MS = 2_000
 
 /** One per host: watches every chat pane's agent, records why it left, and resumes it. */
 export class ChatAgentWatchdog {
@@ -94,8 +98,14 @@ export class ChatAgentWatchdog {
   noteCommandFinished(ptyId: string, exitCode: number | null): void {
     const pane = this.deps.listChatPanes().find((candidate) => candidate.ptyId === ptyId)
     const record = pane ? this.records.get(pane.paneKey) : undefined
+    if (!pane || record?.seenPtyId !== ptyId) {
+      return
+    }
     // Only a running agent's finish counts: a restart in flight owns the pane until it settles.
-    if (!pane || record?.seenPtyId !== ptyId || record.state.phase !== 'running') {
+    if (record.state.phase !== 'running') {
+      if (!isChatAgentSuspension(exitCode)) {
+        this.correctInferredExit(pane.paneKey, exitCode, this.deps.now())
+      }
       return
     }
     // A command run in the shell before the agent's exit is confirmed must not replace the agent's code.
@@ -147,6 +157,32 @@ export class ChatAgentWatchdog {
     if (record?.state.phase === 'restarting') {
       this.update(paneKey, { ...record, state: { ...record.state, phase: 'gave-up' } })
     }
+  }
+
+  /** The heartbeat saw the shell before the agent's own finish arrived and took the exit for a kill: a deliberate
+   *  code just after it stops the pending resume. */
+  private correctInferredExit(paneKey: string, exitCode: number | null, at: number): void {
+    const record = this.records.get(paneKey)
+    const exit = record?.state.exit
+    const cause = classifyChatAgentExit(exitCode)
+    if (
+      !record ||
+      !exit ||
+      exit.cause !== 'gone' ||
+      !isDeliberateChatAgentExit(cause) ||
+      at - exit.at > LATE_FINISH_MS ||
+      (record.state.phase !== 'exited' && record.state.phase !== 'restarting') ||
+      this.restartsInFlight.has(paneKey) ||
+      this.restartProofDeadline.has(paneKey)
+    ) {
+      return
+    }
+    this.cancelTimer(paneKey)
+    const { nextAttemptAt: _dropped, ...state } = record.state
+    this.update(paneKey, {
+      ...record,
+      state: { ...state, phase: 'exited', exit: { ...exit, exitCode, cause } }
+    })
   }
 
   private async checkPane(pane: ChatAgentWatchdogPane): Promise<void> {
@@ -221,7 +257,8 @@ export class ChatAgentWatchdog {
     const oom =
       cause === 'killed' || cause === 'gone' ? await this.deps.readOomKill(at - 60_000) : false
     const current = this.records.get(pane.paneKey)
-    if (!current || current.state.exit?.at !== at) {
+    // A late deliberate finish may have corrected this exit during the kernel-log read.
+    if (!current || current.state.exit?.at !== at || current.state.exit.cause !== cause) {
       return
     }
     const withOom = chatAgentExitWithOom(current, oom)

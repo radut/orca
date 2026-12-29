@@ -36,10 +36,12 @@ import {
   projectHostNotificationSettings,
   projectRuntimeClientSettingsDefaults,
   runtimeClientSettingsUpdateMovesWorktreeRoots,
-  type RuntimeClientSettings,
-  type RuntimeClientSettingsUpdate,
-  type RuntimeHostDisplayLabelOverrides
+  type RuntimeClientSettingsUpdate
 } from './runtime-client-settings-shape'
+import type {
+  RuntimeClientSettings,
+  RuntimeHostDisplayLabelOverrides
+} from '#shared/rpc-contract/client-ui/client-settings-rpc-results'
 import { projectClientReadableSettings } from './client-readable-settings'
 import { projectRuntimeClientSettingsUpdateReply } from './runtime-client-settings-update-reply'
 import { projectSourceControlLaunchRecipes } from './runtime-client-source-control-ai-projection'
@@ -72,7 +74,7 @@ export class RuntimeClientSettingsController {
     return this.store.getSettings()
   }
 
-  get(): RuntimeClientSettings {
+  get(): RuntimeClientSettings & { voice: { modelsDir?: never; microphoneDeviceId?: never } } {
     const settings = this.readSettings()
     const voice = settings.voice
     // Older clients read permission from composed argument text, before a stored choice existed.

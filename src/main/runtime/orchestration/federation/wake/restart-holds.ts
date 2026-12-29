@@ -9,7 +9,7 @@ import {
   type RestartHoldVerdict
 } from '../../db/federation/restart-hold-store'
 
-type HoldRuntime = { getOrchestrationDb(): OrchestrationDb }
+type HoldRuntime = { parts: { orchestration: { getOrchestrationDb(): OrchestrationDb } } }
 
 export type RestartHoldAnswer = { dispatchId: string; holdId: string; verdict: RestartHoldVerdict }
 
@@ -18,7 +18,7 @@ const listeners = new WeakMap<OrchestrationDb, Set<(answer: RestartHoldAnswer) =
 
 /** Offers every unsettled answer to the listeners; each takes the one for its own hold. */
 function deliver(runtime: HoldRuntime): void {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const subscribed = listeners.get(db)
   if (!subscribed || subscribed.size === 0) {
     return
@@ -47,7 +47,11 @@ export function holdRestartedWorker(
   hold: { dispatchId: string; heldAt: string }
 ): { holdId: string } {
   return {
-    holdId: openRestartHold(runtime.getOrchestrationDb(), hold.dispatchId, hold.heldAt).holdId
+    holdId: openRestartHold(
+      runtime.parts.orchestration.getOrchestrationDb(),
+      hold.dispatchId,
+      hold.heldAt
+    ).holdId
   }
 }
 
@@ -57,7 +61,7 @@ export function onRestartHoldAnswer(
   runtime: HoldRuntime,
   listener: (answer: RestartHoldAnswer) => void
 ): () => void {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const subscribed = listeners.get(db) ?? new Set()
   listeners.set(db, subscribed)
   subscribed.add(listener)
@@ -67,7 +71,7 @@ export function onRestartHoldAnswer(
 
 /** The resumer acted on its answer: the hold is gone. */
 export function settleRestartHold(runtime: HoldRuntime, holdId: string): void {
-  deleteRestartHold(runtime.getOrchestrationDb(), holdId)
+  deleteRestartHold(runtime.parts.orchestration.getOrchestrationDb(), holdId)
 }
 
 /** The home's answer, bound to the hold it saw (heldAt); null when no restart hold is open here. */
@@ -75,7 +79,7 @@ export function answerRestartHold(
   runtime: HoldRuntime,
   answer: { dispatchId: string; heldAt: string; verdict: RestartHoldVerdict }
 ): { status: 'released' | 'superseded' | 'stale_answer' } | null {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const hold = readRestartHold(db, answer.dispatchId)
   if (!hold) {
     return null
@@ -89,11 +93,11 @@ export function answerRestartHold(
 
 /** Unanswered restart holds the calling home should answer, as status reports wake holds. */
 export function restartHoldsForHome(
-  runtime: { getExistingOrchestrationDb(): OrchestrationDb | null },
+  runtime: { parts: { orchestration: { getExistingOrchestrationDb(): OrchestrationDb | null } } },
   homeFingerprint: string | undefined
 ): { dispatchId: string; wokeAt: string }[] {
   // Status must not create the database or wait on its load: none open means nothing is held.
-  const db = homeFingerprint ? runtime.getExistingOrchestrationDb() : null
+  const db = homeFingerprint ? runtime.parts.orchestration.getExistingOrchestrationDb() : null
   if (!db || !homeFingerprint) {
     return []
   }

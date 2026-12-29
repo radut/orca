@@ -129,10 +129,12 @@ it('a worker on a paired server shares its commits: the coordinator relays them 
 
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the server's transfer steps read only these members.
   const serverRuntime = {
-    getOrchestrationDb: () => server,
-    parts: { catalog: { showManagedTerminalWorkspace: async () => ({ path: source }) } },
-    notifyMessageArrived: () => {},
-    readMachineName: () => 'test-server'
+    parts: {
+      orchestration: { getOrchestrationDb: () => server },
+      catalog: { showManagedTerminalWorkspace: async () => ({ path: source }) },
+      mail: { notifyMessageArrived: () => {} },
+      host: { readMachineName: () => 'test-server' }
+    }
   } as unknown as OrcaRuntimeService
   const serverMethods = eraseRpcMethods(ORCHESTRATION_WORKER_TRANSFER_METHODS)
   /** The server's own handlers, called as the coordinator's pairing for its Run. */
@@ -150,12 +152,16 @@ it('a worker on a paired server shares its commits: the coordinator relays them 
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the coordinator's relay reads only these members.
   const homeRuntime = {
-    getOrchestrationDb: () => home,
-    resolveOrchestrationWorkerServer: async () => SERVER,
-    callOrchestrationWorkerServer: callServer,
-    parts: { catalog: { showManagedTerminalWorkspace: async () => ({ path: target }) } },
-    notifyMessageArrived: () => {},
-    readMachineName: () => 'coordinator'
+    parts: {
+      orchestration: {
+        getOrchestrationDb: () => home,
+        resolveOrchestrationWorkerServer: async () => SERVER,
+        callOrchestrationWorkerServer: callServer
+      },
+      catalog: { showManagedTerminalWorkspace: async () => ({ path: target }) },
+      mail: { notifyMessageArrived: () => {} },
+      host: { readMachineName: () => 'coordinator' }
+    }
   } as unknown as OrcaRuntimeService
 
   const queued = queueTransferHome(

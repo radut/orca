@@ -1,8 +1,5 @@
 import { useCallback, useMemo } from 'react'
-import {
-  AGENT_SESSION_RELOAD_SKILLS_METHOD,
-  type AgentSessionSkillReloadResult
-} from '../../../../../src/shared/agent-session/options/protocol/agent-session-skill-reload'
+import { AGENT_SESSION_RELOAD_SKILLS_METHOD } from '../../../../../src/shared/agent-session/options/protocol/agent-session-skill-reload'
 import { AGENT_SESSION_RELOAD_SKILLS_RUNTIME_CAPABILITY } from '../../../../../src/shared/agent-session/capabilities/agent-session-runtime-capabilities'
 import {
   agentSessionSkillReloadFailedNotice,
@@ -36,7 +33,7 @@ export function useMobileStructuredSkillReload(
     if (!client || !sessionId) {
       return agentSessionSkillReloadFailedNotice(translate)
     }
-    return await callAgentSession<AgentSessionSkillReloadResult>(
+    return await callAgentSession(
       client,
       AGENT_SESSION_RELOAD_SKILLS_METHOD,
       { sessionId },

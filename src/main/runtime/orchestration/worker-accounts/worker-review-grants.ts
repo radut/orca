@@ -44,7 +44,7 @@ export type ReviewGrant = { agent: WorkerAccountAgent; grantId: string; accountI
  * gateway is off, the host may not use this coordinator's accounts, or the server takes no grants.
  */
 export async function grantReviewLaunches(args: {
-  runtime: Pick<OrcaRuntimeService, 'getAccountsSnapshot'>
+  runtime: Pick<OrcaRuntimeService, 'parts'>
   server: { name: string; environmentId: string; peerFingerprint: string }
   requestKey: string
   reviewers: readonly WorkerAccountAgent[]
@@ -113,7 +113,7 @@ export function installWorkerReviewPolicySource(source: ReviewPolicySource | nul
  * a review with nothing to run on is not handed out.
  */
 export function reviewHandoutFor(
-  runtime: Pick<OrcaRuntimeService, 'getAccountsSnapshot'>,
+  runtime: Pick<OrcaRuntimeService, 'parts'>,
   server: { name: string; environmentId: string; peerFingerprint: string },
   requestKey: string,
   start: Omit<ReviewPolicyStart, 'environmentId'>

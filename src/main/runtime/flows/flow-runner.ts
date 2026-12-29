@@ -34,12 +34,12 @@ export class FlowRunner {
   }
 
   start(flow: Flow, startText: string): Promise<FlowRunView> {
-    if (isInBotHome(this.runtime.bots, { workspaceId: flow.workspaceId })) {
+    if (isInBotHome(this.runtime.parts.bots.records, { workspaceId: flow.workspaceId })) {
       throw new Error('Flows cannot run in an agent’s home folder. Pick another workspace.')
     }
     const id = `flowrun_${randomUUID()}`
     const sessionId = flowSessionId(id)
-    const run = this.runtime.getOrchestrationDb().runs.createRun({
+    const run = this.runtime.parts.orchestration.getOrchestrationDb().runs.createRun({
       objective: `Flow: ${flow.name}`,
       coordinatorHandle: null,
       coordinatorPaneKey: null,
@@ -71,7 +71,7 @@ export class FlowRunner {
   }
 
   private async viewOf(record: FlowRunRecord): Promise<FlowRunView> {
-    const db = this.runtime.getOrchestrationDb()
+    const db = this.runtime.parts.orchestration.getOrchestrationDb()
     const tasks = new Map(
       db.tasks
         .listTasks({ runId: record.runId })
@@ -126,7 +126,7 @@ export class FlowRunner {
 
   private openWaitStep(record: FlowRunRecord, stepId: string, view: FlowRunView): void {
     const step = record.steps.find((entry) => entry.id === stepId)!
-    const task = this.runtime.getOrchestrationDb().tasks.createTask({
+    const task = this.runtime.parts.orchestration.getOrchestrationDb().tasks.createTask({
       runId: record.runId,
       spec: `Wait for the person running the flow to continue after: ${step.name}`,
       taskTitle: step.name,
@@ -149,7 +149,7 @@ export class FlowRunner {
     const step = record.steps.find((entry) => entry.id === stepId)!
     const attempt = (record.attempts[stepId]?.length ?? 0) + 1
     const requestId = flowStepRequestId(record, stepId, attempt)
-    const db = this.runtime.getOrchestrationDb()
+    const db = this.runtime.parts.orchestration.getOrchestrationDb()
     const inputs = step.after.map((id) => {
       const input = view.steps.find((entry) => entry.step.id === id)!
       const task = input.taskId ? db.tasks.getTask(input.taskId) : undefined
@@ -223,7 +223,9 @@ export class FlowRunner {
       if (!record || !taskId || step?.kind !== 'wait' || record.stoppedAt !== null) {
         throw new Error('This step is not waiting for you.')
       }
-      this.runtime.getOrchestrationDb().taskStatus.updateTaskStatus(taskId, status, result)
+      this.runtime.parts.orchestration
+        .getOrchestrationDb()
+        .taskStatus.updateTaskStatus(taskId, status, result)
     })
     return this.advance(runId)
   }
@@ -268,7 +270,7 @@ export class FlowRunner {
   }
 
   private async stopSteps(view: FlowRunView): Promise<void> {
-    const db = this.runtime.getOrchestrationDb()
+    const db = this.runtime.parts.orchestration.getOrchestrationDb()
     await Promise.all(
       view.steps.map(async (step) => {
         if (step.dispatchId) {

@@ -15,12 +15,12 @@ import type { RuntimeBrowserClientPage } from './runtime-browser-page-registry'
 
 type LoadOnHostRuntime = {
   parts: {
-    browser: Pick<OrcaRuntimeService['parts']['browser'], 'hostLeases' | 'browserRpcRouting'>
+    browser: Pick<
+      OrcaRuntimeService['parts']['browser'],
+      'hostLeases' | 'browserRpcRouting' | 'edgeCommands'
+    >
   }
-} & Pick<
-  OrcaRuntimeService,
-  'browserTabCreate' | 'browserCookieImport' | 'browserGoto' | 'getStatus'
->
+} & Pick<OrcaRuntimeService, 'browserTabCreate' | 'browserGoto' | 'parts'>
 
 type TabCreateCaller = NonNullable<Parameters<OrcaRuntimeService['browserTabCreate']>[1]>
 
@@ -39,7 +39,9 @@ export async function loadClientPageOnHost(
   }
   // An engine that can't keep the page to itself would put the sign-in in a shared profile.
   if (
-    !runtime.getStatus().capabilities?.includes(BROWSER_CLIENT_PAGE_LOAD_ON_HOST_RUNTIME_CAPABILITY)
+    !runtime.parts.host
+      .getStatus()
+      .capabilities?.includes(BROWSER_CLIENT_PAGE_LOAD_ON_HOST_RUNTIME_CAPABILITY)
   ) {
     throw new BrowserError(
       'browser_command_unavailable',
@@ -76,7 +78,9 @@ export async function loadClientPageOnHost(
   let cookiesCopied: number | null = null
   if (cookies) {
     try {
-      cookiesCopied = (await runtime.browserCookieImport({ ...target, url, cookies })).copied
+      cookiesCopied = (
+        await runtime.parts.browser.edgeCommands.browserCookieImport({ ...target, url, cookies })
+      ).copied
     } catch {
       // The page still opens, signed out.
     }

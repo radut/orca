@@ -154,6 +154,10 @@ const STATIC_TITLE_COPY = {
   'terminal.setTitle': () => translate('keybindings.title.128cce6e6d', 'Set title…'),
   'needsYou.next': () => translate('keybindings.title.needsYouNext', 'Next that needs you'),
   'chat.find': () => translate('keybindings.title.chatFind', 'Find in chat'),
+  'chat.increaseEffort': () =>
+    translate('keybindings.title.chatIncreaseEffort', 'Increase reasoning effort'),
+  'chat.decreaseEffort': () =>
+    translate('keybindings.title.chatDecreaseEffort', 'Decrease reasoning effort'),
   'chat.exportMarkdown': () =>
     translate('keybindings.title.chatExportMarkdown', 'Export chat as Markdown'),
   'chat.cyclePermissionMode': () =>

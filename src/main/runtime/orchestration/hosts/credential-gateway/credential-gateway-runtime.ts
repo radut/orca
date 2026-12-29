@@ -56,10 +56,7 @@ import {
 // so it alone refreshes logins.
 
 // A wildcard would expose the credential gateway on every interface; it must name the tailnet or LAN address.
-type GatewayRuntime = Pick<
-  OrcaRuntimeService,
-  'getAccountsSnapshot' | 'requireStore' | 'getOrchestrationDb' | 'resolveOrchestrationWorkerServer'
->
+type GatewayRuntime = Pick<OrcaRuntimeService, 'parts'>
 
 export type ActiveCredentialGateway = {
   servers: readonly CredentialGatewayServer[]
@@ -105,7 +102,7 @@ export function getCredentialGateway(): ActiveCredentialGateway | null {
 
 /** Where an account's login lives on this coordinator; null System default means the CLI's own. */
 export function credentialGatewayAccountHome(
-  runtime: Pick<OrcaRuntimeService, 'requireStore'>,
+  runtime: Pick<OrcaRuntimeService, 'parts'>,
   agent: CredentialGatewayAgent,
   accountId: string | null
 ): CredentialGatewayAccountHome | null {
@@ -124,7 +121,7 @@ export function credentialGatewayAccountHome(
   if (accountId === null) {
     return { agent, accountId, home: getSystemCodexHomePath() }
   }
-  const account = runtime
+  const account = runtime.parts.host
     .requireStore()
     .getSettings()
     .codexManagedAccounts?.find((saved) => saved.id === accountId)
@@ -143,7 +140,7 @@ async function nextGatewayAccount(
     return undefined
   }
   noteAccountExhausted(launch.accountId, resetsAt)
-  const snapshot = rememberWorkerAccountsSnapshot(await runtime.getAccountsSnapshot())
+  const snapshot = rememberWorkerAccountsSnapshot(await runtime.parts.host.accounts.getSnapshot())
   const allowed = launch.mayUseAccounts
   const candidates = workerAccountCandidates(snapshot, launch.agent, () => false).filter(
     (candidate) => allowed === 'any' || allowed.includes(candidate.accountId)
@@ -200,7 +197,7 @@ export async function startCredentialGatewayFromEnvironment(
     )
     return null
   }
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const tokens = new CredentialGatewayLaunchTokens(credentialGatewayLaunchStore(db))
   const saved = loadCredentialGatewayUsage(db)
   // Limits seen before a restart still hold back their accounts until they reset.
@@ -277,10 +274,14 @@ export async function startCredentialGatewayFromEnvironment(
 
 /** A removed host's launches end, whether or not the credential gateway runs right now. */
 export function revokeGatewayLaunchesOfEnvironment(
-  runtime: Pick<OrcaRuntimeService, 'getOrchestrationDb'>,
+  runtime: {
+    parts: {
+      orchestration: Pick<OrcaRuntimeService['parts']['orchestration'], 'getOrchestrationDb'>
+    }
+  },
   environmentId: string
 ): number {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   forgetIssuedGatewayCert(db, environmentId)
   return active
     ? active.tokens.revokeEnvironment(environmentId)

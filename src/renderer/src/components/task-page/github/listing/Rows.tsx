@@ -54,7 +54,7 @@ import { githubSendTarget } from '@/components/bots/send-to-bot/send-task-to-bot
 import { useBotsEnabled, useHasReachableBot } from '@/lib/bot-catalog'
 import { Button } from '@/components/ui/button'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
-import { TaskPageGitHubUpdatedLabel } from './task-page-github-updated-label'
+import { RelativeTimeLabel } from '@/components/relative-time-label'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import { DATE_TIME_NUMERIC } from '#shared/i18n/regional-date-time-format'
 
@@ -336,7 +336,7 @@ function GitHubTaskRow({
       <Tooltip>
         <TooltipTrigger asChild>
           <div className="flex items-center text-[11px] text-muted-foreground">
-            <TaskPageGitHubUpdatedLabel updatedAt={item.updatedAt} />
+            <RelativeTimeLabel at={item.updatedAt} />
           </div>
         </TooltipTrigger>
         <TooltipContent side="bottom" sideOffset={6}>
@@ -390,7 +390,7 @@ function GitHubTaskRow({
             {attachedWorkspace
               ? item.type === 'pr'
                 ? t('auto.components.TaskPage.7753652524', 'Resume')
-                : t('auto.components.TaskPage.606a85c774', 'Open')
+                : t('auto.components.TaskPage.openAction', 'Open')
               : t('auto.components.TaskPage.7d08e8be0f', 'Start')}
             <ArrowRight className="size-3" />
           </Button>

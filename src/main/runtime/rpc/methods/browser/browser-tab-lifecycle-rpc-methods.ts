@@ -22,7 +22,7 @@ function directPhoneHomePage(context: RpcContext): string | undefined {
     caller?.kind !== 'paired-device' ||
     caller.agent ||
     caller.deviceId !== pairedDeviceId ||
-    context.runtime.servesWithoutWindow()
+    context.runtime.parts.host.servesWithoutWindow()
   ) {
     return undefined
   }
