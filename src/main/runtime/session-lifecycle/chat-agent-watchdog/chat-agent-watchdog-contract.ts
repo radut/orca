@@ -10,6 +10,7 @@ import type { ChatAgentWatchdogState } from '../../../../shared/native-chat/agen
 import type { AgentProcessIdentity } from '../../../../shared/agent-status/process/agent-process-presence'
 import type { RuntimeTerminalAgentStatus } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { ChatAgentWatchdogRecord } from './chat-agent-watchdog-types'
+import type { StopMoment } from './agent-process-start-order'
 
 /** Watches every chat pane's agent on the host, so a killed agent is noticed and resumed with nothing attached. */
 export type ChatAgentWatch = {
@@ -18,7 +19,9 @@ export type ChatAgentWatch = {
   /** A pane joined a workspace: a headless host lists that workspace's tabs for the watchdog. */
   notePtyWorkspaceAssigned(pty: RuntimePtyWorktreeRecord): void
   /** A shell in this pane finished a command; the watchdog reads it as its agent's exit. */
-  noteShellCommandFinished(ptyId: string, exitCode: number | null): void
+  noteShellCommandFinished(ptyId: string, exitCode: number | null, markedAt: StopMoment): void
+  /** When a finish mark arrived, read as it arrives: a stop's moment orders a later agent's start against it. */
+  finishMarkMoment(exitCode: number | null): StopMoment
   /** The terminal's agent status with its chat's watchdog verdict. */
   withChatAgentState(
     handle: string,
