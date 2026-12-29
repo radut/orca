@@ -2,7 +2,7 @@ import { translate } from '@/i18n/i18n'
 import {
   AUTOMATION_RUN_FAILURE_COPY as EN,
   type AutomationRunFailureCode
-} from '../../../../../shared/automations/history/automation-run-failure-copy'
+} from '#shared/automations/history/automation-run-failure-copy'
 import type { RunFailureCopy } from './automation-run-fleet-error-copy'
 
 /** Sentences for runs whose session was busy, or closed by Orca before the agent reported a result. */

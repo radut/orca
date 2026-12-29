@@ -5,7 +5,7 @@ import type {
   AutomaticSwitchTerminalLimit,
   AutomaticSwitchTerminalPane
 } from '../../../providers/accounts/automatic-switch-adapter'
-import { cutCooldownResetAt } from '../../../../shared/settings/host-owned-settings'
+import { cutCooldownResetAt } from '#shared/settings/host-owned-settings'
 import type { TerminalLimitSwitchOutcome } from './terminal-usage-limit-detect'
 import { noteFreshOffHostLimit } from './terminal-usage-limit-cooldown'
 

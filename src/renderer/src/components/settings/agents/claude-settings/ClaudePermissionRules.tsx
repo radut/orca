@@ -5,7 +5,7 @@ import {
   validateClaudePermissionRule,
   type ClaudePermissionList,
   type ClaudeSettingsScope
-} from '../../../../../../shared/claude-settings/claude-settings-document'
+} from '#shared/claude-settings/claude-settings-document'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../../ui/button'
 import { Input } from '../../../ui/input'

@@ -6,11 +6,11 @@ import type {
   VibeKanbanImportPreviewReply,
   VibeKanbanImportRepo,
   VibeKanbanImportWorkspace
-} from '../../../../../../shared/vibe-kanban-import/vibe-kanban-import-plan'
+} from '#shared/vibe-kanban-import/vibe-kanban-import-plan'
 import {
   VIBE_KANBAN_TASK_STATUSES,
   type VibeKanbanTaskStatus
-} from '../../../../../../shared/vibe-kanban-import/vibe-kanban-snapshot'
+} from '#shared/vibe-kanban-import/vibe-kanban-snapshot'
 
 export type VibeKanbanImportPreviewData = Extract<VibeKanbanImportPreviewReply, { status: 'ok' }>
 

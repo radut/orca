@@ -1,6 +1,6 @@
-import { pickSourceControlLaunchAgent } from '../../shared/source-control/ai/source-control-launch-agent-selection'
-import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
-import { isTuiAgent } from '../../shared/agent-launch/catalog/tui-agent-config'
+import { pickSourceControlLaunchAgent } from '#shared/source-control/ai/source-control-launch-agent-selection'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import { ambiguousNameReply, resolveAgentBySpokenName } from './agent-name-resolution'
 import {
   dispatchVoiceMessageToAgent,
@@ -9,7 +9,7 @@ import {
 } from './voice-control-agent-dispatch'
 import { isClientLocalVoiceEntry, type VoiceRosterEntry } from './voice-control-roster'
 import type { VoiceToolDispatchContext, VoiceToolResult } from './voice-control-tool-dispatch'
-import { errorMessage } from '../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 /**
  * message_agent and start_agent — the two ways work reaches an agent. Split from the main

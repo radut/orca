@@ -10,7 +10,7 @@ import type { BotShareReview } from '../../../../../shared/bots/sharing/bot-shar
 import { botShareErrorMessage } from '../sharing/bot-share-error-copy'
 import { reviewBotShare } from '../sharing/bot-share-rpc'
 import { BotShareReviewDialog } from '../sharing/BotShareReviewDialog'
-import { SHORT_MONTH_DAY } from '../../../../../shared/i18n/regional-date-time-format'
+import { SHORT_MONTH_DAY } from '#shared/i18n/regional-date-time-format'
 
 /** "Copied from Dara · Nov 8 · View original": the original shows read-only while its link still serves it.
  *  A long name truncates; View original always stays whole. */

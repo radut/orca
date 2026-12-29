@@ -1,7 +1,7 @@
 import type {
   AgentSessionTurnUndoParams,
   AgentSessionTurnUndoResult
-} from '../../../../shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'
+} from '#shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'
 import { setOrcaAgentNote } from '../../mcp-apps/mcp-app-model-context'
 import type { RewindCheckpointWorkspaceBusyCheck } from '../rewind-checkpoint-budget'
 import { checkpointWslDistro } from '../git-checkpoint-env'

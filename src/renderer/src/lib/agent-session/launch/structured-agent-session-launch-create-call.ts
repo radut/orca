@@ -45,7 +45,7 @@ import type {
 } from '../../../../../shared/agent-session/agent-session-wire'
 import type { StructuredAgentSessionCreateParams } from '../../../../../shared/agent-session/lifecycle/operations/structured-agent-session-create'
 import { errorMessage } from '../../../../../shared/errors/error-message'
-import { AGENT_SESSION_FORK_CREATE_TIMEOUT_MS } from '../../../../../shared/agent-session/lifecycle/operations/agent-session-fork-create-timeout'
+import { AGENT_SESSION_FORK_CREATE_TIMEOUT_MS } from '#shared/agent-session/lifecycle/operations/agent-session-fork-create-timeout'
 import type { StructuredAgentSessionLaunchIntent } from './structured-agent-session-launch-intent'
 import type { StructuredAgentLaunchReceipt } from './structured-agent-session-launch-recovery'
 

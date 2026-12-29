@@ -13,7 +13,7 @@ import type { PortForwardEntry } from '../../../../../shared/remote-runtime/ssh/
 import { useTranslate } from '@/i18n/use-translate'
 import { copyPortText } from './copy-port-text'
 import { removePortForward, type PortForwardOwner } from './port-forward-owner'
-import type { PortShare } from '../../../../../shared/workspace/ports/port-share-link'
+import type { PortShare } from '#shared/workspace/ports/port-share-link'
 import { PortShareStatus } from './port-share-controls'
 
 export function SshForwardedPortRow({

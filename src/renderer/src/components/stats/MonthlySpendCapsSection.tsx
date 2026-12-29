@@ -6,7 +6,7 @@ import {
   monthlySpendCapFor,
   type MonthlySpendCapProvider,
   type MonthlySpendCaps
-} from '../../../../shared/agent-usage/display/monthly-spend-cap'
+} from '#shared/agent-usage/display/monthly-spend-cap'
 import {
   NumberField,
   SettingsSubsectionHeader

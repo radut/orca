@@ -1,4 +1,4 @@
-import { withSanitizedToolAllowlist } from '../../../../shared/agent-launch/permissions/agent-tool-allowlist'
+import { withSanitizedToolAllowlist } from '#shared/agent-launch/permissions/agent-tool-allowlist'
 import type { AppState, AppStoreGet, AppStoreSet } from '../types'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { withAgentAccountPins } from '#shared/agent-accounts/agent-account-pin'

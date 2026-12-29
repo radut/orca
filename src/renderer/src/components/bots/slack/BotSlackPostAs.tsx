@@ -27,7 +27,7 @@ import { useBotHostLabel } from '../hosts/use-bot-host-label'
 import { botSlackErrorMessage } from './bot-slack-copy'
 import { SlackPersonPlaceholder } from './SlackPersonPlaceholder'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { CLOCK_TIME } from '../../../../../shared/i18n/regional-date-time-format'
+import { CLOCK_TIME } from '#shared/i18n/regional-date-time-format'
 
 type Installed = Extract<ConnectorBotSlackState, { state: 'installed' }>
 

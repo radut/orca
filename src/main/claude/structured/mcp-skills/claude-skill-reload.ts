@@ -1,7 +1,7 @@
 import type {
   AgentSessionReloadPart,
   AgentSessionSkillReloadResult
-} from '../../../../shared/agent-session/options/protocol/agent-session-skill-reload'
+} from '#shared/agent-session/options/protocol/agent-session-skill-reload'
 import type { ClaudeSession } from '../claude-structured-session-state'
 import { refreshClaudeMcpSkills } from './claude-mcp-skill-session'
 

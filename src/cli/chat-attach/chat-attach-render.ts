@@ -1,11 +1,11 @@
 import type {
   AgentJournalRenderItem,
   AgentJournalSubmission
-} from '../../shared/agent-session/journal/agent-session-journal-types'
-import { agentJournalSubmissionKey } from '../../shared/agent-session/journal/agent-session-journal-item-key'
-import { isRootAgentJournalItem } from '../../shared/agent-session/journal/agent-session-journal-producer'
-import { dispatchWasWithdrawn } from '../../shared/agent-session/requests/structured-agent-session-dispatch-rejection'
-import { isActionableStructuredAgentSessionPrompt } from '../../shared/agent-session/view/structured-agent-session-live-turn'
+} from '#shared/agent-session/journal/agent-session-journal-types'
+import { agentJournalSubmissionKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
+import { isRootAgentJournalItem } from '#shared/agent-session/journal/agent-session-journal-producer'
+import { dispatchWasWithdrawn } from '#shared/agent-session/requests/structured-agent-session-dispatch-rejection'
+import { isActionableStructuredAgentSessionPrompt } from '#shared/agent-session/view/structured-agent-session-live-turn'
 import {
   ANSI,
   sanitizeTerminalText,

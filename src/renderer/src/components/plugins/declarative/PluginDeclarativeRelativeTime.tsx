@@ -6,7 +6,7 @@ import {
   type PluginRelativeTimeFormat
 } from '../../../../../shared/plugins/declarative/plugin-declarative-relative-time'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { DATE_TIME_NUMERIC } from '../../../../../shared/i18n/regional-date-time-format'
+import { DATE_TIME_NUMERIC } from '#shared/i18n/regional-date-time-format'
 
 /** Now, re-read as often as the words for `at` can change: Orca ticks it, the plugin never polls. */
 function useRelativeNow(at: number): number {

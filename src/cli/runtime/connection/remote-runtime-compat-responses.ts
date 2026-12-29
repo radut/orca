@@ -1,13 +1,13 @@
 import {
   describeRuntimeCompatBlock,
   evaluateRuntimeCompat
-} from '../../../shared/remote-runtime/protocol/protocol-compat'
+} from '#shared/remote-runtime/protocol/protocol-compat'
 import {
   MIN_COMPATIBLE_RUNTIME_SERVER_VERSION,
   RUNTIME_PROTOCOL_VERSION
-} from '../../../shared/remote-runtime/protocol/protocol-version'
-import type { RuntimeRpcResponse } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
-import type { RuntimeStatus } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
+} from '#shared/remote-runtime/protocol/protocol-version'
+import type { RuntimeRpcResponse } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 import { RuntimeClientError } from './types'
 
 /** Its machine can't reach the WSL host now: stopped, or stopped idle by its Orca. */

@@ -2,10 +2,10 @@ import React from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { appStoreActions } from '@/store/actions'
 import { cn } from '@/lib/class-names'
-import { detectLanguage } from '../../../../../../shared/editor-language/editor-language-detect'
-import type { GitBranchChangeEntry } from '../../../../../../shared/git/diff/git-diff-compare-types'
-import type { BringChangesInPreview } from '../../../../../../shared/git/worktrees/bring-changes-in'
-import type { Worktree } from '../../../../../../shared/worktree/types'
+import { detectLanguage } from '#shared/editor-language/editor-language-detect'
+import type { GitBranchChangeEntry } from '#shared/git/diff/git-diff-compare-types'
+import type { BringChangesInPreview } from '#shared/git/worktrees/bring-changes-in'
+import type { Worktree } from '#shared/worktree/types'
 
 const STATUS_LETTER: Record<GitBranchChangeEntry['status'], string> = {
   added: 'A',

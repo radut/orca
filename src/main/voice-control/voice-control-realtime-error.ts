@@ -1,9 +1,9 @@
-import type { VoiceControlErrorKind } from '../../shared/voice-control-types'
+import type { VoiceControlErrorKind } from '#shared/voice-control-types'
 import {
   classifyOpenAiFetchError,
   classifyOpenAiHttpStatus
 } from './openai-realtime-error-classification'
-import { errorMessage } from '../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 /** The voice control's one error type: always carries a renderer-actionable kind. */
 export class VoiceControlRealtimeError extends Error {

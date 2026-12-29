@@ -7,7 +7,7 @@ import {
   type VoiceScreenSnapshot,
   type VoiceUiAction,
   type VoiceUiActionResult
-} from '../../shared/voice-control-types'
+} from '#shared/voice-control-types'
 import { formatVoiceScreenSnapshot } from './voice-control-screen-description'
 import { readStringArg } from './voice-control-tool-arguments'
 import type { VoiceToolResult } from './voice-control-tool-dispatch'

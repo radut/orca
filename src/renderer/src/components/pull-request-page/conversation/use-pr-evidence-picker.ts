@@ -6,16 +6,13 @@ import {
   captureGitHubImageUpload,
   type GitHubImageUploadAddress
 } from '@/components/github/github-image-upload'
-import {
-  GITHUB_IMAGE_TYPES,
-  GITHUB_VIDEO_TYPES
-} from '../../../../../shared/github/attachments/image-attachment'
+import { GITHUB_IMAGE_TYPES, GITHUB_VIDEO_TYPES } from '#shared/github/attachments/image-attachment'
 import {
   githubMediaContentType,
   upsertVerificationBlock,
   verificationMediaKind,
   type VerificationMedia
-} from '../../../../../shared/github/attachments/pr-verification-block'
+} from '#shared/github/attachments/pr-verification-block'
 
 export const PR_EVIDENCE_ACCEPT = [...GITHUB_IMAGE_TYPES, ...GITHUB_VIDEO_TYPES, '.mov'].join(',')
 

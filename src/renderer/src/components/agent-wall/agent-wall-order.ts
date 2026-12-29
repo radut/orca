@@ -1,4 +1,4 @@
-import type { DashboardBucket } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
+import type { DashboardBucket } from '#shared/agent-status/presentation/dashboard-snapshot'
 
 export type AgentWallOrderInput = {
   paneKey: string

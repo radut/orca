@@ -1,7 +1,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import type { DashboardCard } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
-import type { RepoIcon } from '../../../../shared/repository/appearance/repo-icon'
-import { dashboardCardDisplayState } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
+import type { DashboardCard } from '#shared/agent-status/presentation/dashboard-snapshot'
+import type { RepoIcon } from '#shared/repository/appearance/repo-icon'
+import { dashboardCardDisplayState } from '#shared/agent-status/presentation/dashboard-snapshot'
 import {
   DashboardHostBadge,
   dashboardHostTooltipLabel

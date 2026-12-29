@@ -1,4 +1,4 @@
-import type { Repo } from '../../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import type { RepoUpdate } from './repo-state'
 import { agentSandboxUpdateDropped } from './repo-update-agent-sandbox'
 

@@ -5,8 +5,8 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { UnixSocketTransport } from './unix-socket-transport'
 import type { RpcResponse } from '../core'
-import { isEndResult } from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-protocol'
-import type { RuntimeMetadata } from '../../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
+import { isEndResult } from '#shared/remote-runtime/control/remote-runtime-shared-control-protocol'
+import type { RuntimeMetadata } from '#shared/remote-runtime/bootstrap/runtime-bootstrap'
 import { openLocalRuntimeStream } from '../../../../cli/runtime/connection/local-stream-transport'
 
 const tempDirs: string[] = []

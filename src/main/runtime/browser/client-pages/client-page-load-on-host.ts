@@ -2,15 +2,15 @@ import type { z } from 'zod'
 import {
   BROWSER_CLIENT_COOKIE_HANDOFF_HOST_TIMEOUT_MS,
   BROWSER_CLIENT_COOKIE_HANDOFF_METHOD
-} from '../../../../shared/browser/client-hosting/browser-client-automation-protocol'
-import type { BrowserTabCreateParams } from '../../../../shared/rpc-contract/browser/browser-tab-create-params'
-import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
+} from '#shared/browser/client-hosting/browser-client-automation-protocol'
+import type { BrowserTabCreateParams } from '#shared/rpc-contract/browser/browser-tab-create-params'
+import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
 import { BrowserError } from '../../../browser/browser-error'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { RpcContext } from '../../rpc/core'
 import { isAgentRpcCaller } from '../../rpc/callers/rpc-caller-identity'
 import { registerHandoffPage } from '../../../browser/cookies/handoff/browser-handoff-page-access'
-import { BROWSER_CLIENT_PAGE_LOAD_ON_HOST_RUNTIME_CAPABILITY } from '../../../../shared/browser/runtime/browser-runtime-capabilities'
+import { BROWSER_CLIENT_PAGE_LOAD_ON_HOST_RUNTIME_CAPABILITY } from '#shared/browser/runtime/browser-runtime-capabilities'
 import type { RuntimeBrowserClientPage } from './runtime-browser-page-registry'
 
 type LoadOnHostRuntime = {

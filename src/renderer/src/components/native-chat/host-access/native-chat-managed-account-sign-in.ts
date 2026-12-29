@@ -8,7 +8,7 @@ import {
   useClaudeAccountSigningIn
 } from './claude-account-sign-in-pending'
 import type { NativeChatSignIn } from './native-chat-host-setup'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 
 const SIGN_IN_TO_ACCOUNT = { claude: signInToClaudeAccount, codex: signInToCodexAccount }
 

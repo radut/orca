@@ -4,7 +4,7 @@ import { SERVE_LAUNCHD_LABEL_PREFIX } from '../../../../shared/remote-runtime/se
 import {
   serveTaskDefinitionPath,
   serveTaskName
-} from '../../../../shared/remote-runtime/serve-supervisor/serve-task-scheduler-paths'
+} from '#shared/remote-runtime/serve-supervisor/serve-task-scheduler-paths'
 import { renderServeTaskXml } from './serve-task-scheduler'
 
 export type ServeServiceManager = 'launchd' | 'systemd' | 'taskscheduler'

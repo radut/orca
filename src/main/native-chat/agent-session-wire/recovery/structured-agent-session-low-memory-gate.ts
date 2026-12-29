@@ -1,5 +1,5 @@
 import { collectHostMemory } from '../../../memory/host-memory'
-import type { HostMemory } from '../../../../shared/diagnostics/process-stats-types'
+import type { HostMemory } from '#shared/diagnostics/process-stats-types'
 
 const MIB = 1024 * 1024
 /** Memory must stay above the limit this long before a held message goes, so it never flaps. */

@@ -15,7 +15,7 @@ import {
   StructuredAgentSessionCreateRefusalError,
   StructuredAgentSessionCreateUnknownOutcomeError
 } from './structured-agent-session-launch-errors'
-import { readAgentSessionFullHistory } from '../../../../../shared/agent-session/view/agent-session-full-history-read'
+import { readAgentSessionFullHistory } from '#shared/agent-session/view/agent-session-full-history-read'
 import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { StructuredAgentSessionLaunchIntent } from './structured-agent-session-launch-intent'
 

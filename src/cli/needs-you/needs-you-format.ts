@@ -1,5 +1,5 @@
 import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
-import type { NeedsYouHostEntry } from '../../shared/needs-you/needs-you-queue'
+import type { NeedsYouHostEntry } from '#shared/needs-you/needs-you-queue'
 
 /** One entry as the CLI lists it: its host, and a key unique across hosts for `next --after`. */
 export type NeedsYouCliEntry = NeedsYouHostEntry & {

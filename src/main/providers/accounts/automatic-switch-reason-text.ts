@@ -2,7 +2,7 @@ import {
   hasSwitchDestination,
   switchDestinationBlock,
   type SwitchDestinationAccount
-} from '../../../shared/agent-accounts/switch-destination'
+} from '#shared/agent-accounts/switch-destination'
 import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
 
