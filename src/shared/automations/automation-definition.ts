@@ -9,6 +9,7 @@ import type {
 import type { AutomationEventTrigger } from '../automation-event-triggers'
 import type { AutomationBotTarget } from '../automation-bot-target'
 import type { AutomationOnce } from '../automation-once'
+import type { AutomationRunSessionClose } from './history/automation-run-session'
 
 export type {
   AutomationBotResultsTo,
@@ -88,6 +89,8 @@ export type Automation = {
   setupTrustHash?: string
   /** Hosts before v1.4.11 omit it. */
   reuseSession?: boolean
+  /** When its runs' sessions close; absent follows the host's defaults. Older hosts ignore it. */
+  runSessionClose?: AutomationRunSessionClose
   timezone: string
   /**
    * The owner named the zone (`--timezone`), so it holds on every host. Otherwise it is the zone
@@ -133,6 +136,7 @@ export type AutomationCreateInput = {
   setupDecision?: SetupDecision
   setupTrustHash?: string
   reuseSession?: boolean
+  runSessionClose?: AutomationRunSessionClose
   timezone: string
   timezoneExplicit?: boolean
   rrule: string
@@ -162,6 +166,7 @@ export type AutomationUpdateInput = { launchSetupPatch?: AutomationLaunchSetupPa
     | 'setupDecision'
     | 'setupTrustHash'
     | 'reuseSession'
+    | 'runSessionClose'
     | 'timezone'
     | 'timezoneExplicit'
     | 'rrule'
