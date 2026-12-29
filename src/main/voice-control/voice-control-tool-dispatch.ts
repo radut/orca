@@ -35,6 +35,7 @@ import {
 } from './voice-control-roster'
 import { runVoiceScreenTool } from './voice-control-screen-tool-dispatch'
 import { parseToolArguments, readStringArg } from './voice-control-tool-arguments'
+import { errorMessage } from '../../shared/errors/error-message'
 
 /**
  * The coordinator's tool handlers. Split from the session backend (module size); the
@@ -290,7 +291,7 @@ async function openUrl(ctx: VoiceToolDispatchContext, url: string): Promise<Voic
     await ctx.openUrl(url)
   } catch (error) {
     return {
-      output: `Could not open that page: ${error instanceof Error ? error.message : String(error)}`
+      output: `Could not open that page: ${errorMessage(error)}`
     }
   }
   return {

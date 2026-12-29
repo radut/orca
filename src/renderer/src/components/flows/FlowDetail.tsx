@@ -12,11 +12,12 @@ import type { FlowRunView } from '../../../../shared/flows/flow-run-types'
 import { FlowRunBoard } from './FlowRunBoard'
 import { FlowRunHistory } from './FlowRunHistory'
 import { flowRunIsLive } from './flow-step-tile'
+import { errorMessage } from '../../../../shared/errors/error-message'
 
 const POLL_MS = 3_000
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : String(error)
+  return errorMessage(error)
 }
 
 /** Runs one action; failures become a toast and resolve to null. */
