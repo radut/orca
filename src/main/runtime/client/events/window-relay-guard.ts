@@ -80,6 +80,7 @@ export const WINDOW_RELAY_TABLE: { [M in NotifierMethod]-?: WindowRelayRow<M> } 
   terminalSplitEqualized: notice((worktreeId) => ({ worktreeId })),
   renameTerminal: act((_tabId, _title, worktreeId) => ({ worktreeId })),
   setPaneTitle: act((_tabId, _leafId, _title, worktreeId) => ({ worktreeId })),
+  setTabViewMode: act((change) => ({ worktreeId: change.worktreeId })),
   focusTerminal: act((_tabId, worktreeId) => ({ worktreeId })),
   revealTerminalPane: act((target) => ({ worktreeId: target.worktreeId }), true),
   focusEditorTab: act((_tabId, worktreeId) => ({ worktreeId })),
