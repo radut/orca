@@ -38,8 +38,6 @@ export const CLAUDE_SIGN_IN_NOT_FINISHED_MESSAGE =
   'Claude has not finished signing in to this account yet. Finish the sign-in in the terminal, then try again.'
 const CLAUDE_STAGED_FOLDER_LEFT_MESSAGE =
   'Removed the account, but Orca could not delete the folder of its unfinished sign-in, so that sign-in may stay on this device.'
-const CLAUDE_LOGIN_WITHOUT_ACCOUNT_MESSAGE =
-  'Claude login completed, but Orca could not resolve the account email.'
 
 type StagedClaudeReauth = {
   staging: ClaudeAccountFolder
@@ -83,7 +81,7 @@ export class ClaudeAccountRegistration {
         linuxPath: target.runtime === 'wsl' ? folder.configDir : null,
         wslDistro: resolvedWslDistro
       })
-      return await this.finish(signIn, CLAUDE_LOGIN_WITHOUT_ACCOUNT_MESSAGE)
+      return await this.finish(signIn, () => new HostCopyError('claudeLoginWithoutEmail'))
     } catch (error) {
       // Preserve the sign-in error if cleanup also fails.
       await this.cancel(signIn).catch((cleanupError: unknown) =>
@@ -127,7 +125,7 @@ export class ClaudeAccountRegistration {
 
   async finish(
     signIn: Omit<ClaudeAccountSignIn, 'configDir'>,
-    notSignedInMessage = CLAUDE_SIGN_IN_NOT_FINISHED_MESSAGE
+    notSignedInError = () => new Error(CLAUDE_SIGN_IN_NOT_FINISHED_MESSAGE)
   ): Promise<ClaudeRateLimitAccountsState> {
     const { store, rateLimits, runtimeAuth, selection } = this.deps
     if (this.removedAccountIds.has(signIn.accountId)) {
@@ -138,7 +136,7 @@ export class ClaudeAccountRegistration {
     const staged = this.stagedReauths.get(signIn.accountId)
     // A saved account never signs in directly to its real folder; missing staging means no active login.
     if (saved && !staged) {
-      throw new Error(notSignedInMessage)
+      throw notSignedInError()
     }
     // Merge onboarding into the state file created by a new-account login.
     const realFolder = staged
@@ -163,7 +161,7 @@ export class ClaudeAccountRegistration {
         legacySize: legacyStat?.isFile() ? legacyStat.size : null,
         primarySize: primaryStat?.isFile() ? primaryStat.size : null
       })
-      throw new Error(notSignedInMessage)
+      throw notSignedInError()
     }
     // A start may have learned the account's user while the login was read.
     saved &&= selection.findAccount(signIn.accountId) ?? saved
@@ -188,7 +186,7 @@ export class ClaudeAccountRegistration {
         })
         invalidateClaudeLoginRenewalChecks()
         if (describeLogin(login) === describeLogin(saved)) {
-          throw new Error(notSignedInMessage)
+          throw notSignedInError()
         }
         throw Object.assign(
           new HostCopyError(duplicate ? 'claudeLoginAlreadyUsed' : 'claudeLoginMismatch', {
@@ -290,7 +288,12 @@ export class ClaudeAccountRegistration {
     }
     // No later sign-in sweeps a removed account's folder, so the warning promises no cleanup.
     return stagedLeft
-      ? { ...state, cleanupWarning: state.cleanupWarning ?? CLAUDE_STAGED_FOLDER_LEFT_MESSAGE }
+      ? {
+          ...state,
+          cleanupWarning: state.cleanupWarning
+            ? `${state.cleanupWarning} ${CLAUDE_STAGED_FOLDER_LEFT_MESSAGE}`
+            : CLAUDE_STAGED_FOLDER_LEFT_MESSAGE
+        }
       : state
   }
 

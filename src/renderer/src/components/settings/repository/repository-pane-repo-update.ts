@@ -16,6 +16,7 @@ export type RepositoryPaneRepoUpdate = Omit<
   | RepoAgentAccountField
   | 'agentSandbox'
   | 'defaultTuiAgent'
+  | 'defaultFolder'
 > &
   AgentAccountPinUpdates & {
     sourceControlAi?: Repo['sourceControlAi'] | null
@@ -25,4 +26,5 @@ export type RepositoryPaneRepoUpdate = Omit<
     browserProfileId?: string | null
     agentSandbox?: Repo['agentSandbox'] | null
     defaultTuiAgent?: Repo['defaultTuiAgent'] | null
+    defaultFolder?: string | null
   }

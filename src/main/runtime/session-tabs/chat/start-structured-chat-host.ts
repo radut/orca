@@ -100,6 +100,7 @@ function sessionEventDeps(
     onStructuredUserClosedProviderForMail: (closed) => chatWorkerEvents.closedByUser(closed),
     notifyCrewChanges: (change) => orchestration.crewChanges.notify(change),
     onStructuredSessionStatusForMail: (summary) => structuredSessionMail.onStatus(summary),
+    onSessionTabsChanged: () => events.worktreeRowsChanges?.changed(),
     onStructuredSessionStatusForUsageLimitHandOff: usageLimitHandOffObserver(host, orchestration),
     onStructuredSessionTabHidden: (sessionId) => structuredSessionMail.onTabHidden(sessionId),
     structuredChatMessageOwed: (sessionId, from) => structuredSessionMail.owed(sessionId, from),

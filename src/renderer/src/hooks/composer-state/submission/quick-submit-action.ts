@@ -31,8 +31,10 @@ export function useQuickSubmitAction(
     | 'runtimeTargetSelection'
     | 'sourceContextState'
     | 'workspaceIdentityState'
+    | 'disabledTuiAgents'
     | 'asyncComposerState'
     | 'derivedComposerState'
+    | 'sparseCheckout'
     | 'githubSubmitResolution'
     | 'branchStartPointActions'
     | 'folderSubmitOrchestration'
@@ -66,9 +68,9 @@ export function useQuickSubmitAction(
     effectiveLinkedPR,
     fallbackCreatureName,
     parsedLinkedIssueNumber,
-    requiresExplicitSetupChoice,
-    sparseError
+    requiresExplicitSetupChoice
   } = groups.derivedComposerState
+  const { error: sparseError } = groups.sparseCheckout
   const { resolvePendingSmartGitHubSubmit } = groups.githubSubmitResolution
   const { showProjectRequiredError } = groups.branchStartPointActions
   const { submitFolderTarget } = groups.folderSubmitOrchestration

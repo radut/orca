@@ -10,6 +10,8 @@ export type RuntimeStoreSettings = Partial<
     'uiLanguage' | 'customAcpAgents' | 'defaultCustomAcpAgent' | 'botAutoCloseFinishedChats'
   >
 > & {
+  terminalEqualizeSplits?: boolean
+  terminalEqualizeSplitsNoticePending?: boolean
   agentCliUpdateMode?: GlobalSettings['agentCliUpdateMode']
   checkAgentCliUpdates?: boolean
   agentCliAutoUpdateDefault?: GlobalSettings['agentCliAutoUpdateDefault']

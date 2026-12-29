@@ -9,6 +9,8 @@ import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { searchKeywords } from '../search/settings-search-keywords'
 import {
+  getTerminalAnimateSplitsEntry,
+  getTerminalEqualizeSplitsEntry,
   getTerminalAgentExitResumeSearchEntry,
   getTerminalScrollOnUserInputSearchEntry
 } from './appearance/terminal-pane-appearance-search'
@@ -42,6 +44,8 @@ export function TerminalInteractionSection({
   searchQuery
 }: TerminalInteractionSectionProps): React.JSX.Element {
   const t = useTranslate()
+  const animateSplits = getTerminalAnimateSplitsEntry(t)
+  const equalizeSplits = getTerminalEqualizeSplitsEntry(t)
   const rightClickToPasteEntries = getTerminalRightClickToPasteSearchEntry()
   const [copyOnSelectEntry, osc52Entry, trimGutterEntry] = getTerminalClipboardSearchEntries()
   // Context-menu escape always uses Control; call it Control-click on macOS and Ctrl+right-click elsewhere.
@@ -179,6 +183,29 @@ export function TerminalInteractionSection({
             />
           </div>
         </div>
+      </SearchableSetting>
+
+      <SearchableSetting {...equalizeSplits}>
+        <SettingsSwitchRow
+          label={equalizeSplits.title}
+          description={equalizeSplits.description}
+          checked={settings.terminalEqualizeSplits !== false}
+          onChange={(checked) =>
+            updateSettings({
+              terminalEqualizeSplits: checked,
+              terminalEqualizeSplitsNoticePending: false
+            })
+          }
+        />
+      </SearchableSetting>
+
+      <SearchableSetting {...animateSplits}>
+        <SettingsSwitchRow
+          label={animateSplits.title}
+          description={animateSplits.description}
+          checked={settings.terminalAnimateSplits === true}
+          onChange={(checked) => updateSettings({ terminalAnimateSplits: checked })}
+        />
       </SearchableSetting>
 
       <SearchableSetting {...getTerminalScrollOnUserInputSearchEntry()[0]}>

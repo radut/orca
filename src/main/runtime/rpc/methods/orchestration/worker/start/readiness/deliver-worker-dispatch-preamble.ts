@@ -35,6 +35,7 @@ import type { AgentMessageSource } from '../../../../../../../../shared/agent-se
 import type { WorkerTurnStartObservation } from './worker-start-turn-observation'
 import { STRUCTURED_AGENT_SESSION_STARTUP_CEILING_MS } from '../../../../../../../native-chat/agent-session-wire/startup/structured-agent-session-startup-attempt-contract'
 import type { createStructuredWorkerSessionForWorktree } from '../placement/worker-placement-topology'
+import { startedWithNoPush } from '../../../../../../orchestration/workers/launch/worker-no-push-git-env'
 
 type StructuredSession = Awaited<ReturnType<typeof createStructuredWorkerSessionForWorktree>> | null
 
@@ -97,7 +98,9 @@ export async function deliverWorkerDispatchPreamble(args: {
     devMode: args.devMode,
     ...cliTarget,
     unreadMail:
-      args.db.directMail.getLatestUnreadMessageSequence(`dispatch:${args.dispatchId}`) !== undefined
+      args.db.directMail.getLatestUnreadMessageSequence(`dispatch:${args.dispatchId}`) !==
+      undefined,
+    noPush: startedWithNoPush(args.db, args.dispatchId)
   })
   if (chat) {
     const dispatch = args.db.dispatches.getDispatchContextById(args.dispatchId)

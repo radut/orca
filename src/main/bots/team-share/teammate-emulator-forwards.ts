@@ -15,7 +15,7 @@ const [TEAMMATE_PORT_FORWARD] = eraseRpcMethods(
     if (!pairedDeviceId) {
       throw new BrowserTunnelDestinationBlockedError('not_shared')
     }
-    if (runtime.emulatorPortsWatchedBy(pairedDeviceId).has(target.port)) {
+    if (runtime.parts.browser.emulatorPortsWatchedBy(pairedDeviceId).has(target.port)) {
       return connectPairedPortForwardTarget(target)
     }
     const shared = holdSharedPortConnection(target.port, () =>

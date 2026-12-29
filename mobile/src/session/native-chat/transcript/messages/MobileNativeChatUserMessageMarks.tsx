@@ -1,6 +1,7 @@
 // The desktop's marks on a person's message: for one Orca delivered from Slack, GitHub, Linear or
 // Discord, the "Sam Lee via Slack" caption and the folded lines from people without access; for one another
-// person typed on their paired computer, "Sam Lee · Sam's MacBook Pro"; "Sent as goal".
+// person typed on their paired computer, "Sam Lee · Sam's MacBook Pro"; for one an automation sent,
+// "From automation Nightly"; "Sent as goal".
 import { MobileNativeChatMessageDelivery } from '../notices/MobileNativeChatDeliveryNotice'
 import { createContext, useContext, useState } from 'react'
 import { Pressable, Text, View, type StyleProp, type TextStyle } from 'react-native'
@@ -24,6 +25,7 @@ import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { MobileSlackMirrorPostLine } from '../../slack-mirror/MobileSlackMirrorPost'
 import { useMobileSlackMirrorContext } from '../../slack-mirror/use-mobile-slack-mirror'
 import { slackMirrorPostedAsker } from '../../../../../../src/shared/connectors/slack-mirror-state'
+import type { OrcaPromptOrigin } from '../../../../../../src/shared/agent-session/prompt-origin/orca-prompt-origin'
 import {
   otherPersonTypistWords,
   typistOtherThanViewer,
@@ -130,6 +132,34 @@ function MobileNativeChatTypedByTag({
   )
 }
 
+/** "From automation Nightly triage" over a prompt Orca sent, so it never reads as the person's. */
+function MobilePromptOriginTag({
+  origin,
+  fontScale
+}: {
+  origin: OrcaPromptOrigin
+  fontScale: number
+}): React.JSX.Element {
+  const styles = useThemedStyles(stylesSheet)
+  const t = useMobileTranslation()
+  const label = origin.name
+    ? t('components.native-chat.promptOrigin.automation', 'From automation {{name}}', {
+        name: origin.name
+      })
+    : t('components.native-chat.promptOrigin.anAutomation', 'From an automation')
+  return (
+    <View
+      style={[styles.tag, styles.typistTag, tagHeight(fontScale)]}
+      accessible
+      accessibilityLabel={label}
+    >
+      <Text numberOfLines={1} style={[styles.tagText, chatMetaType(fontScale), styles.shrink]}>
+        {label}
+      </Text>
+    </View>
+  )
+}
+
 /** A person's own Orca-typed message: who typed it when another person did, and once it is in the
  *  chat's Slack thread "You via Slack" (just "via Slack" beside another person's name). */
 function MobileTypedMessageTags({
@@ -146,7 +176,8 @@ function MobileTypedMessageTags({
   const typist = usePhoneOtherPersonTypist(message.typist)
   const itemOwnerName = resolveBotItemOwnerName(message.itemOwner)
   const tagText = [styles.tagText, chatMetaType(fontScale)]
-  if (!posted && !typist && !itemOwnerName) {
+  const origin = message.promptOrigin
+  if (!posted && !typist && !itemOwnerName && !origin) {
     return null
   }
   return (
@@ -166,6 +197,7 @@ function MobileTypedMessageTags({
             </Text>
           </View>
         ) : null}
+        {origin ? <MobilePromptOriginTag origin={origin} fontScale={fontScale} /> : null}
         {typist ? <MobileNativeChatTypedByTag typist={typist} fontScale={fontScale} /> : null}
         {posted && mirror ? (
           <MobileNativeChatConnectorAskerTag

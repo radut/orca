@@ -22,7 +22,7 @@ type ExistingWorkspaceStartInput = {
   isSubmissionCancelled: () => boolean
   resolvePendingSmartGitHubSubmit: ComposerGroups['githubSubmitResolution']['resolvePendingSmartGitHubSubmit']
   linkedWorkItem: ComposerGroups['sourceContextState']['linkedWorkItem']
-  disabledTuiAgents: ComposerGroups['workspaceIdentityState']['disabledTuiAgents']
+  disabledTuiAgents: ComposerGroups['disabledTuiAgents']
   note: string
   onStarted: () => void
   onError: ComposerGroups['asyncComposerState']['setCreateError']
@@ -80,7 +80,7 @@ export function useExistingWorkspaceSubmit(
     | 'composerTargetStore'
     | 'runtimeTargetSelection'
     | 'sourceContextState'
-    | 'workspaceIdentityState'
+    | 'disabledTuiAgents'
     | 'asyncComposerState'
     | 'githubSubmitResolution'
     | 'multipleCreateReset'
@@ -94,7 +94,7 @@ export function useExistingWorkspaceSubmit(
     selectedTargetNeedsVisibleHost
   } = groups.runtimeTargetSelection
   const { linkedWorkItem, note } = groups.sourceContextState
-  const { disabledTuiAgents } = groups.workspaceIdentityState
+  const { disabledTuiAgents } = groups
   const { createMultiple, setCreateError, setCreating } = groups.asyncComposerState
   const { resolvePendingSmartGitHubSubmit } = groups.githubSubmitResolution
   const { resetForNextCreate } = groups.multipleCreateReset

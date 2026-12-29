@@ -70,7 +70,7 @@ export const AI_VAULT_FORK_TRANSFER_METHODS = [
     handler: async (params, context) => {
       // The host resolves its own workspace path; the client never sends one.
       // Read-only: staging must not run terminal setup such as a deferred push remote.
-      const workspace = await context.runtime.resolveTerminalWorkspaceLaunchScope(
+      const workspace = await context.runtime.parts.catalog.resolveTerminalWorkspaceLaunchScope(
         params.worktree,
         undefined,
         { readOnly: true }
@@ -115,7 +115,7 @@ export const AI_VAULT_FORK_TRANSFER_METHODS = [
         params.importId,
         async (staged) => {
           // Placed only while the workspace begin chose is still this host's, at the same path.
-          const workspace = await context.runtime.resolveTerminalWorkspaceLaunchScope(
+          const workspace = await context.runtime.parts.catalog.resolveTerminalWorkspaceLaunchScope(
             `id:${staged.worktreeId}`
           )
           if (workspace.path !== staged.workspacePath) {

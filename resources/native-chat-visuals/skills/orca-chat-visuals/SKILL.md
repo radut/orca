@@ -56,9 +56,8 @@ then follow it together with the rules below:
 - Orca fits the frame to your content's height. Don't size anything to the viewport height
   (`100vh`, `height:100%` on `html`/`body`), don't use `position:fixed`, and don't make the page
   scroll inside itself. Don't paint a page background on `html` or `body`: Orca's matches the chat.
-- The page is as wide as your reply, and its left edge lines up with your text. Don't add side
-  padding, a max-width or centering to `html`, `body` or the outermost element, and don't wrap the
-  page in an outer card or border.
+- The page is as wide as your reply. Don't add a max-width or centering to `html`, `body` or the
+  outermost element, and don't wrap the page in an outer card or border.
 - If a box needs its own background (a mock of a screen, a panel that must stand apart), give it at
   least 16px of padding and `var(--radius)` corners.
 

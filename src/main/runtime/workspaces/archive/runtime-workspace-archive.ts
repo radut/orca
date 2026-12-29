@@ -112,14 +112,10 @@ export class RuntimeWorkspaceArchive {
         resolveArchivableCheckout,
         unmarkArchiveIfCheckoutRemains
       } = await import('./workspace-archive-checkout')
-      const { hostId, repo, gitOptions } = await resolveArchivableCheckout(
-        store,
-        target,
-        requiredHostId
-      )
+      const checkout = await resolveArchivableCheckout(store, target, requiredHostId)
+      const { hostId, repo, gitOptions } = checkout
       const expected = options.expectedLocalBranch
       let warning: string | undefined
-      let keptOutcome = false
       try {
         const removal = await this.host.removeManagedWorktree(`id:${target.id}`, {
           archive: {
@@ -130,7 +126,13 @@ export class RuntimeWorkspaceArchive {
                 }
                 await assertLocalBranchSafeToArchive(repo, worktree.path, gitOptions, expected)
               }
-              await markWorktreeCheckoutArchived(store, target.id, hostId, worktree, expected?.head)
+              await markWorktreeCheckoutArchived(
+                store,
+                target.id,
+                checkout,
+                worktree,
+                expected?.head
+              )
             }
           },
           runHooks: expected === undefined,
@@ -141,19 +143,15 @@ export class RuntimeWorkspaceArchive {
           beforePtyStop: options.beforePtyStop
         })
         if (removal.replacementCheckoutAtPath) {
-          keptOutcome = true
           throw new Error(
             keptCheckoutCertainty(removal) === 'unconfirmed'
               ? "Couldn't check with Git, so archiving didn't finish."
-              : 'A replacement checkout appeared at this path, so the workspace was not archived.'
+              : "A replacement checkout appeared at this path. Orca couldn't confirm whether the workspace was archived."
           )
         }
         warning = removal.warning
       } catch (error) {
-        // A kept outcome means the archive didn't finish; roll back regardless of certainty.
-        await unmarkArchiveIfCheckoutRemains(store, target, hostId, {
-          checkoutKnownPresent: keptOutcome
-        })
+        await unmarkArchiveIfCheckoutRemains(store, target, checkout)
         throw error
       }
       const archived = readWorktreeMetaForHost(store, target.id, hostId)?.archivedCheckout

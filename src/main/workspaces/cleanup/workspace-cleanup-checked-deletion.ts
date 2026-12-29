@@ -235,7 +235,7 @@ export async function deleteCheckedWorkspace(args: {
       assertNoOrchestrationHold(readOrchestration(), worktreeId)
     }
     if (recheck.action === 'archive') {
-      const archived = await runtime.archiveManagedWorktree(selector, {
+      const archived = await runtime.parts.workspaces.archiveManagedWorktree(selector, {
         hostId,
         beforePtyStop,
         ...(recheck.localBranch ? { expectedLocalBranch: recheck.localBranch } : {})
@@ -252,7 +252,7 @@ export async function deleteCheckedWorkspace(args: {
     const verifiedMergedBranch = workspace.input.git.missingCheckout
       ? undefined
       : readVerifiedMergedBranchHead(workspace)
-    const result = await runtime.removeManagedWorktree(selector, {
+    const result = await runtime.parts.workspaces.removeManagedWorktree(selector, {
       hostId,
       waitForBackgroundRemoval: true,
       beforePtyStop,
@@ -278,7 +278,7 @@ export async function deleteCheckedWorkspace(args: {
   try {
     assertCleanupRunning(signal)
     return await runWorkspaceLifecycleCommand(
-      runtime.workspaceLifecycle,
+      runtime.parts.workspaces.workspaceLifecycle,
       workspaceLifecycleKey(hostId, worktreeId),
       {
         kind: 'delete',

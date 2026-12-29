@@ -79,6 +79,21 @@ export async function startWorker(
 ): Promise<unknown> {
   const { runtime, orchestrationMutation, orchestrationCaller } = ctx
   refuseItemWorkerOnRemote(startParams)
+  if (startParams.noPush && startParams.terminal) {
+    throw new OrchestrationError(
+      'invalid_argument',
+      '--no-push guards a new terminal agent, so it cannot reuse a running one; omit --terminal. No effects were applied.',
+      { effectsApplied: false }
+    )
+  }
+  // A server that takes --on starts here only by the legacy path, which predates --no-push.
+  if (startParams.noPush && startParams.on) {
+    throw new OrchestrationError(
+      'capability_unsupported',
+      `Connected server ${startParams.on} does not support --no-push. No effects were applied.`,
+      { effectsApplied: false }
+    )
+  }
   // A permission switch during preflight must not change the choice this start inherits.
   const parentPermission =
     startParams.on || startParams.terminal
@@ -140,6 +155,7 @@ export async function startWorker(
     parentPermission,
     chatLineage: decided.chatLineage,
     helperCreator,
+    itemWaitEvent: checked?.itemWaitEvent,
     followUp
   }).catch(attached.fail)
   await stopHelperAfterStart(runtime, receipt, orchestrationMutation)

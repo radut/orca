@@ -69,7 +69,7 @@ export async function runTerminalJsonSubscription(args: TerminalSubscriptionArgs
   if (registration.released) {
     return
   }
-  const size = runtime.getTerminalSize(ptyId)
+  const size = runtime.parts.ptyHost.getTerminalSize(ptyId)
   const displayMode = runtime.parts.views.getMobileDisplayMode(ptyId)
   const seq = runtime.parts.views.getLayout(ptyId)?.seq
   emit({
@@ -83,7 +83,11 @@ export async function runTerminalJsonSubscription(args: TerminalSubscriptionArgs
     cols: serialized?.cols ?? size?.cols ?? params.viewport?.cols,
     rows: serialized?.rows ?? size?.rows ?? params.viewport?.rows,
     displayMode,
-    seq
+    seq,
+    // An attached terminal restores the keyboard mode the program already set.
+    ...(serialized?.kittyKeyboardFlags !== undefined
+      ? { kittyKeyboardFlags: serialized.kittyKeyboardFlags }
+      : {})
   })
   outputBatcher = createTerminalOutputBatcher((chunk) => {
     emit({ type: 'data', chunk })

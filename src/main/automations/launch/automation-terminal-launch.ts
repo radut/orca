@@ -15,6 +15,7 @@ import { sendToReusableSession } from './automation-terminal-reuse'
 import { buildAutomationWorktreeCreateArgs } from './automation-workspace-create'
 import type { AutomationLaunchGate } from './automation-launch-gate'
 import type { AutomationRepoRunTarget } from '../ownership/run-target-resolution'
+import { automationPromptWithOrigin } from './automation-prompt-origin'
 
 const TERMINAL_ONLY_MESSAGE = 'An automation starts a terminal agent only.'
 
@@ -47,7 +48,8 @@ export async function launchAutomationTerminalAgent(
       : undefined
   const selectedWorkspace = selectedTarget?.managedWorktree
   // The startup plan trims the prompt for every agent; a blank one launches the agent bare.
-  const text = automation.prompt?.trim()
+  const trimmed = automation.prompt?.trim()
+  const text = trimmed && automationPromptWithOrigin({ ...automation, prompt: trimmed })
   if (automation.reuseSession && automation.workspaceMode === 'existing' && text) {
     const reused = await sendToReusableSession(
       runtime,
@@ -218,12 +220,3 @@ function runTargetOf(
     terminalPtyId: terminal.ptyId ?? null
   }
 }
-
-export type RunOwnHandleRuntime = Pick<
-  OrcaRuntimeService,
-  'getTerminalHandleForPaneKey' | 'getTerminalPtyIdForHandle' | 'getPtyLivenessVerdict'
->
-
-/** Reject reused pane handles whose PTY no longer belongs to this run, or has exited. */
-import { runOwnHandle } from '../terminal-retention/runtime-run-terminal-retention'
-export { runOwnHandle }

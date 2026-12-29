@@ -40,6 +40,7 @@ import { useHomeBotPins } from '../bots/use-home-bot-pins'
 import { MobileHomeTabEmpty } from './MobileHomeTabEmpty'
 import { MobileHomeTabHeader, useMobileHomeTabTitle } from './MobileHomeTabHeader'
 import { FeedSkeletonRows } from './FeedSkeletonRows'
+import { useOrderHold } from './use-list-order-hold'
 import { useWhileActive } from './use-while-active'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 
@@ -100,6 +101,13 @@ export function MobileHomeBotsTab(props: {
   const notice = useMemo(
     () => homeBotsNotice(data.bots, t, listed, canCreate),
     [data.bots, t, listed, canCreate]
+  )
+  const orderHold = useOrderHold(
+    props.active &&
+      data.hostCatalogLoaded &&
+      data.hostCatalogAuthoritative &&
+      notice.kind === 'lines',
+    tabTitle.scrollProps.onScroll
   )
   const newActions: ActionSheetAction[] = [
     ...(props.onNewBot
@@ -306,11 +314,17 @@ export function MobileHomeBotsTab(props: {
     <>
       {header}
       {notice.kind === 'empty' ? (
-        <MobileHomeTabEmpty
-          icon={MobileBotFaceIcon}
-          title={notice.title}
-          message={notice.message}
-        />
+        <ScrollAnimated.ScrollView
+          key="bots-off"
+          {...tabTitle.scrollProps}
+          contentContainerStyle={listStyle}
+        >
+          <MobileHomeTabEmpty
+            icon={MobileBotFaceIcon}
+            title={notice.title}
+            message={notice.message}
+          />
+        </ScrollAnimated.ScrollView>
       ) : notice.kind === 'update' && notice.entries.length === 1 && notice.entries[0] ? (
         <HostUpdateNotice
           variant="screen"
@@ -327,6 +341,7 @@ export function MobileHomeBotsTab(props: {
       ) : (
         <ScrollAnimated.ScrollView
           {...tabTitle.scrollProps}
+          {...orderHold.scrollProps}
           contentContainerStyle={listStyle}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
@@ -356,6 +371,7 @@ export function MobileHomeBotsTab(props: {
             askCount={askCount}
             askingBotIds={askingBotIds}
             underInvites={requests.length > 0}
+            holdOrder={orderHold.holding}
             onOpen={onOpenBot}
           />
           <View style={styles.content}>

@@ -1,8 +1,13 @@
 import type { RuntimeNotifier } from '../../runtime/client/events/runtime-notifier-contract'
+import type { RuntimeNotifierWindowChannel } from '#shared/backend/backend-window-relay-channels'
 
 /** Terminal tab and pane edits main asks of a window: each goes to the window drawing the tab (R4). */
 export function terminalTabWindowNotices(routing: {
-  sendToTabOwner: (tabId: string, channel: string, payload?: unknown) => boolean
+  sendToTabOwner: (
+    tabId: string,
+    channel: RuntimeNotifierWindowChannel,
+    payload?: unknown
+  ) => boolean
 }): Pick<
   RuntimeNotifier,
   'renameTerminal' | 'setTabViewMode' | 'setPaneTitle' | 'closeTerminal' | 'closeTerminalPane'
@@ -15,7 +20,7 @@ export function terminalTabWindowNotices(routing: {
     setPaneTitle: (tabId, leafId, title) =>
       sendToTabOwner(tabId, 'ui:setPaneTitle', { tabId, leafId, title }),
     closeTerminal: (tabId) => sendToTabOwner(tabId, 'ui:closeTerminal', { kind: 'tab', tabId }),
-    closeTerminalPane: (tabId, leafId) =>
-      sendToTabOwner(tabId, 'ui:closeTerminal', { kind: 'pane', tabId, leafId })
+    closeTerminalPane: (tabId, leafId, _worktreeId, equalize) =>
+      sendToTabOwner(tabId, 'ui:closeTerminal', { kind: 'pane', tabId, leafId, equalize })
   }
 }

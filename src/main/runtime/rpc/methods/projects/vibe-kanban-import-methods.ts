@@ -91,11 +91,15 @@ export const VIBE_KANBAN_IMPORT_METHODS = [
           checkRepoHooks: (repo) => runtime.checkRepoHooks(`id:${repo.id}`),
           updateRepo: (repo, updates) => runtime.updateRepo(`id:${repo.id}`, updates),
           readWorktreeMeta: async (path) => {
-            const worktree = await runtime.showManagedWorktree(`path:${path}`)
+            const worktree = await runtime.parts.catalog.showManagedWorktree(`path:${path}`)
             return runtime.requireStore().getWorktreeMeta?.(worktree.id)
           },
           updateWorktree: async (path, updates) => {
-            await runtime.updateManagedWorktreeMeta(`path:${path}`, updates, context.callerScope)
+            await runtime.parts.workspaces.updateManagedWorktreeMeta(
+              `path:${path}`,
+              updates,
+              context.callerScope
+            )
           }
         },
         read.preview

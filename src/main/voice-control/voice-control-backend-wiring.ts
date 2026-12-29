@@ -58,7 +58,7 @@ export function createVoiceControlBackendFactory(args: {
           sendTerminalAgentPrompt: (handle, prompt, options) =>
             runtime.parts.input.sendTerminalAgentPrompt(handle, prompt, options),
           getNestedWorkerMaxDepth: () => runtime.getNestedWorkerMaxDepth(),
-          isTerminalRunningAgent: (handle) => runtime.isTerminalRunningAgent(handle),
+          isTerminalRunningAgent: (handle) => runtime.parts.agents.isTerminalRunningAgent(handle),
           getTerminalOrchestrationCliCommand: (handle) =>
             runtime.getTerminalOrchestrationCliTarget(handle).cliCommand
         },

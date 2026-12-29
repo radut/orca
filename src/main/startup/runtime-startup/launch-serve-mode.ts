@@ -76,11 +76,11 @@ export async function launchServeMode(
   if (state.headlessBrowserDisplayAvailable && !e2eHeadlessServeWithoutBrowser()) {
     const { EphemeralProfileOffscreenBrowserBackend, browserManager, memorySaverIdleMs } =
       await loadBrowserHub()
-    runtime.setOffscreenBrowserBackend(
+    runtime.parts.browser.setOffscreenBrowserBackend(
       new EphemeralProfileOffscreenBrowserBackend(browserManager, {
         getAgentBrowserBridge: () => state.agentBrowserBridge,
-        onPageNavigated: (page) => runtime.serveBrowserPageNavigated(page),
-        isPageSaved: (page) => runtime.serveBrowserTabs.isSaved(page),
+        onPageNavigated: (page) => runtime.parts.browser.serveBrowserPageNavigated(page),
+        isPageSaved: (page) => runtime.parts.browser.serveBrowserTabs.isSaved(page),
         idleFreeMs: () => memorySaverIdleMs(state.store?.getSettings())
       })
     )

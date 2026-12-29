@@ -41,6 +41,8 @@ export type PreambleParams = {
   subWorkersInOwnRun?: boolean
   // Mail already in the Dispatch's mailbox, which no wake will announce.
   unreadMail?: boolean
+  // Started with worker-start --no-push: its git refuses every push.
+  noPush?: boolean
 }
 
 /** A session address names a chat worker; any other handle is a terminal. */
@@ -148,7 +150,7 @@ Unless the task asks you to keep waiting, if your work is waiting on CI or a rev
 ${windowsSandboxLine(cli, params.runsOnNativeWindows, params.runsInAntigravity)}Do only this task, yourself unless the task or your agent's own settings or instructions call for subagents. Start no Orca helper workers unless the task asks.
 Every worktree of a repository shares one \`git stash\`: set work aside with a WIP commit instead. Never run a bare \`git stash pop\`, \`drop\` or \`clear\`; restore your own entry with \`git stash apply <sha>\`.
 Terminals you open with \`${cli} terminal create\` or \`split\` close with this worker; add --keep-open to one the user keeps.
-
+${params.noPush ? NO_PUSH_LINE : ''}
 === CLI COMMANDS ===
 
 ${antigravitySandboxLine(cli, params.runsInAntigravity)}\`\`\`sh
@@ -190,6 +192,10 @@ ${postDoneInstructions}`
 === TASK ===
 ${params.taskSpec}`
 }
+
+const NO_PUSH_LINE = `Pushing is disabled for this worker (started with --no-push): every \`git push\` fails. Do not work around it;
+commit locally and name in worker_done the branch and commits left to push.
+`
 
 export type DispatchPreambleSendOptions = Pick<
   RuntimeAgentPromptWriteOptions,

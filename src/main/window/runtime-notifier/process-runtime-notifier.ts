@@ -82,7 +82,7 @@ export function ensureProcessRuntimeNotifier(
       providesInitialSurface,
       context
     ) => {
-      const ws = runtime.resolveWorkspaceIdentity(worktreeId, context?.hostId)
+      const ws = runtime.parts.catalog.resolveWorkspaceIdentity(worktreeId, context?.hostId)
       const ownerKey = runtime.windowOwnership.ownerOf(ws)
       if (context?.fromCreate) {
         const originWindowKey = context.creatorWindowKey ?? MAIN_WINDOW_KEY
@@ -134,6 +134,7 @@ export function ensureProcessRuntimeNotifier(
         ...(opts.env ? { env: opts.env } : {}),
         worktreeId: opts.worktreeId,
         sourceLeafId: opts.sourceLeafId,
+        ...(opts.equalize !== undefined ? { equalize: opts.equalize } : {}),
         telemetrySource: opts.telemetrySource,
         newLeafId: opts.newLeafId,
         ...(opts.activate === false ? { activate: false } : {})
@@ -144,6 +145,8 @@ export function ensureProcessRuntimeNotifier(
         targets.sendToTabOwner(tabId, 'ui:splitTerminal', payload)
       }
     },
+    terminalSplitEqualized: (worktreeId, tabId) =>
+      targets.sendToWorktreeTabOwner(worktreeId, tabId, 'ui:terminalSplitEqualized'),
     focusTerminal: (tabId, worktreeId, leafId) =>
       targets.sendTabEvent('ui:focusTerminal', { tabId, worktreeId, leafId }),
     revealTerminalPane: (target) => {

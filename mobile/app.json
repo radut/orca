@@ -42,7 +42,7 @@
         "NSCameraUsageDescription": "Allow Orca to use the camera for QR code scanning and taking photos to attach to a chat or terminal session on your paired desktop.",
         "NSMicrophoneUsageDescription": "Allow Orca to use your microphone for voice dictation, transcribed on this phone or on your paired computer.",
         "NSPhotoLibraryUsageDescription": "Allow Orca to show your recent photos and attach them to a chat or terminal session on your paired desktop.",
-        "NSPhotoLibraryAddUsageDescription": "Allow Orca to save images from your sessions to Photos.",
+        "NSPhotoLibraryAddUsageDescription": "Allow Orca to save images and videos to Photos.",
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
         },

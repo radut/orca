@@ -1,5 +1,6 @@
 import type { OrchestrationDb } from '../orchestration-db'
 import { noteHostStateWritten } from './host-state-observers'
+import type { PlacementExplanation } from '../../../../../shared/orchestration/hosts/host-placement-explain'
 import type { WorkWeight } from '#shared/orchestration/hosts/host-registry-contract'
 import {
   DEFAULT_RESOURCE_POLICY,
@@ -123,7 +124,10 @@ export function linkWorkNeeds(
 }
 
 /** The placement explanation recorded for a Dispatch, if it was placed by selector. */
-export function readDispatchPlacement(db: OrchestrationDb, dispatchId: string): unknown {
+export function readDispatchPlacement(
+  db: OrchestrationDb,
+  dispatchId: string
+): PlacementExplanation | null {
   const row = db.db
     .prepare(
       `SELECT explanation FROM host_work_needs WHERE dispatch_id = ?
@@ -134,7 +138,8 @@ export function readDispatchPlacement(db: OrchestrationDb, dispatchId: string): 
     return null
   }
   try {
-    return JSON.parse(row.explanation)
+    const explanation: PlacementExplanation = JSON.parse(row.explanation)
+    return explanation
   } catch {
     return null
   }

@@ -50,6 +50,7 @@ import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { MobileNativeChatAnswerProse } from '../message-content/MobileNativeChatAnswerProse'
 import { Prose, userProseText } from '../message-content/MobileNativeChatProse'
 import { mobileNativeChatViewedImages } from './mobile-native-chat-viewed-images'
+import { nativeChatMessageWithPromptOrigin } from '../../../../../../src/shared/agent-session/prompt-origin/orca-prompt-origin'
 import * as Marks from './MobileNativeChatUserMessageMarks'
 import { useThemedStyles } from '../../../../theme/themed-styles'
 import { slackMirrorPostMarked } from '../../slack-mirror/MobileSlackMirrorPost'
@@ -58,6 +59,7 @@ const ASK_PROMPT_TARGET = { kind: 'ask' } as const
 
 function MobileNativeChatMessageImpl({
   message: rowMessage,
+  groupPostText,
   rowKey,
   runOwner,
   mayStillGrow = false,
@@ -99,10 +101,11 @@ function MobileNativeChatMessageImpl({
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const {
-    shown: message,
+    shown: fullMessage,
     showFull,
     recovery
   } = useMobileNativeChatFullMessage(rowMessage, fontScale)
+  const message = nativeChatMessageWithPromptOrigin(fullMessage)
   const agentFrom = message.role === 'user' || message.agentStart ? message.from : undefined
   const foldedFromStore = useMobileFoldedIntoBotRequest(
     foldedIntoRequestProp === undefined ? agentFrom : undefined
@@ -272,7 +275,7 @@ function MobileNativeChatMessageImpl({
           userMessage
           fontScale={fontScale}
           onLongPress={onLongPress}
-          {...userProseText(message, text)}
+          {...userProseText(message, groupPostText ?? text)}
         />
         <TextAttachmentActions
           text={text}
@@ -288,7 +291,7 @@ function MobileNativeChatMessageImpl({
           fontScale={fontScale}
           onLongPress={onLongPress}
           renderVisual={message.role === 'assistant' ? renderVisual : undefined}
-          text={text}
+          text={groupPostText ?? text}
           growing={block === growingBlock}
           revealing={revealing}
           settledReply={message.role === 'assistant' && growingBlock === undefined}

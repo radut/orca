@@ -43,6 +43,7 @@ import type { MobileNativeChatUsageLimit } from '../status/use-mobile-native-cha
 import type { MobileNativeChatResurrection } from '../status/use-mobile-native-chat-resurrection'
 import type { MobileStructuredMcpPanel } from '../mcp/use-mobile-structured-mcp-panel'
 import type { MobileStructuredAccountUsage } from '../usage/use-mobile-structured-account-usage'
+import type { MobileChatAttentionRead } from '../status/use-mobile-chat-attention-read'
 import type { MobileStructuredSkillReload } from '../skills/use-mobile-structured-skill-reload'
 import type { MobileStructuredAsyncQuestionSkip } from './use-mobile-structured-async-questions'
 
@@ -82,6 +83,7 @@ export type StructuredMobileSession = Omit<
     contextUsage: NativeChatContextUsageSummary | null
     submissions: readonly AgentJournalSubmission[]
     session: MobileNativeChatSession
+    attentionRead: MobileChatAttentionRead | null
     asyncQuestionSourceScope: string
     asyncQuestionSkip: MobileStructuredAsyncQuestionSkip | null
     isWorking: boolean

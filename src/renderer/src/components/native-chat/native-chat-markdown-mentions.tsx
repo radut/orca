@@ -11,6 +11,7 @@ import {
 import { BOT_ADDRESS_PREFIX } from '../../../../shared/bot-roster'
 import { splitHostSessionNotes } from '#shared/orchestration/mailbox/orchestration-host-session-notes'
 import {
+  showSlackBold,
   showSlackCodeEscapes,
   SLACK_MENTION_HREF,
   type SlackPeople
@@ -189,7 +190,7 @@ function BotChatMentionChip({
   )
 }
 
-/** Chips room members' `@Name`s; with `slackMentions`, a Slack message's drawn mentions and code too;
+/** Chips room members' `@Name`s; with `slackMentions`, a Slack message's mentions, code and bold too;
  *  with `slackPeople`, Slack's mention tokens. */
 export function createNativeChatMentionExtension(
   names: readonly string[],
@@ -202,6 +203,11 @@ export function createNativeChatMentionExtension(
       () => (tree: MarkdownNode, file: { value: unknown }) => {
         if (slackMentions) {
           showSlackCodeEscapes(tree)
+          const source = String(file.value)
+          showSlackBold(
+            tree,
+            ({ position }: MarkdownNode) => source[position?.start?.offset ?? -1] === '*'
+          )
         }
         if (slackPeople) {
           showSlackMentionTokens(tree, slackPeople, mentionNode)

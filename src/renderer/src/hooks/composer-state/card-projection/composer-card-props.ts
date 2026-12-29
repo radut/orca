@@ -55,7 +55,6 @@ export function buildComposerCardProps(groups: ComposerGroups) {
     baseBranch,
     branchNameOverride,
     parentWorktreeId,
-    detectedAgentIds,
     forkPushWarning,
     reuseEligibleBranch,
     reuseSelectedBranch,
@@ -73,16 +72,16 @@ export function buildComposerCardProps(groups: ComposerGroups) {
     createMultiple,
     creating,
     setAdvancedOpen,
-    setCreateMultiple,
-    sparseSelectedPresetId
+    setCreateMultiple
   } = groups.asyncComposerState
-  const { sparseError, workspaceSeedName, sparsePresets, groupSetup } = groups.derivedComposerState
+  const { workspaceSeedName, groupSetup } = groups.derivedComposerState
+  const { detectedAgentIds, sparseCheckout } = groups
   const { onConnectSelectedProjectGroup, onConnectSelectedRepo } = groups.hostRuntimeEffects
   const { handleBranchNameOverrideChange, handleNameValueChange } = groups.sourceIdentityActions
   const { handleFolderSourceRepoChange, handleProjectHostSetupChange, handleRepoChange } =
     groups.targetChangeActions
   const { handleProjectChange } = groups.projectTargetActions
-  const { handleBaseBranchChange, handleSparseSelectPreset } = groups.branchStartPointActions
+  const { handleBaseBranchChange } = groups.branchStartPointActions
   const { handleSmartGitHubItemSelect } = groups.githubProviderSelection
   const { handleSmartGitLabItemSelect } = groups.gitlabProviderSelection
   const { handleReuseSelectedBranchChange, handleSmartBranchSelect } = groups.workItemSourceActions
@@ -116,7 +115,7 @@ export function buildComposerCardProps(groups: ComposerGroups) {
     selectedRepoRequiresConnection,
     selectedTargetNeedsVisibleHost,
     // Why: checkout options only apply to a new worktree.
-    sparseError: startsInExistingWorkspace ? null : sparseError
+    sparseError: startsInExistingWorkspace ? null : sparseCheckout.error
   })
   const createDisabled = isProjectGroupTarget ? folderCreateDisabled : repoCreateDisabled
   const cardProps: ComposerCardSourceProps & ComposerCardActionProps = {
@@ -227,9 +226,9 @@ export function buildComposerCardProps(groups: ComposerGroups) {
     canUseSparseCheckout: isProjectGroupTarget
       ? false
       : selectedRepoIsGit && !selectedRepo?.connectionId,
-    sparsePresets: isProjectGroupTarget ? [] : sparsePresets,
-    sparseSelectedPresetId: isProjectGroupTarget ? null : sparseSelectedPresetId,
-    onSparseSelectPreset: isProjectGroupTarget ? () => {} : handleSparseSelectPreset,
+    sparsePresets: isProjectGroupTarget ? [] : sparseCheckout.presets,
+    sparseSelectedPresetId: isProjectGroupTarget ? null : sparseCheckout.selectedPresetId,
+    onSparseSelectPreset: isProjectGroupTarget ? () => {} : sparseCheckout.select,
     branchesEnabled: !isProjectGroupTarget,
     setupControlsEnabled: !isProjectGroupTarget || groupSetup.support === 'supported',
     sparseControlsEnabled: !isProjectGroupTarget

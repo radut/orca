@@ -20,9 +20,13 @@ const CODE_BLOCK_RUN_HOST_CAP_MS = CODE_BLOCK_RUN_HARD_TIMEOUT_MS + 60_000
 async function workspaceTerminalShell(runtime: RpcContext['runtime'], worktree: string) {
   const store = runtime.requireStore()
   // Read only: a refused run must not prepare a push target; createTerminal does that for an accepted one.
-  const workspace = await runtime.resolveTerminalWorkspaceLaunchScope(worktree, undefined, {
-    readOnly: true
-  })
+  const workspace = await runtime.parts.catalog.resolveTerminalWorkspaceLaunchScope(
+    worktree,
+    undefined,
+    {
+      readOnly: true
+    }
+  )
   // A \\wsl$ cwd opens wsl.exe whatever the project runtime or Terminal shell says.
   const platform =
     !workspace.connectionId && isWslUncPath(workspace.path)

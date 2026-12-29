@@ -242,7 +242,8 @@ export const ORCHESTRATION_CHECK_METHODS = [
         }
         if ((activeDispatch || remoteAttachment) && !unboundOnly) {
           return await releasing(
-            await checkWorkerMailbox({
+            // Only a check with neither a Dispatch nor an attachment has no answer.
+            (await checkWorkerMailbox({
               params,
               runtime,
               db,
@@ -260,7 +261,7 @@ export const ORCHESTRATION_CHECK_METHODS = [
               reader,
               revalidateCaller,
               acknowledgeOnly: !params.wait
-            })
+            }))!
           )
         }
         // A superseded Attempt must receive a stop signal, not an empty checkpoint; this outranks pane rebind advice.

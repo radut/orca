@@ -23,6 +23,7 @@ import type { OrchestrationDb } from '../../../../../../orchestration/db/orchest
 import type { AgentPromptExpectedBinding } from '../../../../../../terminal/input/agent-prompt-write-options'
 import { createStructuredWorkerSession } from '../../../structured-workers/orchestration-structured-worker-session'
 import { dispatchReportMailbox } from '../../../../../../orchestration/workers/reports/dispatch-report-mailbox'
+import { WORKER_SETTLED_STATE_SET } from '../../../../../../orchestration/terminal-authority/release/worker-terminal-ownership'
 
 export type WorkerEffect = {
   kind: 'worktree' | 'terminal' | 'setup' | 'dispatch_input'
@@ -91,6 +92,8 @@ export async function createExistingWorktreeWorkerTerminal(args: {
   worktreeId: string
   agent: TuiAgent
   launchPreferences?: AgentLaunchPreferences
+  /** Rides over the agent's launch plan env, as account routing does. */
+  agentEnv?: Record<string, string>
   startupPrompt?: string
   onStartupPromptCarry?: (carried: boolean) => void
   /** This worker's own account (`--account` or a coordinator's grant); absent keeps the host's. */
@@ -122,6 +125,7 @@ export async function createExistingWorktreeWorkerTerminal(args: {
     ...(args.launchPreferences ? { launchPreferences: args.launchPreferences } : {}),
     ...(args.accountEnv ? { accountEnv: { ...args.accountEnv } } : {}),
     ...(args.attachedRole ? { attachedRole: args.attachedRole } : {}),
+    ...(args.agentEnv ? { accountEnv: args.agentEnv } : {}),
     title: args.title,
     // Worker creation is background work and must not pull the sidebar away.
     surfaceOwner: false
@@ -242,6 +246,10 @@ export function monitorWorkerSetup(args: {
       })
       // Why: success needs no action and worker-show already reads setup_state; only failure wakes.
       if (!evidence.changed || setupState === 'succeeded') {
+        return
+      }
+      // Why: a running setup outlives its released worker; closing it then is no news to the coordinator.
+      if (completion.exitCode === null && WORKER_SETTLED_STATE_SET.has(evidence.worker.state)) {
         return
       }
       const dispatch = args.db.dispatches.getDispatchContextById(args.dispatchId)

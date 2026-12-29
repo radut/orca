@@ -18,14 +18,14 @@ export function chatAgentPresenceGuard(
 
 /** Checked right before the bytes go out: the card's keys are aimed from the screen it was read off. */
 export function startupDialogGuard(
-  runtime: Pick<OrcaRuntimeService, 'claimStartupDialogChoice'>,
+  runtime: Pick<OrcaRuntimeService, 'parts'>,
   { requireStartupDialog }: { requireStartupDialog?: string }
 ): ((ptyId?: string) => void) | undefined {
   if (requireStartupDialog === undefined) {
     return undefined
   }
   return (ptyId) => {
-    if (!ptyId || !runtime.claimStartupDialogChoice(ptyId, requireStartupDialog)) {
+    if (!ptyId || !runtime.parts.agents.claimStartupDialogChoice(ptyId, requireStartupDialog)) {
       throw new Error('terminal_guard_not_writable')
     }
   }

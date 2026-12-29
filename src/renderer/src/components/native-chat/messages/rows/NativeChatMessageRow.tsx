@@ -35,6 +35,7 @@ import { isNativeChatSubagentEndingPresentation } from '../../subagents/native-c
 import { NativeChatBotCreatedRow, NativeChatTookOverRow } from '../../NativeChatBotCreatedRow'
 import { nativeChatNoticeBlock } from '../../../../../../shared/native-chat/transcript/notices/native-chat-notice'
 import { nativeChatMessageRowBlocks } from './native-chat-message-row-words'
+import { nativeChatMessageWithPromptOrigin } from '#shared/agent-session/prompt-origin/orca-prompt-origin'
 import { ProviderFrameRow } from '../diagnostics/NativeChatProviderDetails'
 import type { NativeChatDiffReveal } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
@@ -102,6 +103,8 @@ export type MessageRowProps = {
   inAutomationTurn?: boolean
   /** Its turn changed an item, posted or otherwise did something others see. */
   inActingTurn?: boolean
+  /** In a quiet turn Find brings back, whose reply draws as stored. */
+  quietTurnFound?: boolean
   /** In a turn: whether this row holds the response's actions (its last words, else its last images). */
   endsResponse?: boolean
   latestResponse?: boolean
@@ -134,7 +137,6 @@ export const MessageRow = memo(function MessageRow(props: MessageRowProps): Reac
 function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
   const t = useTranslate()
   const {
-    message,
     agentName,
     hostAgentName,
     activeTurnIsWorking,
@@ -144,6 +146,7 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
     rewind,
     workRun
   } = props
+  const message = nativeChatMessageWithPromptOrigin(props.message)
   const rowRef = useRef<HTMLDivElement | null>(null)
   const blocks = nativeChatMessageRowBlocks(message, t)
   // Share content derivation with slot selection so invisible rows cannot reserve transcript gaps.
@@ -386,13 +389,12 @@ function MessageRowContent(props: MessageRowProps): React.JSX.Element | null {
     )
   }
 
-  if (isReasoning && run === undefined) {
+  if (isReasoning && !run?.blocks.length) {
     return (
       <div ref={rowRef}>
         <NativeChatReasoningRow
-          message={message}
+          thoughts={workRun ?? [message]}
           turnIsWorking={activeTurnIsWorking}
-          markdown={markdown}
         />
       </div>
     )

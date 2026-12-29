@@ -97,15 +97,15 @@ async function removeLocalWorktree(
     }
   }
   const selector = `id:${worktreeId}`
-  const hostId = (await runtime.showManagedWorktree(selector)).hostId
+  const hostId = (await runtime.parts.catalog.showManagedWorktree(selector)).hostId
   await queueWorkspaceDelete(
     runtime,
     selector,
     hostId,
     { deleteBranch: false },
-    () => runtime.resolveWorktreeRemovalTarget(selector, hostId),
+    () => runtime.parts.workspaces.resolveWorktreeRemovalTarget(selector, hostId),
     (target, removal) =>
-      runtime.removeManagedWorktree(`id:${target.id}`, {
+      runtime.parts.workspaces.removeManagedWorktree(`id:${target.id}`, {
         ...removal,
         resolvedTarget: target,
         waitForBackgroundRemoval: true

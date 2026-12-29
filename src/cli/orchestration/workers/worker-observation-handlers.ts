@@ -1,4 +1,7 @@
-import { workerSettings } from '../../../shared/orchestration/workers/worker-settings'
+import {
+  workerSettings,
+  workerStartedWithNoPush
+} from '../../../shared/orchestration/workers/worker-settings'
 import type { CommandHandler } from '../../dispatch/dispatch'
 import { printResult } from '../../output/command-result-output'
 import {
@@ -8,20 +11,16 @@ import {
   renderOrchestrationArgv
 } from '../agent-view'
 import { modelWaitText, WORKER_SHOW_VIEW, workerProgressText } from './worker-agent-views'
-import type { WorkerShowResult } from './worker-view-results'
 import { getPresentStringFlag, getRequiredStringFlag } from '../../arguments/flags'
 import { getOptionalPositiveIntegerValueFlag } from '../numeric-flags'
 import { RuntimeClientError } from '../../runtime/connection/types'
-import type {
-  OrchestrationWorkerReadResult,
-  OrchestrationWorkerReadSource
-} from '../../../shared/orchestration/workers/orchestration-worker-output'
-import { formatWorkerRead, type LegacyWorkerReadResult } from './worker-output'
+import type { OrchestrationWorkerReadSource } from '../../../shared/orchestration/workers/orchestration-worker-output'
+import { formatWorkerRead } from './worker-output'
 import { formatPlacementExplanation } from '#shared/orchestration/hosts/host-placement-explain'
 
 export const ORCHESTRATION_WORKER_OBSERVATION_HANDLERS: Record<string, CommandHandler> = {
   'orchestration worker-show': async ({ flags, client, json }) => {
-    const result = await client.call<WorkerShowResult>('orchestration.workerShow', {
+    const result = await client.call('orchestration.workerShow', {
       dispatch: getRequiredStringFlag(flags, 'dispatch')
     })
     if (!flags.has('full')) {
@@ -35,6 +34,9 @@ export const ORCHESTRATION_WORKER_OBSERVATION_HANDLERS: Record<string, CommandHa
       const settings = workerSettings(value.worker.startOptions)
       if (settings) {
         lines.push(formatFieldPairs({ settings }))
+      }
+      if (workerStartedWithNoPush(value.worker.startOptions)) {
+        lines.push('Pushing disabled (--no-push)')
       }
       if (value.dispatch?.followUpOf) {
         lines.push(`Follow-up of: dispatch:${value.dispatch.followUpOf}`)
@@ -108,15 +110,12 @@ export const ORCHESTRATION_WORKER_OBSERVATION_HANDLERS: Record<string, CommandHa
         '--source must be auto, transcript, or terminal'
       )
     }
-    const result = await client.call<OrchestrationWorkerReadResult | LegacyWorkerReadResult>(
-      'orchestration.workerRead',
-      {
-        dispatch: getRequiredStringFlag(flags, 'dispatch'),
-        cursor,
-        limit: getOptionalPositiveIntegerValueFlag(flags, 'limit'),
-        source: source as OrchestrationWorkerReadSource | undefined
-      }
-    )
+    const result = await client.call('orchestration.workerRead', {
+      dispatch: getRequiredStringFlag(flags, 'dispatch'),
+      cursor,
+      limit: getOptionalPositiveIntegerValueFlag(flags, 'limit'),
+      source: source as OrchestrationWorkerReadSource | undefined
+    })
     printOrchestrationReceipt(result, { flags, json }, formatWorkerRead)
   }
 }

@@ -62,6 +62,23 @@ function getRepositoryGitWorktreeSearchParts(repo: Repo, t: Translate = translat
         t
       )
     },
+    defaultFolder: {
+      title: t('auto.components.settings.repository.search.defaultFolder', 'Default folder'),
+      description: t(
+        'auto.components.settings.repository.search.defaultFolderDescription',
+        'Folder inside each worktree where new terminals and agents start.'
+      ),
+      keywords: searchKeywords(
+        [
+          repo.displayName,
+          ['auto.components.settings.repository.search.workingDirectory', 'working directory'],
+          ['auto.components.settings.repository.search.cwd', 'cwd'],
+          ['auto.components.settings.repository.search.subfolder', 'subfolder'],
+          ['auto.components.settings.repository.search.4b9a18a56d', 'monorepo']
+        ],
+        t
+      )
+    },
     sparsePresets: {
       title: t('auto.components.settings.repository.search.355868ac19', 'Sparse checkout presets'),
       description: t(
@@ -118,6 +135,7 @@ export function getRepositoryGitWorktreeSearchEntries(
     entries.externalWorktrees,
     entries.base,
     entries.location,
+    entries.defaultFolder,
     entries.sparsePresets,
     entries.sharedPaths
   ]
@@ -126,7 +144,7 @@ export function getRepositoryGitWorktreeSearchEntries(
 export function getRepositoryGitWorktreeSearchMetadata(repo: Repo, t: Translate = translate) {
   const entries = getRepositoryGitWorktreeSearchParts(repo, t)
   return {
-    identity: [entries.externalWorktrees, entries.base, entries.location],
+    identity: [entries.externalWorktrees, entries.base, entries.location, entries.defaultFolder],
     sparsePresets: [entries.sparsePresets],
     sharedPaths: [entries.sharedPaths]
   }

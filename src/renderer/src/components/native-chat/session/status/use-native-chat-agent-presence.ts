@@ -15,17 +15,17 @@ import { useNativeChatAgentWatchdogControls } from './use-native-chat-agent-watc
 import type { ChatAgentWatchdogState } from '#shared/native-chat/agent-presence/chat-agent-watchdog-policy'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 
-/** An exited agent pauses sending and working state; the notices say why and what changed. */
+/** An exited agent pauses sending and working state, a suspended one sending; the notices say why and what changed. */
 export function useNativeChatAgentPresenceStatus(args: {
   paneKey: string
   agent: AgentType
   sessionId: string | null
   transcriptPath: string | null
   onShowTerminal?: () => void
-}): { exited: boolean; notices: readonly NativeChatComposerNotice[] } {
+}): { exited: boolean; sendBlocked: boolean; notices: readonly NativeChatComposerNotice[] } {
   const { paneKey, agent, sessionId, transcriptPath, onShowTerminal } = args
   const hostState = useNativeChatHostWatchdog(paneKey)
-  const { presence, dismissRestart } = useNativeChatAgentPresence(
+  const { presence, suspended, dismissRestart } = useNativeChatAgentPresence(
     paneKey,
     sessionId,
     transcriptPath,
@@ -73,7 +73,12 @@ export function useNativeChatAgentPresenceStatus(args: {
       }),
     [presence, agent, sessionId, onShowTerminal, dismissRestart, restart, watchdog, t]
   )
-  return { exited: presence.exit !== null, notices }
+  // A suspended agent is not an exit to restart, but text sent now would reach the shell.
+  return {
+    exited: presence.exit !== null,
+    sendBlocked: presence.exit !== null || suspended,
+    notices
+  }
 }
 
 /** Whether the pane's agent still runs, from its process-grade shell-foreground evidence; terminals share it. */
@@ -83,7 +88,7 @@ export function useNativeChatAgentPresence(
   transcriptPath: string | null,
   /** A chat's host watchdog verdict; terminals have none. */
   hostState: ChatAgentWatchdogState | null = null
-): { presence: NativeChatAgentPresence; dismissRestart: () => void } {
+): { presence: NativeChatAgentPresence; suspended: boolean; dismissRestart: () => void } {
   const foreground = useAppStoreFields(
     ['paneForegroundAgentByPaneKey'],
     useShallow((state) => {
@@ -140,5 +145,5 @@ export function useNativeChatAgentPresence(
       setPresence((current) => (current.restartFrom ? { ...current, restartFrom: null } : current)),
     []
   )
-  return { presence, dismissRestart }
+  return { presence, suspended, dismissRestart }
 }
