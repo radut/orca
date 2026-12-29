@@ -24,10 +24,10 @@ import {
 import { manuallyDisconnectedResponse } from '../../../runtime/environments/requests/runtime-environment-call-failure'
 import { desktopChatCreationHistory } from '../../../runtime/client/navigation/desktop-chat-creation-history'
 import {
-  addEnvironmentFromPairingCode,
   listEnvironments,
   resolveEnvironment
 } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
+import { addEnvironmentFromPairingCode } from '../../../runtime/environments/pairing/pairing-code-add-by-policy'
 import {
   redactRuntimeEnvironment,
   type PublicKnownRuntimeEnvironment
