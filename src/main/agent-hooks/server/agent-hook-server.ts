@@ -41,6 +41,8 @@ export class AgentHookServer {
   private readonly parts = createAgentHookServerParts()
   readonly claudeAgentViews = this.parts.claudeViews.bridge
   readonly structuredChildWork = this.parts.structuredChildWork
+  /** The pane's local agent process its hooks reported, else the one a mark left stopped. */
+  readonly readPaneAgentProcess = this.parts.commandMarks.readPaneAgentProcess
 
   // Server and settings.
 
