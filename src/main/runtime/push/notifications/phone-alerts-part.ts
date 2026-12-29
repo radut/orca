@@ -17,6 +17,7 @@ export class PhoneAlertsPart implements PhoneAlerts {
       readNotificationSettings: () => host.store?.getSettings().notifications,
       readWorkspaceLabels: (worktreeId, paneKey) => this.readWorkspaceLabels(worktreeId, paneKey),
       isWorkspaceMuted: (worktreeId) => catalog.isWorkspaceNotificationMuted(worktreeId),
+      readMutedTabIds: () => host.store?.getUI?.()?.notificationsMutedByTabId,
       readBotWorkspacePlace: (id, hostId) => bots.readBotWorkspacePlace(id, hostId),
       readOrchestration: (paneKey) => agents.getAgentStatusOrchestrationContextForPaneKey(paneKey),
       readTerminalTitle: (paneKey) => {
