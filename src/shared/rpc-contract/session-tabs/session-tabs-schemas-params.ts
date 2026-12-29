@@ -20,6 +20,13 @@ import {
   SourceChatImportParam
 } from './session-tabs-fork-source-params'
 
+/** A tab id; anything but a string reads as missing. */
+function requiredTabId() {
+  return z
+    .unknown()
+    .transform((v) => (typeof v === 'string' ? v : ''))
+    .pipe(z.string().min(1, 'Missing tab id'))
+}
 export const WorktreeTabSelector = lazyZodSchema(() =>
   z.object({
     worktree: z
@@ -41,10 +48,7 @@ export const SessionTabsUnsubscribe = lazyZodSchema(() =>
 
 const ActivateTab = lazyZodSchema(() =>
   WorktreeTabSelector.extend({
-    tabId: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing tab id')),
+    tabId: requiredTabId(),
     leafId: z.string().max(128).optional(),
     notifyClients: OptionalBoolean,
     navigation: z.enum(RUNTIME_NAVIGATION_TARGETS).optional(),
@@ -93,10 +97,7 @@ export { TerminalPaneLayoutNodeSchema } from './terminal-pane-layout-node-params
 
 export const UpdatePaneLayout = lazyZodSchema(() =>
   WorktreeTabSelector.extend({
-    tabId: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing tab id')),
+    tabId: requiredTabId(),
     root: z.union([z.null(), TerminalPaneLayoutNodeSchema]),
     expandedLeafId: z.string().max(128).nullable().optional(),
     chatLeafId: z.string().max(128).nullable().optional(),
@@ -127,10 +128,7 @@ export const MovePaneToNewTab = lazyZodSchema(() =>
 )
 export const SetTabProps = lazyZodSchema(() =>
   WorktreeTabSelector.extend({
-    tabId: z
-      .unknown()
-      .transform((v) => (typeof v === 'string' ? v : ''))
-      .pipe(z.string().min(1, 'Missing tab id')),
+    tabId: requiredTabId(),
     // undefined = leave unchanged; null = clear color / unset.
     color: z.string().max(64).nullable().optional(),
     isPinned: z.boolean().optional(),
@@ -147,6 +145,8 @@ export const CreateTerminalTab = lazyZodSchema(() =>
     person: SessionTabListPerson.optional(),
     sourceChatFork: SourceChatForkParam.optional(),
     sourceChatImport: SourceChatImportParam.optional(),
+    // A fork's session name, given to CLIs that take one. Older hosts strip it.
+    forkName: z.string().trim().min(1).max(200).optional(),
     afterTabId: z.string().optional(),
     targetGroupId: z.string().optional(),
     command: z.string().optional(),
