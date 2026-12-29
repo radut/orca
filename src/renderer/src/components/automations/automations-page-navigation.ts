@@ -69,6 +69,12 @@ export function createAutomationsPageNavigation({
     setIsDetailOpen(false)
     setActivePaneTab('overview')
   }
+  const showFlows = (): void => {
+    leaveRun()
+    setPageView('flows')
+    setIsDetailOpen(false)
+    setActivePaneTab('overview')
+  }
   /** The selected automation's detail, or its run history page. */
   const showSelectedAutomation = (paneTab: 'overview' | 'runs' = 'overview'): void => {
     leaveRun()
@@ -94,7 +100,7 @@ export function createAutomationsPageNavigation({
   /** Apply a back/forward history entry. Automation pages resolve through the deep-link path. */
   const goToLocation = (location: AutomationsPageLocation): void => {
     // Why: the list keeps its search; an automation is resolved among all rows, not the filtered ones.
-    if (location.page !== 'list' && location.page !== 'runs') {
+    if (location.page !== 'list' && location.page !== 'runs' && location.page !== 'flows') {
       setListSearchQuery('')
     }
     switch (location.page) {
@@ -104,6 +110,9 @@ export function createAutomationsPageNavigation({
       case 'runs':
         showAllHosts()
         showRuns()
+        return
+      case 'flows':
+        showFlows()
         return
       case 'external':
         leaveRun()
@@ -136,6 +145,7 @@ export function createAutomationsPageNavigation({
   return {
     showList,
     showRuns,
+    showFlows,
     showSelectedAutomation,
     openSelectedAutomationRun,
     returnFromRun,
