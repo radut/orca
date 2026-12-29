@@ -28,7 +28,7 @@ export async function subscribeThroughCompatGate<TResult>(
     signal?: AbortSignal
     callbacks: Parameters<typeof subscribeWebSocket<TResult>>[4]
   }
-): Promise<{ unsubscribe: () => void }> {
+): Promise<Awaited<ReturnType<typeof subscribeWebSocket>>> {
   const { connection, relay } = await gate.prepareSubscribe(args)
   const handle = await args.transport.subscribeWebSocket<TResult>(
     connection,
@@ -60,5 +60,6 @@ export async function subscribeThroughCompatGate<TResult>(
         }
       : { signal: args.signal }
   )
-  return { unsubscribe: () => handle.close() }
+  // A relayed socket reaches the relay machine, not the host, so it carries no requests.
+  return relay ? { ...handle, sendRequest: undefined } : handle
 }
