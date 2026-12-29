@@ -28,7 +28,8 @@ const SOURCE_LABELS = {
   telegram: 'telegram',
   webhook: 'webhook',
   gmail: 'gmail',
-  calendar: 'calendar'
+  calendar: 'calendar',
+  fleet: 'fleet'
 } as const satisfies Record<AutomationRunMessageEvent['source'], AutomationRunCopyKey>
 
 function isLabeledSource(source: string): source is keyof typeof SOURCE_LABELS {
