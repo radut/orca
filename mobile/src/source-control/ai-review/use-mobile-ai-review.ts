@@ -47,6 +47,29 @@ function failure(error: unknown): string {
   return refusedRpcMessageOrFallback(error, updateHost)
 }
 
+// A refused subscribe reads like a refused call; any other end keeps its words or says updates stopped.
+function streamEndText(frame: object): string {
+  const refusal = 'error' in frame ? frame.error : undefined
+  if (
+    refusal &&
+    typeof refusal === 'object' &&
+    'code' in refusal &&
+    typeof refusal.code === 'string'
+  ) {
+    const message =
+      'message' in refusal && typeof refusal.message === 'string' ? refusal.message : ''
+    return failure(
+      new RpcRefusedError(refusal.code, message, 'data' in refusal ? refusal.data : undefined)
+    )
+  }
+  return 'message' in frame && typeof frame.message === 'string' && frame.message
+    ? frame.message
+    : translate(
+        'sourceControl.aiReview.updatesStopped',
+        'Live review updates stopped. Reopen this sheet to resume them.'
+      )
+}
+
 async function readFindings(client: RpcClient, worktree: string): Promise<DiffComment[]> {
   const reply = await aiReviewFindingsRun.request(
     client,
@@ -71,6 +94,8 @@ export function useMobileAiReview(
   const [findings, setFindings] = useState<DiffComment[]>([])
   const [autoReview, setAutoReviewState] = useState<MobileAiReviewState['autoReview']>(null)
   const [error, setError] = useState<string | null>(null)
+  // Kept apart from start and cancel errors so a resumed stream clears only its own.
+  const [streamError, setStreamError] = useState<string | null>(null)
   const [starting, setStarting] = useState(false)
 
   // Another workspace starts from nothing rather than showing the previous one's run.
@@ -82,6 +107,7 @@ export function useMobileAiReview(
     setAutoReviewState(null)
     setReviewers(null)
     setError(null)
+    setStreamError(null)
   }
   const currentWorktree = useRef(worktree)
   useEffect(() => {
@@ -116,9 +142,7 @@ export function useMobileAiReview(
         setRun((current) =>
           current?.state === 'running' ? { ...current, state: 'interrupted' } : current
         )
-        if ('message' in payload && typeof payload.message === 'string' && payload.message) {
-          setError(payload.message)
-        }
+        setStreamError(streamEndText(payload))
         return
       }
       if (!('run' in payload)) {
@@ -129,6 +153,7 @@ export function useMobileAiReview(
       if (next === undefined) {
         return
       }
+      setStreamError(null)
       setRun((current) =>
         current?.state === 'running' && next === null ? { ...current, state: 'interrupted' } : next
       )
@@ -208,7 +233,7 @@ export function useMobileAiReview(
     reviewers,
     findings,
     autoReview,
-    error,
+    error: error ?? streamError,
     starting,
     load,
     start,
