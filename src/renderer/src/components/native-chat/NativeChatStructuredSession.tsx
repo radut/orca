@@ -284,6 +284,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                           forks,
                           handOff,
                           messages: controller.messages,
+                          hasOlder: controller.hasOlder,
                           working: controller.isWorking
                         }}
                       >
