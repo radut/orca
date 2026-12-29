@@ -46,7 +46,7 @@ import {
   pickAgentAccountPins,
   changedAgentAccountPins,
   type AgentAccountPins
-} from '../../../../../../shared/agent-accounts/agent-account-pin'
+} from '#shared/agent-accounts/agent-account-pin'
 
 const WorktreeMetaDialogDraft = React.memo(function WorktreeMetaDialogDraft() {
   const t = useTranslate()
