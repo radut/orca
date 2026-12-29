@@ -103,7 +103,11 @@ export function isHostChatSettingKey(key: string): key is HostChatSettingKey {
 export type HostChatSettings = Partial<
   Pick<HostOwnedSettings, Exclude<HostChatSettingKey, HostChatPreferenceKey>>
 > &
-  Partial<HostChatPreferences> & { nativeChatPermissionMode?: AgentChatPermissionMode }
+  Partial<HostChatPreferences> & {
+    nativeChatPermissionMode?: AgentChatPermissionMode
+    /** The host applied a history cleanup change it has not saved yet. */
+    historyCleanupUnsaved?: true
+  }
 
 /** Only a host that lists the key accepts it; older hosts' strict settings.update would refuse the write. */
 function hostListsWrite(record: Readonly<Record<string, unknown>>, key: string): boolean {
@@ -158,6 +162,9 @@ export function hostChatSettings(settings: unknown): HostChatSettings {
     copyAccepted(record, key, result)
   }
   copyPreferences(record, result)
+  if (record.historyCleanupUnsaved === true) {
+    result.historyCleanupUnsaved = true
+  }
   return result
 }
 
