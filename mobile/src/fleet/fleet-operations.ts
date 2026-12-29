@@ -76,6 +76,16 @@ export const fleetWorkerMove = bindDeferredRpcOperation(
   })
 )
 
+export const fleetWorkerMoveCancel = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'orchestration.fleet-worker-move-cancel',
+    method: 'orchestration.fleetWorkerMoveCancel',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('fleet-move-cancel', z.unknown())
+  })
+)
+
 export const fleetPoolSuspendIdle = bindDeferredRpcOperation(
   defineRpcOperation({
     name: 'orchestration.fleet-pool-suspend-idle',
