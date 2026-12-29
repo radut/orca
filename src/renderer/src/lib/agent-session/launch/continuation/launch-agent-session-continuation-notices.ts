@@ -1,28 +1,6 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { copyAgentLaunchPrompt } from '../prompt/copy-agent-launch-prompt'
-import { useAppStore } from '@/store/index'
-import type { LaunchAgentInNewTabResult } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab-host-agents'
-import { nameForkedStructuredChat } from '@/runtime/native-chat/naming/structured-chat-fork-name'
-
-/** A terminal tab this window opened takes the name; a chat saves it as its own name once created. */
-export function nameContinuation(
-  result: NonNullable<LaunchAgentInNewTabResult>,
-  name: string,
-  executionHostId: string | undefined
-): void {
-  if (result.surface.kind === 'local-terminal') {
-    useAppStore
-      .getState()
-      .setTabCustomTitle(result.surface.tabId, name, { recordInteraction: false })
-    return
-  }
-  void result.structuredSettlement?.then((settled) => {
-    if (settled.kind === 'structured' && executionHostId) {
-      void nameForkedStructuredChat(executionHostId, settled.sessionId, name)
-    }
-  })
-}
 
 export function notifyDeliveryFailed(agentLabel: string, prompt: string): void {
   toast.error(
