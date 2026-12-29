@@ -1,7 +1,7 @@
 import { useMobileStructuredAsyncQuestions } from './use-mobile-structured-async-questions'
 import { useMobileStructuredReadError } from './use-mobile-structured-read-error'
 import { useMobileChatAttentionReadState } from '../status/use-mobile-chat-attention-read'
-import { useMobileUnresolvedFailureRows } from '../status/use-mobile-unresolved-failure-rows'
+import { useMobileNativeChatDownRows } from '../status/use-mobile-native-chat-down-rows'
 import { structuredChatTranscriptIdentity } from '../transcript/persistence/mobile-native-chat-transcript-store'
 import { useMemo, useRef } from 'react'
 import { tuiAgentDisplayName } from '../../../../../src/shared/agent-launch/catalog/tui-agent-display-names'
@@ -304,7 +304,7 @@ export function useMobileStructuredAgentSession(
       busy: sendsWait || sendsOut.sending(),
       send: rewindState.sendWithOutcome
     }),
-    unresolvedFailureRows: useMobileUnresolvedFailureRows(state.items),
+    ...useMobileNativeChatDownRows(args, state.items),
     promptSuggestion: sessionState.promptSuggestion,
     preWorkAgent: preWorkAgent(sessionState, transcript, busy, queued, harnessSwitchBase),
     harnessSwitch: {

@@ -20,3 +20,11 @@ export const LazyNativeChatNamingFailedDialog = lazyWithRetry(
     })),
   { reloadKey: 'native-chat-naming-failed-dialog' }
 )
+
+export const LazyNativeChatResurrectionBlock = lazyWithRetry(
+  () =>
+    import('../../native-chat/resurrection/NativeChatResurrection').then((m) => ({
+      default: m.NativeChatResurrectionBlock
+    })),
+  { reloadKey: 'native-chat-resurrection-block' }
+)

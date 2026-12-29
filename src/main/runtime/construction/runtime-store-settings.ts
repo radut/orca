@@ -96,6 +96,7 @@ export type RuntimeStoreSettings = Partial<
   botQuestions?: GlobalSettings['botQuestions']
   botWorkIntro?: GlobalSettings['botWorkIntro']
   nativeChatInlineVisuals?: GlobalSettings['nativeChatInlineVisuals']
+  nativeChatAutoResurrect?: GlobalSettings['nativeChatAutoResurrect']
   experimentalSharedCodexServers?: GlobalSettings['experimentalSharedCodexServers']
   experimentalSharedCodexServersUserSet?: GlobalSettings['experimentalSharedCodexServersUserSet']
   aiVaultSearch?: GlobalSettings['aiVaultSearch']
