@@ -1,6 +1,7 @@
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { agentAccountPinsDropped } from '../../../../shared/agent-accounts/agent-account-pin'
 import type { RepoUpdate } from './repo-state'
+import { repoUpdateFieldDropped } from './repo-update-dropped-fields'
 
 /** Whether the host's answer lost a field it was asked to change, as a host older than the field does. */
 export function hostDroppedRepoUpdate(
@@ -21,13 +22,5 @@ export function hostDroppedRepoUpdate(
   ) {
     return true
   }
-  // A host from before hidden projects drops the field, which would otherwise read as hidden.
-  if (updates.hiddenAt !== undefined && (updatedRepo?.hiddenAt ?? null) !== updates.hiddenAt) {
-    return true
-  }
-  // A host from before per-repo browser profiles drops the field and still answers with its row.
-  return (
-    updates.browserProfileId !== undefined &&
-    (updatedRepo?.browserProfileId ?? null) !== updates.browserProfileId
-  )
+  return repoUpdateFieldDropped(updates, updatedRepo)
 }
