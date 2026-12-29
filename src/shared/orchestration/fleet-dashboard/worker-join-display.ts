@@ -71,11 +71,13 @@ export function joinablePoolDetailsText(details: JoinablePoolDetails): string {
     `namespace: ${pool.namespace}`,
     `image: ${pool.image}`,
     `members: ${details.members} of ${pool.maxMembers}`,
-    `workersPerMember: ${pool.memberMaxWorkers}`,
+    `agentsPerPod: ${pool.memberMaxWorkers ?? 'auto'}`,
     `cpu: ${pool.size.cpu}`,
     `memoryMib: ${pool.size.memoryMib}`,
-    `ephemeralMib: ${pool.size.ephemeralMib}`,
-    `storage: ${pool.storageGib}Gi${pool.storageClass ? ` (${pool.storageClass})` : ''}`
+    ...(pool.size.ephemeralMib > 0 ? [`ephemeralMib: ${pool.size.ephemeralMib}`] : []),
+    pool.persistentStorage === false
+      ? 'storage: temporary'
+      : `storage: ${pool.storageGib}Gi${pool.storageClass ? ` (${pool.storageClass})` : ''}`
   ].join('\n')
 }
 

@@ -254,6 +254,7 @@ export function MobileWorkerJoinSheets({
         visible={sheet?.kind === 'createPool'}
         onClose={close}
         onCreate={join.createPool}
+        image={join.image}
       />
     </>
   )
