@@ -53,6 +53,10 @@ import {
  *  by a move loses the relay tokens it was given, and the relay is prepared per host (coordinator)
  *  and fed its client material (host). */
 export function wireFleetPieces(runtime: OrcaRuntimeService): void {
+  // A coordinator's review policy switches a worker workspace's automatic review on or off.
+  void import('../../ai-review/ai-review-worker-auto-review')
+    .then(({ installAiReviewWorkerAutoReview }) => installAiReviewWorkerAutoReview(runtime))
+    .catch(() => console.warn('[ai-review] worker auto-review could not be wired'))
   installWorkerAccountTrust((environmentId, peerFingerprint) =>
     hostTrustTier(runtime, environmentId, peerFingerprint)
   )
