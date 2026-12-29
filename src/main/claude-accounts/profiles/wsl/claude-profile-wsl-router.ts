@@ -26,6 +26,7 @@ import {
 import { runWslClaudeProfileSetup } from './claude-profile-wsl-setup'
 import { wslClaudeProfile, wslClaudeProfilePointer } from './claude-profile-wsl-paths'
 import type { ClaudeRuntimeAuthPreparation } from '../../runtime-auth/runtime-auth-types'
+import { WslAccountRemovalMarks } from './claude-profile-wsl-removal-marks'
 import {
   findClaudeAccount,
   findSelectedClaudeAccount,
@@ -63,6 +64,7 @@ exit 0`
 /** Route each distro through guest-owned profiles, history links, and selection pointers. */
 export class ClaudeWslProfileRouter {
   private readonly setups = new Map<string, Promise<void>>()
+  private readonly removals = new WslAccountRemovalMarks()
   private readonly checks = new WslAddressChecks(() => this.args.getSettings(), this.setups)
   constructor(
     private readonly args: {
@@ -246,36 +248,62 @@ export class ClaudeWslProfileRouter {
   }
 
   /** Wait for setup so it cannot recreate the folder; guest rm preserves linked history.
-   *  A defined verifiedHome deletes only that profile home: `unchecked` when the home moved off it.
-   *  `left` when deleting failed, so removal goes on; throws when the Claude login remains. */
+   *  A defined verifiedHome deletes only that profile home: `unchecked` when the home moved off it
+   *  or could not be read, so nothing was deleted. `left` when deleting failed, so removal goes on;
+   *  throws when the Claude login remains. */
   async removeAccount(
     distro: string,
     accountId: string,
     verifiedHome?: string
   ): Promise<'removed' | 'unchecked' | 'left'> {
-    try {
-      await this.setups.get(accountId)?.catch(() => {})
-      await this.checks.remove(accountId)
-      const { home } = await this.resolve(distro, 'remove')
-      const profileHome = wslClaudeProfile(home, distro, accountId).profile.home
-      if (verifiedHome !== undefined && verifiedHome !== profileHome) {
+    return this.removals.during(accountId, async () => {
+      const folder = await this.removalFolder(distro, accountId, verifiedHome).catch(
+        (error: unknown) => {
+          console.warn(
+            `[claude-profile] Could not find the Claude account folder in WSL ${distro}:`,
+            error
+          )
+          return null
+        }
+      )
+      if (folder === null) {
         return 'unchecked'
       }
-      const folder = posix.dirname(profileHome)
       const saved = findClaudeAccount(this.args.getSettings(), accountId)
-      const result = await runGuest(distro, {
-        script: saved ? REMOVE_SAVED_PROFILE : 'rm -rf -- "$1"',
-        args: [folder],
-        loginPath: 'none'
-      })
+      let result: string
+      try {
+        result = await runGuest(distro, {
+          script: saved ? REMOVE_SAVED_PROFILE : 'rm -rf -- "$1"',
+          args: [folder],
+          loginPath: 'none'
+        })
+      } catch (error) {
+        console.warn(
+          `[claude-profile] Could not remove the account folder in WSL ${distro}:`,
+          error
+        )
+        return 'left'
+      }
       if (!saved || result !== LOGIN_REMAINS) {
         return 'removed'
       }
-    } catch (error) {
-      console.warn(`[claude-profile] Could not remove the account folder in WSL ${distro}:`, error)
-      return 'left'
-    }
-    throw new Error('The Claude login remains in the WSL account folder.')
+      throw new Error('The Claude login remains in the WSL account folder.')
+    })
+  }
+
+  /** The folder removal deletes; null when the home moved off the checked one. */
+  private async removalFolder(
+    distro: string,
+    accountId: string,
+    verifiedHome: string | undefined
+  ): Promise<string | null> {
+    await this.setups.get(accountId)?.catch(() => {})
+    await this.checks.remove(accountId)
+    const { home } = await this.resolve(distro, 'remove')
+    const profileHome = wslClaudeProfile(home, distro, accountId).profile.home
+    return verifiedHome !== undefined && verifiedHome !== profileHome
+      ? null
+      : posix.dirname(profileHome)
   }
 
   /** Falling back would run the wrong account. */
@@ -330,6 +358,9 @@ export class ClaudeWslProfileRouter {
     const running = this.setups.get(accountId)
     if (running) {
       return running
+    }
+    if (this.removals.has(accountId)) {
+      return Promise.reject(new Error('This account is being removed.'))
     }
     const run = this.checks
       .check(distro, home, accountId)
