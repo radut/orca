@@ -58,6 +58,7 @@ import { errorMessage } from '../../../src/shared/errors/error-message'
 import { useThemedStyles } from '../theme/themed-styles'
 import { ManageOnDesktopHint, useAccountsScreenSignIn } from './sign-in/use-accounts-screen-sign-in'
 import { triggerError } from '../platform/haptics/haptics'
+import { useSavedAccountRemoval } from './use-saved-account-removal'
 
 type AccountsNotice = { title: string; message: string }
 
@@ -112,13 +113,19 @@ export function MobileAccountsScreen() {
     asOf: accounts.readAt
   })
   // Accounts are added and signed in again on the computer, whose login the phone relays.
+  const accountHost = { client, connected: connState === 'connected', hostName }
   const signIn = useAccountsScreenSignIn({
-    client,
-    connected: connState === 'connected',
-    hostName,
+    ...accountHost,
     bottomInset: insets.bottom,
     live,
     onSignedIn: () => void refresh()
+  })
+  const removal = useSavedAccountRemoval({
+    ...accountHost,
+    blocked: busyAccountId !== null || !live,
+    onBusyAccountId: setBusyAccountId,
+    onRemoved: refresh,
+    onNotice: setNotice
   })
   // Stored accounts wait on the stream's first answer for their usage.
   const showRefreshLine = useRefreshHint(showsAccounts && !live && offlineBanner === null)
@@ -172,11 +179,8 @@ export function MobileAccountsScreen() {
 
   const selectAccount = useCallback(
     async (provider: ProviderKey, accountId: string | null) => {
-      if (!client) {
-        return
-      }
       const codexTarget = provider === 'codex' ? snapshot?.rateLimits.codexTarget : null
-      if (provider === 'codex' && !codexTarget) {
+      if (!client || (provider === 'codex' && !codexTarget)) {
         return
       }
       setBusyAccountId(accountId ?? `${provider}:default`)
@@ -244,8 +248,12 @@ export function MobileAccountsScreen() {
             // Codex logins can share an email across workspaces; desktop tells them apart the same way.
             const detail =
               provider === 'codex' ? getCodexAccountDisplayDetail(account, state.accounts) : null
-            const signedOutRow = signIn.rowFor(provider, account, activeAccountId, snapshot)
+            const signedOutRow = signIn.rowFor(provider, account, activeAccountId, snapshot, usage)
             const { signedOut, offerSignIn } = signedOutRow
+            const inlineLabel =
+              provider === 'codex'
+                ? getCodexAccountDisplayLabel(account, state.accounts)
+                : getManagedAccountInlineLabel(account)
             return (
               <ListRow
                 key={account.id}
@@ -257,11 +265,8 @@ export function MobileAccountsScreen() {
                     .join(' · ') || undefined
                 }
                 {...signedOutRow.props}
-                accessibilityLabel={signedOutRow.label(
-                  provider === 'codex'
-                    ? getCodexAccountDisplayLabel(account, state.accounts)
-                    : getManagedAccountInlineLabel(account)
-                )}
+                accessibilityLabel={signedOutRow.label(inlineLabel)}
+                {...removal.rowProps(provider, account.id, inlineLabel)}
                 // A signed-out account has no usage to show until it signs in again.
                 detail={
                   signedOut ? undefined : (
@@ -384,6 +389,7 @@ export function MobileAccountsScreen() {
         )}
       </ScrollView>
       {signIn.overlay}
+      {removal.overlay}
       <ConfirmModal
         visible={codexResetConfirmation !== null}
         title={codexResetConfirmation?.title ?? ''}
