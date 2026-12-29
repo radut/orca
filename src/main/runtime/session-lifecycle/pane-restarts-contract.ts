@@ -22,6 +22,7 @@ import type {
   AgentPaneRestartResult,
   PaneRestartSession
 } from './projection/restart-agent-pane-types'
+import type { PaneAgentRestartForClient } from './projection/pane-agent-restart-for-client'
 import type { AgentPaneRestarts, RunningAgentPanes } from './projection/running-agent-panes'
 import type { RestoredPanes } from './restored-panes-contract'
 
@@ -51,6 +52,9 @@ export type PaneRestarts = {
   ): Promise<string | null> | undefined
   markReplacedPaneStop(command: WindowLayoutCommand, ptyId: string): (stopped: boolean) => void
   movePaneLaunchFacts(from: string, to: string, ptyId: string | null): void
+  /** A paired client's Resume or Start new session, run by the host when no window of its own holds the pane. */
+  restartPaneAgentOnHost: PaneAgentRestartForClient['restartPaneAgentOnHost']
+  paneAgentRestartSession: PaneAgentRestartForClient['paneAgentRestartSession']
 }
 
 export type PaneRestartsDeps = {

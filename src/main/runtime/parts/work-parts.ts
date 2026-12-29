@@ -11,6 +11,7 @@ import { WorkspaceOverviewPart } from '../workspaces/process-listing/workspace-o
 import { HostMovesPart } from '../hosts/host-moves-part'
 import { SidebarInputsPart } from '../sidebar-inputs/sidebar-inputs-part'
 import { WorkspaceCreationsPart } from '../workspaces/creation/workspace-creations-part'
+import { ChatAgentWatchdogPart } from '../session-lifecycle/chat-agent-watchdog/chat-agent-watchdog-part'
 import type { LateParts } from './late'
 import type { GroundParts } from './ground-parts'
 import type { TerminalParts } from './terminal-parts'
@@ -255,6 +256,14 @@ export function createWorkParts(
     workspaces,
     sidebar
   })
+  const chatAgentWatchdog = new ChatAgentWatchdogPart({
+    window,
+    host,
+    records,
+    agents,
+    tabs,
+    restarts
+  })
   return {
     stops,
     commands,
@@ -268,6 +277,7 @@ export function createWorkParts(
     overview,
     hostMoves,
     sidebar,
-    workspaceCreation
+    workspaceCreation,
+    chatAgentWatchdog
   }
 }
