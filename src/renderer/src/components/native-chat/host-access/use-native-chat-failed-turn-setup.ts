@@ -94,7 +94,13 @@ export function useNativeChatFailedTurnSetup(
   const selectedLabel = useAppStoreKey('settings', (settings) =>
     activeSignInAccountLabel({ settings, rateLimits: {} }, { agent, target: LOCAL }, selectedId)
   )
-  const signIn = useManagedAccountSignIn(agent, accountId, chat?.failure, chat?.failureRows ?? 0)
+  const signIn = useManagedAccountSignIn(
+    agent,
+    LOCAL,
+    accountId,
+    chat?.failure,
+    chat?.failureRows ?? 0
+  )
   const systemLabel = t('accounts.claude.systemDefault', 'System default')
   // Claude only: a Codex terminal keeps the selected account's home, so its login can't be the system one.
   if (setup && saved?.agent === 'claude' && row.account === 'system' && selectedId) {
