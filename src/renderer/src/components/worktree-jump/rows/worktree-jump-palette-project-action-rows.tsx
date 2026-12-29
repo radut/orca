@@ -14,6 +14,12 @@ import { PaletteHostBadgeChip } from './worktree-jump-palette-row-content'
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { BROWSER_NAVIGATION_ACTION_ID } from '../../cmd-j/browser-navigation-action'
 import { WindowMarkerBadge } from '@/components/window-ownership/WindowMarkerBadge'
+import { Switch } from '@/components/ui/switch'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import {
+  readSettingsSearchSwitch,
+  type SettingsSearchSwitch
+} from '@/components/settings/search/settings-search-switch'
 import {
   getProjectMarkerWindowKey,
   useWindowOwnershipIndex
@@ -124,6 +130,27 @@ export function WorktreeJumpPaletteActionRow({
           {result.description}
         </div>
       </div>
+      {entry.type === 'settings' && entry.result.switchSetting ? (
+        <PaletteSettingSwitch setting={entry.result.switchSetting} />
+      ) : null}
     </CommandItem>
+  )
+}
+
+// Display only: Enter or a click on the row toggles, so the switch never takes focus or clicks.
+function PaletteSettingSwitch({ setting }: { setting: SettingsSearchSwitch }): React.JSX.Element {
+  const t = useTranslate()
+  const checked = useAppStoreKey('settings', (settings) =>
+    settings ? readSettingsSearchSwitch(settings, setting) : false
+  )
+  return (
+    <span className="flex shrink-0 items-center self-center">
+      <span className="sr-only">
+        {checked
+          ? t('worktreeJumpPalette.settingSwitchOn', 'On')
+          : t('worktreeJumpPalette.settingSwitchOff', 'Off')}
+      </span>
+      <Switch checked={checked} tabIndex={-1} aria-hidden="true" className="pointer-events-none" />
+    </span>
   )
 }

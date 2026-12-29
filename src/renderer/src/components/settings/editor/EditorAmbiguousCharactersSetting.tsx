@@ -1,3 +1,4 @@
+import { settingsSwitch } from '../search/settings-search-switch'
 import { GENERAL_SETTING_ANCHORS } from '../general/general-setting-anchors'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { translate } from '@/i18n/i18n'
@@ -8,6 +9,7 @@ import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 
 export function getAmbiguousCharactersSearchEntry(t: Translate = translate) {
   return {
+    switchSetting: settingsSwitch('editorHighlightAmbiguousCharacters', true),
     title: t('settings.general.ambiguousCharactersTitle', 'Highlight ambiguous characters'),
     description: t(
       'settings.general.ambiguousCharactersDescription',
