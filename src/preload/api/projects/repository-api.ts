@@ -4,7 +4,7 @@ import type { GroupHookCheckResult } from '../../../shared/project/groups/projec
 import type {
   ExistingCheckoutSuggestion,
   FindExistingCheckoutsArgs
-} from '../../../shared/project/host-setup/existing-checkout-suggestions'
+} from '#shared/project/host-setup/existing-checkout-suggestions'
 import type { RepoCreateFailure } from '../../../shared/repository/creation/repo-create-failure-copy'
 import type {
   CloneTargetArgs,
