@@ -24,11 +24,21 @@ export function rowsReportResumeHold(
   hold: AgentSessionResumeHold
 ): boolean {
   // Why since the claim: the pane's earlier agent may have named the same session.
+  return rowsNameSessionSince(rows, hold, hold.paneKey, hold.claimedAt)
+}
+
+/** A row since `since` names this conversation in `paneKey`. */
+function rowsNameSessionSince(
+  rows: readonly AgentStatusIpcPayload[],
+  session: ResumedAgentSession,
+  paneKey: string,
+  since: number
+): boolean {
   return rows.some(
     (row) =>
-      isEquivalentPaneKey(row.paneKey, hold.paneKey) &&
-      agentProviderSessionsEqual(hold.agent, row.providerSession, hold.providerSession) &&
-      (row.evidenceObservedAt ?? row.receivedAt) >= hold.claimedAt
+      isEquivalentPaneKey(row.paneKey, paneKey) &&
+      agentProviderSessionsEqual(session.agent, row.providerSession, session.providerSession) &&
+      (row.evidenceObservedAt ?? row.receivedAt) >= since
   )
 }
 
@@ -59,11 +69,20 @@ export class ProviderSessionHolders {
     return verdicts.some((verdict) => verdict !== 'exited')
   }
 
-  /** True once a pane that did not hold this conversation at the call holds it, read synchronously. */
+  /** True once another pane newly holds this conversation or renews its row for it, read synchronously. */
   watch(session: ResumedAgentSession | null, ownPaneKey: string | null): () => boolean {
+    const startedAt = Date.now()
     const holders = () => (session ? this.holderPaneKeys(session, ownPaneKey) : [])
     const before = new Set(holders())
-    return () => holders().some((key) => !before.has(key))
+    const renewed = (key: string) =>
+      session !== null &&
+      rowsNameSessionSince(
+        this.host.getRowsForSession(session.agent, session.providerSession),
+        session,
+        key,
+        startedAt
+      )
+    return () => holders().some((key) => !before.has(key) || renewed(key))
   }
 
   /** Panes other than `ownPaneKey` whose hook rows hold this conversation, sampled synchronously. */
