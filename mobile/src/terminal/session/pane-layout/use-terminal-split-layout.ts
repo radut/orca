@@ -1,11 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Alert } from 'react-native'
 import {
   loadTerminalSplitLayout,
   saveTerminalSplitLayout,
   type TerminalSplitLayout
 } from '../../../storage/preferences'
 import { translate } from '../../../i18n/mobile-i18n'
+import { showPageSafeAlert } from '../../../platform/alerts/page-safe-alert'
 
 export function useTerminalSplitLayout() {
   const [terminalSplitLayout, setLayout] = useState<TerminalSplitLayout>('auto')
@@ -28,13 +28,16 @@ export function useTerminalSplitLayout() {
     edited.current = true
     setLayout(layout)
     void saveTerminalSplitLayout(layout).catch(() => {
-      Alert.alert(
-        translate('session.terminalSplitLayout.saveFailedTitle', 'Layout could not be saved'),
-        translate(
+      showPageSafeAlert({
+        title: translate(
+          'session.terminalSplitLayout.saveFailedTitle',
+          'Layout could not be saved'
+        ),
+        message: translate(
           'session.terminalSplitLayout.saveFailedMessage',
           'This layout applies for now. Choose it again to retry saving.'
         )
-      )
+      })
     })
   }, [])
   return { terminalSplitLayout, setTerminalSplitLayout }
