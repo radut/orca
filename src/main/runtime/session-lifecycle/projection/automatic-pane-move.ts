@@ -1,6 +1,7 @@
 import type { TerminalHoldReason } from '#shared/telemetry/schemas/telemetry-automatic-account-switch-event-schemas'
 import type { AgentPaneRestartRefusal } from './restart-agent-pane-types'
 import type { PaneRestartWorker } from '../../terminal/lifecycle/pane-restart-worker'
+import { workspaceRunsOwnAccount } from '../../../providers/accounts/workspace-account-pin'
 import { NATIVE_CHAT_USAGE_LIMIT_CONTINUE_MESSAGE } from '../../../../shared/native-chat/transcript/continuation/native-chat-usage-limit-cut'
 import { awaitWithinDeadline } from '../../../../shared/concurrency/promise-timeout-fallback'
 import type { AgentPhase } from '../../../../shared/agent-status/lifecycle/agent-transitions'
@@ -42,7 +43,14 @@ export type AutomaticPaneMoveResult =
   | { moved: true; ptyId?: string; followupAccepted?: Promise<boolean> }
   | {
       moved: false
-      reason: Refusal | 'disabled' | 'cannot_follow' | 'not_eligible' | 'kept_old_account' | 'error'
+      reason:
+        | Refusal
+        | 'disabled'
+        | 'cannot_follow'
+        | 'not_eligible'
+        | 'kept_old_account'
+        | 'workspace_pinned'
+        | 'error'
     }
 
 type MoveOptions = {
@@ -137,6 +145,10 @@ export class AutomaticPaneMover {
           pane.cannotFollowReason ?? (pane.session?.id ? 'restart_unavailable' : 'missing_session')
         )
         return { moved: false, reason: 'cannot_follow' }
+      }
+      // A pinned workspace's pane restarts on its own account, so a switch never moves it.
+      if (workspaceRunsOwnAccount(provider, pane.pty)) {
+        return { moved: false, reason: 'workspace_pinned' }
       }
       const account = terminal.paneAccount(pane)
       if (
