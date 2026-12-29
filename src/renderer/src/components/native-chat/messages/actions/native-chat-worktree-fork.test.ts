@@ -44,7 +44,9 @@ vi.mock('@/runtime/native-chat/orchestration/structured-session-orca-session-id'
 vi.mock('@/lib/workspace/creation/setup/workspace-setup-trust', () => ({
   confirmWorkspaceSetupDecision: async () => ({ setupDecision: 'inherit', trustDecision: 'skip' })
 }))
-vi.mock('sonner', () => ({ toast: { error: mocks.toastError, message: vi.fn() } }))
+vi.mock('sonner', () => ({
+  toast: { error: mocks.toastError, message: vi.fn(), loading: vi.fn(), dismiss: vi.fn() }
+}))
 
 import { nativeChatWorktreeForkPlan, runNativeChatWorktreeFork } from './native-chat-worktree-fork'
 
