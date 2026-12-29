@@ -13,7 +13,7 @@ import { getOptionalPositiveIntegerValueFlag } from '../numeric-flags'
 import { RuntimeClientError } from '../../runtime/connection/types'
 import type { OrchestrationWorkerReadSource } from '../../../shared/orchestration/workers/orchestration-worker-output'
 import { formatWorkerRead } from './worker-output'
-import { formatPlacementExplanation } from '../../../shared/orchestration/hosts/host-placement-explain'
+import { formatPlacementExplanation } from '#shared/orchestration/hosts/host-placement-explain'
 
 export const ORCHESTRATION_WORKER_OBSERVATION_HANDLERS: Record<string, CommandHandler> = {
   'orchestration worker-show': async ({ flags, client, json }) => {

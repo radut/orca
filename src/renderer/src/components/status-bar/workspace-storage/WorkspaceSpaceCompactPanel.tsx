@@ -14,7 +14,7 @@ import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { appStoreActions } from '@/store/actions'
 import { selectActiveUsageHostId } from '../host-usage/host-usage-active-host'
 import { openSpaceReclaim } from './reclaim/space-reclaim-open-store'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 
 export function WorkspaceSpaceCompactPanel({
   onOpenFullPage

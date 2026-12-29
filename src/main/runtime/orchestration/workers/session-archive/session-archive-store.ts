@@ -14,7 +14,7 @@ import {
   writeFile
 } from 'node:fs/promises'
 import { join, relative, sep } from 'node:path'
-import { hasErrorCode } from '../../../../../shared/errors/errno-code'
+import { hasErrorCode } from '#shared/errors/errno-code'
 import {
   SESSION_ARCHIVE_MANIFEST_FILE,
   SessionArchiveManifest,
