@@ -1,3 +1,4 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import { randomUUID } from 'node:crypto'
 import type { RuntimeClient } from '../runtime/client'
 import { RuntimeClientError, RuntimeRpcFailureError } from '../runtime/connection/types'
@@ -61,9 +62,10 @@ export function formatIncompatibleStreamMessage(isRemote: boolean, error: unknow
 
 export function isUnsupportedLocalStreamError(error: unknown): boolean {
   return error instanceof RuntimeRpcFailureError
-    ? error.code === 'method_not_found' || error.message.includes('requires a streaming transport')
+    ? isMethodMissing(error, HOSTS_BEFORE.v1_4_327) ||
+        error.message.includes('requires a streaming transport')
     : error instanceof RuntimeClientError &&
-        (error.code === 'incompatible_runtime' || error.code === 'method_not_found')
+        (error.code === 'incompatible_runtime' || isMethodMissing(error, HOSTS_BEFORE.v1_4_327))
 }
 
 export const makeChatAttachEnvelope = (

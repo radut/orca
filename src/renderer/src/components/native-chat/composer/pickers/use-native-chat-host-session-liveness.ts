@@ -1,6 +1,5 @@
 import { useContext, useEffect, useState } from 'react'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import type { AgentShowResult } from '#shared/agent-conversations/agent-conversation-contracts'
 import { AGENT_CONVERSATION_REFUSAL_CODES } from '#shared/agent-conversations/agent-conversation-contracts'
 import type { AgentReferenceKind } from '#shared/orchestration/mailbox/orchestration-host-session-notes'
 import {
@@ -50,7 +49,7 @@ export function useNativeChatHostSessionLiveness(
     const settle = (next: HostSessionLiveness) => live && setLiveness(next)
     if (kind === 'chat') {
       // `agent.show` knows a closed chat too, which a list of open ones would call deleted.
-      callRuntimeRpc<AgentShowResult>(
+      callRuntimeRpc(
         host.target,
         'agent.show',
         { id: address },

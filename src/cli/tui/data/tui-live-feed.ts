@@ -1,5 +1,6 @@
 // Keeps the snapshot current: the runtime's client-event stream says when to re-read, and a lost
 // stream reconnects with backoff, so status changes arrive without polling a quiet host.
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import type { RuntimeClient } from '../../runtime/client'
 import type { RuntimeStreamSubscription } from '../../runtime/connection/runtime-client-subscribe'
 import { RuntimeClientError } from '../../runtime/connection/types'
@@ -265,9 +266,8 @@ function messageOf(error: unknown): string {
 
 function streamUnsupported(error: unknown): boolean {
   return (
-    error instanceof RuntimeClientError &&
-    ['method_not_found', 'unsupported_environment', 'incompatible_runtime', 'forbidden'].includes(
-      error.code
-    )
+    isMethodMissing(error, HOSTS_BEFORE.v1_4_327) ||
+    (error instanceof RuntimeClientError &&
+      ['unsupported_environment', 'incompatible_runtime', 'forbidden'].includes(error.code))
   )
 }
