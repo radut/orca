@@ -44,7 +44,7 @@ export class ChatAgentWatchdogPart implements ChatAgentWatch {
   private chatAgentWatchdogLoaded: Promise<void> = Promise.resolve()
   private readonly chatAgentHydration = new ChatAgentHeadlessHydration()
 
-  private readonly suspensions: AgentSuspensions
+  readonly suspensions: AgentSuspensions
 
   constructor(private readonly deps: ChatAgentWatchdogDeps) {
     this.suspensions = new AgentSuspensions({
