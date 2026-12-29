@@ -64,6 +64,8 @@
       "newCode": "Получить новый код",
       "openPage": "Открыть страницу входа",
       "pasteStep": "Вставить код",
+      "clipboardEmpty": "Буфер обмена пуст.",
+      "clipboardUnavailable": "Не удалось прочитать буфер обмена.",
       "codePlaceholder": "Код со страницы",
       "enterCodeStep": "Ввести этот код",
       "waitingForPage": "Ожидание завершения на странице",
