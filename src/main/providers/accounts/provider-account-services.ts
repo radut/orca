@@ -32,11 +32,14 @@ import {
   installStatusBarUsagePolicySync,
   type ProviderAccountStatusBarVisibilitySource
 } from './status-bar-usage-policy-sync'
+import { installAgentLoginSlots } from '../../agent-logins/agent-login-slot-registry'
+import { resolveLinkedClaudeUsage, resolveLinkedCodexUsage } from './linked-account-usage'
 import { providerLiveUsageAccounts } from './provider-live-usage-accounts'
+import { readMiniMaxUsageConfig } from '../../minimax/minimax-usage-config'
 
 export type { ProviderAccountStatusBarVisibilitySource }
 
-type ProviderAccountServices = {
+export type ProviderAccountServices = {
   rateLimits: RateLimitService
   codexRuntimeHome: CodexRuntimeHomeService
   codexAccounts: CodexAccountService
@@ -44,7 +47,7 @@ type ProviderAccountServices = {
   claudeAccounts: ClaudeAccountService
 }
 
-export function createProviderAccountServices(
+export async function createProviderAccountServices(
   store: Store,
   options: {
     codexAccountLifecycle?: ConstructorParameters<typeof CodexAccountService>[3]
@@ -52,7 +55,7 @@ export function createProviderAccountServices(
     statusBarVisibility?: ProviderAccountStatusBarVisibilitySource
     readingsFilePath?: string
   }
-): ProviderAccountServices {
+): Promise<ProviderAccountServices> {
   const agentView = getClaudeAgentViewService()
   const reconcileAgentView = createAgentViewReconciler(store, agentView)
   reconcileAgentView(ensureAgentHookBirthProof(store))
@@ -145,8 +148,10 @@ export function createProviderAccountServices(
       })
   })
   // Background quota polls must not boot stopped distros; user-driven resets may prepare them.
-  rateLimits.setCodexHomePathResolver((target) =>
-    resolveCodexRateLimitHomeUnlessStopped(codexRuntimeHome, target)
+  rateLimits.setCodexHomePathResolver(
+    async (target) =>
+      (target?.runtime === 'wsl' ? null : await resolveLinkedCodexUsage()) ??
+      resolveCodexRateLimitHomeUnlessStopped(codexRuntimeHome, target)
   )
   rateLimits.setCodexFetchTarget(getInitialCodexRateLimitTarget(store.getSettings()))
   // Read credentials where Kimi’s CLI refreshes its token, including WSL (#12370).
@@ -239,8 +244,10 @@ export function createProviderAccountServices(
       })
     }
   })
-  rateLimits.setClaudeAuthPreparationResolver((target) =>
-    claudeRuntimeAuth.prepareForRateLimitFetch(target)
+  rateLimits.setClaudeAuthPreparationResolver(
+    async (target) =>
+      (target?.runtime === 'wsl' ? null : await resolveLinkedClaudeUsage()) ??
+      claudeRuntimeAuth.prepareForRateLimitFetch(target)
   )
   // Live statusLine usage avoids OAuth endpoint polling and its 429s.
   options.setClaudeStatusLineListener((event) => {
@@ -257,22 +264,7 @@ export function createProviderAccountServices(
     async () =>
       (await import('../../opencode/accounts/opencode-go-api-key-store')).readOpenCodeGoApiKey()
   )
-  rateLimits.setMiniMaxConfigResolver(async () => {
-    const settings = store.getSettings()
-    const { readMiniMaxApiKey } = await import('../../minimax/minimax-api-key-store')
-    const apiKey = (await readMiniMaxApiKey()) ?? ''
-    const sessionCookie = apiKey
-      ? ''
-      : ((await (await import('../../minimax/minimax-cookie-store')).readMiniMaxSessionCookie()) ??
-        '')
-    return {
-      sessionCookie,
-      groupId: settings.minimaxGroupId,
-      models: settings.minimaxUsageModels,
-      endpoint: settings.minimaxEndpoint,
-      apiKey
-    }
-  })
+  rateLimits.setMiniMaxConfigResolver(() => readMiniMaxUsageConfig(store.getSettings()))
   rateLimits.setZcodePlanConfigResolver(async () => {
     const { readZcodePlanApiKey } = await import('../../zcode/zcode-plan-api-key-store')
     return {
@@ -311,5 +303,7 @@ export function createProviderAccountServices(
   )
   // Every host runs the poll timer; ticks fetch only while a window or remote reader watches.
   rateLimits.start({ fetchImmediately: false })
-  return { rateLimits, codexRuntimeHome, codexAccounts, claudeRuntimeAuth, claudeAccounts }
+  const built = { rateLimits, codexRuntimeHome, codexAccounts, claudeRuntimeAuth, claudeAccounts }
+  await installAgentLoginSlots({ store, ...built })
+  return built
 }
