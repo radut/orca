@@ -7,7 +7,10 @@ import type { BRIDGE_STORE_VERB } from '../mobile-web-shell/bridge/native-capabi
 import { BRIDGE_SHARED_AGENTS_VERB } from '../mobile-web-shell/bridge/native-capabilities/bridge-shared-agents-verb'
 import { serveSharedAgentsVerb } from '../bots/shared-agents/shared-agents-verb-server'
 import { phoneSharedAgents } from '../bots/shared-agents/phone-shared-agents'
-import type { BRIDGE_CHAT_FORK_VERB } from '../mobile-web-shell/bridge/native-capabilities/bridge-chat-fork-verb'
+import {
+  BRIDGE_CHAT_ACT_VERB,
+  readBridgeChatAct
+} from '../mobile-web-shell/bridge/native-capabilities/bridge-chat-act-verb'
 import { useMediaHandleRegistry } from '../mobile-web-shell/native-capabilities/use-media-handle-registry'
 import { createNativeAudioCapture } from './audio-capture/native-audio'
 import {
@@ -32,11 +35,7 @@ import type { AddContextPresenter } from './media-picking/native-recent-photos'
 
 type ShellServedVerb = Exclude<
   BridgeNativeVerb,
-  | 'native.storage.read'
-  | BridgeHostFileVerb
-  | 'native.image.act'
-  | typeof BRIDGE_STORE_VERB
-  | typeof BRIDGE_CHAT_FORK_VERB
+  'native.storage.read' | BridgeHostFileVerb | 'native.image.act' | typeof BRIDGE_STORE_VERB
 >
 export type NativeDeviceVerb = Exclude<ShellServedVerb, 'native.browser.local'>
 
@@ -81,7 +80,7 @@ export function useNativeDeviceVerbs(
       if (verb === 'native.speech.act') {
         return speech.serve(params)
       }
-      if (verb === 'native.voice.act') {
+      if (verb === BRIDGE_CHAT_ACT_VERB && readBridgeChatAct(params).part === 'readAloud') {
         return serveNativeReadAloudVerb(params)
       }
       if (verb === 'native.a11y.announce') {
