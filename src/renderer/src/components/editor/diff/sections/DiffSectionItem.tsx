@@ -36,6 +36,7 @@ import {
 } from './diff-section-types'
 import { isEditorContentAtBaseline } from '../../model-lifetime/buffer-text/editor-content-dirty-state'
 import { appStoreActions } from '@/store/actions'
+import { useDiffHunkRevert } from './use-diff-hunk-revert'
 
 export const DiffSectionItem = memo(function DiffSectionItem({
   section,
@@ -108,6 +109,8 @@ export const DiffSectionItem = memo(function DiffSectionItem({
   )
   const lineNumberOptionsSubRef = useRef<{ dispose: () => void } | null>(null)
   const hasLineCommentAction = Boolean(worktreeId || onAddLineComment)
+
+  const installHunkRevert = useDiffHunkRevert(section, index, handleSectionSaveRef)
 
   const { disposeDiffModels } = useDiffSectionModelLifecycle({
     modelPathBase,
@@ -332,8 +335,10 @@ export const DiffSectionItem = memo(function DiffSectionItem({
         return changed ? next : prev
       })
     })
+    const cleanupHunkRevert = installHunkRevert(editor)
     modified.onDidDispose(() => {
       // Dispose shortcut bridges and model subscriptions with their owning diff instance.
+      cleanupHunkRevert()
       cleanupSaveShortcut()
       cleanupOriginalFindShortcut()
       cleanupModifiedFindShortcut()
