@@ -84,9 +84,10 @@ export class EndedAgentReconciliation {
         now.ended ||
         (ended?.process && isSameAgentProcess(now.process, ended.process))
       ) {
+        const local = this.parts.rows.get(resolved)?.connectionId === null
         // Before its terminal is restored nobody hears this; the restart report reads the proof.
         this.parts.exits.markProven(resolved)
-        this.parts.terminals.lifecycle?.agentExited?.(resolved)
+        this.parts.terminals.lifecycle?.agentExited?.(resolved, local ? ended?.process : undefined)
       }
     }
     return result
