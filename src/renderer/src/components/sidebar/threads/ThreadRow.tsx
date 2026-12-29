@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
 import { ThreadCard, ThreadDoneButton } from './ThreadCard'
 import { ThreadMenu } from './ThreadMenu'
+import { appStoreActions } from '@/store/actions'
 import type { SidebarThread } from './thread-history'
 
 /** Takes only primitives and stable callbacks, so one agent's update redraws one row. */
@@ -13,6 +14,7 @@ export const ThreadRow = memo(function ThreadRow({
   done,
   editable,
   canToggle,
+  canSnooze,
   deleteDisabled,
   open,
   setDone,
@@ -25,6 +27,7 @@ export const ThreadRow = memo(function ThreadRow({
   done: boolean
   editable: boolean
   canToggle: boolean
+  canSnooze: boolean
   deleteDisabled: boolean
   open: (thread: SidebarThread) => void
   setDone: (paneKey: string, done: boolean) => Promise<void>
@@ -70,6 +73,7 @@ export const ThreadRow = memo(function ThreadRow({
       done={done}
       action={action}
       onToggle={canToggle ? toggleDone : undefined}
+      onSnooze={canSnooze ? () => appStoreActions.snoozeAgents([thread.paneKey]) : undefined}
       disabled={deleteDisabled}
       onDelete={() => void deleteThread(thread)}
     >
