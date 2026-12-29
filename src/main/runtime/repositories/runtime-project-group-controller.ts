@@ -1,6 +1,7 @@
 import type { RuntimeStore } from '../construction/runtime-store-contract'
 import { THREAD_HOME_REQUEST } from '../../../shared/folder-workspaces/thread-home'
 import { createThreadWorkspace, isThreadHomeAllocation } from './thread-home'
+import { assertFolderWorkspacePinUpdates } from '../../providers/accounts/workspace-account-pin'
 import type {
   RuntimeProjectGroupDependencies,
   FolderWorkspaceUpdates
@@ -305,6 +306,9 @@ export class RuntimeProjectGroupController {
       // The path check awaited; a twin added meanwhile must not receive this update.
       assertUniqueIdWhenRequired(store, folderWorkspaceId, options)
     }
+    // Judged at the write, after the path check's await, so an account removed meanwhile is not saved.
+    const current = store.getFolderWorkspaces?.().find((entry) => entry.id === folderWorkspaceId)
+    assertFolderWorkspacePinUpdates(current, store.getProjectGroups?.() ?? [], updates)
     const updated = store.updateFolderWorkspace(folderWorkspaceId, updates)
     if (updated) {
       this.deps.notifyReposChanged()
