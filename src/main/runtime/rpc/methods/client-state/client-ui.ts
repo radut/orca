@@ -150,6 +150,15 @@ export const CLIENT_UI_METHODS = [
       if (params.botCodeWork !== undefined || params.botQuestions !== undefined) {
         await ownersRequestOnly(context, BOT_WORK_DEFAULTS_REFUSAL)
       }
+      // Every later session, bots and workers included, would carry what an agent wrote here.
+      if (
+        (params.sharedInstructions !== undefined ||
+          params.sharedInstructionsEnabled !== undefined ||
+          params.sharedInstructionsForBots !== undefined) &&
+        (plugin || isAgentRpcCaller(caller))
+      ) {
+        throw new InvalidArgumentError('Change standing instructions from Orca Settings.')
+      }
       if (params.botsEnabled !== undefined) {
         assertTeamAllowsBots()
       }

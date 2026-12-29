@@ -7,9 +7,17 @@ import { TextInputModal } from '../components/sheets/TextInputModal'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { SettingsSection } from './settings-screen-frame'
 import type { HostChatSettingKey, HostChatSettings } from './host-chat-settings-model'
+import { HostSharedInstructionsSheet } from './host-shared-instructions-sheet'
+import {
+  HostSharedInstructionsRows,
+  sharedInstructionsState
+} from './host-shared-instructions-rows'
 
 type Write = <K extends HostChatSettingKey>(key: K, value: HostChatSettings[K]) => Promise<void>
-type Sheet = { kind: 'surface' | 'add-name' } | { kind: 'name-actions'; name: string } | null
+type Sheet =
+  | { kind: 'surface' | 'add-name' | 'instructions' }
+  | { kind: 'name-actions'; name: string }
+  | null
 
 /** Where this computer opens agents it starts, its Codex history sharing and its chats' shell environment. */
 export function useHostAgentBehaviorEditor({
@@ -30,8 +38,13 @@ export function useHostAgentBehaviorEditor({
   const codex = settings?.codexShareHistoryAcrossAccounts
   const inherit = settings?.nativeChatInheritShellEnvironment
   const names = settings?.nativeChatShellEnvironmentVariables
+  const shared = sharedInstructionsState(settings)
   const shown =
-    surface !== undefined || codex !== undefined || inherit !== undefined || names !== undefined
+    surface !== undefined ||
+    codex !== undefined ||
+    inherit !== undefined ||
+    names !== undefined ||
+    shared !== null
   if (!shown) {
     return { shown, sections: null, overlays: null }
   }
@@ -135,11 +148,25 @@ export function useHostAgentBehaviorEditor({
           />
         </SettingsSection>
       ) : null}
+      {shared ? (
+        <HostSharedInstructionsRows
+          state={shared}
+          write={write}
+          onEdit={() => setSheet({ kind: 'instructions' })}
+        />
+      ) : null}
     </>
   )
 
   const overlays = (
     <>
+      <HostSharedInstructionsSheet
+        visible={sheet?.kind === 'instructions' && shared !== null}
+        saved={shared?.text ?? ''}
+        hostName={hostName}
+        onSave={(text) => void write('sharedInstructions', text)}
+        onClose={() => setSheet(null)}
+      />
       <PickerModal<'chat' | 'terminal'>
         visible={sheet?.kind === 'surface' && surface !== undefined}
         title={surfaceTitle}
