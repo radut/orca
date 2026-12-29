@@ -205,7 +205,7 @@ function useFeedHostListSections({
             search: state.search,
             projectGroups: catalog.projectGroups,
             repos: catalog.repos,
-            filterHiddenIdentities: extras.filterHiddenIdentities
+            filterHiddenIdentities: built.filterHiddenIdentities
           })
         : preFeed
           ? buildPreFeedSections({
