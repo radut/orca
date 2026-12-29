@@ -17,7 +17,10 @@ import {
   type ClientHostedBrowserRpcRoute,
   routeRuntimeBrowserClientAutomation
 } from './runtime-browser-client-automation'
-import type { RuntimeBrowserPageRegistry } from './runtime-browser-page-registry'
+import type {
+  RuntimeBrowserClientPage,
+  RuntimeBrowserPageRegistry
+} from './runtime-browser-page-registry'
 import type { BrowserHostLeaseRegistry } from '../../browser-host/leases/browser-host-lease-registry'
 import { getBrowserHostRequestRegistry } from '../../browser-host/leases/browser-host-request-registry'
 import {
@@ -80,6 +83,19 @@ export class BrowserRpcRouting {
     })
     // This UI action acknowledges accepted intent; the command owns load completion.
     void completion.catch(() => {})
+  }
+
+  /** A client-hosted page listed in this workspace, or null. */
+  async clientPageInWorkspace(
+    browserPageId: string,
+    worktree: string
+  ): Promise<RuntimeBrowserClientPage | null> {
+    const page = this.host.pages.getPage(browserPageId)
+    if (!page) {
+      return null
+    }
+    const workspace = await this.host.resolveWorkspace(worktree)
+    return toWireWorkspaceId(page.workspaceId) === workspace.id ? page : null
   }
 
   /** Resolve the current host key; native/WSL runtime ids and SSH provider epochs expire on restart. Missing workspaces are gone; reconnect/repair is temporary and never authorizes page retirement. */

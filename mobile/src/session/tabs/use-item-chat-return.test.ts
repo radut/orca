@@ -201,7 +201,7 @@ function mount(client: FakeRpcClient = createFakeRpcClient()): void {
       health,
       openNativeSession,
       openUrl: (url, tappedLink) =>
-        void selection.handleCreateBrowserRef.current?.(url, undefined, tappedLink),
+        void selection.handleCreateBrowserRef.current?.(url, { tappedLink }),
       receiveTabs: (next) => {
         setTabs(next)
         tabsRef.current = next

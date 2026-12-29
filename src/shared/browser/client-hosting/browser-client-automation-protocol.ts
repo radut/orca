@@ -9,6 +9,12 @@ export const BROWSER_CLIENT_EXPECT_URL_HOST_CAPABILITY = 'expect-url-v1' as cons
 // Older client hosts check expectUrl only before mouseClick's press, not before its release.
 export const BROWSER_CLIENT_MOUSE_CLICK_EXPECT_URL_HOST_CAPABILITY =
   'mouse-click-expect-url-v1' as const
+// Hands a phone's Load here the page's own cookies for its site; older hosts would refuse the method.
+export const BROWSER_CLIENT_COOKIE_HANDOFF_HOST_CAPABILITY = 'cookie-handoff-v1' as const
+export const BROWSER_CLIENT_COOKIE_HANDOFF_METHOD = 'browser.cookie.handoff' as const
+// Under the host's wait, so a desktop never answers a handoff the host already gave up on.
+export const BROWSER_CLIENT_COOKIE_HANDOFF_DESKTOP_TIMEOUT_MS = 8_000
+export const BROWSER_CLIENT_COOKIE_HANDOFF_HOST_TIMEOUT_MS = 10_000
 export const BROWSER_CLIENT_AUTOMATION_PARAMS_MAX_BYTES = 256 * 1024
 // Why: sized to a host's 1 MiB inbound frame, which sealing inflates by 4/3.
 export const BROWSER_CLIENT_AUTOMATION_RESULT_MAX_BYTES = 768 * 1024
@@ -47,6 +53,7 @@ export const BROWSER_CLIENT_AUTOMATION_METHODS = [
   'browser.cookie.get',
   'browser.cookie.set',
   'browser.cookie.delete',
+  BROWSER_CLIENT_COOKIE_HANDOFF_METHOD,
   'browser.viewport',
   'browser.geolocation',
   'browser.intercept.enable',
