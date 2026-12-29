@@ -274,7 +274,13 @@ export function dispatchTerminalNotification(
     isWorktreeNotificationDeliveryMuted(state, worktreeId) ||
     isPaneKeyTabNotificationMuted(state.notificationsMutedByTabId, event.paneKey)
   applyAgentAttention(attentionDecision, {
-    unread: state.markAgentAttentionUnread,
+    unread: (write) =>
+      state.markAgentAttentionUnread({
+        ...write,
+        executionHostId: executionHostIdForNotificationOwner(
+          resolveTerminalNotificationOwner(state, worktreeId, event)
+        )
+      }),
     requestDelivery: deliveryMuted ? () => {} : requestDelivery
   })
   return requested
