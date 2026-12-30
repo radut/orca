@@ -18,7 +18,8 @@ import { defaultWslCliDistroAsync } from '../git/command-runner/host-routing/wsl
 import {
   isGhAuthenticated,
   isGlabAuthenticated,
-  probeGhAuthentication
+  probeGhAuthentication,
+  type HostedCliAuthResult
 } from './hosted-cli-auth-probe'
 
 import { refreshAgentCommandSearchPath } from '../command-path/agent-detection-shell-path'
@@ -140,7 +141,7 @@ export async function refreshShellPathAndDetectAgents(
 
 async function readProviderCliStatus(
   command: 'gh' | 'glab',
-  isAuthenticated: (probe: CommandRuntime) => ReturnType<typeof probeGhAuthentication>,
+  isAuthenticated: (probe: CommandRuntime) => Promise<HostedCliAuthResult>,
   context: PreflightRuntimeContext | undefined,
   previous: ProviderCliStatus | undefined
 ): Promise<{ status: ProviderCliStatus; absent?: boolean }> {
