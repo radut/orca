@@ -17,6 +17,8 @@ import { HOST_COPY } from '#shared/host-copy/host-copy'
 import { hostCopyCodedText } from '@/lib/host-copy/host-copy-text'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import { gitLabEmojiMarkdown } from './gitlab-emoji-shortcodes'
+import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
+import { DATE_NUMERIC } from '../../../../shared/i18n/regional-date-time-format'
 
 export type JobTraceState = {
   loading: boolean
@@ -177,7 +179,9 @@ export function CommentCard({
             </Button>
           ) : null}
           <span>
-            {comment.createdAt ? new Date(comment.createdAt).toLocaleDateString(intlLocale) : ''}
+            {comment.createdAt
+              ? uiDateTimeFormat(DATE_NUMERIC, intlLocale).format(new Date(comment.createdAt))
+              : ''}
           </span>
         </div>
       </div>
