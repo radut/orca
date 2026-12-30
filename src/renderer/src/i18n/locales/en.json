@@ -24421,7 +24421,9 @@
         "compactionTokens": "{{before}} → {{after}} tokens",
         "compactionTokensBefore": "from {{before}} tokens",
         "compactionTokensAfter": "now {{after}} tokens",
-        "handOffToAnotherAgent": "Hand off to another agent…"
+        "handOffToAnotherAgent": "Hand off to another agent…",
+        "contextWindowFull": "This chat’s context is {{percent}}% full. A new chat can pick up from a summary.",
+        "continueInNewChat": "Continue in New Chat"
       },
       "composer": {
         "send": "Send",
