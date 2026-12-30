@@ -4,6 +4,7 @@ import { getDefaultUserDataPath } from '../../runtime/profile/metadata'
 import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
 import { cleanLine } from '../render/tui-text-sanitize'
 import type { TuiApp } from '../tui-app'
+import { errorMessage } from '../../../shared/errors/error-message'
 
 const LOCAL = 'local'
 export const LOCAL_HOST_LABEL = 'this computer'
@@ -25,10 +26,7 @@ export async function openHostPicker(app: TuiApp): Promise<void> {
   try {
     environments = await listEnvironments(getDefaultUserDataPath())
   } catch (error) {
-    app.notify(
-      `Could not read paired hosts: ${error instanceof Error ? error.message : String(error)}`,
-      'error'
-    )
+    app.notify(`Could not read paired hosts: ${errorMessage(error)}`, 'error')
     return
   }
   const current = app.client.isRemote ? app.client.environmentSelector : LOCAL

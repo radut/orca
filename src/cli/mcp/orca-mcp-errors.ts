@@ -2,6 +2,7 @@
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import { readableCliErrorMessage } from '../output/cli-error-explanations'
 import { RuntimeClientError, RuntimeRpcFailureError } from '../runtime/connection/types'
+import { errorMessage } from '../../shared/errors/error-message'
 
 const NEXT_STEP: Readonly<Record<string, string>> = {
   runtime_unavailable:
@@ -28,7 +29,7 @@ function nextSteps(data: unknown): string[] {
 
 export function mcpErrorText(error: unknown): string {
   if (!(error instanceof RuntimeClientError)) {
-    return error instanceof Error ? error.message : String(error)
+    return errorMessage(error)
   }
   // Some hosts lead the message with its own code; say it once.
   const readable = readableCliErrorMessage(error)
