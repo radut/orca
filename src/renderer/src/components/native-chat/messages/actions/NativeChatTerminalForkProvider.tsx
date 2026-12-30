@@ -54,7 +54,7 @@ export function NativeChatTerminalForkProvider({
     messages,
     cutHost
   })
-  useNativeChatWorktreeForkRequest(terminalTabId, fork?.openWorktreeForkLatest)
+  useNativeChatWorktreeForkRequest(terminalTabId, fork?.openWorktreeForkLatest, false)
   return (
     <NativeChatForkContext.Provider value={fork}>
       {children}
