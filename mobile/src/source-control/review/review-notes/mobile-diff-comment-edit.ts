@@ -31,7 +31,7 @@ export function updateMobileDiffComment(
   return { comments: next, comment: updatedComment }
 }
 
-/** A note edited since it was sent stays unsent: the agent never got its new text. */
+/** Marks only the revisions that were sent; a note changed since keeps its newer content sendable. */
 export function markMobileDiffCommentsSent(
   comments: readonly DiffComment[],
   delivered: readonly DiffComment[],
