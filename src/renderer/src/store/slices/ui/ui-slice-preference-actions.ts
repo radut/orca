@@ -6,10 +6,8 @@ import type { UISlice } from './ui-slice-contract'
 import { normalizeUsageMachine } from '../../../../../shared/agent-usage/display/usage-machine'
 import { workspaceHostScopeForVisibleHosts } from '../../../../../shared/workspace-view/workspace-host-visibility'
 import { createAgentsViewPreferenceActions } from './ui-slice-agents-view-preference-actions'
-import {
-  DEFAULT_AGENT_ACTIVITY_DISPLAY_MODE,
-  normalizeAgentActivityDisplayMode
-} from '../../../../../shared/agent-status/presentation/agent-activity-display-mode'
+import { DEFAULT_AGENT_ACTIVITY_DISPLAY_MODE } from '../../../../../shared/agent-status/presentation/agent-activity-display-mode'
+import { normalizeAgentActivityDisplayMode } from '../../../../../shared/agent-status/presentation/agent-activity-display-mode'
 import { DEFAULT_SHOW_SLEEPING_WORKSPACES } from '../../../../../shared/workspace-view/sleeping-workspace-visibility'
 import { DEFAULT_STATUS_BAR_ITEMS } from '../../../../../shared/status-bar/status-bar-defaults'
 import {
@@ -173,18 +171,15 @@ export function createUiPreferenceActions(set: AppStoreSet, get: AppStoreGet): P
     notificationsMutedByWorktree: {},
     toggleWorktreeNotificationsMuted: (worktreeId) =>
       set((s) => {
-        if (!worktreeId) {
-          return s
-        }
-        const nextMuted = s.notificationsMutedByWorktree[worktreeId] !== true
-        const next = { ...s.notificationsMutedByWorktree }
-        // Why: not muted is the default; only persist worktree-level opt-ins.
-        if (nextMuted) {
-          next[worktreeId] = true
-        } else {
-          delete next[worktreeId]
-        }
-        return { notificationsMutedByWorktree: next }
+        const next = toggleMutedEntry(s.notificationsMutedByWorktree, worktreeId)
+        return next === s.notificationsMutedByWorktree ? s : { notificationsMutedByWorktree: next }
+      }),
+
+    notificationsMutedByTabId: {},
+    toggleTabNotificationsMuted: (tabId) =>
+      set((s) => {
+        const next = toggleMutedEntry(s.notificationsMutedByTabId, tabId)
+        return next === s.notificationsMutedByTabId ? s : { notificationsMutedByTabId: next }
       }),
 
     filterRepoIds: [],
@@ -321,4 +316,13 @@ export function createUiPreferenceActions(set: AppStoreSet, get: AppStoreGet): P
       set(updates)
     }
   }
+}
+
+/** Toggles an opt-in notification mute entry; absent means not muted. */
+function toggleMutedEntry(current: Record<string, boolean>, key: string): Record<string, boolean> {
+  if (!key) {
+    return current
+  }
+  const { [key]: muted, ...rest } = current
+  return muted === true ? rest : { ...current, [key]: true }
 }

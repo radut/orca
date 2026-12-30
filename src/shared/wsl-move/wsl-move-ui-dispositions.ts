@@ -29,6 +29,7 @@ export const UI_STATE_DISPOSITIONS = {
     38,
     'Temporary delivery policy on the originating host.'
   ),
+  notificationsMutedByTabId: moveDisposition(38, { note: 'Tab ids are kept.' }),
   filterRepoIds: moveDisposition(38),
   agentsFilterRepoIds: moveDisposition(38),
   setupScriptPromptDismissedRepoIds: moveDisposition(38),

@@ -113,6 +113,8 @@ export type PersistedUIState = {
   notificationsMutedByWorktree?: Record<string, boolean>
   /** Expired entries keep only the last revision, so an offline client cannot restart a mute. */
   threadNotificationSnoozes?: Record<string, ThreadNotificationSnooze | number>
+  /** Per-tab notification mute. Missing entries inherit the default: not muted. */
+  notificationsMutedByTabId?: Record<string, boolean>
   filterRepoIds: string[]
   /** Agents host scope stays separate from navigation filters; null means all hosts. */
   agentsVisibleHostIds?: VisibleWorkspaceHostIds
