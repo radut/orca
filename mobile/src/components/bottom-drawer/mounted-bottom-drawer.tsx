@@ -22,6 +22,7 @@ import {
   bottomDrawerTravel
 } from './bottom-drawer-drag-motion'
 import { bottomDrawerStylesSheet } from './bottom-drawer-styles'
+import { useNativeDrawerModalPresence } from './native-drawer-modal-presence'
 import {
   useBottomDrawerModalHost,
   useBottomDrawerModalHostBackClaim
@@ -116,6 +117,7 @@ export function MountedBottomDrawer({
   const insideModalHost = useBottomDrawerModalHost() !== null
   const footerSpace = footer ? footerHeight : 0
   const stageHeight = Math.max(0, screenHeight - footerSpace)
+  useNativeDrawerModalPresence(!insideModalHost)
   const fillHeight = fillAvailable
     ? resolveBottomDrawerFillHeight({
         screenHeight: stageHeight,
