@@ -3,10 +3,6 @@ import {
   pairedRuntimeConnectionToken,
   type PairedRuntimeConnection
 } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
-import {
-  describeRuntimeCompatBlock,
-  evaluateRuntimeStatusCompat
-} from '../../../shared/remote-runtime/protocol/protocol-compat'
 import type {
   RuntimeRequestSelection,
   RuntimeOrchestrationEnvelope,
@@ -18,6 +14,11 @@ import { prepareRecipeVmEnvironmentCall } from '../pairing/recipe-vm-wake-gate'
 import { sendReconnectingWslHost } from '../pairing/wsl-host-reconnect-gate'
 import { resolveRemoteConnection } from '../pairing/runtime-remote-pairing'
 import { RuntimeClientError, RuntimeRpcFailureError } from './types'
+import {
+  assertRuntimeCompatible,
+  isHostUnreachable,
+  relayedProbeRefusal
+} from './remote-runtime-compat-responses'
 import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
 import { assertMachineRelays, relayedRefusalForCli } from './relayed-wsl-route'
 import type { RelayedWslRoute } from './relayed-wsl-route-id'
@@ -25,13 +26,17 @@ import { RELAYED_WSL_WAKE_READ_METHOD } from '../../../shared/remote-runtime/rel
 
 import type {
   sendWebSocketRequest,
-  sendWebSocketRequestWithStatusPreflight
+  sendWebSocketRequestWithStatusPreflight,
+  subscribeWebSocket
 } from './websocket-transport'
 
 type WebSocketTransport = {
   sendWebSocketRequest: typeof sendWebSocketRequest
   sendWebSocketRequestWithStatusPreflight: typeof sendWebSocketRequestWithStatusPreflight
+  subscribeWebSocket?: typeof subscribeWebSocket
 }
+
+type SendArgs = Parameters<RemoteRuntimeCompatGate['send']>[0]
 
 export class RemoteRuntimeCompatGate {
   private checked = false
@@ -47,6 +52,32 @@ export class RemoteRuntimeCompatGate {
     private readonly mayAskWslReconnect = false
   ) {}
 
+  private async resolveLiveConnection(
+    method: string,
+    fallback: PairedRuntimeConnection
+  ): Promise<PairedRuntimeConnection> {
+    if (this.environmentSelector) {
+      this.serverName ??= await this.readServerName(this.environmentSelector)
+    }
+    // A recipe VM's server is gone while the VM sleeps; only the desktop that owns it can wake it.
+    if (
+      this.environmentSelector &&
+      (await prepareRecipeVmEnvironmentCall(
+        this.userDataPath,
+        this.environmentSelector,
+        method
+      )) === 'reload'
+    ) {
+      // A resume re-pairs the VM's server: this and later requests use the saved pairing.
+      this.connectionAfterWake = await resolveRemoteConnection(
+        this.userDataPath,
+        null,
+        this.environmentSelector
+      )
+    }
+    return this.connectionAfterWake ?? fallback
+  }
+
   async send<TResult>(args: {
     transport: WebSocketTransport
     connection: PairedRuntimeConnection
@@ -60,26 +91,7 @@ export class RemoteRuntimeCompatGate {
     /** `orca status` on a WSL host: a probe that never wakes or reconnects it. */
     statusProbe?: boolean
   }): Promise<RuntimeRpcResponse<TResult>> {
-    if (this.environmentSelector) {
-      this.serverName ??= await this.readServerName(this.environmentSelector)
-    }
-    // A recipe VM's server is gone while the VM sleeps; only the desktop that owns it can wake it.
-    if (
-      this.environmentSelector &&
-      (await prepareRecipeVmEnvironmentCall(
-        this.userDataPath,
-        this.environmentSelector,
-        args.method
-      )) === 'reload'
-    ) {
-      // A resume re-pairs the VM's server: this and later requests use the saved pairing.
-      this.connectionAfterWake = await resolveRemoteConnection(
-        this.userDataPath,
-        null,
-        this.environmentSelector
-      )
-    }
-    const connection = this.connectionAfterWake ?? args.connection
+    const connection = await this.resolveLiveConnection(args.method, args.connection)
     if (this.relayed) {
       return await this.sendRelayed(args, connection, this.relayed)
     }
@@ -291,35 +303,38 @@ export class RemoteRuntimeCompatGate {
     return environments.find((saved) => saved.id === selector)?.name ?? selector
   }
 
+  /** Wakes or re-pairs as a send would and checks the host once, before a stream opens on it.
+   *  A relayed host also names the machine it is reached through, for the stream's own check. */
+  async prepareSubscribe(
+    args: Pick<SendArgs, 'transport' | 'connection' | 'method' | 'timeoutMs' | 'signal'>
+  ): Promise<{
+    connection: PairedRuntimeConnection
+    relay: { route: RelayedWslRoute; name: string; userDataPath: string } | null
+  }> {
+    const connection = await this.resolveLiveConnection(args.method, args.connection)
+    if (this.relayed ? !this.relayedHostStatus : !this.checked) {
+      const status = await this.send<RuntimeStatus>({
+        ...args,
+        method: 'status.get',
+        params: undefined
+      })
+      if (status.ok === false) {
+        throw new RuntimeRpcFailureError(status)
+      }
+      if (!this.relayed) {
+        this.noteVerifiedStatus(status.result)
+      }
+    }
+    if (!this.relayed) {
+      return { connection, relay: null }
+    }
+    const route = this.relayed
+    const name = this.serverName ?? route.pairedEnvironmentId
+    return { connection, relay: { route, name, userDataPath: this.userDataPath } }
+  }
+
   noteVerifiedStatus(status: RuntimeStatus): void {
     assertRuntimeCompatible(status, this.serverName ?? 'the server')
     this.checked = true
-  }
-}
-
-/** Its machine can't reach the WSL host now: stopped, or stopped idle by its Orca. */
-function isHostUnreachable(response: RuntimeRpcResponse<unknown>): boolean {
-  return response.ok === false && response.error.code === 'remote_runtime_unavailable'
-}
-
-/** `orca status` reads without waking, so it says the host may only be idle. */
-function relayedProbeRefusal<TResult>(
-  response: RuntimeRpcResponse<TResult>,
-  machineName: string
-): RuntimeRpcResponse<TResult> {
-  if (response.ok) {
-    return response
-  }
-  const message = `${machineName} can’t reach this WSL host right now: it is idle or stopped. A command that names it wakes an idle host; start a stopped one in Orca on ${machineName}.`
-  return { ...response, error: { ...response.error, message } }
-}
-
-export function assertRuntimeCompatible(status: Partial<RuntimeStatus>, server: string): void {
-  const verdict = evaluateRuntimeStatusCompat(status)
-  if (verdict.kind === 'blocked') {
-    throw new RuntimeClientError(
-      'incompatible_runtime',
-      describeRuntimeCompatBlock(verdict, server)
-    )
   }
 }
