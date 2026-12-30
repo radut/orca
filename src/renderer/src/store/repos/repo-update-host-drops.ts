@@ -1,6 +1,6 @@
-import type { Repo } from '../../../../shared/repository/repo-types'
-import { agentAccountPinsDropped } from '../../../../shared/agent-accounts/agent-account-pin'
 import type { RepoUpdate } from '../../../../shared/rpc-contract/projects/repo-update'
+import type { Repo } from '#shared/repository/repo-types'
+import { agentAccountPinsDropped } from '#shared/agent-accounts/agent-account-pin'
 import { repoUpdateFieldDropped } from './repo-update-dropped-fields'
 
 /** Whether the host's answer lost a field it was asked to change, as a host older than the field does. */
