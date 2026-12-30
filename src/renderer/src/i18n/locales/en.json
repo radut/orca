@@ -80,7 +80,8 @@
       "keywordReview": "review",
       "keywordReviewer": "reviewer",
       "keywordPrompt": "prompt",
-      "keywordFindings": "findings"
+      "keywordFindings": "findings",
+      "commandLabel": "Command"
     },
     "severity": {
       "blocker": "Blocker",

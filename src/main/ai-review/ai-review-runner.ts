@@ -1,7 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import type { DiffComment } from '../../shared/file-review/diff-comment-types'
 import { parseAiReviewOutput } from '../../shared/ai-review/ai-review-findings-parser'
-import { applyReviewerFindings, findingToNote } from '../../shared/ai-review/ai-review-note-merge'
+import {
+  aiReviewNoteForFilter,
+  applyReviewerFindings,
+  findingToNote
+} from '../../shared/ai-review/ai-review-note-merge'
 import { renderAiReviewPrompt } from '../../shared/ai-review/ai-review-prompt'
 import type {
   AiReviewCustomReviewer,
@@ -19,6 +23,7 @@ import type { AiReviewHost, AiReviewTarget } from './ai-review-host'
 import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
 
 const REVIEW_TIMEOUT_MS = 10 * 60_000
+const WORKSPACE_REPLACED = 'The workspace was replaced while the review ran.'
 
 export type AiReviewAgentEnv = (
   agentId: string
@@ -67,27 +72,29 @@ async function writeReviewerFindings(
   reviewerId: string,
   label: string,
   findings: AiReviewFinding[],
-  scope: AiReviewDiff['scope']
-): Promise<number> {
+  diff: AiReviewDiff
+): Promise<number | null> {
+  const snapshot = diff.treeOid !== undefined
   const notes = findings.map((finding) =>
     findingToNote(finding, {
       worktreeId: ctx.target.worktreeId,
       runId: ctx.runId,
       reviewerId,
       reviewerLabel: label,
-      scope,
+      ...(diff.scope ? { scope: diff.scope } : {}),
+      snapshot,
       ...(ctx.origin ? { origin: ctx.origin } : {}),
       now: Date.now(),
       makeId: randomUUID
     })
   )
-  let saved = 0
+  let saved: number | null = null
+  const canceled = new Error('Review canceled.')
   // Checked before reading the list and again right before the store write, since resolving the
   // write's target can await a scan during which the run is canceled or the checkout replaced.
   const assertStillWritable = (): void => {
-    // A canceled run must not replace the reviewer's earlier findings; it reports as canceled.
     if (ctx.isCanceled()) {
-      throw new Error('Review canceled.')
+      throw canceled
     }
     // A checkout made again at the same path is another workspace; this run reviewed the old one.
     // Without an id at the start there is nothing to compare: the first metadata write assigns one.
@@ -95,47 +102,30 @@ async function writeReviewerFindings(
       ctx.target.instanceId !== undefined &&
       ctx.host.readInstanceId(ctx.target.worktreeId) !== ctx.target.instanceId
     ) {
-      throw new Error('The workspace was replaced while the review ran.')
+      throw new Error(WORKSPACE_REPLACED)
     }
   }
   await enqueueNoteWrite(ctx.target.worktreeId, async () => {
-    assertStillWritable()
-    const base: DiffComment[] = ctx.host.readNotes(ctx.target.worktreeId) ?? []
-    const next = applyReviewerFindings(base, reviewerId, notes, scope)
-    await ctx.host.writeNotes(ctx.target.selector, next, base, assertStillWritable)
+    try {
+      assertStillWritable()
+      const base: DiffComment[] = ctx.host.readNotes(ctx.target.worktreeId) ?? []
+      const kind = snapshot ? 'snapshot' : diff.scope === 'branch' ? 'branch' : 'uncommitted'
+      const next = applyReviewerFindings(base, reviewerId, notes, kind)
+      await ctx.host.writeNotes(ctx.target.selector, next, base, assertStillWritable)
+    } catch (error) {
+      // A canceled run must not replace the reviewer's earlier findings; it reports as canceled.
+      if (error === canceled) {
+        return
+      }
+      throw error
+    }
     // A concurrent edit can drop a finding that joined another note; count what the list now holds.
-    saved = savedFindingCount(
-      ctx.host.readNotes(ctx.target.worktreeId) ?? [],
-      ctx,
-      reviewerId,
-      scope
-    )
+    const filter = { runId: ctx.runId, reviewerId }
+    saved = (ctx.host.readNotes(ctx.target.worktreeId) ?? []).filter(
+      (note) => aiReviewNoteForFilter(note, filter) !== null
+    ).length
   })
   return saved
-}
-
-// Joined entries carry no run of their own: an open note of this kind lists this reviewer only from this write.
-function savedFindingCount(
-  notes: readonly DiffComment[],
-  ctx: AiReviewRunContext,
-  reviewerId: string,
-  scope: AiReviewDiff['scope']
-): number {
-  return notes.filter((note) => {
-    const tag = note.aiReview
-    if (!tag) {
-      return false
-    }
-    if (tag.reviewerId === reviewerId) {
-      return tag.runId === ctx.runId
-    }
-    return (
-      note.sentAt === undefined &&
-      note.updatedAt === undefined &&
-      (note.scope === 'branch') === (scope === 'branch') &&
-      (tag.also ?? []).some((entry) => entry.reviewerId === reviewerId)
-    )
-  }).length
 }
 
 async function runReviewer(
@@ -149,10 +139,14 @@ async function runReviewer(
     agentCmdOverrides: ctx.target.agentCmdOverrides,
     customReviewers: ctx.customReviewers
   })
+  // The checkout at this path was made again since the run started; its files are not this diff's.
+  const replaced = (): boolean =>
+    ctx.target.instanceId !== undefined &&
+    ctx.host.readInstanceId(worktreeId) !== ctx.target.instanceId
   const fail = (error: string): void =>
     updateAiReviewer(worktreeId, ctx.runId, reviewerId, {
       state: ctx.isCanceled() ? 'canceled' : 'failed',
-      error,
+      error: replaced() && !ctx.isCanceled() ? WORKSPACE_REPLACED : error,
       finishedAt: Date.now()
     })
   if (!resolved.ok) {
@@ -183,7 +177,8 @@ async function runReviewer(
     },
     operation: 'code-review',
     spawnAgent: spawnSourceControlAgent,
-    shouldExecute: () => !ctx.isCanceled(),
+    // Checked right before the reviewer process starts, after account preparation and queuing.
+    shouldExecute: () => !ctx.isCanceled() && !replaced(),
     timeoutMs: REVIEW_TIMEOUT_MS
   })
   if (!result.success) {
@@ -194,15 +189,15 @@ async function runReviewer(
   const findings = parsed.generalNote
     ? [...parsed.findings, generalNoteFinding(parsed.generalNote, diff)]
     : parsed.findings
-  let saved: number
+  let saved: number | null
   try {
-    saved = await writeReviewerFindings(ctx, reviewerId, resolved.label, findings, diff.scope)
+    saved = await writeReviewerFindings(ctx, reviewerId, resolved.label, findings, diff)
   } catch (error) {
-    fail(
-      ctx.isCanceled()
-        ? 'Review canceled.'
-        : `Findings could not be saved: ${error instanceof Error ? error.message : String(error)}`
-    )
+    fail(`Findings could not be saved: ${error instanceof Error ? error.message : String(error)}`)
+    return
+  }
+  if (saved === null) {
+    fail('Review canceled.')
     return
   }
   // Failed, so a same-diff retry runs this reviewer again instead of reusing a run that lost findings.
