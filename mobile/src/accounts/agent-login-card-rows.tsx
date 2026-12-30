@@ -40,10 +40,17 @@ export function AgentLoginCardRows({
         title={t('accounts.loginSlots.convert', 'Let Orca change the {{agent}} account', {
           agent: slot.name
         })}
-        subtitle={t(
-          'accounts.loginSlots.convertHelp',
-          'Chats move to the selected account; terminals pick it up when the agent restarts.'
-        )}
+        subtitle={
+          agent === 'claude'
+            ? t(
+                'accounts.loginSlots.convertHelpClaude',
+                'Chats move to the selected account, and running terminals use it from their next request. The account Claude Code shows refreshes when it restarts.'
+              )
+            : t(
+                'accounts.loginSlots.convertHelp',
+                'Chats move to the selected account; terminals pick it up when the agent restarts.'
+              )
+        }
         disabled={busy}
         onPress={() => run('loginSlotsConvert', { agent })}
       />
