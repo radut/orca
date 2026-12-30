@@ -2,6 +2,7 @@ import {
   assertManagedAgentAllowed,
   isManagedAgentBlocked
 } from '../../../orca-profiles/managed-policy/managed-runtime-policy'
+import { withHostSharedInstructions } from '../../../agent-instructions/shared-instructions-terminal'
 import {
   agentLaunchExceedsManagedPermissions,
   assertTuiLaunchWithinManagedPermissions,
@@ -217,7 +218,7 @@ export class RuntimeMobileTerminalCommands {
       throw new Error('Selected agent is disabled. Choose an enabled agent before creating.')
     }
     const launchRuntime = this.host.resolveAgentLaunchRuntime(workspace, opts.agent)
-    const launchInputs = resolveWslHostAgentLaunchInputs(
+    const plannedInputs = resolveWslHostAgentLaunchInputs(
       resolveAgentStartupPlanInputs({
         agent: opts.agent,
         settings,
@@ -232,6 +233,7 @@ export class RuntimeMobileTerminalCommands {
           : {})
       })
     )
+    const launchInputs = await withHostSharedInstructions(plannedInputs, settings, {})
     assertTuiLaunchWithinManagedPermissions(launchInputs)
     const startupPlan = buildAgentStartupPlan({
       ...launchInputs,

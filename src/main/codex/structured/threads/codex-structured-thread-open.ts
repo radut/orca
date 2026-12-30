@@ -1,3 +1,4 @@
+import { withConfiguredDeveloperInstructions } from './codex-configured-developer-instructions'
 import { AgentSessionAcquisitionRefusal } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import {
   providerDiagnostic,
@@ -123,12 +124,20 @@ export async function openCodexThread(
 ): Promise<CodexOpenedThread> {
   const resumeThreadId = launch.resumeThreadId
   const config = { ...launch.threadConfig, ...shellEnvironmentSetConfig(launch.commandEnv) }
+  throwIfSignalAborted(signal)
+  const developerInstructions = launch.developerInstructions
+    ? await withConfiguredDeveloperInstructions(
+        connection,
+        launch.cwd,
+        launch.developerInstructions
+      )
+    : null
   const threadSettings = {
     cwd: launch.cwd,
     ...launch.permissionPolicy,
     ...(Object.keys(config).length > 0 ? { config } : {}),
     // On resume too: Codex doesn't save these, and a compaction rebuilds the context without them.
-    ...(launch.developerInstructions ? { developerInstructions: launch.developerInstructions } : {})
+    ...(developerInstructions ? { developerInstructions } : {})
   }
   const startThread = (): Promise<unknown> => {
     throwIfSignalAborted(signal)
