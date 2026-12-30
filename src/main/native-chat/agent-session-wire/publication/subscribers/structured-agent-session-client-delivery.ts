@@ -102,6 +102,8 @@ export class StructuredAgentSessionClientDelivery {
       readChildWork: (id) => this.statusFeed.readChildWork(id),
       readAsyncQuestionsSkippedThrough: (id) =>
         this.deps().store.getRecord(id)?.asyncQuestionsSkippedThrough,
+      offersCompact: (id) =>
+        this.deps().agents.capabilities(sessions.get(id)?.params.provider ?? '')?.compact === true,
       switchHoldsEnd: usageLimit?.holdsEnd
     })
     this.sendSettlement = new StructuredAgentSessionSendSettlement((sessionId) =>
