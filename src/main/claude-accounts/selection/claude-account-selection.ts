@@ -35,6 +35,7 @@ import {
   removeClaudeAccountFolderOrRestore,
   type ClaudeSelectionOutcome
 } from './claude-account-selection-sync'
+import { recordObservedClaudeRelogins } from './observed-claude-relogin'
 import {
   resolveObservedClaudeFolderSummary,
   savedClaudeManagedAccountSummary
@@ -156,6 +157,9 @@ export class ClaudeAccountSelection {
         >)
       : ({ ...summary, home, needsSignIn: true } satisfies SummaryAdds<'home' | 'needsSignIn'>)
   }
+
+  readonly recordObservedRelogins = (): Promise<void> =>
+    recordObservedClaudeRelogins(this.store, this, this.rateLimits, this.runtimeAuth.router)
 
   private savedSummary(account: ClaudeManagedAccount): ClaudeManagedAccountSummary {
     return savedClaudeManagedAccountSummary(
