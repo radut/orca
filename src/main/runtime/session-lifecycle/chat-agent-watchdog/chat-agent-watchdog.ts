@@ -104,7 +104,13 @@ export class ChatAgentWatchdog {
     // Only a running agent's finish counts: a restart in flight owns the pane until it settles.
     if (record.state.phase !== 'running') {
       if (!isChatAgentSuspension(exitCode)) {
-        this.correctInferredExit(pane.paneKey, exitCode, this.deps.now())
+        // The shell reports the agent's own command before any later one: only the first finish after an exit is its.
+        const agentsOwn = !this.finishes.has(ptyId)
+        const at = this.deps.now()
+        this.finishes.note(ptyId, exitCode, at)
+        if (agentsOwn) {
+          this.correctInferredExit(pane.paneKey, exitCode, at)
+        }
       }
       return
     }
@@ -230,9 +236,10 @@ export class ChatAgentWatchdog {
     this.restartProofDeadline.delete(pane.paneKey)
     this.cancels.takeDispatched(pane.paneKey)
     this.finishes.forget(pane.ptyId)
+    // Also when the record is unchanged (same terminal and session): a finish still awaiting its read was a predecessor's.
+    this.generations.bump(pane.paneKey)
     const next = chatAgentRunningRecord(pane, record, this.deps.now())
     if (next) {
-      this.generations.bump(pane.paneKey)
       this.cancelTimer(pane.paneKey)
       this.update(pane.paneKey, next)
     }
