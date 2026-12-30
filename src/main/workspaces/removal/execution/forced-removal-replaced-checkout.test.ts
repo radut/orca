@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, realpathSync, renameSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, realpathSync, renameSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { setImmediate } from 'node:timers/promises'
@@ -9,6 +9,8 @@ import type * as GitdirIdentity from '../worktree-removal-gitdir-identity'
 import { removeTree } from '#shared/file-write/windows-transient-lock-removal'
 import { listWorktreesStrict } from '../../../git/worktrees/catalog/worktree-listing'
 import { prepareRegisteredLocalWorktreeRemoval } from '../registered-local-worktree-preflight'
+import { removeRegisteredLocalWorktree } from './remove-registered-local-worktree'
+import type { WorktreeRemovalContext } from './worktree-removal-request'
 
 const race = vi.hoisted(
   (): { submoduleCheck?: Promise<unknown>; replaceCheckout?: () => void } => ({})
@@ -111,5 +113,46 @@ it.skipIf(process.platform === 'win32')(
         prelistedWorktrees
       })
     ).rejects.toThrow(/submodule/i)
+  }
+)
+
+it.skipIf(process.platform === 'win32')(
+  'keeps unpushed submodule commits when only the always-force preference waives the delete',
+  async () => {
+    const [origin, repo, path] = ['origin', 'repo', 'feature'].map((name) => join(scratch, name))
+    for (const name of ['origin', 'repo']) {
+      git(scratch, 'init', '-q', '-b', 'main', name)
+      git(join(scratch, name), 'commit', '-q', '--allow-empty', '-m', 'seed')
+    }
+    git(repo, 'submodule', 'add', '-q', origin, 'sub')
+    git(repo, 'commit', '-qm', 'add submodule')
+    git(repo, 'worktree', 'add', '-q', '-b', 'feature', path)
+    git(path, 'submodule', 'update', '-q', '--init')
+    writeFileSync(join(path, 'sub', 'work.txt'), 'work')
+    git(join(path, 'sub'), 'add', '.')
+    git(join(path, 'sub'), 'commit', '-qm', 'unpushed')
+    git(path, 'commit', '-qam', 'bump submodule')
+    const registered = (await listWorktreesStrict(repo)).find((row) => row.path === path)!
+
+    // The saved preference sends force and the PTY waiver, never discardSubmoduleWork.
+    await expect(
+      removeRegisteredLocalWorktree(
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the submodule refusal precedes every context read except the null-tolerant store.
+        { store: null } as unknown as WorktreeRemovalContext,
+        { worktreeId: 'repo::feature', force: true, allowUnverifiedPtyStop: true },
+        { id: 'repo', path: repo, displayName: 'repo', badgeColor: '', addedAt: 0 },
+        'repo',
+        registered,
+        'local',
+        undefined,
+        {},
+        false,
+        false,
+        undefined,
+        undefined,
+        []
+      )
+    ).rejects.toThrow(/submodule/i)
+    expect(existsSync(join(path, 'sub', 'work.txt'))).toBe(true)
   }
 )
