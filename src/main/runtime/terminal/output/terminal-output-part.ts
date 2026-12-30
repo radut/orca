@@ -25,6 +25,7 @@ import type { CommandCodeCompletion } from './command-code-completion'
 import { type PreScannedEscapeBoundary, PtyEscapeTails } from './pty-escape-tails'
 import { PtyOutputSequences } from './pty-output-sequences'
 import { RecentPtyOutputs } from './recent-pty-outputs'
+import { CodeBlockRuns } from './code-block-runs'
 import {
   type RuntimeTerminalDataMeta,
   RuntimeTerminalStreamConsumers
@@ -40,6 +41,7 @@ export class TerminalOutputPart implements TerminalOutput {
   readonly terminalStreamConsumers = new RuntimeTerminalStreamConsumers()
   /** Startup bytes kept for a draft paste that subscribes after the ready marker. */
   readonly recentPtyOutputs = new RecentPtyOutputs()
+  readonly codeBlockRuns = new CodeBlockRuns()
   readonly outputSequences = new PtyOutputSequences()
   /** Headless emulation and renderer delivery share one partial-escape tail per PTY. */
   readonly escapeTails = new PtyEscapeTails()
