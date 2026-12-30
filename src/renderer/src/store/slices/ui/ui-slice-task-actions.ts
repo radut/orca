@@ -28,7 +28,7 @@ import {
   linearTeamIdsForHost,
   storedLinearTeamSelection
 } from '../linear/linear-team-choice'
-import { LOCAL_FLEET_VIEW } from '#shared/orchestration/fleet-dashboard/fleet-view-request'
+import { LOCAL_FLEET_VIEW } from './fleet-view-request'
 
 const LINEAR_TASK_PREFETCH_LIMIT = 36
 

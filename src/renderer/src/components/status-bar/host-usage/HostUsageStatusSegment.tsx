@@ -12,7 +12,7 @@ import {
   countAgentsStartedTodayOnHost,
   selectActiveUsageHostId,
   usageHostTarget
-} from './host-usage-active-host'
+} from '@/runtime/hosts/selection/host-usage-active-host'
 import { hostRamGib } from '#shared/orchestration/hosts/host-usage-numbers'
 import type { HostResources } from '#shared/orchestration/hosts/host-resources-contract'
 import { hostResourceLevels } from '#shared/orchestration/fleet-dashboard/fleet-host-resource-history-contract'
