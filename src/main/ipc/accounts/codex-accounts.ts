@@ -1,4 +1,4 @@
-import { withLinkedAccountView } from '../../agent-logins/agent-login-account-view'
+import { withLinkedAccountView } from '../../runtime/agent-logins/agent-login-account-view'
 import { ipcMain } from 'electron'
 import type { CodexAccountService } from '../../codex-accounts/service'
 import type { CodexAccountAddTarget } from '../../codex-accounts/account-management/codex-account-service-types'

@@ -1,7 +1,7 @@
 import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 import { withRecord, type AgentLoginSlotService } from './agent-login-slot-service'
-import { linkedLoginSelection } from './agent-login-selection-route'
+import { linkedLoginSelection } from '../../agent-login-route/agent-login-selection-route'
 
 export function linkedChatAccount(record: Pick<AgentSessionRecord, 'provider' | 'location'>) {
   if (
