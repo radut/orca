@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { z } from 'zod'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { subscribeRuntimeRpc } from '@/runtime/rpc/subscriptions/runtime-rpc-subscribe'
+import { useTranslate } from '@/i18n/use-translate'
+import { toastQueuedMoveFailures } from './queued-move-failure-toast'
 import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { FleetSnapshot } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
@@ -63,6 +65,11 @@ export function useFleetDashboard(
   const again = useRef(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const alive = useRef(true)
+  const t = useTranslate()
+  const tRef = useRef(t)
+  useEffect(() => {
+    tRef.current = t
+  }, [t])
 
   const read = useCallback(async () => {
     if (reading.current) {
@@ -117,7 +124,14 @@ export function useFleetDashboard(
         target,
         'orchestration.fleetSubscribe',
         {},
-        { onEvent: () => reload(), onError: lost, onClose: lost }
+        {
+          onEvent: (message) => {
+            toastQueuedMoveFailures(tRef.current, message)
+            reload()
+          },
+          onError: lost,
+          onClose: lost
+        }
       ).then((handle) => {
         if (alive.current) {
           stop = handle.unsubscribe
