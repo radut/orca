@@ -9,6 +9,7 @@ import {
   type SettingsSearchQueryToken,
   type TitleWordsMatch
 } from './settings-search-fuzzy'
+import type { SettingsSearchSwitch } from './settings-search-switch'
 
 export type SettingsSearchEntry = {
   projectSubPage?: ProjectSettingsSubpage
@@ -17,6 +18,7 @@ export type SettingsSearchEntry = {
   keywords?: string[]
   cmdJKeywords?: string[]
   targetSectionId?: string
+  switchSetting?: SettingsSearchSwitch
 }
 
 export const SETTINGS_SEARCH_QUERY_MAX_BYTES = 2 * 1024
