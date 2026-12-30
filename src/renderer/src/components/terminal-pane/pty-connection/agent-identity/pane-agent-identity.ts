@@ -260,7 +260,7 @@ export function installPaneAgentIdentity(session: PaneAgentIdentitySession): voi
     visibleForegroundSampler.sample(forceRoutingConfirmation)
   }
   session.startAcceptedInferredCommand = (agent) => {
-    shellReturn.commandStarted(true)
+    shellReturn.agentLaunched()
     visibleForegroundSampler.noteCommandBinding()
     session.paneForegroundAgentTracker.onCommandStarted(agent)
   }
