@@ -8,7 +8,7 @@ import {
   resolveEffectiveTerminalAppearance,
   terminalSettingsUnderForcedColors
 } from '@/lib/terminal/appearance/terminal-theme'
-import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 
 /** The preview's terminal theme, mode and forced-colors flag, following system dark mode and OS contrast. */
 export function usePreviewTerminalAppearance(settings: GlobalSettings | null): {
