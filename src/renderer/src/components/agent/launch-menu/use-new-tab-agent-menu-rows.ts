@@ -49,7 +49,10 @@ import type { AgentMenuObservationOptions } from './agent-menu-observation-optio
 import { useChatProgramFacts } from '@/lib/agent-session/launch/inventory/host-chat-program-acquisition'
 import { readChatProgram } from '@/lib/agent-session/launch/inventory/host-chat-program'
 import { resolveAgentMenuSelection } from '@/lib/agent-session/launch/routing/agent-menu-selection'
-import { useHostAgentMenuSettings } from '@/runtime/agent-launch-settings/use-host-agent-launch-preferences'
+import {
+  readProjectDefaultTuiAgent,
+  useHostAgentMenuSettings
+} from '@/runtime/agent-launch-settings/use-host-agent-launch-preferences'
 import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
 import type { AgentLaunchSurface } from '@/lib/agent-session/launch/routing/agent-session-launch-plan'
 
@@ -113,11 +116,15 @@ export function useAgentMenuObservation(
   )
   const terminalPending = useAppStateValueWithHostStatuses(terminalPendingSelector)
   const input = buildRouteInputForStatuses(state, hostStatuses, { agent: 'claude', workspace })
+  const projectDefaultTuiAgent = useAppStoreKey('repos', (repos) =>
+    readProjectDefaultTuiAgent(state, workspace, repos)
+  )
   const hostPreferences = useHostAgentMenuSettings(
     unresolvedTarget ? null : facts,
     desktopSettings,
     viewActive && (open || shown),
-    viewActive && open
+    viewActive && open,
+    projectDefaultTuiAgent
   )
   const { settings, pending: preferencesPending } = hostPreferences
   useAgentMenuSettingsSubscription(
@@ -250,6 +257,7 @@ export function useAgentMenuObservation(
     preferences: { defaultTuiAgent, disabledTuiAgents, agentLaunchChoices },
     preferencesPending,
     preferencesInherited: hostPreferences.inherited,
+    projectDefaultTuiAgent,
     detection,
     contextKey,
     hostKey,
