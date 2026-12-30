@@ -13,7 +13,6 @@ import {
 } from '../agents/agent-launch-request'
 import { normalizeAgentReference } from '../tab-reference/copied-tab-reference'
 import { isNativeChatAgent } from '#shared/agent-launch/permissions/agent-chat-permission-support'
-import type { AgentSendResult } from '#shared/agent-conversations/agent-conversation-contracts'
 import { ORCA_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/orca-session-address-prefix'
 import { guarded, mcpErrorText } from './orca-mcp-errors'
 import { sendToTerminalAgent } from './orca-mcp-terminal-tools'
@@ -29,7 +28,7 @@ import {
 
 async function sendToChat(client: RuntimeClient, chat: string, text: string, now?: boolean) {
   const { result } = await client
-    .call<AgentSendResult>('agent.send', {
+    .call('agent.send', {
       id: normalizeAgentReference(chat),
       text,
       ...(now ? { now: true } : {})
