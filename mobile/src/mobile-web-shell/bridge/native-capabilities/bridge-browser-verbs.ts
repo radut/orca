@@ -81,11 +81,47 @@ export type BridgeBrowserViewShowParams = Omit<
 >
 export type BridgeBrowserViewEnding = (typeof BRIDGE_BROWSER_VIEW_ENDINGS)[number]
 
-// The phone-drawn browser's two verbs, as rows of the shell's verb table.
+// The phone-drawn browser's two verbs, as rows of the shell's verb table. The tunnel runs through the host, so
+// both wait for the connection's verdict (see browserViewWaitsFor).
 export const BRIDGE_BROWSER_NATIVE_VERBS = {
-  'native.browser.local': { params: browserLocalParamsSchema, result: browserLocalResultSchema },
-  'native.browser.view': { params: browserViewParamsSchema, result: browserViewResultSchema }
+  'native.browser.local': {
+    params: browserLocalParamsSchema,
+    result: browserLocalResultSchema,
+    desktop: true
+  },
+  'native.browser.view': {
+    params: browserViewParamsSchema,
+    result: browserViewResultSchema,
+    desktop: true
+  }
 } as const
+
+// While the verdict is closed: a show waits for it, and move, hide and adopt act on the phone, waiting only behind
+// their own parked show so it cannot draw after them. A hide still clears a drawn view during a disconnect.
+export function browserViewWaitsFor(
+  message: { method: string; params?: unknown },
+  parked: readonly { method: string; params?: unknown }[]
+): boolean {
+  const view = viewRequest(message)
+  if (view === null || view.action === 'show') {
+    return true
+  }
+  return parked.some((held) => {
+    const show = viewRequest(held)
+    return show?.action === 'show' && show.id === view.id
+  })
+}
+
+function viewRequest(message: {
+  method: string
+  params?: unknown
+}): { action: string; id: string } | null {
+  if (message.method !== 'native.browser.view') {
+    return null
+  }
+  const parsed = browserViewParamsSchema.safeParse(message.params)
+  return parsed.success ? parsed.data : null
+}
 
 // Verbs the shell grants every page without a manifest declaration: routes are capped at 16 grants, and these only
 // open an in-app view of something the page already shows.
