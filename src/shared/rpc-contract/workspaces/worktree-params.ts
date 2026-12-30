@@ -134,6 +134,8 @@ export const WorktreeRemove = lazyZodSchema(() =>
     force: OptionalBoolean,
     // Desktop force also means ordinary confirmed delete; PTY-stop waivers need their own field (#11960).
     allowUnverifiedPtyStop: OptionalBoolean,
+    // Explicit Force Delete only; the saved always-force preference keeps submodule commits. Older hosts strip it.
+    discardSubmoduleWork: OptionalBoolean,
     runHooks: OptionalBoolean,
     // Waive failed-hook refusal explicitly and record it; independent of force and whether hooks run (#19334).
     allowFailedArchiveHook: OptionalBoolean,
