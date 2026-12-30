@@ -37661,7 +37661,6 @@
       "stateIdle": "boşta",
       "error": "ajanlar okunamıyor: {{reason}}",
       "bot": "bot {{name}}",
-      "more": "ve {{n}} tane daha",
       "placed": "Yerleştirilen worker'lar ({{n}})"
     },
     "queuedMove": {
