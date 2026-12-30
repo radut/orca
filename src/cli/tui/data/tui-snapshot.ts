@@ -10,6 +10,7 @@ import type {
   RuntimeTerminalListResultWithoutPreview,
   RuntimeTerminalSummaryWithoutPreview
 } from '../../../shared/terminal/runtime/runtime-terminal-contracts'
+import { errorMessage } from '../../../shared/errors/error-message'
 
 export type TuiProject = Pick<Repo, 'id' | 'displayName' | 'path' | 'kind'>
 
@@ -38,7 +39,7 @@ export async function readTuiSnapshot(client: RuntimeClient): Promise<TuiSnapsho
       .then((response) => ({ ok: true as const, result: response.result }))
       .catch((error: unknown) => ({
         ok: false as const,
-        message: error instanceof Error ? error.message : String(error)
+        message: errorMessage(error)
       }))
   ])
   return {
