@@ -3,6 +3,16 @@ import {
   readHostOwnedSetting,
   type HostOwnedSettings
 } from '../../../src/shared/settings/host-owned-settings'
+import {
+  HOST_CHAT_PREFERENCE_SWITCH_KEYS,
+  type HostChatPreferences,
+  type HostChatPreferenceSwitchKey
+} from '../../../src/shared/settings/host-chat-preferences'
+import {
+  isAgentChatPermissionMode,
+  type AgentChatPermissionMode
+} from '../../../src/shared/agent-launch/permissions/agent-chat-permission-mode'
+import { resolveNativeChatAppearanceSettings } from '../../../src/shared/native-chat/settings/native-chat-appearance-settings'
 import { settingsField } from './mobile-settings-projection'
 
 export type HostChatSwitchKey =
@@ -31,12 +41,19 @@ export type HostAgentSettingKey =
   | 'nativeChatInheritShellEnvironment'
   | 'nativeChatShellEnvironmentVariables'
 
+/** The computer's own chat window and chat preferences, as its desktop Settings > Chat shows them. */
+export type HostChatPreferenceKey =
+  | HostChatPreferenceSwitchKey
+  | 'nativeChatAppearance'
+  | 'nativeChatPermissionMode'
+
 export type HostChatSettingKey =
   | HostChatSwitchKey
   | HostChatAutomationKey
   | 'nativeChatIdleStopMinutes'
   | HostWorkspaceSettingKey
   | HostAgentSettingKey
+  | HostChatPreferenceKey
 
 export const HOST_CHAT_SWITCH_KEYS: readonly HostChatSwitchKey[] = [
   'nativeChatAutoName',
@@ -59,7 +76,7 @@ const HOST_WORKSPACE_SETTING_KEYS: readonly HostWorkspaceSettingKey[] = [
   'deleteChatHistoryWithWorkspace'
 ]
 
-const HOST_CHAT_SETTING_KEYS: readonly HostChatSettingKey[] = [
+const HOST_CHAT_SETTING_KEYS: readonly Exclude<HostChatSettingKey, HostChatPreferenceKey>[] = [
   ...HOST_CHAT_SWITCH_KEYS,
   'nativeChatIdleStopMinutes',
   ...HOST_CHAT_AUTOMATION_KEYS,
@@ -70,9 +87,42 @@ const HOST_CHAT_SETTING_KEYS: readonly HostChatSettingKey[] = [
   ...HOST_WORKSPACE_SETTING_KEYS
 ]
 
-export type HostChatSettings = Partial<Pick<HostOwnedSettings, HostChatSettingKey>>
+export type HostChatSettings = Partial<
+  Pick<HostOwnedSettings, Exclude<HostChatSettingKey, HostChatPreferenceKey>>
+> &
+  Partial<HostChatPreferences> & { nativeChatPermissionMode?: AgentChatPermissionMode }
 
-function copyAccepted<K extends HostChatSettingKey>(
+/** Only a host that lists the key accepts it; older hosts' strict settings.update would refuse the write. */
+function hostListsWrite(record: Readonly<Record<string, unknown>>, key: string): boolean {
+  const accepted = record.hostSettingWrites
+  return Array.isArray(accepted) && accepted.includes(key)
+}
+
+function copyPreferences(
+  record: Readonly<Record<string, unknown>>,
+  result: HostChatSettings
+): void {
+  for (const key of HOST_CHAT_PREFERENCE_SWITCH_KEYS) {
+    const value = record[key]
+    if (typeof value === 'boolean' && hostListsWrite(record, key)) {
+      result[key] = value
+    }
+  }
+  const appearance = record.nativeChatAppearance
+  if (
+    appearance &&
+    typeof appearance === 'object' &&
+    hostListsWrite(record, 'nativeChatAppearance')
+  ) {
+    result.nativeChatAppearance = resolveNativeChatAppearanceSettings(appearance)
+  }
+  const mode = record.nativeChatPermissionMode
+  if (isAgentChatPermissionMode(mode) && hostListsWrite(record, 'nativeChatPermissionMode')) {
+    result.nativeChatPermissionMode = mode
+  }
+}
+
+function copyAccepted<K extends Exclude<HostChatSettingKey, HostChatPreferenceKey>>(
   record: Readonly<Record<string, unknown>>,
   key: K,
   result: HostChatSettings
@@ -94,6 +144,7 @@ export function hostChatSettings(settings: unknown): HostChatSettings {
   for (const key of HOST_CHAT_SETTING_KEYS) {
     copyAccepted(record, key, result)
   }
+  copyPreferences(record, result)
   return result
 }
 

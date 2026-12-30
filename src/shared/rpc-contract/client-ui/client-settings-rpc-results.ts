@@ -1,3 +1,4 @@
+import type { HostChatPreferences } from '../../settings/host-chat-preferences'
 import type { AgentLaunchSettings } from '../../agent-launch/choices/agent-launch-settings'
 import type { NativeChatDefaultSettings } from '../../agent-launch/choices/structured-native-chat-launch-route'
 import type { ExecutionHostId } from '../../execution-host/execution-host'
@@ -107,7 +108,8 @@ export type RuntimeClientSettings = Pick<
   trackerAccountHost: ExecutionHostId
   newChatsStartIn: UnifiedSidebarView['newChatsStartIn']
 } & ReportedHostOwnedSettings &
-  Pick<GlobalSettings, ClientReadableSettingKey>
+  Pick<GlobalSettings, ClientReadableSettingKey> &
+  HostChatPreferences
 
 /** An older host omits the settings it does not know. */
 export type HostSettingsReply = Partial<
