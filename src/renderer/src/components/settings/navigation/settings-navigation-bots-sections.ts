@@ -69,6 +69,17 @@ export function buildBotsPageSettingsSections({
           ...botWorkChoiceCopy(key, translate),
           keywords: botsSearchKeywords()
         })),
+        {
+          title: translate(
+            'settings.bots.autoCloseFinishedChats',
+            'Automatically close finished side chats'
+          ),
+          description: translate(
+            'settings.bots.autoCloseFinishedChatsDescription',
+            'Close a side chat once all its items are Done or Canceled, or after 7 quiet days. Chats open in a tab stay open.'
+          ),
+          keywords: botsSearchKeywords()
+        },
         getWorkspaceCleanupSettingsSearchParts().botWorkspaces
       ],
       group: 'setup'
