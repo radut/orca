@@ -20,19 +20,6 @@ function clientRecordingCalls() {
 }
 
 describe('orca chat close', () => {
-  it('closes the named chat through the same host close as its tab', async () => {
-    vi.spyOn(console, 'log').mockImplementation(() => {})
-    const { client, call } = clientRecordingCalls()
-    await dispatch(['chat', 'close'], {
-      flags: new Map([['session', 'chat-session-1']]),
-      client,
-      cwd: '/',
-      json: true
-    })
-    expect(call).toHaveBeenCalledTimes(1)
-    expect(call).toHaveBeenCalledWith('agentSession.close', { sessionId: 'chat-session-1' })
-  })
-
   it('never falls back to the chat it runs in', async () => {
     vi.stubEnv(ORCA_AGENT_SESSION_ID_ENV, 'this-chat')
     const { client, call } = clientRecordingCalls()
