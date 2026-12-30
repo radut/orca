@@ -17,6 +17,7 @@ import {
   type ProcessRuntimeNotifierState,
   type RuntimeNotifierWindowsPort
 } from './runtime-notifier-targets'
+import { terminalTabWindowNotices } from './terminal-tab-window-notices'
 
 const notifierStateByRuntime = new WeakMap<OrcaRuntimeService, ProcessRuntimeNotifierState>()
 
@@ -230,14 +231,7 @@ export function ensureProcessRuntimeNotifier(
     clientHostedBrowserRowsChanged: (rows) =>
       targets.sendToWorktreeOwner(rows.worktreeId, 'runtime:clientHostedBrowserRowsChanged', rows),
 
-    renameTerminal: (tabId, title, _worktreeId, options) =>
-      targets.sendToTabOwner(tabId, 'ui:renameTerminal', { tabId, title, ...options }),
-    setPaneTitle: (tabId, leafId, title) =>
-      targets.sendToTabOwner(tabId, 'ui:setPaneTitle', { tabId, leafId, title }),
-    closeTerminal: (tabId) =>
-      targets.sendToTabOwner(tabId, 'ui:closeTerminal', { kind: 'tab', tabId }),
-    closeTerminalPane: (tabId, leafId, _worktreeId, equalize) =>
-      targets.sendToTabOwner(tabId, 'ui:closeTerminal', { kind: 'pane', tabId, leafId, equalize }),
+    ...terminalTabWindowNotices(targets),
     closeTerminalTab: (tabId, _worktreeId, options) => {
       const ownerWindow = targets.resolveWindowForTab(tabId)
       return ownerWindow
