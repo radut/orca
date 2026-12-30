@@ -122,8 +122,10 @@ it('keeps earlier chat and pane visits when a later database read fails', async 
   deps.armBackgroundWait = () => {
     throw new Error('database is locked')
   }
-  await expect(reportWorkerStopsAcrossRestart(deps)).rejects.toThrow('database is locked')
-  await vi.waitFor(() => expect(mail()).toHaveLength(2))
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  // A wait that fails to arm is left to the custody to arm again; the sweep still reports its rest.
+  await reportWorkerStopsAcrossRestart(deps)
+  await vi.waitFor(() => expect(mail()).toHaveLength(3))
   expect(panes).toEqual([pane])
 })
 
