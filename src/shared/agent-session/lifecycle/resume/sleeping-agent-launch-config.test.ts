@@ -36,3 +36,16 @@ describe('a model option is a word, not text', () => {
     expect(withLaunchModelArgs(recipe)?.agentCommand).toContain("'-m' 'gpt-5.4'")
   })
 })
+
+describe('a restored model goes before a recorded --', () => {
+  it('keeps the words after -- positional', () => {
+    const recipe = { ...launchedWithModel(), agentCommand: "codex '--full-auto' '--' 'fix it'" }
+    expect(withLaunchModelArgs(recipe)?.agentCommand).toBe(
+      "codex '--full-auto' '-m' 'gpt-5.4' '--' 'fix it'"
+    )
+    const escaped = { ...launchedWithModel(), agentCommand: "codex 'it'\\''s -- ok' '--' 'go'" }
+    expect(withLaunchModelArgs(escaped)?.agentCommand).toBe(
+      "codex 'it'\\''s -- ok' '-m' 'gpt-5.4' '--' 'go'"
+    )
+  })
+})
