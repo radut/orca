@@ -24,11 +24,13 @@ import {
 import { noteLastVisitedWorktree } from '../../worktree/navigation/last-visited-worktree-by-host'
 import { isWorktreePinned } from '../../worktree/workspace-list/workspace-list-sections'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
-import { worktreeActivate, worktreeSleep } from '../host-screen-operations'
+import { worktreeActivate } from '../host-screen-operations'
 import { useNativeLauncher } from '../../new-workspace/use-native-launcher'
 import type { HostScreenState } from '../use-host-screen-state'
 import { removeHostErrorMessage, useHostWorktreeDelete } from './use-host-worktree-delete'
 import { useHostWorktreeRowWrites } from './use-host-worktree-row-writes'
+import { useHostProjectRemoval } from './use-host-project-removal'
+import { useHostWorktreeSleep } from './use-host-worktree-sleep'
 import { useHostMutation, type HostMutationPhase } from '../../query/host-mutation'
 import { workspaceRename } from './workspace-rename-mutation'
 
@@ -153,32 +155,7 @@ export function useHostWorktreeActions(args: {
     [isRowPinned, onRowTaken, worktrees, pinnedIds, setWorktreePin]
   )
 
-  const putWorktreeToSleep = useCallback(
-    (item: Worktree) => {
-      // Slept at the row's owner, as desktop does; the paired desktop would sleep its own same-id row.
-      const rowClient = clientForRow(item)
-      if (!rowClient) {
-        return
-      }
-      const identity = getWorktreeRowIdentity(item)
-      setSleptIds((prev) => new Set(prev).add(identity))
-      void worktreeSleep
-        .request(rowClient, { worktree: `id:${item.worktreeId}` })
-        .then((reply) => worktreeSleep.interpret(reply).accepted)
-        .catch(() => false)
-        .then((accepted) => {
-          // A refused sleep must not leave the row drawn asleep.
-          if (!accepted) {
-            setSleptIds((prev) => {
-              const next = new Set(prev)
-              next.delete(identity)
-              return next
-            })
-          }
-        })
-    },
-    [clientForRow, setSleptIds]
-  )
+  const putWorktreeToSleep = useHostWorktreeSleep(clientForRow, setSleptIds)
 
   const workspaceRenameWrite = useHostMutation(workspaceRename, { hostId: hostId ?? '', client })
   const { mutate: mutateWorkspaceName } = workspaceRenameWrite
@@ -310,6 +287,7 @@ export function useHostWorktreeActions(args: {
 
   return {
     ...worktreeDelete,
+    ...useHostProjectRemoval({ clientForRow, fetchWorktrees, hostCapabilities, hostId, state }),
     ...rowWrites,
     handleRemoveHost,
     leaveHost,
