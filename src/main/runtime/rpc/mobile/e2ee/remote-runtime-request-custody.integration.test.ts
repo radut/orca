@@ -1,3 +1,4 @@
+import { EventEmitter } from 'node:events'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -17,6 +18,8 @@ type Host = {
   frames: Record<string, unknown>[]
   /** Stops answering pings; resolves once the client's hello or request has arrived. */
   goSilentAt: (stage: SilentStage) => Promise<void>
+  connections: () => number
+  until: (ready: () => boolean) => Promise<void>
   close: () => Promise<void>
 }
 type HostMode =
@@ -41,9 +44,13 @@ async function startHost(...modes: HostMode[]): Promise<Host> {
   let stagedText = ''
   const keyPair = nacl.box.keyPair()
   const frames: Record<string, unknown>[] = []
+  const progress = new EventEmitter()
+  let connections = 0
   const server = new WebSocketServer({ host: '127.0.0.1', port: 0 })
   server.on('connection', (ws: WebSocket) => {
     const mode = modes.shift()
+    connections += 1
+    progress.emit('change')
     if (mode === 'stall') {
       return
     }
@@ -74,6 +81,7 @@ async function startHost(...modes: HostMode[]): Promise<Host> {
     channel.onMessage((plaintext, reply) => {
       const frame: Record<string, unknown> = JSON.parse(plaintext)
       frames.push(frame)
+      progress.emit('change')
       const meta = { id: frame.id, _meta: { runtimeId: 'r' } }
       if (mode === (frame.method === 'status.get' ? 'close-preflight' : 'close-reply')) {
         ws.close(1011)
@@ -126,6 +134,18 @@ async function startHost(...modes: HostMode[]): Promise<Host> {
         )
       })
     },
+    connections: () => connections,
+    until: (ready) =>
+      new Promise((resolve) => {
+        const check = (): void => {
+          if (ready()) {
+            progress.off('change', check)
+            resolve()
+          }
+        }
+        progress.on('change', check)
+        check()
+      }),
     close: () =>
       new Promise((resolve) => {
         for (const client of server.clients) {
@@ -159,13 +179,16 @@ function replay(host: Host, requestSelection: RuntimeRequestSelection) {
   )
 }
 
+// Why: request timeouts run on a fake clock, so only the test decides when one elapses, never runner load.
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
   userDataPath = mkdtempSync(join(tmpdir(), 'orca-request-custody-'))
   configureRemoteRuntimeE2EEV2HostLatch(userDataPath)
 })
 
 afterEach(async () => {
   await Promise.all(openHosts.splice(0).map((host) => host.close()))
+  vi.useRealTimers()
   configureRemoteRuntimeE2EEV2HostLatch(null)
   rmSync(userDataPath, { recursive: true, force: true })
 })
@@ -191,7 +214,10 @@ describe('a paired request that times out', () => {
   it('marks a pre-frame timeout unsent so the next request can be an ordinary send', async () => {
     const host = await startHost('stall', 'respond')
 
-    await expect(send(host)).rejects.toMatchObject({
+    const sending = send(host)
+    await host.until(() => host.connections() === 1)
+    vi.advanceTimersByTime(2_000)
+    await expect(sending).rejects.toMatchObject({
       code: 'runtime_timeout',
       data: { requestSent: false }
     })
@@ -205,7 +231,10 @@ describe('a paired request that times out', () => {
   it('keeps the key, payload and authority when replaying after a frame was written', async () => {
     const host = await startHost('lose-reply', 'respond')
 
-    const error = await send(host).catch((failure: unknown) => failure)
+    const sending = send(host).catch((failure: unknown) => failure)
+    await host.until(() => host.frames.length === 1)
+    vi.advanceTimersByTime(2_000)
+    const error = await sending
     expect(error).toMatchObject({ code: 'runtime_timeout' })
     expect(error).not.toHaveProperty('data.requestSent')
     await expect(replay(host, { paramsForStatus: () => params })).resolves.toMatchObject({
