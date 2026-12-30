@@ -1,4 +1,5 @@
 import { StatsPane } from '../../stats/StatsPane'
+import { MonthlySpendCapsSection } from '../stats/MonthlySpendCapsSection'
 import { AppearancePane } from '../appearance/AppearancePane'
 import { ChatSettingsSection } from '../chat/ChatSettingsSection'
 import { InputPane } from '../input/InputPane'
@@ -191,7 +192,10 @@ export function renderStatsSettingsSection(
         <SettingsHostScopeUnavailableNotice />
       ) : (
         <SettingsGroup bodyClassName="py-4">
-          <StatsPane host={{ target: hostTarget, name: hostName }} />
+          <StatsPane
+            host={{ target: hostTarget, name: hostName }}
+            footer={<MonthlySpendCapsSection />}
+          />
         </SettingsGroup>
       )}
     </SettingsSection>

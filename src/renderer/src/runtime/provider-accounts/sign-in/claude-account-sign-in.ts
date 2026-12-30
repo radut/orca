@@ -6,9 +6,9 @@ import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/ru
 import {
   getClaudeAccountErrorDescription,
   isClaudeAccountCancellation
-} from './provider-account-action-errors'
-import { beginSignInAttempt } from './sign-in-retry-toast'
-import { openHostAccountSignInSettings } from './host-account-sign-in-settings'
+} from '../../../lib/provider-accounts/provider-account-action-errors'
+import { beginSignInAttempt } from '../../../lib/provider-accounts/sign-in-retry-toast'
+import { openHostAccountSignInSettings } from '../../../lib/provider-accounts/host-account-sign-in-settings'
 
 /** Sign in again on the account's own host: hidden login here, or the host's login whose link and code show
  *  in its AI Accounts section. Toast failures and keep cancellation silent. */

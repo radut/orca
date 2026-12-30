@@ -1,6 +1,6 @@
 import { normalizeRuntimePathForComparison } from '../file-access/cross-platform-path'
 import type { SetupScriptImportCandidate } from '../workspace-setup/setup-script-imports'
-import { buildVibeKanbanSetupCandidate } from '../workspace-setup/setup-script-import-vibe-kanban'
+import { buildVibeKanbanSetupCandidate } from './setup-script-import-vibe-kanban'
 import type { VibeKanbanSnapshot, VibeKanbanTaskStatus } from './vibe-kanban-snapshot'
 
 const ORCA_STATUS_BY_VIBE_KANBAN_STATUS: Record<VibeKanbanTaskStatus, string> = {

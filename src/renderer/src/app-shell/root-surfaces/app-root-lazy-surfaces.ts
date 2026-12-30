@@ -16,7 +16,7 @@ export const SetupGuideModal = lazy(() => import('../../components/setup-guide/S
 export const FeatureWallModal = lazy(() => import('../../components/feature-wall/FeatureWallModal'))
 export const FeatureTipsModal = lazy(() => import('../../components/feature-tips/FeatureTipsModal'))
 export const WorkspaceStatusPicker = lazy(
-  () => import('../../components/cmd-j/WorkspaceStatusPicker')
+  () => import('../../components/worktree-jump/WorkspaceStatusPicker')
 )
 const loadAddRepoDialog = () =>
   import('../../components/sidebar/project-admission/dialog/AddRepoDialog')

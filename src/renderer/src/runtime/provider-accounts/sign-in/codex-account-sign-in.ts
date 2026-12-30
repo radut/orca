@@ -3,12 +3,12 @@ import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import { signInCodexAccountOnHost } from '@/runtime/provider-accounts/sign-in/runtime-host-account-sign-in-client'
 import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
-import { openHostAccountSignInSettings } from './host-account-sign-in-settings'
+import { openHostAccountSignInSettings } from '../../../lib/provider-accounts/host-account-sign-in-settings'
 import {
   getCodexAccountErrorDescription,
   isCodexAccountCancellation
-} from './provider-account-action-errors'
-import { beginSignInAttempt } from './sign-in-retry-toast'
+} from '../../../lib/provider-accounts/provider-account-action-errors'
+import { beginSignInAttempt } from '../../../lib/provider-accounts/sign-in-retry-toast'
 
 /** Sign in again with the Accounts settings login for this account; toast failures and keep cancellation silent. */
 export async function signInToCodexAccount(
