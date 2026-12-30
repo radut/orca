@@ -16,8 +16,20 @@ import type { RpcMethodName } from '../../rpc-contract/rpc-params-catalog.genera
 import { sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
 
 /** One RPC to a host; the relay parses every reply, trusting neither side. */
+/** The transfer RPCs a relay makes, so each host's call can answer every one of them. */
+export type ChatForkRelayMethod = Extract<
+  RpcMethodName,
+  | 'aiVault.exportChatFork'
+  | 'aiVault.readChatForkExport'
+  | 'aiVault.releaseChatForkExport'
+  | 'aiVault.beginChatForkImport'
+  | 'aiVault.appendChatForkImport'
+  | 'aiVault.commitChatForkImport'
+  | 'aiVault.cancelChatForkImport'
+>
+
 export type ChatForkRelayCall = (
-  method: RpcMethodName,
+  method: ChatForkRelayMethod,
   params: Record<string, unknown>
 ) => Promise<unknown>
 

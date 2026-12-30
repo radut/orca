@@ -69,7 +69,7 @@ function stampDirectly(store: Store, ids: readonly string[]): void {
     worktreeActivityStamps: state.worktreeActivityStamps,
     folderActivityStamps: state.folderActivityStamps
   }
-  const now = Date.now()
+  const now = 1_700_000_000_000
   for (const id of ids) {
     slots = { ...slots, ...stampWorkspaceActivity(slots, id, now) }
   }

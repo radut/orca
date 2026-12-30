@@ -113,7 +113,7 @@ const SANDBOX_SCRIPT = [
   'esac'
 ].join(' ')
 
-export const AGENT_SANDBOX_UNSUPPORTED_NOTICE =
+const AGENT_SANDBOX_UNSUPPORTED_NOTICE =
   'Orca sandbox is not supported on Windows yet; this agent runs without it.\r\n'
 
 /** Orca's own Codex ships a bubblewrap; it stands in when the host has none on PATH. */

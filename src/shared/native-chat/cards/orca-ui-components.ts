@@ -225,8 +225,6 @@ const ORCA_COMPONENTS = {
     caption: DynamicString.optional()
   }))
 }
-
-export type OrcaUiComponentName = keyof typeof BASIC_COMPONENTS | keyof typeof ORCA_COMPONENTS
 const BASIC_COMPONENT_SCHEMAS: Record<string, z.ZodType> = BASIC_COMPONENTS
 const ALL_COMPONENTS: Record<string, z.ZodType> = { ...BASIC_COMPONENTS, ...ORCA_COMPONENTS }
 

@@ -35,7 +35,6 @@ import {
   createScheduledSendRelease,
   type ScheduledSendReleaseDeps
 } from './structured-agent-session-scheduled-sends'
-export type { AccountSwitchVerdict } from './structured-agent-session-switch-verdicts'
 export type { UsageLimitMailHoldWake } from './structured-agent-session-usage-limit-mail-hold'
 
 export type UsageLimitSweepDeps = UsageLimitContinueDeps & {
