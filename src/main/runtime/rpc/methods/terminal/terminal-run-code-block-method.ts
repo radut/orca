@@ -4,13 +4,13 @@ import {
   TerminalCodeBlockRunStarted,
   TerminalCodeBlockRunSupport,
   TerminalRunCodeBlock
-} from '../../../../../shared/rpc-contract/terminal/terminal-unary-params'
-import { codeBlockRunHostCommand } from '../../../../../shared/code-block-terminal-run-request'
-import { CODE_BLOCK_RUN_HARD_TIMEOUT_MS } from '../../../../../shared/code-block-terminal-run'
-import { resolveStartupShell } from '../../../../../shared/agent-launch/startup/tui-agent-startup-shell'
-import { resolveLocalWindowsAgentStartupShell } from '../../../../../shared/shell/launch/windows-terminal-shell'
+} from '#shared/rpc-contract/terminal/terminal-unary-params'
+import { codeBlockRunHostCommand } from '#shared/code-block-terminal-run-request'
+import { CODE_BLOCK_RUN_HARD_TIMEOUT_MS } from '#shared/code-block-terminal-run'
+import { resolveStartupShell } from '#shared/agent-launch/startup/tui-agent-startup-shell'
+import { resolveLocalWindowsAgentStartupShell } from '#shared/shell/launch/windows-terminal-shell'
 import { agentLaunchPlatformForScope } from '../../../terminal/launch/agent-launch-scope-runtime'
-import { isWslUncPath } from '../../../../../shared/file-access/wsl-paths'
+import { isWslUncPath } from '#shared/file-access/wsl-paths'
 import { resolveWindowsGitBashShellOverrideAsync } from '../../../../pty/shell-startup/git-bash-shell-override'
 
 // A minute past the client's own cap, so a connected client reports the timeout itself first.
