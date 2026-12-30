@@ -189,6 +189,13 @@ type HermesSubagentsRequest = HermesSubagentsQuery & {
   kind: 'hermesSubagents'
 }
 
+type VibeKanbanSnapshotRequest = {
+  id: number
+  kind: 'vibeKanbanSnapshot'
+  dbPath: string
+  reposOnly: boolean
+}
+
 export type ForeignSqliteReaderRequest =
   | CursorProfileRequest
   | OpenCodeBinderSessionsRequest
@@ -203,6 +210,7 @@ export type ForeignSqliteReaderRequest =
   | BrowserHistoryRequest
   | BrowserSiteCookieSourceRequest
   | HermesSubagentsRequest
+  | VibeKanbanSnapshotRequest
 
 export type ForeignSqliteReaderKind = ForeignSqliteReaderRequest['kind']
 
