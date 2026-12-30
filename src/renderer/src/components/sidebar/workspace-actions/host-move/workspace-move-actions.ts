@@ -11,14 +11,6 @@ const WORKSPACE_MOVE_TIMEOUT_MS = 30 * 60 * 1000
 
 type Translate = ReturnType<typeof useTranslate>
 
-type WorkspaceMoveReceipt = {
-  path: string | null
-  branch: string | null
-  chats: { moved: number; failed: string[] }
-  sourceRemoved: boolean
-  warnings: string[]
-}
-
 /** The host a moved workspace first came from (`here` or a paired server's id); null if none. */
 export async function loadWorkspaceMoveOrigin(
   worktreeId: string,
@@ -51,7 +43,7 @@ export async function runWorkspaceMove(args: {
     t('components.sidebar.hostMove.workspaceMoving', 'Moving the workspace to {{name}}…', { name })
   )
   try {
-    const receipt = await callRuntimeRpc<WorkspaceMoveReceipt>(
+    const receipt = await callRuntimeRpc(
       LOCAL,
       'orchestration.workspaceMove',
       {
