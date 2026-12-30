@@ -1,3 +1,4 @@
+import type { AgentProcessIdentity } from '#shared/agent-status/process/agent-process-presence'
 import type { ExactWorkerProviderSession } from '#shared/orchestration/workers/orchestration-worker-output'
 import {
   INTERRUPT_UNAVAILABLE,
@@ -191,9 +192,9 @@ export class AgentWorkersPart implements AgentWorkers {
     })
   }
 
-  observeWorkerAgentExit(paneKey: string): void {
+  observeWorkerAgentExit(paneKey: string, endedProcess?: AgentProcessIdentity): void {
     this.controls.agentExits.observe(paneKey)
-    this.deps.chatAgentWatchdog().noteWorkerAgentExit(paneKey)
+    this.deps.chatAgentWatchdog().noteWorkerAgentExit(paneKey, endedProcess)
   }
 
   onPtyStopSettled(ptyId: string, stopped: boolean): void {
