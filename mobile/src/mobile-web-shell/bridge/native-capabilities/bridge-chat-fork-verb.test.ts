@@ -74,7 +74,11 @@ describe('pages and apps a release apart', () => {
       return { outcome: 'cancelled' }
     })
     await expect(
-      callBridgeChatFork(olderApp, chatForkParamsSchema.parse({ ...request, label: 'Plan' }))
+      callBridgeChatFork(
+        olderApp,
+        chatForkParamsSchema.parse({ ...request, label: 'Plan' }),
+        'older app notice'
+      )
     ).resolves.toEqual({ outcome: 'cancelled' })
     expect(olderApp).toHaveBeenCalledTimes(2)
     expect(olderApp.mock.calls[1]?.[0]).not.toHaveProperty('label')
