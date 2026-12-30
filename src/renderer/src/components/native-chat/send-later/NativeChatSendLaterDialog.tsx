@@ -12,7 +12,7 @@ import { DialogCancel, DialogError } from '@/components/ui/dialog-parts'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useTranslate } from '@/i18n/use-translate'
-import { scheduledSendTimeRefusal } from '../../../../../shared/agent-session/requests/agent-session-scheduled-send'
+import { scheduledSendTimeRefusal } from '#shared/agent-session/requests/agent-session-scheduled-send'
 import {
   formatNativeChatSendLaterTime,
   nativeChatSendLaterInputBounds,

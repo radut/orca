@@ -1,6 +1,6 @@
 // Keep copies of an agent's logins and switch its own login file between them by copying.
 import { join } from 'node:path'
-import type { RateLimitState } from '../../shared/agent-usage/rate-limits/rate-limit-types'
+import type { RateLimitState } from '#shared/agent-usage/rate-limits/rate-limit-types'
 import {
   AGENT_LOGIN_ADAPTERS,
   customAgentLoginAdapter,

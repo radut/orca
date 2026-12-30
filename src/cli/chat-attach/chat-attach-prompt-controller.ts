@@ -2,12 +2,12 @@ import {
   agentSessionPromptQuestions,
   isAgentSessionQuestionAnswered,
   type AgentSessionQuestionAnswer
-} from '../../shared/agent-session/requests/prompts/agent-session-question-answer'
+} from '#shared/agent-session/requests/prompts/agent-session-question-answer'
 import {
   isUrlApprovalSubject,
   URL_APPROVAL_OPEN_OPTION_ID
-} from '../../shared/agent-session/requests/prompts/agent-session-approval-subject'
-import type { StructuredPromptItem } from '../../shared/agent-session/view/structured-agent-session-message-projection'
+} from '#shared/agent-session/requests/prompts/agent-session-approval-subject'
+import type { StructuredPromptItem } from '#shared/agent-session/view/structured-agent-session-message-projection'
 import { dropLastCodePoint, type ChatAttachInputEvent } from './chat-attach-input'
 import { selectableApprovalOptions, type PromptUiState } from './chat-attach-prompt-render'
 import type { ChatAttachSession } from './chat-attach-session'

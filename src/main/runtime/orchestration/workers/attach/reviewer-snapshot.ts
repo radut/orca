@@ -2,12 +2,12 @@ import { mkdir, rm } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
-import type { ProjectGroup } from '../../../../../shared/project/groups/project-group-types'
+import type { ProjectGroup } from '#shared/project/groups/project-group-types'
 import {
   REVIEW_CLONES_DIR,
   REVIEW_PROJECT_GROUP_NAME,
   isReviewProjectGroup
-} from '../../../../../shared/project/groups/review-project-group'
+} from '#shared/project/groups/review-project-group'
 import { gitExecFileAsync } from '../../../../git/command-runner/git-exec-file'
 import { captureWorktree } from '../session-archive/session-archive-git'
 

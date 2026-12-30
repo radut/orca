@@ -1,6 +1,6 @@
 import type { ClientReadableSettings } from '../client/settings/client-readable-settings'
-import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import type { HostOwnedSettings } from '../../../shared/settings/host-owned-settings'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import type { HostOwnedSettings } from '#shared/settings/host-owned-settings'
 import type { RuntimeStoreFleetSettings } from './runtime-store-fleet-settings'
 
 /** The settings the runtime reads through RuntimeStore.getSettings(). */

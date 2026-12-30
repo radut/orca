@@ -1,9 +1,6 @@
 import { useMemo } from 'react'
-import { chatPaneKey } from '../../../../../shared/agent-session/view/chat-pane-address'
-import {
-  isTerminalLeafId,
-  makePaneKey
-} from '../../../../../shared/workspace-layout/stable-pane-id'
+import { chatPaneKey } from '#shared/agent-session/view/chat-pane-address'
+import { isTerminalLeafId, makePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import { usePaneRuntimeTarget, type ChatHeartbeatChat } from './chat-heartbeat-registry'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 

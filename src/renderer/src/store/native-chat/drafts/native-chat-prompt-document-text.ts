@@ -5,7 +5,7 @@ import {
   imageReferenceToken,
   splitImageReferences
 } from '../../../../../shared/native-chat/attachments/native-chat-image-reference'
-import { splitHostSessionNotes } from '../../../../../shared/orchestration/mailbox/orchestration-host-session-notes'
+import { splitHostSessionNotes } from '#shared/orchestration/mailbox/orchestration-host-session-notes'
 import { withHostSessionReferenceNodes } from '../../../components/native-chat/composer/editor/native-chat-host-session-note-content'
 import { NATIVE_CHAT_PASTED_TEXT_TOKEN } from './native-chat-pasted-text-reference'
 import {

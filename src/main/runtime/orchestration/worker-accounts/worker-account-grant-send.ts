@@ -20,7 +20,7 @@ import {
 import { gatewayGitCheckoutFor } from '../hosts/credential-gateway/credential-gateway-host-git'
 import { gitScopeFromCheckout } from '../../../credential-gateway/credential-gateway-git-scope'
 import type { CredentialGatewayGitScope } from '../../../credential-gateway/credential-gateway-launch-tokens'
-import type { WorkerReviewPolicyValue } from '../../../../shared/orchestration/worker-accounts/worker-review-policy'
+import type { WorkerReviewPolicyValue } from '#shared/orchestration/worker-accounts/worker-review-policy'
 import type { OrchestrationEntryCaller } from '../addressing/orchestration-caller-identity'
 import { resolveDispatchCallerWorktreeId } from '../../rpc/methods/orchestration/orchestration-caller-workspace'
 import { ORCHESTRATION_WORKER_ACCOUNT_GRANT_RUNTIME_CAPABILITY } from '#shared/orchestration/orchestration-runtime-capabilities'

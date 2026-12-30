@@ -1,4 +1,4 @@
-import type { VoiceControlErrorKind } from '../../shared/voice-control-types'
+import type { VoiceControlErrorKind } from '#shared/voice-control-types'
 
 /**
  * Every OpenAI-facing failure in the voice control funnels here so the renderer can offer

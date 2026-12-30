@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
-import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import { getRepoIdFromWorktreeId } from '../../../../../../shared/worktree/id'
-import type { Repo } from '../../../../../../shared/repository/repo-types'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
+import { getRepoIdFromWorktreeId } from '#shared/worktree/id'
+import type { Repo } from '#shared/repository/repo-types'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   getRuntimeTargetHostId,

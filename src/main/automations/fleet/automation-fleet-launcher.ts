@@ -16,7 +16,7 @@ import {
 import {
   resolveRunSessionClose,
   type RunSessionCloseDefaults
-} from '../../../shared/automations/history/automation-run-session'
+} from '#shared/automations/history/automation-run-session'
 import { isWorkerFleetOn } from '../../runtime/orchestration/federation/worker-fleet-switch'
 import { AutomationDispatchRefusedError } from '../dispatch/automation-launch-runner'
 import type { FleetRunRequest, FleetRunStarted } from './automation-fleet-start'

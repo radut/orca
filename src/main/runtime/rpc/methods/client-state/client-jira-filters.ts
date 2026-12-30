@@ -1,10 +1,10 @@
-import { normalizeJiraQuickFilterState } from '../../../../../shared/jira/jira-quick-filters'
-import { JiraQuickFilterStateParam } from '../../../../../shared/rpc-contract/jira/jira-quick-filter-params'
+import { normalizeJiraQuickFilterState } from '#shared/jira/jira-quick-filters'
+import { JiraQuickFilterStateParam } from '#shared/rpc-contract/jira/jira-quick-filter-params'
 import {
   normalizeJiraSavedFilterState,
   mutateJiraSavedFilterState
-} from '../../../../../shared/jira/jira-saved-filters'
-import { JiraSavedFilterMutationParam } from '../../../../../shared/rpc-contract/jira/jira-saved-filter-params'
+} from '#shared/jira/jira-saved-filters'
+import { JiraSavedFilterMutationParam } from '#shared/rpc-contract/jira/jira-saved-filter-params'
 import { defineMethod } from '../../core'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 

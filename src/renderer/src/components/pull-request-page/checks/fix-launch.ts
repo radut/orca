@@ -12,7 +12,7 @@ import {
   collectFixChecksPromptDetails,
   getBrokenChecks
 } from '../../../../../shared/source-control/checks/pr-checks-fix-prompt'
-import { buildPrAutofixPrompt } from '../../../../../shared/source-control/checks/pr-autofix-prompt'
+import { buildPrAutofixPrompt } from '#shared/source-control/checks/pr-autofix-prompt'
 import type { SourceControlAiWriteTarget } from '../../../../../shared/source-control/ai/settings/source-control-ai-recipe-save'
 import { saveSourceControlAiActionRecipeForTarget } from '../../right-sidebar/source-control/ai/recipe-persistence'
 import type {

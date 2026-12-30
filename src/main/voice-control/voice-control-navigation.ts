@@ -1,4 +1,4 @@
-import { VOICE_NAVIGATE_VERBS, type VoiceNavigateVerb } from '../../shared/voice-control-types'
+import { VOICE_NAVIGATE_VERBS, type VoiceNavigateVerb } from '#shared/voice-control-types'
 
 /**
  * The navigate_ui verb → ui channel map. Almost every channel already exists: the

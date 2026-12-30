@@ -1,11 +1,11 @@
 import { useCallback, useMemo } from 'react'
 import { useAppStateValue } from '@/store/retained-views/app-state-view'
 import { useAgentPresentation } from './useWorktreeAgentRows'
-import type { Tab, TabGroup } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
+import type { Tab, TabGroup } from '#shared/workspace-layout/tab-groups/tab-types'
 import {
   orderByTabStrip,
   rankTabsByStrip
-} from '../../../../../../shared/workspace-layout/tab-groups/tab-strip-rank'
+} from '#shared/workspace-layout/tab-groups/tab-strip-rank'
 
 // Shared empties: a fresh [] reads as a change on every store update.
 const NO_TABS: Tab[] = []

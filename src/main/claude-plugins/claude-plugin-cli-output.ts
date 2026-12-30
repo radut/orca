@@ -5,7 +5,7 @@ import {
   type ClaudeInstalledPlugin,
   type ClaudeMarketplace,
   type ClaudePluginActionResult
-} from '../../shared/claude-plugins/claude-plugin-manager-contract'
+} from '#shared/claude-plugins/claude-plugin-manager-contract'
 
 type JsonRecord = Record<string, unknown>
 

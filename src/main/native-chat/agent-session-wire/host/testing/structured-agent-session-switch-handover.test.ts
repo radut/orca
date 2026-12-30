@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AGENT_JOURNAL_THREAD_SCOPE } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import { AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION } from '../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch'
-import { AGENT_SESSION_CONTEXT_HANDOFF_PRESENTATION } from '../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-context-handoff'
+import { AGENT_SESSION_CONTEXT_HANDOFF_PRESENTATION } from '#shared/agent-session/lifecycle/provider-switch/agent-session-context-handoff'
 import { AgentSessionAcquisitionRefusal } from '../../providers/structured-agent-session-adapter-errors'
 import {
   createQueuedMessageTestRig,

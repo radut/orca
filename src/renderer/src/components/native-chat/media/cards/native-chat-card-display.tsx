@@ -11,13 +11,13 @@ import {
   orcaUiInlineMarkdown,
   orcaUiKeyValues,
   orcaUiTable
-} from '../../../../../../shared/native-chat/cards/orca-ui-component-view'
-import { isOrcaUiSafeImageUrl } from '../../../../../../shared/native-chat/cards/orca-ui-surface'
+} from '#shared/native-chat/cards/orca-ui-component-view'
+import { isOrcaUiSafeImageUrl } from '#shared/native-chat/cards/orca-ui-surface'
 import {
   orcaUiText,
   resolveOrcaUiString,
   resolveOrcaUiValue
-} from '../../../../../../shared/native-chat/cards/orca-ui-resolve'
+} from '#shared/native-chat/cards/orca-ui-resolve'
 import type { NativeChatCardNodeProps } from './native-chat-cards-context'
 import { nativeChatCardIcon } from './native-chat-card-icons'
 

@@ -4,9 +4,9 @@ import type {
   BringChangesInMode,
   BringChangesInRequest,
   BringChangesInResult
-} from '../../../../../../shared/git/worktrees/bring-changes-in'
+} from '#shared/git/worktrees/bring-changes-in'
 import { applyBringChangesIn, undoBringChangesIn } from './bring-changes-in-client'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 async function runUndo(worktreeId: string, undoId: string, main: string): Promise<void> {
   try {

@@ -2,14 +2,10 @@ import { useAppStore } from '@/store/index'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { runtimeEnvironmentIdForWorkspaceOwner } from '@/lib/workspace/ownership/resolve-owner'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
-import type { RpcMethodName } from '../../../../shared/rpc-contract/rpc-params-catalog.generated'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { Flow, FlowInput } from '../../../../shared/flows/flow-definition'
-import type {
-  FlowDraftView,
-  FlowRunView,
-  FlowSummary
-} from '../../../../shared/flows/flow-run-types'
+import type { RpcMethodName } from '#shared/rpc-contract/rpc-params-catalog.generated'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { Flow, FlowInput } from '#shared/flows/flow-definition'
+import type { FlowDraftView, FlowRunView, FlowSummary } from '#shared/flows/flow-run-types'
 
 /** The host that runs a workspace, and so stores and runs the flows that work in it. */
 export function flowTargetForWorkspace(workspaceId: string): RuntimeClientTarget | null {

@@ -11,8 +11,8 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { useTranslate } from '@/i18n/use-translate'
-import type { ClaudeAvailablePlugin } from '../../../../../../shared/claude-plugins/claude-plugin-manager-contract'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
+import type { ClaudeAvailablePlugin } from '#shared/claude-plugins/claude-plugin-manager-contract'
+import { errorMessage } from '#shared/errors/error-message'
 
 // Marketplaces list thousands of plugins; the search narrows them.
 const SHOWN_LIMIT = 100

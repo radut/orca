@@ -1,5 +1,5 @@
 import { defineMethod } from '../../core'
-import { ClaudeUserSettingsEditParams } from '../../../../../shared/rpc-contract/claude-settings/claude-user-settings-params'
+import { ClaudeUserSettingsEditParams } from '#shared/rpc-contract/claude-settings/claude-user-settings-params'
 import {
   editClaudeUserSettings,
   readClaudeUserSettings

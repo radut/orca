@@ -2,12 +2,12 @@ import {
   AGENT_CHAT_PERMISSION_MODE_OPTION_ID,
   isAgentChatPermissionMode,
   type AgentChatPermissionMode
-} from '../../../../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
-import { TEXT_ACTION_DEFAULT_MODEL } from '../../../../../../../shared/agent-launch/picker/agent-launch-picker-text-action'
+} from '#shared/agent-launch/permissions/agent-chat-permission-mode'
+import { TEXT_ACTION_DEFAULT_MODEL } from '#shared/agent-launch/picker/agent-launch-picker-text-action'
 import type {
   SessionOptionDescriptor,
   SessionOptionSelectChoice
-} from '../../../../../../../shared/native-chat/input/native-chat-session-options'
+} from '#shared/native-chat/input/native-chat-session-options'
 import {
   effortLevelUnderUltracode,
   effortSliderLevels,

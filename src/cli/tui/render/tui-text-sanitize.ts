@@ -1,5 +1,5 @@
 // Names, titles, screens and chat text come from other programs; none may move the cursor or recolor.
-import { terminalSafe } from '../../../shared/terminal/output/terminal-safe-text'
+import { terminalSafe } from '#shared/terminal/output/terminal-safe-text'
 
 // Bidi overrides and isolates reorder what follows them, so a name could disguise the next column.
 const BIDI_CONTROLS = /[\u061C\u200E\u200F\u202A-\u202E\u2066-\u2069]/g
