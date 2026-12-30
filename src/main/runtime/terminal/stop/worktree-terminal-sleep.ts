@@ -113,6 +113,15 @@ export class WorktreeTerminalSleep {
       terminalHandles: handlesOf(committedPtyIds),
       terminalHandlesByPtyId
     })
+    const emitPhase = (phase: 'started' | 'committed' | 'cancelled', ptyIds: Iterable<string>) =>
+      this.host.emitClientEvent({
+        type: 'worktreeTerminalSleepState',
+        worktreeId: listWorkspaceId,
+        generation,
+        phase,
+        ptyIds: [...ptyIds].sort(),
+        terminalHandles: handlesOf(ptyIds)
+      })
     const settleReversibleStops = new Map<string, (stopped: boolean) => void>()
     try {
       const resolvedWorktrees = includeTargetResolvedWorktree(
@@ -144,25 +153,10 @@ export class WorktreeTerminalSleep {
         pendingPtyIds.add(ptyId)
         terminalHandlesByPtyId[ptyId] = this.host.getTerminalHandlesForPtyId(ptyId)
       }
-      const liveTerminalHandles = handlesOf(livePtyIds)
       this.leases.sleepStates.set(key, stateNow('stopping'))
-      this.host.emitClientEvent({
-        type: 'worktreeTerminalSleepState',
-        worktreeId: listWorkspaceId,
-        generation,
-        phase: 'started',
-        ptyIds: [...livePtyIds].sort(),
-        terminalHandles: liveTerminalHandles
-      })
+      emitPhase('started', livePtyIds)
       if (committedPtyIds.size > 0) {
-        this.host.emitClientEvent({
-          type: 'worktreeTerminalSleepState',
-          worktreeId: listWorkspaceId,
-          generation,
-          phase: 'committed',
-          ptyIds: [...committedPtyIds].sort(),
-          terminalHandles: handlesOf(committedPtyIds)
-        })
+        emitPhase('committed', committedPtyIds)
       }
       if (livePtyIds.size === 0) {
         this.leases.sleepStates.set(key, {
@@ -174,6 +168,10 @@ export class WorktreeTerminalSleep {
       }
       // Why before the stop: a PTY's exit clears its hook rows, and with them the session ids.
       const resumeCapture = await this.sleepResumeRecords.capture(listWorkspaceId, livePtyIds)
+      // Why again: a viewer can attach during the capture; the finally cancels the started sleep.
+      if (stillWanted && !stillWanted()) {
+        return sleptNothing(livePtyIds)
+      }
       const ptyController = this.host.getPtyController()
       if (!ptyController?.stopAndWait) {
         throw new Error('terminal_worktree_sleep_unavailable')
@@ -291,14 +289,7 @@ export class WorktreeTerminalSleep {
       if (!fullyCommitted && generation > 0) {
         const cancelledPtyIds = [...pendingPtyIds].sort()
         if (cancelledPtyIds.length > 0) {
-          this.host.emitClientEvent({
-            type: 'worktreeTerminalSleepState',
-            worktreeId: listWorkspaceId,
-            generation,
-            phase: 'cancelled',
-            ptyIds: cancelledPtyIds,
-            terminalHandles: handlesOf(cancelledPtyIds)
-          })
+          emitPhase('cancelled', cancelledPtyIds)
         }
         if (committedPtyIds.size > 0) {
           this.leases.sleepStates.set(key, stateNow('partial'))
