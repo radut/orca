@@ -96,7 +96,7 @@ export class AgentPromptWriter {
     const bytesWritten =
       attempt.write.pasteByteLength * submission.pasteWrites + attempt.submitByteLength * submits
     if (bytesWritten > 0) {
-      await options.afterWrite?.(ptyId, attempt.write.pastePayload)
+      await options.afterWrite?.(ptyId)
     }
 
     const effectTimeoutMs = resolveAgentPromptEffectTimeoutMs(agents.getPtyAgent(ptyId))
