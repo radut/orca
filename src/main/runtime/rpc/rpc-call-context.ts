@@ -8,6 +8,7 @@ import {
 } from './dispatch/dispatcher-stream-options'
 import { assertLookAroundMayCall } from './look-around-rpc-guard'
 import { assertTeamAllowsBrowserRpc } from '../../browser/browser-team-policy'
+import { assertBrowserRpcHandoffAccess } from '../../browser/cookies/handoff/browser-handoff-page-access'
 
 /** A call's context. Handlers see the scope admission checked, which a pinned dispatcher sets for every call. */
 export function rpcCallContext(
@@ -21,6 +22,7 @@ export function rpcCallContext(
   const scoped = pinned ? { ...options, callerScope: pinned } : options
   const context = rpcContextFromTransport(runtime, request, scoped, caller, params)
   assertTeamAllowsBrowserRpc(request.method, context.caller)
+  assertBrowserRpcHandoffAccess(request.method, params, context.caller)
   return context
 }
 
