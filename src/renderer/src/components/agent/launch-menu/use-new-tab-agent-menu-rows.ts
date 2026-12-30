@@ -4,27 +4,33 @@ import {
   useAgentMenuLaunchFacts
 } from '@/lib/agent-session/launch/routing/agent-menu-launch-facts'
 import { buildRouteInputForStatuses } from '@/lib/agent-session/launch/routing/agent-launch-route-input'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   useAppViewExternalStore,
   useAppStateView,
   useAppStateViewActive,
   useAppStateValue
 } from '@/store/retained-views/app-state-view'
+import { nativeChatPreferenceFor } from '../../../../../shared/agent-launch/choices/structured-native-chat-launch-route'
 import type {
   AgentMenuRowsTarget,
   NewTabAgentMenuModel
 } from '@/lib/agent-session/launch/new-tab/new-tab-agent-menu-model'
-import { newTabMenuChatAgents } from './new-tab-menu-chat-agents'
 
 import { useMemo } from 'react'
 import { readRuntimeStatusesForView } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { useAppStateValueWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { STRUCTURED_AGENT_SESSION_AVAILABILITY_RUNTIME_CAPABILITY as AVAILABILITY } from '../../../../../shared/agent-session/capabilities/structured-agent-session-surface-capabilities'
 import * as ExecutionHost from '../../../../../shared/execution-host/execution-host'
+import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { useAgentMenuDetection } from './use-agent-menu-detection'
 import { useAgentMenuSettingsSubscription } from './use-agent-menu-settings-subscription'
 import { workspaceKindForWorktreeId } from '../../../../../shared/agent-launch/contracts/workspace-launch-kind'
-import { useHostStructuredAgentsVersion } from '@/runtime/native-chat/agent-catalogs/chat-provider-agents'
+import {
+  customChatMenuAgents,
+  resolveMenuChatAgents,
+  useHostStructuredAgentsVersion
+} from '@/runtime/native-chat/agent-catalogs/chat-provider-agents'
 import { structuredAgentSessionTargetForHost } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { hostStructuredAgentsCatalogUnlearned as catalogUnlearned } from '@/runtime/native-chat/agent-catalogs/host-structured-agents'
 import { useHostStructuredAgentAvailability } from '@/runtime/native-chat/agent-catalogs/use-host-structured-agent-availability'
@@ -43,7 +49,6 @@ import type { AgentMenuObservationOptions } from './agent-menu-observation-optio
 import { useChatProgramFacts } from '@/lib/agent-session/launch/inventory/host-chat-program-acquisition'
 import { readChatProgram } from '@/lib/agent-session/launch/inventory/host-chat-program'
 import { resolveAgentMenuSelection } from '@/lib/agent-session/launch/routing/agent-menu-selection'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   readProjectDefaultTuiAgent,
   useHostAgentMenuSettings
@@ -125,6 +130,7 @@ export function useAgentMenuObservation(
   useAgentMenuSettingsSubscription(
     settings?.agentLaunchChoices === desktopSettings?.agentLaunchChoices
   )
+  useAppStoreKey('settings', (settings) => settings?.customCliAgents)
   const plain = hostChatAnswer(input) === 'no-chats'
   const local = facts.executionHostId === ExecutionHost.LOCAL_EXECUTION_HOST_ID
   // Use published host-wide availability when supported; older hosts defer final admission to the launch request.
@@ -135,17 +141,21 @@ export function useAgentMenuObservation(
     viewActive && published && !plain && !unresolvedTarget ? { ...facts, hold: false } : null
   )
   const roster = availability?.state === 'received' ? [...availability.byAgent.keys()] : undefined
-  const executionHostId = unresolvedTarget
-    ? undefined
-    : ExecutionHost.parseExecutionHostId(facts.executionHostId)?.id
-  const { chatAgents, customAgents } = newTabMenuChatAgents({
+  const chatAgents = resolveMenuChatAgents({
     local,
-    published: availability?.state === 'received' ? availability.byAgent : undefined,
-    hostStatuses,
-    hostKey: facts.executionHostId,
-    settings,
-    customAgentsHost: plain || launchCwd ? undefined : executionHostId
+    executionHostId: facts.executionHostId,
+    localExecutionHostId: ExecutionHost.LOCAL_EXECUTION_HOST_ID,
+    statuses: hostStatuses,
+    roster,
+    preferred: Object.keys(settings?.nativeChatProviders ?? {})
+      .filter(isTuiAgent)
+      .filter((agent) => nativeChatPreferenceFor(settings, agent))
   })
+  const customChatAgents = customChatMenuAgents(facts.executionHostId, hostStatuses, roster)
+  const customCliAgents = (settings?.customCliAgents ?? []).map((entry) => ({
+    agent: entry.id,
+    displayName: entry.name
+  }))
   const inventoryFailed =
     detection.detectedIds === null && (detection.detectionFailed || detection.needsServerUpdate)
   const localAcquiring = ['unlearned', 'pending'].includes(localCapabilities.state)
@@ -178,7 +188,7 @@ export function useAgentMenuObservation(
           localCatalogPending)))
   // Workspace preparation is shared by answers, while agent and published verdict stay per question.
   let answerContext = launchCwd ? undefined : input
-  const answerFor = (agent: TuiAgent): HostChatAnswer => {
+  const answerFor = (agent: string): HostChatAnswer => {
     if (unresolvedTarget) {
       return 'not-yet-known'
     }
@@ -199,11 +209,16 @@ export function useAgentMenuObservation(
     }
     return published ? preliminary : 'not-on-host'
   }
+  const executionHostId = unresolvedTarget
+    ? undefined
+    : ExecutionHost.parseExecutionHostId(facts.executionHostId)?.id
   const { detectedIds } = detection
   const rows = buildNewTabAgentMenuRows({
     settings,
     detectedOnHost: detectedIds,
     chatAgents,
+    customChatAgents,
+    customCliAgents,
     chatProgram: (agent) =>
       unresolvedTarget ? 'unlearned' : readChatProgram(hostStatuses, agent, input, detectedIds),
     hostChatAnswer: answerFor,
@@ -220,7 +235,6 @@ export function useAgentMenuObservation(
     : {
         state: 'settled',
         rows,
-        ...(customAgents.length > 0 ? { customAgents } : {}),
         detection,
         defaultTuiAgent: settings?.defaultTuiAgent,
         terminalPending,

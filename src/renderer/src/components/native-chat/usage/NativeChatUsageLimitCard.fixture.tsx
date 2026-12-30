@@ -87,6 +87,7 @@ export const claudeAccountLoading = fixture({
 })
 export const weekly = fixture({ agent: 'Codex', window: 'weekly', resetIn: 2 * 24 * 60 + 90 })
 export const noResetTime = fixture({ agent: 'Codex' })
+export const claudeSpendCap = fixture({ agent: 'Claude', window: 'spend', account: 'switch' })
 export const autoOff = fixture({ agent: 'Codex', window: 'session', resetIn: 134, auto: 'off' })
 export const autoScheduled = fixture({
   agent: 'Claude',
@@ -162,6 +163,20 @@ export const detailsExpanded = fixture(
       if (focused instanceof HTMLElement) {
         focused.blur()
       }
+    }
+  }
+)
+
+// More, opened on a waiting card, offers Snooze until the limit resets.
+export const moreMenu = fixture(
+  { agent: 'Codex', window: 'session', resetIn: 134 },
+  {
+    widths: [390],
+    interact: async (frame) => {
+      frame
+        .querySelector<HTMLButtonElement>('button[aria-label="More actions"]')
+        ?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0 }))
+      await new Promise((resolve) => setTimeout(resolve, 50))
     }
   }
 )

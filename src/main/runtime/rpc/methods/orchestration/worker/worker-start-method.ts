@@ -26,6 +26,7 @@ import {
 import { buildOrchestrationTaskDisplayMetadata } from '../../../../../../shared/orchestration/orchestration-task-display'
 import { assertWorkerStartTaskSpecWithinPromptBudget } from './start/admission/worker-start-prompt-budget'
 import { sessionCallerOf } from '../../../../orchestration/addressing/orchestration-caller-identity'
+import { startedWorkIsFor } from '../../../../../bots/turns/bot-read-for'
 import { resolveDispatchCreator } from '../runs/dispatch-creator'
 import { checkedWorkerOrigin, withCheckedWorkerOrigin } from '../../bots/items/worker-origin'
 import { decideStartMode } from './start/worker-chat-lineage'
@@ -103,6 +104,12 @@ export async function startWorker(
     startParams.on || startParams.terminal
       ? undefined
       : snapshotCoordinatorChatPermission(orchestrationCaller)
+  // Waiting mail goes on with the worker for whom it worked, not for whom the coordinator's chat is now.
+  const startedFor = startFollowUp?.takesMailOf
+    ? runtime.parts.orchestration
+        .getOrchestrationDb()
+        .dispatchBriefs.workersActedFor(startFollowUp.takesMailOf, startFollowUp.of)
+    : await startedWorkIsFor(runtime, sessionCallerOf(orchestrationCaller)?.sessionId)
   const checked =
     startParams.origin !== undefined
       ? await checkedWorkerOrigin(startParams.origin, ctx, startFollowUp?.of)
@@ -143,6 +150,7 @@ export async function startWorker(
       orchestrationMutation,
       callerSession: orchestrationCaller,
       callerScope: ctx.callerScope,
+      startedFor,
       handoffMessageId
     })
     await stopHelperAfterStart(runtime, receipt, orchestrationMutation)
@@ -161,6 +169,7 @@ export async function startWorker(
     coordinator,
     callerSession: orchestrationCaller,
     callerScope: ctx.callerScope,
+    startedFor,
     existingTask,
     orchestrationMutation,
     mode: attached.modeFor(mode),

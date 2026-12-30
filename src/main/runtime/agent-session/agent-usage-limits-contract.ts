@@ -5,6 +5,7 @@ import type {
 import type { StructuredAgentSessionHostDeps } from '../../native-chat/agent-session-wire/host/structured-agent-session-host-types'
 import type { RuntimeCommands } from '../construction/runtime-commands-contract'
 import type { RuntimeHost } from '../construction/runtime-host-contract'
+import type { RuntimeEvents } from '../events/runtime-events-contract'
 import type { RuntimeOrchestration } from '../orchestration/runtime-orchestration-contract'
 import type { AgentWorkers } from '../orchestration/workers/agent-workers-contract'
 import type { WorkerRecovery } from '../orchestration/workers/worker-recovery-contract'
@@ -18,7 +19,6 @@ import type { TerminalOutput } from '../terminal/output/terminal-output-contract
 import type { TerminalRecords } from '../terminal/records/terminal-records-contract'
 import type { ResumableTerminalUsageLimit } from '../terminal/recovery/terminal-usage-limit-resumable'
 import type { TerminalLimitResumes } from '../terminal/recovery/terminal-limit-resumes'
-import type { RuntimeEvents } from '../events/runtime-events-contract'
 import type { RuntimeWindow } from '../window-ownership/runtime-window-contract'
 import type { SavedSessions } from '../workspaces/session-hosts/saved-sessions-contract'
 import type { PaneAgents } from './status/pane-agents-contract'
@@ -40,9 +40,9 @@ export type AgentUsageLimits = {
 
 export type AgentUsageLimitsDeps = {
   window: RuntimeWindow
+  events: RuntimeEvents
   host: RuntimeHost
   orchestration: RuntimeOrchestration
-  events: RuntimeEvents
   records: TerminalRecords
   ptyHost: PtyHost
   sessions: SavedSessions

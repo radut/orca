@@ -1,4 +1,3 @@
-import type { ChatAgentId } from '#shared/agent-launch/custom-acp/custom-acp-agent'
 import { launchStateLifecycle } from './structured-agent-session-launch-lifecycle'
 import { useSyncExternalStore } from 'react'
 import type { StructuredLaunchFailure } from './structured-agent-session-launch-failure'
@@ -35,7 +34,7 @@ export type StructuredAgentSessionLaunchLifecycle =
 // Key by agent for concurrent Claude/Codex starts, and conversation so resumes never join unrelated blank launches.
 export function structuredLaunchIdentity(
   worktreeId: string,
-  agent: ChatAgentId,
+  agent: string,
   scope: {
     resumeFrom?: StructuredAgentSessionResumeSource
     forkFrom?: StructuredAgentSessionForkSource

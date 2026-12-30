@@ -4,7 +4,7 @@ import type {
 } from '#shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'
 import { setOrcaAgentNote } from '../../mcp-apps/mcp-app-model-context'
 import type { RewindCheckpointWorkspaceBusyCheck } from '../rewind-checkpoint-budget'
-import { checkpointWslDistro } from '../git-checkpoint-env'
+import { checkpointWslDistro } from '../git/git-checkpoint-env'
 import type { RewindCheckpointService } from '../rewind-checkpoint-service'
 import { createTurnUndoAfterCapture } from './turn-undo-after-capture'
 import { TURN_UNDO_PROVIDERS, turnUndoScope, turnUndoScopedItemIds } from './turn-undo-keys'

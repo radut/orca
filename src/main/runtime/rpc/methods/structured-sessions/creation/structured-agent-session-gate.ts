@@ -1,17 +1,19 @@
 // Require structured.v1 across every agentSession method before exposing journals or mutations,
-// except rename, which also admits rename-only clients (requireRenameStructuredHost).
+// except rename and close, which also admit rename-only and close-only clients.
 // Legacy tab restore may still install the host for fallback rows; that never admits agentSession calls.
 
 import { assertBotGroupSessionAccess } from '../../../../../bots/groups/bot-group-session-access'
 import { agentSessionRefusalError } from '../../../../../../shared/agent-session/failures/agent-session-wire-refusals'
-import { AGENT_SESSION_RENAME_ONLY_CLIENT_CAPABILITY } from '../../../../../../shared/agent-session/capabilities/structured-agent-session-surface-capabilities'
+import {
+  AGENT_SESSION_CLOSE_ONLY_CLIENT_CAPABILITY,
+  AGENT_SESSION_RENAME_ONLY_CLIENT_CAPABILITY
+} from '../../../../../../shared/agent-session/capabilities/structured-agent-session-surface-capabilities'
 import { getStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { StructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import type { StructuredAgentSessionCaller } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-host-types'
 import type { RpcContext } from '../../../core'
 import { rpcCallerOperationKey } from '../../../callers/rpc-caller-identity'
 import { structuredAgentSessionHostRefusal } from '../../../../agent-session/installation/structured-agent-session-host-refusal'
-import { customAcpAgentDisabled } from '../../../../../acp/custom/custom-acp-agent-registry'
 import {
   createSupportFollowsHostSetting,
   clientReadsStructuredSessionAgent,
@@ -97,6 +99,21 @@ export function installedStructuredSessionHost(
 /** Close/cancel/unsubscribe/release check wire capability and host only; new-work admission conditions must never strand already-owned children. */
 export function requireStructuredCleanupHost(ctx: RpcContext): StructuredAgentSessionHost {
   requireStructuredCapability(ctx)
+  return requireHostOrRefusal()
+}
+
+/** agentSession.close also admits close-only clients: `orca chat close` from a paired CLI. */
+export function requireStructuredCloseCapability(ctx: RpcContext): void {
+  if (
+    ctx.clientKind !== 'runtime' ||
+    !ctx.clientCapabilities?.includes(AGENT_SESSION_CLOSE_ONLY_CLIENT_CAPABILITY)
+  ) {
+    requireStructuredCapability(ctx)
+  }
+}
+
+export function requireStructuredCloseHost(ctx: RpcContext): StructuredAgentSessionHost {
+  requireStructuredCloseCapability(ctx)
   return requireHostOrRefusal()
 }
 
@@ -196,26 +213,4 @@ export function structuredSendCallerFor(ctx: RpcContext): StructuredAgentSession
     ...structuredCallerFor(ctx),
     readsAgent: (agent) => clientReadsStructuredSessionAgent(ctx, agent)
   }
-}
-
-/** A custom agent switched off in this host's settings opens no new chat; one that exists, or a
- *  resume or fork of one, still continues. */
-export async function requireCustomAcpAgentOnForNewChat(
-  ctx: RpcContext,
-  agent: string,
-  sessionId: string,
-  continuesChat: boolean
-): Promise<void> {
-  if (continuesChat || !customAcpAgentDisabled(agent)) {
-    return
-  }
-  await ensureStructuredHostInstalled(ctx, agent)
-  if (getStructuredAgentSessionHost()?.reads.sessionAgent(sessionId)) {
-    return
-  }
-  throw agentSessionRefusalError(
-    'structured_agent_session_unsupported',
-    { reason: 'hostUnsupported' },
-    'This agent is switched off on its host.'
-  )
 }

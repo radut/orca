@@ -1,8 +1,5 @@
 import { terminalLaunchOpened } from './new-tab/launch-agent-in-new-tab-host-agents'
-import {
-  isCustomAcpAgentId,
-  type ChatAgentId
-} from '#shared/agent-launch/custom-acp/custom-acp-agent'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { useAppStore } from '@/store/index'
@@ -91,11 +88,6 @@ export async function openDeclinedStructuredLaunchTerminal(args: {
   targetGroupId?: string
   terminal?: DeclinedStructuredLaunchTerminalOptions
 }): Promise<StructuredLaunchTerminal> {
-  const { agent } = args.plan
-  // A custom ACP agent is only a chat program; it has no terminal to fall back to.
-  if (isCustomAcpAgentId(agent)) {
-    return { opened: false }
-  }
   // Loaded late: the new-tab launcher begins these launches.
   const { launchAgentInNewTabWithOutcome } = await import('./new-tab/launch-agent-in-new-tab')
   return structuredLaunchTerminalFromOutcome(
@@ -103,7 +95,7 @@ export async function openDeclinedStructuredLaunchTerminal(args: {
       ...args.terminal,
       // A terminal opened behind the visible chat leaves its refusal to that chat's notice.
       ...(args.terminal?.activate === false ? { presentsRefusal: true as const } : {}),
-      agent,
+      agent: args.plan.agent,
       worktreeId: args.worktreeId,
       // The saved choice the chat would have seeded applies to its terminal as flags.
       ...(args.plan.launchOptions ? { sessionOptions: args.plan.launchOptions } : {}),
@@ -117,7 +109,7 @@ export async function openDeclinedStructuredLaunchTerminal(args: {
       agentSessionLaunchPlan: adoptAgentSessionLaunchVerdict({
         route: 'terminal-tui',
         requestId: args.plan.requestId,
-        agent,
+        agent: args.plan.agent,
         worktreeId: args.worktreeId
       })
     })
@@ -126,7 +118,7 @@ export async function openDeclinedStructuredLaunchTerminal(args: {
 
 /** A declined chat falls back to its agent's terminal only where that CLI may be installed. */
 export function declinedTerminalCanOpen(
-  agent: ChatAgentId,
+  agent: string,
   worktreeId: string,
   host: ExecutionHostId,
   opensCallerSurface?: true
@@ -134,7 +126,7 @@ export function declinedTerminalCanOpen(
   if (opensCallerSurface) {
     return true
   }
-  if (isCustomAcpAgentId(agent)) {
+  if (!isTuiAgent(agent)) {
     return false
   }
   const parsed = parseExecutionHostId(host)

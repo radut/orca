@@ -1,6 +1,5 @@
 // The toasts a host-admitted launch shows when its host declines or can't be reached.
 
-import type { ChatAgentId } from '#shared/agent-launch/custom-acp/custom-acp-agent'
 import { toast } from 'sonner'
 import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { translate } from '@/i18n/i18n'
@@ -10,7 +9,7 @@ import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agen
 import { structuredChatUnavailableToast } from '@/lib/agent-session/launch/structured-agent-session-launch-failure'
 
 export function notifyExplicitChatFailure(
-  agent: ChatAgentId,
+  agent: string,
   reason?: string,
   worktreeId?: string
 ): void {
@@ -24,7 +23,7 @@ export function notifyExplicitChatFailure(
   )
 }
 
-export function notifyHostDeclined(agent: ChatAgentId, explain = true): void {
+export function notifyHostDeclined(agent: string, explain = true): void {
   const agentLabel = structuredAgentLabel(agent)
   toast.info(
     translate(
@@ -44,7 +43,7 @@ export function notifyHostDeclined(agent: ChatAgentId, explain = true): void {
   )
 }
 
-export function notifyHostUnreachable(agent: ChatAgentId, executionHostId: ExecutionHostId): void {
+export function notifyHostUnreachable(agent: string, executionHostId: ExecutionHostId): void {
   const hostLabel = selectExecutionHostDisplayLabel(useAppStore.getState(), executionHostId)
   toast.error(
     translate(

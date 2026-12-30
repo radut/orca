@@ -13,7 +13,6 @@ import { readHostPRAutoRefreshCadence } from '@/store/github/refresh/remote-host
 import { emitMcpServersChangedWindowEvent } from '@/lib/mcp-servers-changed-window-event'
 import { emitProviderAccountOrderChanged } from '@/lib/provider-account-order-window-event'
 import { hostWindowEvent } from '@/lib/host-window-event'
-import { emitHostCustomAcpAgentsChanged } from '@/runtime/native-chat/agent-catalogs/host-custom-acp-agents-changes'
 import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import {
   beginSleptRemoteMirroredPtyDropBatch,
@@ -22,7 +21,6 @@ import {
 
 const automaticAccountSwitchChanged = hostWindowEvent('orca:automatic-account-switch-changed')
 export const onAutomaticAccountSwitchChanged = automaticAccountSwitchChanged.on
-
 export type RuntimeClientEventSubscription = {
   unsubscribe: () => void
 }
@@ -111,8 +109,6 @@ function handleRuntimeClientEventResponse(
     const hostId = toRuntimeExecutionHostId(environmentId)
     automaticAccountSwitchChanged.emit(hostId)
     emitMcpServersChangedWindowEvent(hostId)
-    // A stream gap can miss a customAcpAgents change; each admission rereads the agent list.
-    emitHostCustomAcpAgentsChanged(environmentId)
     for (const sshState of message.snapshot?.sshStates ?? []) {
       const state = admitSshConnectionState(sshState.state, sshState.targetId)
       if (state) {
@@ -152,10 +148,6 @@ function handleRuntimeClientEventResponse(
     }
     if (Array.isArray(message.keys)) {
       onEvent(message)
-    }
-    // An install from another client changes the agents this host's new chat menus list.
-    if (Array.isArray(message.keys) && message.keys.includes('customAcpAgents')) {
-      emitHostCustomAcpAgentsChanged(environmentId)
     }
     return
   }
@@ -202,6 +194,10 @@ function isRuntimeClientEvent(
     message.type === 'workspaceCleanupRunFinished' ||
     // A host's agent finished or needs input: a hidden window resumes that host's parked mirror.
     (message.type === 'terminalAgentAttention' && typeof message.worktreeId === 'string') ||
+    (message.type === 'agentHeldForUnsentText' &&
+      typeof message.noticeId === 'string' &&
+      typeof message.agent === 'string' &&
+      typeof message.worktreeId === 'string') ||
     // A paired machine's relay host list changed: its WSL hosts are read again.
     message.type === 'relayHostsChanged' ||
     (message.type === 'agentCliUpdateFinished' && typeof message.agent === 'string')

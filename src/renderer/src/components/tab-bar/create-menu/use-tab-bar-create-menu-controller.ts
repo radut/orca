@@ -198,7 +198,6 @@ export function useTabBarCreateMenuController({
         onNewSimulatorTab?.({ chooseDevice: true })
         break
       case 'new-plugin-file': // usePluginNewFileMenuOptions handles these first.
-      case 'new-custom-acp-agent': // useCustomAcpAgentSearchOptions handles these first.
     }
   }
   const pluginCreateMenu = usePluginNewFileMenuOptions(

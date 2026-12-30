@@ -5,7 +5,7 @@ import type {
   AgentSessionTurnUndoMode,
   AgentSessionTurnUndoSkipReason
 } from '#shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'
-import type { CheckpointGitTarget } from '../git-checkpoint-env'
+import type { CheckpointGitTarget } from '../git/git-checkpoint-env'
 import { isTurnUndoPathContained, readTurnUndoDiskSide, writeTurnUndoFile } from './turn-undo-disk'
 import {
   readTurnUndoConvertedPaths,

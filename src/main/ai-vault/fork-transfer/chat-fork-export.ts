@@ -13,7 +13,7 @@ import { admitStructuredAgentSessionFork } from '../../native-chat/agent-session
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { findClaudeTerminalTranscript } from '../terminal-chat-fork-cut'
 import { findResumeOwnership } from '../structured-sessions/structured-session-ownership'
-import { hasPersistedStructuredAgentSessionDatabaseFile } from '../../runtime/agent-session/records/persisted-agent-session-database-file'
+import { hasStartupJournalFiles } from '../../runtime/agent-session/records/persisted-agent-session-database-file'
 import { getProfileUserDataPath } from '../../orca-profiles/profile-storage-paths'
 import type { ChatForkTransferStore } from './chat-fork-transfer-store'
 import { ChatForkTransferError } from './chat-fork-transfer-ownership'
@@ -50,7 +50,7 @@ export async function exportChatFork(input: {
       signal: AbortSignal.timeout(EXPORT_COPY_TIMEOUT_MS)
     })
     if (!copy) {
-      throw new ChatForkTransferError('chat_fork_source_unavailable')
+      throw new ChatForkTransferError('chat_fork_source_unavailable', 'message-missing')
     }
     // The copy takes a while: a rewind or /clear that landed meanwhile must not release it.
     await source.requireCurrent?.()
@@ -73,20 +73,17 @@ async function terminalSource(
   // Looked up by id among this host's own Claude homes; a caller never names a file.
   const sourcePath = await findClaudeTerminalTranscript(request.sessionId)
   if (!sourcePath) {
-    throw new ChatForkTransferError('chat_fork_source_unavailable')
+    throw new ChatForkTransferError('chat_fork_source_unavailable', 'transcript-missing')
   }
   // The host decides the kind: a chat's transcript goes only through the chat's own admission.
-  // With a chat store, a refused chat host refuses too: unknown ownership is not unowned.
-  if (
-    getStructuredAgentSessionHost() ||
-    (await hasPersistedStructuredAgentSessionDatabaseFile(getProfileUserDataPath()))
-  ) {
+  // Unless the chat store is conclusively absent, a refused chat host refuses too: unknown ownership is not unowned.
+  if (getStructuredAgentSessionHost() || (await hasStartupJournalFiles(getProfileUserDataPath()))) {
     await ensureStructuredHost()
   }
   if (
     findResumeOwnership({ agent: 'claude', sessionId: request.sessionId, filePath: sourcePath })
   ) {
-    throw new ChatForkTransferError('chat_fork_source_unavailable')
+    throw new ChatForkTransferError('chat_fork_source_unavailable', 'chat-moved')
   }
   return {
     sourcePath,
@@ -110,7 +107,7 @@ async function structuredSource(
     record.location.executionHostId !== LOCAL_EXECUTION_HOST_ID ||
     record.location.wslDistro !== null
   ) {
-    throw new ChatForkTransferError('chat_fork_source_unavailable')
+    throw new ChatForkTransferError('chat_fork_source_unavailable', 'not-on-host')
   }
   // Same admission as an in-host fork, so turn, rewind and clear guards apply unchanged.
   const admitted = await admitStructuredAgentSessionFork({
@@ -132,7 +129,7 @@ async function structuredSource(
     signal: AbortSignal.timeout(EXPORT_COPY_TIMEOUT_MS)
   })
   if (!found) {
-    throw new ChatForkTransferError('chat_fork_source_unavailable')
+    throw new ChatForkTransferError('chat_fork_source_unavailable', 'transcript-missing')
   }
   // A rewind or /clear that landed while the transcript resolved refuses, as an in-host fork does.
   await admitted.requireCurrent()

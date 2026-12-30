@@ -1,11 +1,7 @@
 import {
   describeRuntimeCompatBlock,
-  evaluateRuntimeCompat
+  evaluateRuntimeStatusCompat
 } from '#shared/remote-runtime/protocol/protocol-compat'
-import {
-  MIN_COMPATIBLE_RUNTIME_SERVER_VERSION,
-  RUNTIME_PROTOCOL_VERSION
-} from '#shared/remote-runtime/protocol/protocol-version'
 import type { RuntimeRpcResponse } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 import { RuntimeClientError } from './types'
@@ -27,15 +23,12 @@ export function relayedProbeRefusal<TResult>(
   return { ...response, error: { ...response.error, message } }
 }
 
-export function assertRuntimeCompatible(status: RuntimeStatus): void {
-  const verdict = evaluateRuntimeCompat({
-    clientProtocolVersion: RUNTIME_PROTOCOL_VERSION,
-    minCompatibleServerProtocolVersion: MIN_COMPATIBLE_RUNTIME_SERVER_VERSION,
-    serverProtocolVersion: status.runtimeProtocolVersion ?? status.protocolVersion,
-    serverMinCompatibleClientProtocolVersion:
-      status.minCompatibleRuntimeClientVersion ?? status.minCompatibleMobileVersion
-  })
+export function assertRuntimeCompatible(status: Partial<RuntimeStatus>, server: string): void {
+  const verdict = evaluateRuntimeStatusCompat(status)
   if (verdict.kind === 'blocked') {
-    throw new RuntimeClientError('incompatible_runtime', describeRuntimeCompatBlock(verdict))
+    throw new RuntimeClientError(
+      'incompatible_runtime',
+      describeRuntimeCompatBlock(verdict, server)
+    )
   }
 }

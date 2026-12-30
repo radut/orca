@@ -1,8 +1,4 @@
-import {
-  isCustomAcpAgentId,
-  type ChatAgentId
-} from '#shared/agent-launch/custom-acp/custom-acp-agent'
-import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
+import { isStructuredAgentId } from '#shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import { isAgentSessionOptions } from '../../../../../shared/agent-session/lifecycle/agent-session-record'
 import { SendBodyStructure } from '../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-message-params'
 import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
@@ -53,7 +49,7 @@ export type StructuredAgentLaunchPersistedRecord = {
   sessionId: string
   // Older records lack host because chats could only launch locally then; restore them as local.
   executionHostId: ExecutionHostId
-  agent: ChatAgentId
+  agent: string
   lifecycle: StructuredAgentLaunchPersistedLifecycle
   clientOperationId: string
   payloadFingerprint: string
@@ -148,7 +144,8 @@ export function validRecord(value: unknown): value is Omit<
       (typeof executionHostId === 'string' && parseExecutionHostId(executionHostId) !== null)) &&
     typeof sessionId === 'string' &&
     sessionId.length > 0 &&
-    (isTuiAgent(agent) || isCustomAcpAgentId(agent)) &&
+    typeof agent === 'string' &&
+    isStructuredAgentId(agent) &&
     (lifecycle === 'pending' || lifecycle === 'visibility-unknown' || lifecycle === 'failed') &&
     typeof clientOperationId === 'string' &&
     typeof payloadFingerprint === 'string' &&

@@ -8,6 +8,7 @@ import type {
   BrowserHistorySqliteFormat,
   BrowserHistorySqliteReadResult
 } from './browser-history-result'
+import type { BrowserHistorySource } from './browser-history-source'
 import type { CursorDesktopProfileReadResult } from './cursor-profile-result'
 import { ForeignSqliteReaderClient } from './foreign-sqlite-reader-client'
 import {
@@ -159,9 +160,10 @@ export function readVibeKanbanSnapshotFromWorker(
 
 export function readForeignBrowserHistory(
   dbPath: string,
-  format: BrowserHistorySqliteFormat
+  format: BrowserHistorySqliteFormat,
+  fileIdentity?: BrowserHistorySource
 ): Promise<BrowserHistorySqliteReadResult> {
-  return sharedClient.readBrowserHistory(dbPath, format)
+  return sharedClient.readBrowserHistory(dbPath, format, fileIdentity)
 }
 
 /** Reads cookie hosts and times only, never values; Safari is never read. */

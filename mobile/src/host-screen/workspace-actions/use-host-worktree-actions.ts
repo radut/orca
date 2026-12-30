@@ -158,7 +158,7 @@ export function useHostWorktreeActions(args: {
     [isRowPinned, onRowTaken, worktrees, pinnedIds, setWorktreePin]
   )
 
-  const putWorktreeToSleep = useHostWorktreeSleep(clientForRow, setSleptIds)
+  const { putWorktreeToSleep, clearSleptRow } = useHostWorktreeSleep(clientForRow, setSleptIds)
 
   const workspaceRenameWrite = useHostMutation(workspaceRename, { hostId: hostId ?? '', client })
   const { mutate: mutateWorkspaceName } = workspaceRenameWrite
@@ -254,6 +254,7 @@ export function useHostWorktreeActions(args: {
       const target = `/h/${encodeURIComponent(hostId ?? '')}/session/${encodeURIComponent(item.worktreeId)}?name=${encodeURIComponent(item.displayName || item.repo)}${executionHost}${paneKey ? `&paneKey=${encodeURIComponent(paneKey)}` : ''}&${BRIDGE_OPEN_INTENT_ROUTE_PARAM}=1`
       navigateFromHostList(target, Boolean(paneKey), () => {
         onArrive?.()
+        clearSleptRow(getWorktreeRowIdentity(item))
         // Record this phone’s visit before navigation; a session opened in another page cannot publish its stored write back here.
         if (!ORCA_SIDEBAR_INPUTS_IS_MAIN) {
           setOptimisticActiveWorktreeIdentity(getWorktreeRowIdentity(item))
@@ -273,6 +274,7 @@ export function useHostWorktreeActions(args: {
       })
     },
     [
+      clearSleptRow,
       client,
       clientForRow,
       connState,

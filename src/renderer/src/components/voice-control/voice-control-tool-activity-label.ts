@@ -29,76 +29,48 @@ export function toolActivityLabel(tool: string, target?: string): string | null 
       )
     case MESSAGE_AGENT_TOOL_NAME:
       return target
-        ? translate(
-            'auto.components.voice.control.voice.control.tool.activity.label.6d91f4c490',
-            'Waiting for {{name}} to reply…',
-            { name: target }
-          )
+        ? translate('voiceControl.toolActivity.waitingForReply', 'Waiting for {{name}} to reply…', {
+            name: target
+          })
         : null
     case START_AGENT_TOOL_NAME:
       return target
-        ? translate(
-            'auto.components.voice.control.voice.control.tool.activity.label.338fc6bad1',
-            'Starting an agent in {{name}}…',
-            { name: target }
-          )
+        ? translate('voiceControl.toolActivity.startingAgent', 'Starting an agent in {{name}}…', {
+            name: target
+          })
         : null
     case BROADCAST_TOOL_NAME:
       return translate(
-        'auto.components.voice.control.voice.control.tool.activity.label.4b3f0ee5f7',
+        'voiceControl.toolActivity.broadcastWaiting',
         'Broadcast sent — waiting for replies…'
       )
     case NAVIGATE_UI_TOOL_NAME:
       return target
-        ? translate(
-            'auto.components.voice.control.voice.control.tool.activity.label.ddab1ccae7',
-            'Navigating to {{name}}…',
-            { name: target }
-          )
+        ? translate('voiceControl.toolActivity.navigatingTo', 'Navigating to {{name}}…', {
+            name: target
+          })
         : null
     case DESCRIBE_SCREEN_TOOL_NAME:
-      return translate(
-        'auto.components.voice.control.voice.control.tool.activity.label.62508e1fd3',
-        'Looking at your screen…'
-      )
+      return translate('voiceControl.toolActivity.lookingAtScreen', 'Looking at your screen…')
     case SEE_SCREEN_TOOL_NAME:
-      return translate(
-        'auto.components.voice.control.voice.control.tool.activity.label.6f1d8ef9ec',
-        'Reading the screen…'
-      )
+      return translate('voiceControl.toolActivity.readingScreen', 'Reading the screen…')
     case CLICK_ELEMENT_TOOL_NAME:
       return target
-        ? translate(
-            'auto.components.voice.control.voice.control.tool.activity.label.f255e4edc1',
-            'Clicking {{name}}…',
-            { name: target }
-          )
+        ? translate('voiceControl.toolActivity.clicking', 'Clicking {{name}}…', { name: target })
         : null
     case TYPE_INTO_TOOL_NAME:
       return target
-        ? translate(
-            'auto.components.voice.control.voice.control.tool.activity.label.971bbba281',
-            'Typing into {{name}}…',
-            { name: target }
-          )
+        ? translate('voiceControl.toolActivity.typingInto', 'Typing into {{name}}…', {
+            name: target
+          })
         : null
     case READ_TERMINAL_TOOL_NAME:
-      return translate(
-        'auto.components.voice.control.voice.control.tool.activity.label.e3b08d6076',
-        'Reading the terminal…'
-      )
+      return translate('voiceControl.toolActivity.readingTerminal', 'Reading the terminal…')
     case RUN_COMMAND_TOOL_NAME:
-      return translate(
-        'auto.components.voice.control.voice.control.tool.activity.label.1453ef8e54',
-        'Running a command…'
-      )
+      return translate('voiceControl.toolActivity.runningCommand', 'Running a command…')
     case OPEN_URL_TOOL_NAME:
       return target
-        ? translate(
-            'auto.components.voice.control.voice.control.tool.activity.label.245e6b241c',
-            'Opening {{name}}…',
-            { name: target }
-          )
+        ? translate('voiceControl.toolActivity.opening', 'Opening {{name}}…', { name: target })
         : null
     default:
       return null

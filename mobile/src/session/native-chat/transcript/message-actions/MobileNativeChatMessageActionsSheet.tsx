@@ -7,15 +7,7 @@ import {
   type RefObject,
   type SetStateAction
 } from 'react'
-import {
-  Modal,
-  Pressable,
-  ScrollView,
-  StyleSheet,
-  Text,
-  View,
-  type TextInstance
-} from 'react-native'
+import { Pressable, ScrollView, StyleSheet, Text, View, type TextInstance } from 'react-native'
 import {
   Copy,
   GitFork,
@@ -46,6 +38,7 @@ import { useWindowSafeAreaInsets } from '../../../../layout/side-safe-area'
 import { spacing, typography, pressedStyle } from '../../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
+import { RouteModal } from '../../../../navigation/route-modal'
 import { useBackClaim } from '../../../../navigation/use-back-claim'
 import { translate } from '../../../../i18n/mobile-i18n'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
@@ -301,7 +294,7 @@ function SelectTextScreen({
     return true
   })
   return (
-    <Modal visible animationType="slide" onRequestClose={onClose}>
+    <RouteModal visible animationType="slide" onRequestClose={onClose}>
       <View
         style={[
           styles.screen,
@@ -343,7 +336,7 @@ function SelectTextScreen({
           </Text>
         </ScrollView>
       </View>
-    </Modal>
+    </RouteModal>
   )
 }
 

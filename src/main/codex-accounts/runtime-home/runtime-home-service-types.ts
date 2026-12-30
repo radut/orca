@@ -76,4 +76,4 @@ export type CodexRateLimitHomeResolution =
       readingAccount?: UsageReadingAccount
       backendUsageOnly?: boolean
     }
-  | { kind: 'skip' }
+  | { kind: 'skip'; stoppedReason?: string }

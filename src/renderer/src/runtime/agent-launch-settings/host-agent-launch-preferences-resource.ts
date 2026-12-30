@@ -28,6 +28,7 @@ export type AgentLaunchPreferences = Readonly<{
   agentDefaultArgs?: GlobalSettings['agentDefaultArgs']
   agentPermissionDefault?: GlobalSettings['agentPermissionDefault']
   agentPermissionOverrides?: GlobalSettings['agentPermissionOverrides']
+  customCliAgents?: GlobalSettings['customCliAgents']
 }>
 export type Snapshot = AgentLaunchPreferences | 'inherited'
 type Resource = {
@@ -49,7 +50,8 @@ const INHERITED: AgentLaunchPreferences = {
   agentLaunchChoices: {},
   agentDefaultArgs: {},
   agentPermissionDefault: 'own',
-  agentPermissionOverrides: {}
+  agentPermissionOverrides: {},
+  customCliAgents: []
 }
 const inheritedWithProjectDefault = new Map<string, AgentLaunchPreferences>()
 /** True when the host has not stated its preferences (pending, timed out, failed, older server or stale owner). */
@@ -162,7 +164,8 @@ function refresh(entry: Resource, reason: 'observe' | 'change' | 'launch'): void
               agentLaunchChoices: settings.agentLaunchChoices,
               agentDefaultArgs: settings.agentDefaultArgs,
               agentPermissionDefault: settings.agentPermissionDefault,
-              agentPermissionOverrides: settings.agentPermissionOverrides
+              agentPermissionOverrides: settings.agentPermissionOverrides,
+              customCliAgents: settings.customCliAgents
             }
           : (entry.answer ?? 'inherited')
         settle(entry, entry.answer)
@@ -190,6 +193,13 @@ function refresh(entry: Resource, reason: 'observe' | 'change' | 'launch'): void
     }
   )
 }
+export function refreshHostAgentLaunchPreferences(environmentId: string): void {
+  const entry = snapshotByEnvironment.get(environmentId)
+  if (entry && current(entry)) {
+    refresh(entry, 'change')
+  }
+}
+
 function retryRefresh(entry: Resource): void {
   if (entry.holders.size && current(entry)) {
     refresh(entry, 'observe')

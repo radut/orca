@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Animated as ScrollAnimated, RefreshControl } from 'react-native'
+import { Animated as ScrollAnimated } from 'react-native'
+import { RefreshControl } from '../../components/list/RefreshControl'
 import { rowWorks } from '../../agents/agent-list-rows'
 import { useReduceMotion } from '../../platform/accessibility/use-reduced-motion'
 import { useResponsiveLayout } from '../../layout/responsive-layout'

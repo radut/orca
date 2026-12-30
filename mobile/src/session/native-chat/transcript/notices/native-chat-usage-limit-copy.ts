@@ -18,7 +18,8 @@ export function nativeChatUsageLimitText(
     session: t('chat.usageLimit.windowSession', 'session'),
     weekly: t('chat.usageLimit.windowWeekly', 'weekly'),
     weeklyModel: t('chat.usageLimit.windowWeeklyModel', 'weekly model'),
-    credits: t('chat.usageLimit.windowCredits', 'extra usage')
+    credits: t('chat.usageLimit.windowCredits', 'extra usage'),
+    spend: t('chat.usageLimit.windowSpend', 'API spend')
   }
   return limit?.window
     ? t('chat.usageLimit.reachedNamed', '{{agent}} hit its {{window}} limit.', {
@@ -42,6 +43,8 @@ export function nativeChatUsageLimitReached(
       return t('chat.usageLimit.weeklyModelReached', 'Weekly model limit reached')
     case 'credits':
       return t('chat.usageLimit.creditsReached', 'Extra usage limit reached')
+    case 'spend':
+      return t('chat.usageLimit.spendReached', 'API spend limit reached')
     case undefined:
       return t('chat.usageLimit.limitReached', 'Usage limit reached')
   }

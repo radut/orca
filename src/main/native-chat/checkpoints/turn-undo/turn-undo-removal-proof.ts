@@ -1,7 +1,7 @@
 import { lstat, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import path from 'node:path'
-import { runCheckpointGit, type CheckpointGitTarget } from '../git-checkpoint-env'
+import { runCheckpointGit, type CheckpointGitTarget } from '../git/git-checkpoint-env'
 import { readTurnUndoTree } from './turn-undo-git'
 
 // Coarse file-system clocks may stamp a write slightly before the capture that preceded it.

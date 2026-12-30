@@ -100,21 +100,33 @@ export class CodexAccountSelection {
   async remove(accountId: string, ...expected: removal.CodexRemovalExpected) {
     await this.assertRemovalEmail(accountId, ...expected)
     const account = this.requireAccount(accountId)
-    const settings = this.dependencies.store.getSettings()
-    const previousSelection = normalizeCodexRuntimeSelection(settings)
-    const nextSelection = removeCodexAccountIdFromSelection(previousSelection, accountId)
-
+    let settings!: GlobalSettings
+    // The selection is saved before the home is deleted, so a stop cannot leave it on a missing login.
+    await this.dependencies.store.updateSettingsAndFlush(
+      {},
+      {
+        notifyListeners: true,
+        deriveUpdates: (current) => {
+          settings = current
+          const next = removeCodexAccountIdFromSelection(
+            normalizeCodexRuntimeSelection(current),
+            accountId
+          )
+          return {
+            activeCodexManagedAccountId:
+              current.activeCodexManagedAccountId === accountId ? null : next.host,
+            activeCodexManagedAccountIdsByRuntime: next
+          }
+        }
+      }
+    )
     this.dependencies.rateLimits.deleteAccountReadings?.('codex', accountId)
-    this.saveSettings({
-      activeCodexManagedAccountId:
-        settings.activeCodexManagedAccountId === accountId ? null : nextSelection.host,
-      activeCodexManagedAccountIdsByRuntime: nextSelection
-    })
     this.dependencies.runtimeHome.syncForCurrentSelection()
     // Why: refresh blanks active usage bars, so run it only if a lane's selection changed (#24942).
+    const nextSelection = normalizeCodexRuntimeSelection(this.dependencies.store.getSettings())
     const selectionChanged = !isDeepStrictEqual(
-      previousSelection,
-      normalizeCodexRuntimeSelection(this.dependencies.store.getSettings())
+      normalizeCodexRuntimeSelection(settings),
+      nextSelection
     )
     if (account.managedHomeRuntime === 'host' && nextSelection.host === null) {
       this.dependencies.lifecycle.onHostSystemDefaultSelected?.()
@@ -122,17 +134,20 @@ export class CodexAccountSelection {
 
     // The row goes only after its home's cleanup ran, so an interrupted removal can be retried.
     const homeRemoval = await removal.removeCodexHome(this.dependencies, account)
-    const latest = this.dependencies.store.getSettings()
-    const names = withManagedAccountDisplayName(
-      latest.managedAccountDisplayNames,
-      'codex',
-      accountId,
-      null
+    // Flushed too, so a stop after the cleanup cannot bring back a row without its login.
+    await this.dependencies.store.updateSettingsAndFlush(
+      {},
+      {
+        notifyListeners: true,
+        deriveUpdates: ({ codexManagedAccounts, managedAccountDisplayNames: display }) => {
+          const names = withManagedAccountDisplayName(display, 'codex', accountId, null)
+          return {
+            codexManagedAccounts: codexManagedAccounts.filter((entry) => entry.id !== accountId),
+            ...(names ? { managedAccountDisplayNames: names } : {})
+          }
+        }
+      }
     )
-    this.saveSettings({
-      codexManagedAccounts: latest.codexManagedAccounts.filter((entry) => entry.id !== accountId),
-      ...(names ? { managedAccountDisplayNames: names } : {})
-    })
     this.dependencies.rateLimits.evictInactiveCodexCache(accountId)
     this.dependencies.rateLimits.deleteAccountReadings?.('codex', accountId)
     try {
@@ -189,7 +204,8 @@ export class CodexAccountSelection {
       if (
         requestedTarget.runtime !== normalizedAccountTarget.runtime ||
         (requestedTarget.wslDistro !== null &&
-          requestedTarget.wslDistro !== normalizedAccountTarget.wslDistro)
+          requestedTarget.wslDistro?.toLowerCase() !==
+            normalizedAccountTarget.wslDistro?.toLowerCase())
       ) {
         throw new Error('That Codex account belongs to a different runtime.')
       }

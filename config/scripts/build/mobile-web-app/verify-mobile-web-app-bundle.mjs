@@ -43,8 +43,10 @@ export function mobileWebAppBundleMaxAssets(
 
 // UI-language catalogs have their own allowance, like the font: one chunk per non-English locale,
 // fetched only for the active language, never before the first route. Code keeps its own fence.
-// 5 MiB covers the 10 translated locale chunks, each scoped to the keys the page's own modules name
-// (mobile-web-locale-catalog-scope.mjs): 11 with Italian measured ~4.58 MiB on 2026-12-16.
+// 4.5 MiB covers the 10 translated locale chunks: ~4.11 MiB as of 2026-12-11, ~3.73 MiB once each was
+// scoped to the keys the page's own modules name (mobile-web-locale-catalog-scope.mjs).
+// +0.25 MiB for the words of the app's own screens (Home, Settings), at 4,807,360 bytes (2026-12-28).
+// 5 MiB leaves room for the stack's own mobile screens' words on top.
 export const MOBILE_WEB_APP_BUNDLE_MAX_CATALOG_CHUNKS = 10
 export const MOBILE_WEB_APP_BUNDLE_MAX_CATALOG_BYTES = 5 * 1024 * 1024
 // A budget, not a frame limit: the host sends a catalog as plain JSON in one reply (gzipped when the phone
@@ -69,8 +71,10 @@ export const MOBILE_WEB_APP_HOST_CATALOG_MAX_BYTES = 1024 * 1024
 // +64 KiB for native chat cards (the A2UI core and its React Native components) (2026-12-05);
 // +64 KiB when the D88 stack reached 13,229,624, past the 13,189,120 fence (2026-12-27);
 // +256 KiB when the D91 stack reached 13,494,011 (main at the pin: 12,793,618) (2026-12-29);
-// +149 KiB when the D92 stack reached 13,668,716 (2026-12-30).
-export const MOBILE_WEB_APP_BUNDLE_MAX_EAGER_BYTES = 12 * 1024 * 1024 + 1061 * 1024
+// +149 KiB when the D92 stack reached 13,668,716 (2026-12-30);
+// +132 KiB when the D93 stack reached 13,804,119 (2026-12-30);
+// +7 KiB when the D93 late entries reached 13,806,955, keeping 4 KiB headroom (2026-12-30).
+export const MOBILE_WEB_APP_BUNDLE_MAX_EAGER_BYTES = 12 * 1024 * 1024 + 1200 * 1024
 // What only the app's own screens (Home, Settings) load; phones fetch it once per page update.
 export const MOBILE_WEB_APP_BUNDLE_MAX_APP_BYTES = 1024 * 1024
 export const MOBILE_WEB_APP_BUNDLE_MAX_ON_DEMAND_BYTES = 1024 * 1024
@@ -150,28 +154,40 @@ export function mobileWebAppBundleBudgetBytes(manifest) {
 // Re-measure table with measure-mobile-web-app-chunk-sweep.mjs when routes change; it is envelope’s only input, and pins must fail rather than permit arbitrary ceiling bumps.
 export const MOBILE_WEB_APP_BUNDLE_SCRIPT_SWEEP = [
   ['./_layout.tsx', 4],
-  ['./h/[hostId]/[...page].tsx', 6],
-  ['./h/[hostId]/accounts.tsx', 9],
-  ['./h/[hostId]/agent-history/[worktreeId].tsx', 13],
-  ['./h/[hostId]/automations.tsx', 16],
-  ['./h/[hostId]/edit.tsx', 18],
-  ['./h/[hostId]/files/[worktreeId].tsx', 29],
-  ['./h/[hostId]/files/preview/[worktreeId].tsx', 38],
-  ['./h/[hostId]/fleet.tsx', 45],
-  ['./h/[hostId]/group/[groupId].tsx', 53],
-  ['./h/[hostId]/history/[worktreeId].tsx', 54],
-  ['./h/[hostId]/index.tsx', 67],
-  ['./h/[hostId]/items/[worktreeId].tsx', 68],
-  ['./h/[hostId]/mcp.tsx', 76],
-  ['./h/[hostId]/new-workspace.tsx', 83],
-  ['./h/[hostId]/pr/[worktreeId].tsx', 84],
+  ['./about.tsx', 6],
+  ['./appearance-settings.tsx', 8],
+  ['./browser-settings.tsx', 10],
+  ['./h/[hostId]/[...page].tsx', 12],
+  ['./h/[hostId]/accounts.tsx', 15],
+  ['./h/[hostId]/agent-history/[worktreeId].tsx', 21],
+  ['./h/[hostId]/automations.tsx', 24],
+  ['./h/[hostId]/edit.tsx', 25],
+  ['./h/[hostId]/files/[worktreeId].tsx', 35],
+  ['./h/[hostId]/files/preview/[worktreeId].tsx', 44],
+  ['./h/[hostId]/fleet.tsx', 51],
+  ['./h/[hostId]/group/[groupId].tsx', 60],
+  ['./h/[hostId]/history/[worktreeId].tsx', 61],
+  ['./h/[hostId]/index.tsx', 73],
+  ['./h/[hostId]/items/[worktreeId].tsx', 74],
+  ['./h/[hostId]/mcp.tsx', 77],
+  ['./h/[hostId]/new-workspace.tsx', 86],
+  ['./h/[hostId]/pr/[worktreeId].tsx', 87],
   ['./h/[hostId]/review/[worktreeId].tsx', 97],
-  ['./h/[hostId]/session/[worktreeId].tsx', 94],
-  ['./h/[hostId]/shared/[environmentId]/[sessionId].tsx', 104],
-  ['./h/[hostId]/shared/[environmentId]/index.tsx', 102],
-  ['./h/[hostId]/source-control/[worktreeId].tsx', 104],
-  ['./h/[hostId]/tasks.tsx', 111],
-  ['./h/_layout.tsx', 114]
+  ['./h/[hostId]/session/[worktreeId].tsx', 96],
+  ['./h/[hostId]/shared/[environmentId]/[sessionId].tsx', 105],
+  ['./h/[hostId]/shared/[environmentId]/index.tsx', 104],
+  ['./h/[hostId]/source-control/[worktreeId].tsx', 107],
+  ['./h/[hostId]/tasks.tsx', 116],
+  ['./h/_layout.tsx', 118],
+  ['./host-settings.tsx', 119],
+  ['./index.tsx', 126],
+  ['./native-chat-settings.tsx', 127],
+  ['./notifications.tsx', 129],
+  ['./settings.tsx', 131],
+  ['./terminal-font-settings.tsx', 135],
+  ['./terminal-keys.tsx', 137],
+  ['./terminal-settings.tsx', 139],
+  ['./voice-settings.tsx', 139]
 ]
 
 const sweptScripts = MOBILE_WEB_APP_BUNDLE_SCRIPT_SWEEP.map(([, scripts]) => scripts)

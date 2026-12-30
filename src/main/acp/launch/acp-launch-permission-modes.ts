@@ -6,8 +6,8 @@ import type {
   AgentChatPermissionChoice,
   AgentChatPermissionMode
 } from '../../../shared/agent-launch/permissions/agent-chat-permission-mode'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import { AgentCliInstallationError } from '../../native-chat/agent-launch/agent-cli-installation-error'
-import { isBuiltinAcpAgent } from './acp-agent-id'
 import type { AcpLaunchSpec } from './acp-launch-contract'
 import type { SessionConfigOption } from '../generated/acp-protocol.generated'
 import { acpSelectChoices } from '../options/acp-select-choices'
@@ -130,7 +130,7 @@ export function resolveAcpPermissionModeSpec(
   ) {
     return spec
   }
-  if (allowUserOverrides && permissionMode === 'auto' && isBuiltinAcpAgent(spec.agent)) {
+  if (allowUserOverrides && permissionMode === 'auto' && isTuiAgent(spec.agent)) {
     throw AgentCliInstallationError.tooOld(spec.agent, {
       version: launchedVersion,
       minimumVersion
@@ -163,7 +163,7 @@ export function reconcileAcpHandshakePermissionMode(input: {
     if (hasReachedAppVersion(knownVersion, minimumVersion)) {
       return input.spec
     }
-    if (!input.kept && input.wanted === 'auto' && isBuiltinAcpAgent(input.spec.agent)) {
+    if (!input.kept && input.wanted === 'auto' && isTuiAgent(input.spec.agent)) {
       throw AgentCliInstallationError.tooOld(input.spec.agent, {
         version: knownVersion,
         minimumVersion

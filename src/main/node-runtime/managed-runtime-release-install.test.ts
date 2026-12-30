@@ -70,15 +70,10 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true })
 })
 
-function install(
-  signal = new AbortController().signal,
-  archive = bytes,
-  replacing?: (swap: () => Promise<void>) => Promise<void>,
-  retained?: () => string | null
-) {
+function install(signal = new AbortController().signal, archive = bytes) {
   return installRuntimeRelease({
     agent: 'server-agent',
-    runtime: { label: 'Server', replacing, retained },
+    runtime: { label: 'Server' },
     root,
     pin: pinFor(archive),
     fetcher: async () => new Response(new Uint8Array(archive)),

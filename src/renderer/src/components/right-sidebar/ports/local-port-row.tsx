@@ -1,7 +1,7 @@
 import React, { useCallback } from 'react'
 import { Box, Copy, ExternalLink, Info, Plug, Server, Trash2 } from 'lucide-react'
-import { getPortOpenBrowserTooltipLabel } from '@/lib/workspace-ports/workspace-port-browser-open'
-import { addressForPort } from '@/lib/workspace-ports/workspace-port-urls'
+import { usePortOpenBrowserTooltipLabel } from '@/lib/workspace-ports/workspace-port-browser-open'
+import { addressForPort, copyAddressForPort } from '@/lib/workspace-ports/workspace-port-urls'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
 import {
@@ -47,9 +47,10 @@ export function LocalPortRow({
   onRevokeShare?: (port: WorkspacePort) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const copyAddress = copyAddressForPort(port)
   const handleCopy = useCallback(() => {
-    void copyPortText(addressForPort(port))
-  }, [port])
+    void copyPortText(copyAddress)
+  }, [copyAddress])
 
   const handleOpenBrowser = useCallback(
     (event?: React.MouseEvent<HTMLButtonElement>) => {
@@ -118,6 +119,7 @@ export function LocalPortRow({
     'auto.components.right.sidebar.PortsPanel.b22b128b2a',
     'Open in Browser'
   )
+  const openBrowserTooltip = usePortOpenBrowserTooltipLabel(openBrowserLabel)
   const forwardLabel = t('auto.components.right.sidebar.PortsPanel.c9d106547a', 'Forward')
   const confidenceLabel =
     port.kind === 'workspace' ? (port.owner.confidence === 'cwd' ? 'cwd' : 'command') : null
@@ -175,7 +177,7 @@ export function LocalPortRow({
                   </Button>
                 </TooltipTrigger>
                 <TooltipContent side="top" sideOffset={4}>
-                  {getPortOpenBrowserTooltipLabel(openBrowserLabel)}
+                  {openBrowserTooltip}
                 </TooltipContent>
               </Tooltip>
             )}
@@ -209,7 +211,7 @@ export function LocalPortRow({
                   aria-label={t(
                     'auto.components.right.sidebar.PortsPanel.fe2730d050',
                     'Copy {{value0}}',
-                    { value0: address }
+                    { value0: copyAddress }
                   )}
                 >
                   <Copy size={13} />
@@ -217,7 +219,7 @@ export function LocalPortRow({
               </TooltipTrigger>
               <TooltipContent side="top" sideOffset={4}>
                 {t('auto.components.right.sidebar.PortsPanel.1004af16ab', 'Copy {{value0}}', {
-                  value0: address
+                  value0: copyAddress
                 })}
               </TooltipContent>
             </Tooltip>

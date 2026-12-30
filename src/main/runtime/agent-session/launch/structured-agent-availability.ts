@@ -9,6 +9,7 @@ import type { GlobalSettings } from '../../../../shared/settings/global-settings
 import { onManagedRuntimeReleasesChanged } from '../../../node-runtime/managed-runtime-installation'
 import { onAgentsRefreshedOnHost } from '../../../preflight/agents-refreshed-on-host'
 import { ACP_LAUNCH_SPECS } from '../../../agent-acp/acp-launch-registry'
+import { onCustomAcpAgentsChanged } from '../../../acp/launch/custom-acp-launch-registry'
 import {
   observeStructuredAgentLaunch,
   resolveHostStructuredAgentLaunchEnvironment,
@@ -16,10 +17,9 @@ import {
   type LaunchEnvironmentSettings
 } from './structured-agent-launch-support'
 import {
-  listStructuredAgentRuntimeMetadata,
-  structuredAgentRuntimeMetadata
+  structuredAgentRuntimeMetadata,
+  structuredAgentRuntimeMetadataList
 } from '../installation/structured-agent-runtime-metadata'
-import { onCustomAcpAgentsChanged } from '../../../acp/custom/custom-acp-agent-registry'
 import type { StructuredAgentRuntimeMetadata } from '../installation/structured-agent-runtime-registration-types'
 import { recaptureHostShellEnvironment } from '../environment/structured-agent-shell-environment'
 import { readWindowsDiscoveryPath } from '../../../pty/environment/windows-app-path'
@@ -44,6 +44,7 @@ const HEALTH_SETTINGS = [
   'nativeChatShellEnvironmentVariables',
   // Why: the saved method picks the home new Antigravity chats run agy in (hostAlternative).
   'antigravityChatAuth',
+  'customAcpAgents',
   ...SHELL_SETTINGS
 ] as const satisfies readonly (keyof GlobalSettings)[]
 
@@ -187,7 +188,7 @@ export function structuredAgentChatPrograms(
   agents: readonly string[],
   host: HealthHost
 ): Promise<ReadonlyMap<string, AgentSessionAgentAvailability['chatProgram']>> {
-  const looked = listStructuredAgentRuntimeMetadata().filter(({ definition }) =>
+  const looked = structuredAgentRuntimeMetadataList().filter(({ definition }) =>
     agents.includes(definition.agent)
   )
   return withCliCommandLookupPass(
@@ -213,7 +214,7 @@ export async function installedStructuredChatAgents(
         (entry): entry is StructuredAgentRuntimeMetadata =>
           entry !== null && !options.skipAgents?.has(entry.definition.agent)
       )
-    : listStructuredAgentRuntimeMetadata().filter(
+    : structuredAgentRuntimeMetadataList().filter(
         (entry) => !options?.skipAgents?.has(entry.definition.agent)
       )
   if (candidates.length === 0) {
@@ -245,7 +246,7 @@ export function installStructuredAgentAvailability(
       .then(() =>
         withCliCommandLookupPass(() =>
           Promise.all(
-            listStructuredAgentRuntimeMetadata().map(
+            structuredAgentRuntimeMetadataList().map(
               async (agent): Promise<AgentSessionAgentAvailability> => {
                 const [host, chatProgram] = await Promise.all([
                   observeHostAgent(agent, runtimeHost),

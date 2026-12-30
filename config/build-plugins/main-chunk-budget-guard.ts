@@ -85,7 +85,9 @@ const LIGHTWEIGHT_WORKER_CLOSURE_BUDGETS: Readonly<
   'workspace-space-scan-worker-entry': 264 * 1024,
   'worktree-stat-worker-entry': 256 * 1024,
   'page-metadata-worker-entry': 256 * 1024,
-  'port-scan-command-worker-entry': 256 * 1024,
+  // Stack code puts the port scan worker at 263,513 bytes at the D93 tip.
+  'port-scan-command-worker-entry': 258 * 1024,
+  'browser-extension-manifest-worker-entry': 256 * 1024,
   'cdp-screenshot-stitch-worker-entry': 256 * 1024
 }
 
@@ -123,7 +125,8 @@ const SESSION_SCANNER_CLOSURE_BUDGETS: Readonly<
   // Own packed-worker-stt bucket (~38 KB closure); keep it off the shared zod-free bucket.
   'stt-worker': 128 * 1024,
   'speech-migration-worker-entry': 128 * 1024,
-  'warp-theme-parser-worker': 512 * 1024
+  // Stack code puts the warp theme parser at 527,756 bytes at the D93 tip.
+  'warp-theme-parser-worker': 516 * 1024
 }
 
 const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
@@ -135,13 +138,12 @@ const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
   >
 > = {
   'runtime-environment-store-worker-entry': 1650 * 1024,
-  // Stack code (fleet bots, remote hosts) adds ~7 KB to the bots DB worker over upstream.
-  'bots-db-worker-entry': 1720 * 1024,
+  'bots-db-worker-entry': 1700 * 1024,
   'foreign-sqlite-reader-entry': 1900 * 1024,
   'journal-sql-worker-entry': 2850 * 1024,
-  // Main was 350 bytes under the limit; profile reopen and ZCode history import add shared code.
-  // Stack code puts the journal reader at 2,839,221 bytes at the D92 tip (2,827,194 at D91).
-  'journal-sql-reader-entry': 2773 * 1024,
+  // Main had 59 bytes left under 2750 KiB; run history text and the trimmed Bun runtime's guards grew it.
+  // Stack code puts the journal reader at 2,840,694 bytes with the D93 late entries; 4 KiB headroom over that.
+  'journal-sql-reader-entry': 2779 * 1024,
   // Own node-cli-profile-startup chunk keeps unrelated CLI startup code out (~2,170 KiB closure).
   'orca-profiles/profile-index-store': 2400 * 1024
 }

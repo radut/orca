@@ -1,4 +1,3 @@
-import type { ChatAgentId } from '#shared/agent-launch/custom-acp/custom-acp-agent'
 import {
   findIndexedProjectGroupOwner,
   findIndexedWorktreeOwner
@@ -43,7 +42,7 @@ import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-rec
 type LaunchSurface = {
   sessionId: string
   executionHostId: ExecutionHostId
-  agent: ChatAgentId
+  agent: string
   surfaceAddress?: StructuredLaunchSurfaceAddress
 }
 
@@ -158,7 +157,7 @@ export function openStructuredAgentSessionProvisionalTab(args: {
   worktreeId: string
   executionHostId: ExecutionHostId
   sessionId: string
-  agent: ChatAgentId
+  agent: string
   targetGroupId?: string
   /** The tab the chat opens right after, in that tab's group. */
   afterTabId?: string

@@ -1,4 +1,3 @@
-import type { ChatAgentId } from '#shared/agent-launch/custom-acp/custom-acp-agent'
 import { useAppStore } from '@/store/index'
 import { reserveStructuredLaunchSlot } from './structured-agent-session-launch-surface'
 import {
@@ -171,7 +170,7 @@ function joinStructuredLaunchState(
 
 function structuredAgentLaunchState(
   worktreeId: string,
-  agent: ChatAgentId,
+  agent: string,
   options: StructuredAgentLaunchOptions
 ): StructuredLaunchStateResult {
   const identity = structuredLaunchIdentity(worktreeId, agent, options)
@@ -262,7 +261,7 @@ export function cancelStructuredAgentLaunch(worktreeId: string, sessionId: strin
 
 export function startStructuredAgentLaunch(
   worktreeId: string,
-  agent: ChatAgentId,
+  agent: string,
   options: StructuredAgentLaunchOptions
 ): StructuredAgentLaunchResult {
   const { state, caller, joined } = structuredAgentLaunchState(worktreeId, agent, options)

@@ -9,6 +9,7 @@ import { parseResumeInvocations } from '../../../../ai-vault/structured-sessions
 import { assertLegacyAiVaultResumeCommandAllowed } from '../../../../ai-vault/structured-sessions/structured-session-ownership'
 import { SESSION_TABS_SPLIT_GROUP_PLACEMENT_RUNTIME_CAPABILITY } from '../../../../../shared/remote-runtime/protocol/session-tabs-runtime-capabilities'
 import { resolveSessionTabTarget } from './session-tab-target'
+import { ChatForkSourceUnavailableError } from '../../../../ai-vault/fork-transfer/chat-fork-source-error'
 
 export const SESSION_TAB_CREATE_TERMINAL_METHOD = defineLayoutWriteMethod({
   name: 'session.tabs.createTerminal',
@@ -21,7 +22,7 @@ export const SESSION_TAB_CREATE_TERMINAL_METHOD = defineLayoutWriteMethod({
     const { runtime, signal, clientKind, clientCapabilities } = context
     // A teammate's grant covers the destination, not the host owner's saved terminal transcripts.
     if (params.sourceChatFork?.throughEntryId && context.callerScope?.kind === 'bot-share') {
-      throw new Error('chat_fork_source_unavailable')
+      throw new ChatForkSourceUnavailableError('not-own-chat')
     }
     const tabTarget = await resolveSessionTabTarget(params, context)
     if (params.command && parseResumeInvocations(params.command).length > 0) {

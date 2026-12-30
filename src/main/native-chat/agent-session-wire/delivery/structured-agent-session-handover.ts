@@ -104,7 +104,8 @@ export async function beginSubmissionHandover(
           ctx.journal,
           rec,
           { sessionId: ctx.sessionId, clientMessageId, fence: ctx.fence },
-          ctx.clearProviderHandoff
+          ctx.clearProviderHandoff,
+          carried?.messages.map((message) => message.clientMessageId)
         )
       : null
     providerHandoffPending = loaded?.pending === true
@@ -128,7 +129,6 @@ export async function beginSubmissionHandover(
     }
   )
   const attempt = ctx.acquireAborts?.begin(ctx.sessionId, true, false, isBound)
-  const queued = submission.queuedMessageId !== undefined
   const prepare = async (fence: number, scope: typeof turnScope) => {
     const prepared = await ctx.journal.prepareHandover({
       clientMessageId,
@@ -205,7 +205,7 @@ export async function beginSubmissionHandover(
               }
               unwritten = attempt?.signal.aborted === true
               outcome = unwritten
-                ? abortedDispatch(ctx, attempt?.signal, queued)
+                ? abortedDispatch(ctx, attempt?.signal)
                 : ownsChild()
                   ? await dispatchSafely(
                       ctx,
@@ -214,7 +214,6 @@ export async function beginSubmissionHandover(
                       body,
                       requestedAt,
                       executionOptions,
-                      queued,
                       ownsChild,
                       prepareFresh,
                       attempt?.signal

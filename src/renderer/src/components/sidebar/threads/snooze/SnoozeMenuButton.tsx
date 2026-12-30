@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { AlarmClock, Clock } from 'lucide-react'
 import {
   DropdownMenu,
@@ -6,26 +6,31 @@ import {
   DropdownMenuItem,
   DropdownMenuLabel,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { ROW_CONTROL_CLASS_NAME, rowControlGuards } from '../unified/RowHoverControls'
+import { useCustomSnoozeRequest } from './custom-snooze-request'
+import type { SidebarThread } from '../thread-record'
 import { SnoozeMenuItems } from './SnoozeMenuItems'
+
+const firstMenuItem = (container: HTMLElement | null): HTMLElement | null =>
+  container?.querySelector<HTMLElement>('[role="menuitem"]:not([data-disabled])') ?? null
 
 export function SnoozeMenuButton({
   open,
   onOpenChange,
-  paneKey,
+  thread,
   title,
   onSnooze,
   woke
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  /** The thread's. */
-  paneKey: string
+  thread: Pick<SidebarThread, 'paneKey' | 'worktree' | 'repo'>
   title: string
   onSnooze: (until: number) => void
   /** The row says Woke, so the button turns into that alarm. */
@@ -34,6 +39,13 @@ export function SnoozeMenuButton({
   const t = useTranslate()
   const label = t('threads.snooze.action', 'Snooze thread')
   const [intent, setIntent] = useState<'pointer' | 'focus' | null>(null)
+  const contentRef = useRef<HTMLDivElement>(null)
+  // Reopening during the close animation reuses the mounted content node, skipping onOpenAutoFocus.
+  useEffect(() => {
+    if (open) {
+      firstMenuItem(contentRef.current)?.focus({ preventScroll: true })
+    }
+  }, [open])
   const props = {
     type: 'button' as const,
     'data-activity-thread-control': '',
@@ -84,6 +96,7 @@ export function SnoozeMenuButton({
         </TooltipContent>
       </Tooltip>
       <DropdownMenuContent
+        ref={contentRef}
         side="right"
         align="start"
         density="comfortable"
@@ -93,12 +106,27 @@ export function SnoozeMenuButton({
         className="min-w-40"
         // The menu's portal still bubbles React clicks to the row.
         onClick={(event) => event.stopPropagation()}
+        onOpenAutoFocus={(event) => {
+          const first = firstMenuItem(
+            event.currentTarget instanceof HTMLElement ? event.currentTarget : contentRef.current
+          )
+          if (first) {
+            event.preventDefault()
+            first.focus({ preventScroll: true })
+          }
+        }}
+        onCloseAutoFocus={(event) => {
+          if (useCustomSnoozeRequest.getState().request) {
+            event.preventDefault()
+          }
+        }}
       >
         <DropdownMenuLabel variant="create">{t('threads.snooze.menu', 'Snooze')}</DropdownMenuLabel>
         <SnoozeMenuItems
           Item={DropdownMenuItem}
           Separator={DropdownMenuSeparator}
-          paneKey={paneKey}
+          Shortcut={DropdownMenuShortcut}
+          thread={thread}
           title={title}
           onSnooze={onSnooze}
         />

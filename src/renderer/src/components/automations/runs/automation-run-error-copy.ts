@@ -203,6 +203,11 @@ const COPY: RunFailureCopy = {
         distro
       })
     ),
+  endpointProfileClosedToAutomations: () =>
+    translate(
+      'automations.runFailures.endpointProfileClosedToAutomations',
+      EN.endpointProfileClosedToAutomations
+    ),
   botsOff: () => translate('automations.runFailures.botsOff', EN.botsOff),
   botsOffByTeam: () => translate('automations.runFailures.botsOffByTeam', EN.botsOffByTeam),
   botMissing: () => translate('automations.runFailures.botMissing', EN.botMissing),
@@ -216,6 +221,8 @@ const COPY: RunFailureCopy = {
     ),
   earlierRunQueued: () =>
     translate('automations.runFailures.earlierRunQueued', EN.earlierRunQueued),
+  mailSenderNotConfirmed: () =>
+    translate('automations.runFailures.mailSenderNotConfirmed', EN.mailSenderNotConfirmed),
   precheckDidNotExit: (params) =>
     withSeconds(params, (seconds) =>
       translate('automations.runFailures.precheckDidNotExit', EN.precheckDidNotExit, { seconds })

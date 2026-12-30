@@ -24,9 +24,11 @@ import { detectBareShellPluginAgentsOnPath } from '../../../agent-hooks/installa
 import { blockedWslDistroForPath } from '../../../wsl/filesystem/wsl-unc-access-gate'
 import { runAsWslLaunchUserAct } from '../../../wsl/discovery/wsl-background-exec-gate'
 import {
+  codexAccountOfLaunchHome,
   codexHomePathsEqual,
   getCompatibleSelectedCodexHomePath,
   resolveCodexHomeAfterManagedAuthReadiness,
+  selectedCodexAccountId,
   shouldSkipCodexHomeEnvForWindowsShell,
   shouldStripInheritedOrcaCodexHome
 } from '../../../pty/host-env/codex-home'
@@ -80,6 +82,7 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
   const launchesCodex = args.launchAgent === 'codex'
   // A launch pinned to its own account takes that home; the host's selection stays untouched.
   const pinnedCodexHome = args.preAdopted ? null : codexLaunchAccountPin(baseEnv)
+  const selectedBefore = selectedCodexAccountId(deps.getSettings?.(), target)
   const selectLaunchCodexHome = (): Promise<string | null> =>
     selectTerminalCodexHome(deps.getSelectedCodexHomePath, target, baseEnv, launchesCodex)
   let selectedCodexHomePath = pinnedCodexHome
@@ -121,6 +124,18 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
     })
     selectedCodexHomePath = resolution instanceof Promise ? await resolution : resolution
   }
+  const codexResumeHomeSelected = Boolean(
+    codexResumeHome && codexHomePathsEqual(selectedCodexHomePath, codexResumeHome.codexHomePath)
+  )
+  const codexLaunchAccount = args.preAdopted
+    ? null
+    : codexAccountOfLaunchHome({
+        launchCodexHomePath: selectedCodexHomePath,
+        pinnedByResume: codexResumeHomeSelected,
+        selectedBefore,
+        target,
+        settings: deps.getSettings?.()
+      })
   const validateCodexResumeDispatch = skipResumePrep
     ? undefined
     : bindCodexResumeDispatchValidator(codexResumeHome, selectedCodexHomePath)
@@ -145,9 +160,8 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
     baseEnv,
     env: baseEnv,
     selectedCodexHomePath,
-    codexResumeHomeSelected: Boolean(
-      codexResumeHome && codexHomePathsEqual(selectedCodexHomePath, codexResumeHome.codexHomePath)
-    ),
+    codexLaunchAccount,
+    codexResumeHomeSelected,
     skipCodexHomeEnv,
     stripInheritedOrcaCodexHome:
       args.isDaemonHostSpawn &&
@@ -218,7 +232,8 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
       launchAgent: isTuiAgent(args.launchAgent) ? args.launchAgent : undefined,
       launchCommand,
       isWsl,
-      settings: ptySettings
+      settings: ptySettings,
+      ptyId: sessionId
     })
     await readPersistedWindowsPathSegmentsAsync()
     const userDataPath = getAppEnvironment().getPath('userData')

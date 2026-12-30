@@ -1,4 +1,3 @@
-import { isBuiltinAcpAgent } from './acp-agent-id'
 import {
   antigravityChatAuthEnvironment,
   launchAntigravityChatAuth
@@ -22,6 +21,7 @@ import {
 
 import { agentSessionProviderHandleChainHead } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import type { AgentSessionAccountHome } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import type { StructuredAgentLaunchPartResolver } from '../../runtime/agent-session/launch/structured-agent-launch-composition'
 import type * as contract from './acp-launch-contract'
 import { acpLaunchSpecForAccount, resolveAcpLaunchCommand } from './acp-launch-command'
@@ -73,7 +73,7 @@ async function readAcpLaunchInvocation(
   accountHome: AgentSessionAccountHome,
   deps: AcpLaunchInvocationDeps
 ): Promise<AcpLaunchInvocation> {
-  const baseSpec = { ...acpLaunchSpecForAccount(agentSpec, accountHome) } // settings edit custom specs live
+  const baseSpec = acpLaunchSpecForAccount(agentSpec, accountHome)
   assertStructuredAgentResolutionCurrent(deps.operation)
   const base = await deps.resolveEnvironment()
   assertStructuredAgentResolutionCurrent(deps.operation)
@@ -84,10 +84,12 @@ async function readAcpLaunchInvocation(
   )
   inheritWindowsDiscoveryPath(base, env)
   const commandSettings = deps.resolveCommandSettings?.()
-  const settingsKey = commandSettings ? acpLaunchSettingsKey(baseSpec.agent, commandSettings) : null
+  const builtInAgent = isTuiAgent(baseSpec.agent) ? baseSpec.agent : null
+  const settingsKey =
+    commandSettings && builtInAgent ? acpLaunchSettingsKey(builtInAgent, commandSettings) : null
   const isSettingsCurrent =
-    deps.resolveCommandSettings && settingsKey !== null
-      ? () => acpLaunchSettingsKey(baseSpec.agent, deps.resolveCommandSettings!()) === settingsKey
+    deps.resolveCommandSettings && settingsKey !== null && builtInAgent
+      ? () => acpLaunchSettingsKey(builtInAgent, deps.resolveCommandSettings!()) === settingsKey
       : undefined
   const auth = launchAntigravityChatAuth(baseSpec, commandSettings?.antigravityChatAuth)
   const spec = baseSpec.dialectForAuth
@@ -123,7 +125,7 @@ async function readAcpLaunchInvocation(
     invocation = { command: spec.command, prefixArgs: [], kept: 'only' }
   }
   assertStructuredAgentResolutionCurrent(deps.operation)
-  const defaultEnv = isBuiltinAcpAgent(spec.agent)
+  const defaultEnv = isTuiAgent(spec.agent)
     ? commandSettings?.agentDefaultEnv?.[spec.agent]
     : undefined
   const baseInvocation = {
@@ -167,13 +169,11 @@ export function acpStructuredLaunchPart(
     // Only a folder with skills: these agents read it once, so a later link reaches them as a list.
     const linkedRoot = linked.projects.length > 0 ? linked.root : null
     const roots = [...(visuals ? [visuals.skill] : []), ...(linkedRoot ? [linkedRoot] : [])]
-    // Only a skill loader reads the version; a custom agent has none, so skip its probe.
-    const wantVersion = roots.length > 0 && (isBuiltinAcpAgent(spec.agent) || !!spec.skillRoots)
     // PATH may have changed since chat creation; a kept-only reattach never runs the program.
     const versioned = await resolveAcpVersionedSpec(
       invocation,
       basis,
-      { cwd, chat: identity.sessionId, wantVersion },
+      { cwd, chat: identity.sessionId, wantVersion: roots.length > 0 },
       deps.probeVersion
     )
     const { probedVersion, launchedVersion, spec: effectiveSpec } = versioned

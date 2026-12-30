@@ -131,9 +131,9 @@ export function createWorkParts(
   })
   const usageLimits = new AgentUsageLimitsPart({
     window,
+    events,
     host,
     orchestration,
-    events,
     records,
     ptyHost,
     sessions,

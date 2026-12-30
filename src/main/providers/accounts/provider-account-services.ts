@@ -50,6 +50,7 @@ export type ProviderAccountServices = {
 export async function createProviderAccountServices(
   store: Store,
   options: {
+    resolveBaseEnvironment: () => Promise<Record<string, string>>
     codexAccountLifecycle?: ConstructorParameters<typeof CodexAccountService>[3]
     setClaudeStatusLineListener: (listener: (event: ClaudeStatusLineRateLimits) => void) => void
     statusBarVisibility?: ProviderAccountStatusBarVisibilitySource
@@ -109,7 +110,13 @@ export async function createProviderAccountServices(
     }
   })
   const claudeRuntimeAuth = new ClaudeRuntimeAuthService(store)
-  const claudeAccounts = new ClaudeAccountService(store, rateLimits, claudeRuntimeAuth)
+  const claudeAccounts = new ClaudeAccountService(
+    store,
+    rateLimits,
+    claudeRuntimeAuth,
+    undefined,
+    options.resolveBaseEnvironment
+  )
   // Chats' agents (a bot's too) keep the account they launched with: idle ones restart on the new one.
   claudeAccounts.onSelectionApplied((committed) => {
     void import('../../native-chat/agent-session-wire/host/structured-agent-session-account-switch')

@@ -7,8 +7,8 @@ import {
   checkpointWslDistro,
   isGitIndexLockedError,
   type CheckpointGitTarget
-} from '../git-checkpoint-env'
-import { resolveCheckpointCommit } from '../git-checkpoint-repo-probe'
+} from '../git/git-checkpoint-env'
+import { resolveCheckpointCommit } from '../git/git-checkpoint-repo-probe'
 import {
   CheckpointTimeoutTracker,
   RESTORE_MUTATION_TIMEOUT_MS,

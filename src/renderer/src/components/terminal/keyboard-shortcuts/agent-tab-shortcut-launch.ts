@@ -3,6 +3,7 @@ import { botNewChatLaunch } from '../../bots/chats/use-bot-new-chat-launch'
 import { toast } from 'sonner'
 import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-tab/launch-agent-in-new-tab'
 import { readBots, readBotHostListed } from '@/lib/bot-catalog-snapshot'
+import { readRegisteredAgentPermissionModes } from '@/runtime/native-chat/agent-catalogs/host-structured-agents'
 import { selectBotsEnabled } from '@/lib/bots-enabled'
 import { getKnownExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { isBotAgent } from '../../../../../shared/bot-types'
@@ -26,11 +27,9 @@ import {
   type AgentTabLaunchContext
 } from '../../../lib/agent-session/launch/pane/agent-tab-launch-context'
 import type { TerminalAgentTabShortcut } from './terminal-agent-tab-shortcut'
-import { launchCustomAcpAgentChat } from '@/lib/agent-session/launch/new-tab/launch-custom-acp-agent-chat'
-import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 
 /** New Agent for a team Member: a side chat with the bot, or why there is none here. False for others. */
-export function startsMemberSideChat(workspaceId: string, agent: TuiAgent | null): boolean {
+export function startsMemberSideChat(workspaceId: string, agent: string | null): boolean {
   const reason = workspaceMemberReason(useAppStore.getState(), workspaceId)
   const bot = reason && resolveWorkspaceAgent(readBots(), workspaceId)?.agent
   const chosen = agent ?? (bot ? bot.agent : null)
@@ -53,13 +52,19 @@ export function botOfHome(worktreeId: string) {
 }
 
 /** A bot home's saved model, effort and access for a new chat with `agent` there. */
-export function botChatDefaults(worktreeId: string, agent: TuiAgent) {
+export function botChatDefaults(worktreeId: string, agent: string) {
   const bot = isBotAgent(agent) ? botOfHome(worktreeId) : undefined
   if (!bot || !readBotHostListed(bot.hostId)) {
     return undefined
   }
   const options = bot.agent === agent ? botLaunchSeedOptions(bot.launch) : undefined
-  const permission = bot.permissionMode && newChatPermissionMode(agent, bot.permissionMode)
+  const permission =
+    bot.permissionMode &&
+    newChatPermissionMode(
+      agent,
+      bot.permissionMode,
+      readRegisteredAgentPermissionModes(agent, bot.hostId)
+    )
   return permission ? { ...options, [AGENT_CHAT_PERMISSION_MODE_OPTION_ID]: permission } : options
 }
 
@@ -85,9 +90,8 @@ export function launchAgentTabShortcut(
   {
     agent,
     pendingAgent,
-    groupId,
-    customAgent
-  }: Pick<TerminalAgentTabShortcut, 'agent' | 'pendingAgent' | 'customAgent'> & {
+    groupId
+  }: Pick<TerminalAgentTabShortcut, 'agent' | 'pendingAgent'> & {
     groupId?: string
   },
   isTargetCurrent: () => boolean
@@ -96,16 +100,6 @@ export function launchAgentTabShortcut(
     return
   }
   const context = captureAgentTabLaunchContext(worktreeId, groupId)
-  if (customAgent) {
-    launchCustomAcpAgentChat({
-      agent: customAgent.id,
-      worktreeId,
-      executionHostId: LOCAL_EXECUTION_HOST_ID,
-      groupId: context.groupId,
-      focusIntent: context.focusIntent
-    })
-    return
-  }
   if (agent) {
     launchAgentTab(worktreeId, agent, context)
     return
@@ -130,7 +124,7 @@ export function launchAgentTabShortcut(
 }
 
 export function launchFloatingWorkspaceAgentShortcut(
-  shortcut: Pick<TerminalAgentTabShortcut, 'agent' | 'pendingAgent' | 'customAgent'>
+  shortcut: Pick<TerminalAgentTabShortcut, 'agent' | 'pendingAgent'>
 ): void {
   launchAgentTabShortcut(FLOATING_TERMINAL_WORKTREE_ID, shortcut, () =>
     selectFloatingWorkspacePanelVisible(useAppStore.getState())

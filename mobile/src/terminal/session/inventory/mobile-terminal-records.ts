@@ -14,7 +14,7 @@ export type { TerminalRecord }
 export type MobileTerminalSessionTab = Partial<
   Pick<
     RuntimeMobileSessionTerminalTab,
-    'customTitle' | 'quickCommandLabel' | 'aiVaultTitle' | 'generatedTitle'
+    'customTitle' | 'quickCommandLabel' | 'launchAgent' | 'aiVaultTitle' | 'generatedTitle'
   >
 > & {
   type: 'terminal'
@@ -148,6 +148,7 @@ function mobileSessionTabEqual(
         a.parentLayout?.activeLeafId === b.parentLayout?.activeLeafId &&
         a.status === b.status &&
         a.terminal === b.terminal &&
+        a.launchAgent === b.launchAgent &&
         a.launchDraft === b.launchDraft &&
         a.launchDraftCreatedAt === b.launchDraftCreatedAt &&
         // Names decide whether the title is agent evidence, so a name-only change must re-render.

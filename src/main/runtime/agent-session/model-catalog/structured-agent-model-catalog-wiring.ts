@@ -20,11 +20,11 @@ import type {
 import type { StructuredAgentRegistry } from '../../../native-chat/agent-session-wire/providers/structured-agent-registry'
 import { createStructuredAgentEnvironmentResolvers } from '../environment/structured-agent-shell-environment'
 import {
-  listStructuredAgentRuntimeMetadata,
   STRUCTURED_AGENT_RUNTIME_METADATA,
-  structuredAgentRuntimeMetadata
+  structuredAgentRuntimeMetadata,
+  structuredAgentRuntimeMetadataList
 } from '../installation/structured-agent-runtime-metadata'
-import { onCustomAcpAgentsChanged } from '../../../acp/custom/custom-acp-agent-registry'
+import { onCustomAcpAgentsChanged } from '../../../acp/launch/custom-acp-launch-registry'
 
 // The store is process-global; hydrate it from disk at most once per process.
 let persistenceAttached: Promise<void> | null = null
@@ -79,98 +79,7 @@ export function registeredModelCatalogDiscovery(
       }
     }
   }
-  return {
-    probes,
-    listingNamesConfiguredModel,
-    listsInChatFolder,
-    listsOnDemand
-  }
-}
-
-/** The registration list's discovery, plus the custom ACP agents settings define now and later:
- *  the service reads these collections on every lookup, so they are updated in place until
- *  `release` stops following the settings. */
-function followedModelCatalogDiscovery(
-  registrations: readonly CatalogRegistration[],
-  context: StructuredAgentModelCatalogContext
-): {
-  discovery: ReturnType<typeof registeredModelCatalogDiscovery>
-  release: () => void
-} {
-  const discovery = registeredModelCatalogDiscovery(registrations, context)
-  // This discovery's custom ACP probes, by agent, kept while the agent stays defined.
-  const customProbes = new Map<string, AgentModelCatalogProbe>()
-  const builtIn = new Set(registrations.map(({ definition }) => definition.agent))
-  const sync = (): void => {
-    const late = listStructuredAgentRuntimeMetadata().filter(
-      ({ definition }) => !builtIn.has(definition.agent)
-    )
-    const current = new Set(late.map(({ definition }) => definition.agent))
-    for (const agent of customProbes.keys()) {
-      if (!current.has(agent)) {
-        customProbes.delete(agent)
-        delete discovery.probes[agent]
-        discovery.listsOnDemand.delete(agent)
-      }
-    }
-    const added = late.filter(({ definition }) => !customProbes.has(definition.agent))
-    const next = registeredModelCatalogDiscovery(added, context)
-    for (const [agent, probe] of Object.entries(next.probes)) {
-      customProbes.set(agent, probe)
-      discovery.probes[agent] = probe
-    }
-    next.listsOnDemand.forEach((agent) => discovery.listsOnDemand.add(agent))
-  }
-  sync()
-  return { discovery, release: onCustomAcpAgentsChanged(sync) }
-}
-
-/** Build the existing catalog from late-bound session access; no journal is needed for discovery. */
-export async function modelCatalogHostDeps(input: {
-  store: Pick<AgentSessionRecordStore, 'getRecord' | 'getConversation' | 'listConversations'>
-  agents: Pick<StructuredAgentRegistry, 'definition'>
-  registrations: readonly CatalogRegistration[]
-  host: () => StructuredAgentSessionHost | null
-  deps: StructuredAgentModelCatalogContext['deps']
-  environment: StructuredAgentModelCatalogContext['environment']
-}): Promise<{ modelCatalog?: AgentModelCatalogService }> {
-  await attachAgentModelCatalogPersistenceOnce(input.deps.stateDirectory)
-  const { deps } = input
-  if (!deps.resolveAgentAccountHome) {
-    return {}
-  }
-  const [{ createAgentModelCatalogService }, { agentDrivesSession }, { chatPassiveReadFolder }] =
-    await Promise.all([
-      import('../../../native-chat/agent-model-catalog/agent-model-catalog-service'),
-      import('../../../native-chat/agent-session-wire/providers/structured-agent-session-provider-support'),
-      import('../records/agent-session-passive-read-folder')
-    ])
-  const followed = followedModelCatalogDiscovery(input.registrations, {
-    deps,
-    environment: input.environment
-  })
-  const modelCatalog = createAgentModelCatalogService({
-    store: agentModelCatalogStore,
-    getConversation: (id) => input.store.getConversation(id) ?? undefined,
-    getRecord: (id) => input.store.getRecord(id) ?? undefined,
-    drivesRecord: (record) => agentDrivesSession(input.agents, record),
-    resolveAccountHome: deps.resolveAgentAccountHome,
-    ...structuredAgentModelCatalogAccountReads(input.host),
-    recordWorkspacePath: (record) =>
-      chatPassiveReadFolder(record, deps.resolveWorkspacePath).catch(() => null),
-    agentReadsProjectModelConfig,
-    workspaceMayOverrideDefaultModel,
-    hasChatRecords: (agent) =>
-      input.store.listConversations().some((record) => record.provider === agent),
-    ...followed.discovery
-  })
-  const stop = modelCatalog.stop.bind(modelCatalog)
-  // A stopped service stops following the settings, so a later one starts from its own probes.
-  modelCatalog.stop = async () => {
-    followed.release()
-    await stop()
-  }
-  return { modelCatalog }
+  return { probes, listingNamesConfiguredModel, listsInChatFolder, listsOnDemand }
 }
 
 type SessionAccess = {
@@ -217,27 +126,84 @@ async function constructCatalogOwner(
 ): Promise<CatalogOwner> {
   await attachAgentModelCatalogPersistenceOnce(deps.stateDirectory)
   const environment = createStructuredAgentEnvironmentResolvers(deps)
-  const unbind = environment.bindCatalogSources(
+  const builtInAgents = new Set(
     STRUCTURED_AGENT_RUNTIME_METADATA.map(({ definition }) => definition.agent)
+  )
+  let unbind = environment.bindCatalogSources(
+    structuredAgentRuntimeMetadataList().map(({ definition }) => definition.agent)
   )
   let access: SessionAccess | null = null
   let stopped = false
+  let stopCustomWatch: (() => void) | undefined
   try {
     const agents: Pick<StructuredAgentRegistry, 'definition'> = {
       definition: (agent) => structuredAgentRuntimeMetadata(agent)?.definition ?? null
     }
-    const { modelCatalog } = await modelCatalogHostDeps({
+    const discovery = registeredModelCatalogDiscovery(structuredAgentRuntimeMetadataList(), {
       deps,
-      environment,
-      agents,
-      registrations: STRUCTURED_AGENT_RUNTIME_METADATA,
-      host: () => access?.host ?? null,
-      store: {
-        getConversation: (id) => access?.store.getConversation(id) ?? null,
-        getRecord: (id) => access?.store.getRecord(id) ?? null,
-        listConversations: () => access?.store.listConversations() ?? []
-      }
+      environment
     })
+    const syncCustomDiscovery = (): void => {
+      unbind()
+      const currentList = structuredAgentRuntimeMetadataList()
+      unbind = environment.bindCatalogSources(currentList.map(({ definition }) => definition.agent))
+      for (const agent of Object.keys(discovery.probes)) {
+        if (!builtInAgents.has(agent)) {
+          delete discovery.probes[agent]
+          discovery.listingNamesConfiguredModel.delete(agent)
+          discovery.listsInChatFolder.delete(agent)
+          discovery.listsOnDemand.delete(agent)
+        }
+      }
+      for (const registration of currentList) {
+        const { agent } = registration.definition
+        if (builtInAgents.has(agent)) {
+          continue
+        }
+        const entry = registration.modelCatalog({ deps, environment })
+        if (entry.kind === 'probe') {
+          discovery.probes[agent] = entry.probe
+          if (entry.listingNamesConfiguredModel) {
+            discovery.listingNamesConfiguredModel.add(agent)
+          }
+          if (entry.listsInChatFolder) {
+            discovery.listsInChatFolder.add(agent)
+          }
+          if (entry.listsOnDemand) {
+            discovery.listsOnDemand.add(agent)
+          }
+        }
+      }
+    }
+    stopCustomWatch = onCustomAcpAgentsChanged(syncCustomDiscovery)
+    const modelCatalog = deps.resolveAgentAccountHome
+      ? await (async () => {
+          const [
+            { createAgentModelCatalogService },
+            { agentDrivesSession },
+            { chatPassiveReadFolder }
+          ] = await Promise.all([
+            import('../../../native-chat/agent-model-catalog/agent-model-catalog-service'),
+            import('../../../native-chat/agent-session-wire/providers/structured-agent-session-provider-support'),
+            import('../records/agent-session-passive-read-folder')
+          ])
+          return createAgentModelCatalogService({
+            store: agentModelCatalogStore,
+            getConversation: (id) => access?.store.getConversation(id) ?? undefined,
+            getRecord: (id) => access?.store.getRecord(id) ?? undefined,
+            drivesRecord: (record) => agentDrivesSession(agents, record),
+            resolveAccountHome: deps.resolveAgentAccountHome!,
+            ...structuredAgentModelCatalogAccountReads(() => access?.host ?? null),
+            recordWorkspacePath: (record) =>
+              chatPassiveReadFolder(record, deps.resolveWorkspacePath).catch(() => null),
+            agentReadsProjectModelConfig,
+            workspaceMayOverrideDefaultModel,
+            hasChatRecords: (agent) =>
+              (access?.store.listConversations() ?? []).some((record) => record.provider === agent),
+            ...discovery
+          })
+        })()
+      : undefined
     return {
       environment,
       modelCatalog,
@@ -255,11 +221,13 @@ async function constructCatalogOwner(
       async stop() {
         stopped = true
         access = null
+        stopCustomWatch?.()
         unbind()
         await modelCatalog?.stop()
       }
     }
   } catch (error) {
+    stopCustomWatch?.()
     unbind()
     throw error
   }

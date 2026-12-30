@@ -3,8 +3,6 @@ import { Bot, ChevronDown } from 'lucide-react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useLatchedOpen } from '@/hooks/use-latched-open'
 import { useAppStore } from '../../../store/index'
-import { useAppStoreFields } from '@/store/use-app-store-keys'
-import { workspaceOwnerKeys } from '@/lib/workspace/ownership/worktree-runtime-owner-state'
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { useTranslate } from '@/i18n/use-translate'
@@ -38,7 +36,6 @@ import {
   resolveTerminalAgentTabShortcut
 } from '../../terminal/keyboard-shortcuts/terminal-agent-tab-shortcut'
 import { launchAgentTabShortcut } from '../../terminal/keyboard-shortcuts/agent-tab-shortcut-launch'
-import { customAcpDefaultAgentForWorktree } from '@/lib/agent-session/launch/shortcuts/custom-acp-default-agent'
 import {
   LandingItemShortcut,
   landingQueryMatches,
@@ -68,13 +65,9 @@ export function LandingDefaultAgentItem({
     readNewAgentTabDefault(state, worktreeId)
   )
   const shortcut = useOptionalShortcutLabel('tab.newAgent')
-  const customDefaultName = useAppStoreFields(
-    workspaceOwnerKeys,
-    (state) => customAcpDefaultAgentForWorktree(state, worktreeId)?.name ?? null
-  )
   const agentLabel = defaultAgent
     ? (getAgentCatalog().find((entry) => entry.id === defaultAgent)?.label ?? defaultAgent)
-    : customDefaultName
+    : null
   const label = agentLabel
     ? t('components.tabGroup.splitPaneLanding.newNamedAgent', 'New {{agent}} agent', {
         agent: agentLabel

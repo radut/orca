@@ -3,7 +3,12 @@ import {
   decodeAgentSessionAgentsResult,
   type AgentSessionRegisteredAgent
 } from '../../../../../shared/agent-session/agent-discovery/agent-session-registered-agents'
-import { parseExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import type { AgentChatPermissionMode } from '#shared/agent-launch/permissions/agent-chat-permission-mode'
+import type { CustomAcpAgentIcon } from '#shared/acp/custom-acp-agent-icon'
+import {
+  LOCAL_EXECUTION_HOST_ID,
+  parseExecutionHostId
+} from '../../../../../shared/execution-host/execution-host'
 import { STRUCTURED_AGENT_SESSION_REGISTERED_AGENTS_RUNTIME_CAPABILITY } from '../../../../../shared/agent-session/capabilities/structured-agent-session-surface-capabilities'
 import {
   lastVerifiedRuntimeStatus,
@@ -14,7 +19,7 @@ import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime
 import { runtimeHostStatusEntry } from '@/store/slices/runtime-status/views/runtime-status-subscriptions'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { createListenerSet } from '../../../../../shared/collections/listener-set'
-import { rememberCustomAcpAgentLabels } from '@/lib/agent-catalog/custom-acp-agent-labels'
+import { syncRegisteredStructuredAgentLabels } from '#shared/agent-status/presentation/custom-agent-label-registry'
 
 /** One registered-agent cache per execution host/runtime. Query only capable hosts; unknown/unsupported hosts offer built-ins. Runtime changes invalidate learned lists until that instance answers. */
 
@@ -29,14 +34,23 @@ export type HostStructuredAgentsStatuses = ReadonlyMap<string, RuntimeEnvironmen
 
 const entries = new Map<string, HostAgentsEntry>()
 const inflight = new Map<string, Promise<void>>()
-/** A forced read waiting on an older one, which may predate the settings it must see. */
-const queuedRereads = new Map<string, Promise<void>>()
+const latestRequestTokens = new Map<string, number>()
 /** Host runtimes whose last read failed, keyed like `inflight`: unlearned but not loading. */
 const failed = new Set<string>()
 const listeners = createListenerSet()
 let version = 0
+let nextRequestToken = 0
 
 function publish(): void {
+  const registered: AgentSessionRegisteredAgent[] = []
+  for (const entry of entries.values()) {
+    for (const agent of entry.agents) {
+      if (agent.displayName) {
+        registered.push(agent)
+      }
+    }
+  }
+  syncRegisteredStructuredAgentLabels(registered)
   version += 1
   listeners.notify()
 }
@@ -97,33 +111,23 @@ export function loadHostStructuredAgents(
   executionHostId: string,
   hostCapabilities: readonly string[] | null | undefined,
   runtimeId: string | null,
-  /** Ask again although this runtime answered: its settings changed which agents it defines. */
-  reread = false
+  force = false
 ): Promise<void> {
   const host = parseExecutionHostId(executionHostId)
-  const key = hostRuntimeKey(executionHostId, runtimeId)
   if (
     (host?.kind !== 'local' && host?.kind !== 'runtime') ||
     !hostCapabilities?.includes(STRUCTURED_AGENT_SESSION_REGISTERED_AGENTS_RUNTIME_CAPABILITY) ||
-    // A failed read keeps the older list but is retried.
-    (!reread && entries.get(executionHostId)?.runtimeId === runtimeId && !failed.has(key))
+    (!force && entries.get(executionHostId)?.runtimeId === runtimeId)
   ) {
     return Promise.resolve()
   }
+  const key = hostRuntimeKey(executionHostId, runtimeId)
   const pending = inflight.get(key)
-  if (pending && reread) {
-    const queued =
-      queuedRereads.get(key) ??
-      pending.then(() => {
-        queuedRereads.delete(key)
-        return loadHostStructuredAgents(executionHostId, hostCapabilities, runtimeId, true)
-      })
-    queuedRereads.set(key, queued)
-    return queued
-  }
-  if (pending) {
+  if (pending && !force) {
     return pending
   }
+  const token = ++nextRequestToken
+  latestRequestTokens.set(key, token)
   const read = callRuntimeRpc<unknown>(
     host.kind === 'local'
       ? { kind: 'local' }
@@ -133,6 +137,9 @@ export function loadHostStructuredAgents(
     runtimeId === null ? {} : { expectedEnvironmentRuntimeId: runtimeId }
   )
     .then((result) => {
+      if (latestRequestTokens.get(key) !== token) {
+        return
+      }
       // An older runtime can answer after a replacement has populated this host's cache.
       if (
         host.kind === 'runtime' &&
@@ -145,17 +152,21 @@ export function loadHostStructuredAgents(
         throw new Error('Invalid registered-agent response')
       }
       failed.delete(key)
-      rememberCustomAcpAgentLabels(agents)
       entries.set(executionHostId, { runtimeId, agents })
       publish()
     })
     .catch((error: unknown) => {
+      if (latestRequestTokens.get(key) !== token) {
+        return
+      }
       console.warn('[native-chat] could not read the host structured agents', error)
       failed.add(key)
       publish()
     })
     .finally(() => {
-      inflight.delete(key)
+      if (latestRequestTokens.get(key) === token) {
+        inflight.delete(key)
+      }
     })
   inflight.set(key, read)
   return read
@@ -168,11 +179,7 @@ export async function relearnHostStructuredAgents(
   statuses: HostStructuredAgentsStatuses
 ): Promise<void> {
   const runtimeId = currentRuntimeId(executionHostId, statuses)
-  if (
-    runtimeId === undefined ||
-    (readHostStructuredAgentsForRuntime(executionHostId, runtimeId) &&
-      !hostStructuredAgentsReadFailed(executionHostId, runtimeId))
-  ) {
+  if (runtimeId === undefined || readHostStructuredAgentsForRuntime(executionHostId, runtimeId)) {
     return
   }
   const capabilities =
@@ -196,6 +203,74 @@ export function forgetHostStructuredAgents(executionHostIds: Iterable<string>): 
 /** Drops hosts no longer paired; a stale runtime is already ignored by the reader. */
 export function retainHostStructuredAgents(executionHostIds: ReadonlySet<string>): void {
   forgetHostStructuredAgents([...entries.keys()].filter((id) => !executionHostIds.has(id)))
+}
+
+export async function refreshHostStructuredAgents(
+  executionHostId: string,
+  hostCapabilities: readonly string[] | null | undefined,
+  runtimeId: string | null
+): Promise<void> {
+  const capabilities =
+    runtimeId === null && !hostCapabilities
+      ? await ensureLocalRuntimeCapabilities()
+      : hostCapabilities
+  await loadHostStructuredAgents(executionHostId, capabilities, runtimeId, true)
+}
+
+export function refreshLocalHostStructuredAgents(): Promise<void> {
+  return refreshHostStructuredAgents(LOCAL_EXECUTION_HOST_ID, null, null)
+}
+
+export function readRegisteredAgent(
+  agent: string,
+  executionHostId?: string,
+  statuses?: HostStructuredAgentsStatuses
+): AgentSessionRegisteredAgent | undefined {
+  if (executionHostId) {
+    const scoped =
+      statuses !== undefined
+        ? readHostStructuredAgents(executionHostId, statuses)
+        : entries.get(executionHostId)?.agents
+    if (scoped !== undefined) {
+      return scoped.find((row) => row.agent === agent)
+    }
+    return undefined
+  }
+  for (const entry of entries.values()) {
+    const found = entry.agents.find((row) => row.agent === agent)
+    if (found) {
+      return found
+    }
+  }
+  return undefined
+}
+
+export function readRegisteredAgentDisplayName(
+  agent: string,
+  executionHostId?: string,
+  statuses?: HostStructuredAgentsStatuses
+): string | undefined {
+  return readRegisteredAgent(agent, executionHostId, statuses)?.displayName
+}
+
+export function readRegisteredAgentIcon(
+  agent: string,
+  executionHostId?: string,
+  statuses?: HostStructuredAgentsStatuses
+): CustomAcpAgentIcon | null {
+  const registered = readRegisteredAgent(agent, executionHostId, statuses)
+  if (!registered?.iconUrl) {
+    return null
+  }
+  return { url: registered.iconUrl, monochrome: registered.iconMonochrome === true }
+}
+
+export function readRegisteredAgentPermissionModes(
+  agent: string,
+  executionHostId?: string,
+  statuses?: HostStructuredAgentsStatuses
+): readonly AgentChatPermissionMode[] | undefined {
+  return readRegisteredAgent(agent, executionHostId, statuses)?.permissionModes
 }
 
 export const subscribeHostStructuredAgents = listeners.subscribe

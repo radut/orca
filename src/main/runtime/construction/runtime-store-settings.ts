@@ -1,14 +1,11 @@
-import type { ClientReadableSettings } from '../client/settings/client-readable-settings'
+import type { ClientReadableSettings } from '#shared/rpc-contract/client-ui/client-readable-setting-declarations'
 import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import type { HostOwnedSettings } from '#shared/settings/host-owned-settings'
 import type { RuntimeStoreFleetSettings } from './runtime-store-fleet-settings'
 
 /** The settings the runtime reads through RuntimeStore.getSettings(). */
 export type RuntimeStoreSettings = Partial<
-  Pick<
-    GlobalSettings,
-    'uiLanguage' | 'customAcpAgents' | 'defaultCustomAcpAgent' | 'botAutoCloseFinishedChats'
-  >
+  Pick<GlobalSettings, 'uiLanguage' | 'botAutoCloseFinishedChats'>
 > & {
   terminalEqualizeSplits?: boolean
   terminalEqualizeSplitsNoticePending?: boolean
@@ -57,6 +54,8 @@ export type RuntimeStoreSettings = Partial<
   agentLaunchChoices?: GlobalSettings['agentLaunchChoices']
   agentDefaultArgs?: GlobalSettings['agentDefaultArgs']
   agentDefaultEnv?: GlobalSettings['agentDefaultEnv']
+  customAcpAgents?: GlobalSettings['customAcpAgents']
+  customCliAgents?: GlobalSettings['customCliAgents']
   agentPermissionDefault?: GlobalSettings['agentPermissionDefault']
   agentPermissionOverrides?: GlobalSettings['agentPermissionOverrides']
   terminalWindowsShell?: GlobalSettings['terminalWindowsShell']

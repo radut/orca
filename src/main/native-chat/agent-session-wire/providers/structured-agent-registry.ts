@@ -28,84 +28,63 @@ function requiredAdapterMethods(
   ]
 }
 
-function assertAdapterCoversCapabilities(registration: StructuredAgentRegistration): void {
-  const { agent, capabilities } = registration.definition
-  const missing = requiredAdapterMethods(capabilities, registration.adapter).find(
-    (method) => !registration.adapter[method]
-  )
-  if (missing) {
-    throw new Error(
-      `structured agent ${agent} declares a capability its adapter has no ${missing} for`
-    )
-  }
-}
-
-/** Agents that settings define after the host starts: the definition they have now, and the adapter
- *  built for them once. */
-export type StructuredAgentLateRegistrations = {
-  definition(agent: string): StructuredAgentDefinition | null
-  createAdapter(agent: string): StructuredAgentSessionAdapter
-  /** The late agents defined now, for listings. */
-  agents(): readonly string[]
-}
-
 export class StructuredAgentRegistry {
-  private readonly byAgent: ReadonlyMap<string, StructuredAgentRegistration>
-  // A late agent keeps its adapter after it is removed from settings, so its running chats close.
-  private readonly lateAdapters = new Map<string, StructuredAgentSessionAdapter>()
+  private readonly byAgent: Map<string, StructuredAgentRegistration>
+  private readonly builtInAgents: ReadonlySet<string>
 
-  constructor(
-    registrations: readonly StructuredAgentRegistration[],
-    private readonly late?: StructuredAgentLateRegistrations
-  ) {
+  constructor(registrations: readonly StructuredAgentRegistration[]) {
     const byAgent = new Map<string, StructuredAgentRegistration>()
     for (const registration of registrations) {
+      this.assertValidRegistration(registration)
       const { agent } = registration.definition
       if (byAgent.has(agent)) {
         throw new Error(`structured agent ${agent} is registered twice`)
       }
-      assertAdapterCoversCapabilities(registration)
       byAgent.set(agent, registration)
     }
     this.byAgent = byAgent
+    this.builtInAgents = new Set(byAgent.keys())
+  }
+
+  private assertValidRegistration(registration: StructuredAgentRegistration): void {
+    const { agent, capabilities } = registration.definition
+    const missing = requiredAdapterMethods(capabilities, registration.adapter).find(
+      (method) => !registration.adapter[method]
+    )
+    if (missing) {
+      throw new Error(
+        `structured agent ${agent} declares a capability its adapter has no ${missing} for`
+      )
+    }
+  }
+
+  /** Adds or replaces a dynamic registration; never shadows a built-in agent. */
+  setDynamic(registration: StructuredAgentRegistration): void {
+    const { agent } = registration.definition
+    if (this.builtInAgents.has(agent)) {
+      throw new Error(`structured agent ${agent} is built in and cannot be replaced dynamically`)
+    }
+    this.assertValidRegistration(registration)
+    this.byAgent.set(agent, registration)
+  }
+
+  deleteDynamic(agent: string): boolean {
+    if (this.builtInAgents.has(agent)) {
+      return false
+    }
+    return this.byAgent.delete(agent)
   }
 
   registration(agent: string): StructuredAgentRegistration | null {
-    return this.byAgent.get(agent) ?? this.lateRegistration(agent)
+    return this.byAgent.get(agent) ?? null
   }
 
   registrations(): readonly StructuredAgentRegistration[] {
-    const late = (this.late?.agents() ?? []).flatMap((agent) => this.lateRegistration(agent) ?? [])
-    return [...this.byAgent.values(), ...late]
-  }
-
-  /** Every adapter built, a removed late agent's included, so closing the host closes its chats. */
-  adapters(): readonly StructuredAgentSessionAdapter[] {
-    return [
-      ...[...this.byAgent.values()].map(({ adapter }) => adapter),
-      ...this.lateAdapters.values()
-    ]
-  }
-
-  private lateRegistration(agent: string): StructuredAgentRegistration | null {
-    if (!this.late || this.byAgent.has(agent)) {
-      return null
-    }
-    const definition = this.late.definition(agent)
-    if (!definition) {
-      return null
-    }
-    let adapter = this.lateAdapters.get(agent)
-    if (!adapter) {
-      adapter = this.late.createAdapter(agent)
-      assertAdapterCoversCapabilities({ definition, adapter })
-      this.lateAdapters.set(agent, adapter)
-    }
-    return { definition, adapter }
+    return [...this.byAgent.values()]
   }
 
   definition(agent: string): StructuredAgentDefinition | null {
-    return this.byAgent.get(agent)?.definition ?? this.late?.definition(agent) ?? null
+    return this.byAgent.get(agent)?.definition ?? null
   }
 
   definitions(): readonly StructuredAgentDefinition[] {

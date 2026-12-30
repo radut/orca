@@ -276,18 +276,24 @@ const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   'chat attach': {
     session: '--session <id>        Orca chat session id (from `orca agent list`)'
   },
-  'chat close': {
-    session: '--session <id>        Chat session id to close'
-  },
   'chat rename': {
     session: '--session <id>        Chat session id (defaults to the chat this runs in)',
     name: '--name <text>         New name for the chat'
+  },
+  'chat close': {
+    session:
+      '--session <id>         Chat session id to close; never the chat this runs in by default',
+    force:
+      '--force                Close it even while it works, or when it is the chat this runs in'
   },
   'computer hotkey': {
     key: '--key <key-combo>      Modifier chord with one key, e.g. CmdOrCtrl+A; a punctuation key is its unshifted character (CmdOrCtrl+, or CmdOrCtrl+Shift+/)'
   },
   'computer press-key': {
     key: '--key <key>            Single key: Return, Escape, Tab, Space, Backspace, Delete, Insert, Home, End, PageUp, PageDown, Left, Right, Up, Down, or one letter, digit or unshifted punctuation character'
+  },
+  'tab move': {
+    focus: '--focus                Bring the destination window forward'
   },
   ...ORCHESTRATION_COMMAND_SCOPED_FLAG_HELP,
   ...LINEAR_COMMAND_SCOPED_FLAG_HELP,

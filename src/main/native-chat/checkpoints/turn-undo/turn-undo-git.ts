@@ -3,7 +3,7 @@ import {
   buildCheckpointEnv,
   runCheckpointGit,
   type CheckpointGitTarget
-} from '../git-checkpoint-env'
+} from '../git/git-checkpoint-env'
 import { TURN_UNDO_MAX_FILE_BYTES, type TurnUndoSide } from './turn-undo-plan'
 
 type TreeEntry = { mode: string; oid: string; size: number | null }

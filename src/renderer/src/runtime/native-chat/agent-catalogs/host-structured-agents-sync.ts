@@ -29,7 +29,6 @@ import {
   localStructuredChatsInUse,
   newAgentLaunchesMayOpenChats
 } from '../local-sessions/local-structured-chats'
-import { onHostCustomAcpAgentsChanged } from './host-custom-acp-agents-changes'
 
 // Older hosts install structured storage just to answer; ask only with chats in use so unused profiles avoid that cost.
 function launchesMayOpenChats(state: Pick<AppState, 'settings'>): boolean {
@@ -37,9 +36,7 @@ function launchesMayOpenChats(state: Pick<AppState, 'settings'>): boolean {
 }
 
 async function syncLocalHost(settings: AppState['settings']): Promise<void> {
-  // Custom ACP agents open only as chats, so defining one is using chats.
-  const customAgents = (settings?.customAcpAgents?.length ?? 0) > 0
-  if (!customAgents && !(await localStructuredChatsInUse(settings))) {
+  if (!(await localStructuredChatsInUse(settings))) {
     return
   }
   void useAppStore.getState().ensureNativeDetectedAgents()
@@ -48,30 +45,6 @@ async function syncLocalHost(settings: AppState['settings']): Promise<void> {
     await ensureLocalRuntimeCapabilities(),
     null
   )
-}
-
-/** Re-reads a host's agents after its custom ACP agents were saved. */
-export async function reloadHostStructuredAgents(
-  target: RuntimeClientTarget = { kind: 'local' }
-): Promise<void> {
-  if (target.kind === 'local') {
-    await loadHostStructuredAgents(
-      LOCAL_EXECUTION_HOST_ID,
-      await ensureLocalRuntimeCapabilities(),
-      null,
-      true
-    )
-    return
-  }
-  const status = lastVerifiedRuntimeStatus(readRuntimeStatuses().get(target.environmentId))
-  if (status) {
-    await loadHostStructuredAgents(
-      toRuntimeExecutionHostId(target.environmentId),
-      status.capabilities,
-      status.runtimeId,
-      true
-    )
-  }
 }
 
 function loadPairedHost(environmentId: string, statuses: RuntimeStatuses): void {
@@ -111,20 +84,9 @@ export function installHostStructuredAgentsSync(): () => void {
     if (state.settings === previousState.settings) {
       return
     }
-    const chatsTurnedOn = launchesMayOpenChats(state) && !launchesMayOpenChats(previousState)
-    // Hydration after an early capability probe still loads the saved custom agents.
-    if (chatsTurnedOn || (!previousState.settings && state.settings)) {
+    if (launchesMayOpenChats(state) && !launchesMayOpenChats(previousState)) {
       void syncLocalHost(state.settings)
-    }
-    if (chatsTurnedOn) {
       syncPairedHosts(statuses)
-    }
-    // Any window's save lands here, so every window re-reads which local agents are enabled; hydration is not a save.
-    if (
-      previousState.settings &&
-      state.settings?.customAcpAgents !== previousState.settings.customAcpAgents
-    ) {
-      void reloadHostStructuredAgents()
     }
   })
   // A status write re-reads only the hosts it touched; an unpaired host is forgotten without loading the rest.
@@ -141,14 +103,10 @@ export function installHostStructuredAgentsSync(): () => void {
       loadPairedHost(environmentId, hostStatuses.readStatuses())
     }
   })
-  const stopRemoteAgents = onHostCustomAcpAgentsChanged((environmentId) => {
-    void reloadHostStructuredAgents({ kind: 'environment', environmentId })
-  })
   return () => {
     stopLocal()
     stopStatuses()
     stopStore()
-    stopRemoteAgents()
   }
 }
 

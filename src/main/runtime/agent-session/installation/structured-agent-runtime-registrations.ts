@@ -12,6 +12,7 @@ import { createCodexAtRestSkillCatalog } from '../../../codex/structured/catalog
 import { CODEX_STRUCTURED_AGENT } from '../../../codex/structured/launch/codex-structured-agent-definition'
 import { CLAUDE_STRUCTURED_AGENT } from '../../../claude/structured/claude-structured-agent-definition'
 import { agentModelCatalogStore } from '../../../native-chat/agent-model-catalog/agent-model-catalog-store'
+import { journalSqlReads } from '../../../native-chat/agent-session-journal/journal-sql-reads'
 import { createStructuredClaudeRuntimeAdapter } from './structured-claude-runtime-adapter'
 import {
   acpConversationTitleSyncDeps,
@@ -24,10 +25,7 @@ import {
 } from './structured-agent-at-rest-discovery'
 import type { AcpLaunchSpec } from '../../../acp/launch/acp-launch-contract'
 import { acpStructuredAgentDefinition } from '../../../acp/session/acp-structured-agent-definitions'
-import {
-  optionalBackgroundCompaction,
-  savedProviderTurns
-} from './structured-agent-adapter-context-reads'
+import type { SavedProviderTurnReads } from '../../../native-chat/agent-session-journal/chat-reads/journal-provider-turn-saved'
 import { createAcpAgentConnection } from '../../../acp/process/acp-agent-connection'
 import { createOpenCodeAcpConnection } from '../../../opencode/acp/opencode-acp-connection'
 import { acpStructuredLaunchPart } from '../../../acp/launch/acp-structured-launch-resolution'
@@ -45,7 +43,7 @@ import {
   structuredAgentLaunchSources
 } from '../launch/structured-agent-launch-composition'
 import {
-  customAcpRuntimeCatalogEntry,
+  acpMetadata,
   STRUCTURED_AGENT_RUNTIME_CATALOG,
   type StructuredAgentRuntimeCatalogEntry
 } from './structured-agent-runtime-metadata'
@@ -54,6 +52,22 @@ import type {
   StructuredAgentRuntimeAdapter,
   StructuredAgentRuntimeRegistration
 } from './structured-agent-runtime-registration-types'
+
+function savedProviderTurns(context: StructuredAgentAdapterContext): SavedProviderTurnReads {
+  const { readers } = context.journalDatabase
+  return {
+    hasProviderTurn: (sessionId, nativeId, sinceFence) =>
+      journalSqlReads(readers, sessionId).hasProviderTurn(nativeId, sinceFence),
+    hasRecordedItem: (sessionId, itemId) =>
+      journalSqlReads(readers, sessionId).hasRecordedItem(itemId)
+  }
+}
+
+function optionalBackgroundCompaction(backgroundCompaction?: () => boolean): {
+  backgroundCompaction?: () => boolean
+} {
+  return backgroundCompaction ? { backgroundCompaction } : {}
+}
 
 function createCodexAdapter(context: StructuredAgentAdapterContext): StructuredAgentRuntimeAdapter {
   const { deps, followUps, host } = context
@@ -290,9 +304,8 @@ function registrationWithAdapter(
 
 export const STRUCTURED_AGENT_RUNTIME_REGISTRATIONS: readonly StructuredAgentRuntimeRegistration[] =
   STRUCTURED_AGENT_RUNTIME_CATALOG.map(registrationWithAdapter)
-
-/** A custom ACP agent's registration while the host's settings define it; null otherwise. */
-export function customAcpRuntimeRegistration(agent: string) {
-  const entry = customAcpRuntimeCatalogEntry(agent)
-  return entry ? { ...entry.metadata, createAdapter: createAcpAdapter(entry.spec) } : null
+export function createCustomAcpRuntimeRegistration(
+  spec: AcpLaunchSpec
+): StructuredAgentRuntimeRegistration {
+  return Object.assign(acpMetadata(spec), { createAdapter: createAcpAdapter(spec) })
 }

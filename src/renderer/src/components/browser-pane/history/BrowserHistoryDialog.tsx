@@ -25,6 +25,7 @@ import { useReusedArrayIdentity } from '@/lib/list-interaction/use-reused-array-
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import type { RegionalDateTimeFormat } from '#shared/i18n/regional-date-time-format'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
+import { getWindowOwnershipSnapshot } from '@/lib/workspace/ownership/window-ownership-client'
 import { requestBrowserFocus } from '@/lib/browser/navigation/browser-focus'
 import type { BrowserPageDocLocation } from '../../../../../shared/browser/workspaces/browser-workspace-types'
 import { startOfLocalDay } from '../../../../../shared/automations/scheduling/automation-cron-occurrence'
@@ -152,7 +153,12 @@ function BrowserHistoryDialogContent({
 
   const clear = (range: BrowserHistoryClearRange): void => {
     const removed = clearBrowserHistory(browserHistoryClearSince(range))
-    if (removed.browserUrlHistory.length === 0 && removed.workspaceDocHistory.length === 0) {
+    // A range can have matches only in another window.
+    if (
+      removed.browserUrlHistory.length === 0 &&
+      removed.workspaceDocHistory.length === 0 &&
+      getWindowOwnershipSnapshot().claims.length === 0
+    ) {
       return
     }
     setCleared(removed)

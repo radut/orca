@@ -1,7 +1,3 @@
-import {
-  normalizeCustomAcpAgents,
-  type ChatAgentId
-} from '#shared/agent-launch/custom-acp/custom-acp-agent'
 import { structuredAgentSessionCreateParams } from '../../../../../shared/agent-session/lifecycle/operations/structured-agent-session-create'
 import { createOrcaSessionId } from '../../../../../shared/agent-session/identity/orca-session-address'
 import type {
@@ -36,7 +32,7 @@ export type StructuredAgentSessionLaunchIntent = {
   /** Fix/persist execution host when launch begins; same workspace IDs on other hosts must never alter ownership. */
   executionHostId: ExecutionHostId
   target: RuntimeClientTarget
-  agent: ChatAgentId
+  agent: string
   params: StructuredAgentSessionCreateParams
   sendSelectionSupport?: boolean
   /** The start step now waiting on an answer, named when the start's deadline passes. */
@@ -57,31 +53,18 @@ export type StructuredAgentSessionLaunchIntent = {
 
 type LaunchSeed = Readonly<Record<string, string>> | undefined
 
-/** A resumed chat keeps its own model: neither Settings defaults nor a custom agent's apply. */
-function withoutDefaultModels(settings: ReturnType<typeof useAppStore.getState>['settings']) {
-  return settings
-    ? {
-        ...settings,
-        agentLaunchChoices: undefined,
-        customAcpAgents: normalizeCustomAcpAgents(settings.customAcpAgents).map(
-          ({ defaultModel: _defaultModel, ...agent }) => agent
-        )
-      }
-    : settings
-}
-
 /** Seed local saved selection for local chats; paired hosts report their own admitted seed, absent on older servers. */
 function launchSeedOptions(
   state: ReturnType<typeof useAppStore.getState>,
   owner: Pick<StructuredAgentSessionLaunchIntent, 'target'>,
-  agent: ChatAgentId,
+  agent: string,
   hostSeedOptions: LaunchSeed,
   resumeFrom?: StructuredAgentSessionResumeSource
 ): { seedOptions?: Readonly<Record<string, string>> } {
   const seedOptions =
     owner.target.kind === 'local'
       ? structuredLaunchSeedOptions(
-          resumeFrom ? withoutDefaultModels(state.settings) : state.settings,
+          resumeFrom ? { ...state.settings, agentLaunchChoices: undefined } : state.settings,
           agent,
           resumeFrom ? 'configured' : 'chat'
         )
@@ -105,7 +88,7 @@ function structuredAgentSessionOwnerTarget(
 /** Use routed executionHostId or require exactly one catalog owner; never choose a launch host by fallback. */
 export function createStructuredAgentSessionLaunchIntent(
   worktreeId: string,
-  agent: ChatAgentId,
+  agent: string,
   executionHostId?: ExecutionHostId,
   resumeFrom?: StructuredAgentSessionResumeSource,
   hostSeedOptions?: LaunchSeed,
@@ -142,7 +125,7 @@ export function createStructuredAgentSessionLaunchIntent(
 function buildStructuredAgentSessionLaunchIntent(
   worktreeId: string,
   owner: Pick<StructuredAgentSessionLaunchIntent, 'executionHostId' | 'target'>,
-  agent: ChatAgentId,
+  agent: string,
   sessionId: string,
   resumeFrom: StructuredAgentSessionResumeSource | undefined,
   hostSeedOptions: LaunchSeed,
@@ -209,7 +192,7 @@ export function restoreStructuredAgentSessionLaunchIntent(args: {
   worktreeId: string
   executionHostId: ExecutionHostId
   sessionId: string
-  agent: ChatAgentId
+  agent: string
   clientOperationId: string
   payloadFingerprint: string
   expectedRuntimeFence: number | null

@@ -40,6 +40,8 @@ export const AUTOMATION_RUN_FAILURE_COPY = {
   watchTimedOut: 'Orca stopped watching this run after 6h without a completion signal.',
   agentDidNotReceiveQueuedPrompt:
     '{{agent}} did not receive this queued prompt. Open the chat before running again.',
+  endpointProfileClosedToAutomations:
+    'The endpoint profile this chat runs on no longer allows automations, so Orca withdrew this queued prompt.',
   agentCouldNotConfirmPromptOpenChatRunningItAgain:
     "{{agent}} could not confirm this run's prompt. Open the chat before running it again.",
   agentCouldNotConfirmPromptOpenChat:
@@ -86,6 +88,8 @@ export const AUTOMATION_RUN_FAILURE_COPY = {
   fleetWorkerFailed: 'The run on {{host}} failed: {{reason}}',
   earlierRunQueued:
     'An earlier scheduled run was still waiting to start, so Orca skipped this one.',
+  mailSenderNotConfirmed:
+    "A new email matched this rule, but Orca could not confirm its sender from Gmail's checks, so it was skipped.",
   sessionBusy: 'Session busy',
   precheckDidNotExit: 'Precheck did not exit within {{seconds}} s.',
   newWorkspaceDidNotStart: 'The new workspace and its agent did not start within {{seconds}} s.',

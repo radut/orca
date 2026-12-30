@@ -86,22 +86,24 @@ export function start(
         promoteOnReaderSuccess(): void
       }
     }
-    runtimeState: { hasDeliveryWork(id: string): boolean }
+    runtimeState: { hasDeliveryWork(id: string, scope?: 'execution'): boolean }
   }
 ): StructuredAgentSessionUsageLimitContinue {
   const { journalDatabase: db } = context.deps
   const readLoaded = (id: string) => delivery.readUsageLimitCut(id, true)
   let limit: StructuredAgentSessionUsageLimitContinue | undefined
   const hasUnreconciled = () => context.deps.store.hasUnreconciledLease()
-  const agentBusy = (id: string): boolean => {
+  const agentBusy = (id: string, ignoreCommands?: boolean): boolean => {
     const child = context.sessions.get(id)?.child
+    // Journal activity includes commands. Account attribution checks live turns and questions.
+    const commands = ignoreCommands && context.childWorkOpen(id, 'commands')
     return (
       conversationDelivery.hasPendingWake(id) ||
-      runtimeState.hasDeliveryWork(id) ||
+      runtimeState.hasDeliveryWork(id, commands ? 'execution' : undefined) ||
       (child != null &&
         (child.phase === 'starting' ||
-          context.childWorkOpen(id) ||
-          context.deps.journalDatabase.isSessionActive(id)))
+          context.childWorkOpen(id, commands ? 'non-command' : undefined) ||
+          (!commands && db.isSessionActive(id))))
     )
   }
   const scheduledSends = createScheduledSendRelease({
@@ -143,7 +145,7 @@ export function start(
     readMigratedSavedCut: (id, options) => readMigratedSavedUsageLimitCut(db, id, options),
     onReadSuccess: () => conversationDelivery.pendingGoneRunRepairs?.promoteOnReaderSuccess(),
     serialize: context.serialize,
-    agentHasOpenWork: async (id, fence) => {
+    agentHasOpenWork: async (id, fence, quota) => {
       const child = context.sessions.get(id)?.child
       if (
         !child ||
@@ -153,8 +155,7 @@ export function start(
         return false
       }
       const work = retainedStructuredAgentSessionWork(context, id)
-      // Only non-agent background work holds auto-continue when moving away from a spent account.
-      const openNonAgent = () => (work.nonAgentChildWorkOpen ?? work.childWorkOpen)()
+      const openNonAgent = () => (work.nonAgentChildWorkOpen ?? work.childWorkOpen)(quota)
       return structuredAgentSessionChildHasOpenWork(
         { ...work, childWorkOpen: openNonAgent },
         await work.currentWork()

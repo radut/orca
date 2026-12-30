@@ -1,10 +1,8 @@
 import React from 'react'
 import { DropdownMenuSeparator } from '@/components/ui/dropdown-menu'
 import { ProjectedAgentMenuItems } from '../../agent/launch-menu/AgentMenuItems'
-import { requestNativeChatComposerFocus } from '@/lib/text-input/focus/native-chat-composer-focus-intent'
 import { OpenAgentSettingsMenuItem } from '../../agent/launch-menu/OpenAgentSettingsMenuItem'
 import { TabBarAgentPickerEntry } from '../create-entry/TabBarAgentPickerEntry'
-import { useCustomAcpAgentSearchOptions } from '../../agent/launch-menu/custom-acp-agent-menu-items'
 import type { TabBarProps } from '../tab-bar-props'
 import type { TabBarRuntimeModel } from '../model/use-tab-bar-runtime-model'
 import type { TabBarCreateMenuShell } from './use-tab-bar-create-menu-shell'
@@ -167,21 +165,6 @@ const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
 
   const botOffers = bot ? botHomeOffers(bot, agentMenu, sharedBot) : null
   const workspaceTabs = botOffers?.workspaceTabs ?? 'all'
-  const customLaunchTarget = {
-    worktreeId,
-    groupId: resolvedGroupId,
-    onFocusChat: (tabId: string) =>
-      queueFocusAfterNewTabMenuClose(() => requestNativeChatComposerFocus(tabId))
-  }
-  // The same gate as the static rows below, which a typed query hides.
-  const searchMenu = useCustomAcpAgentSearchOptions(
-    createMenuOptions,
-    handleSelectCreateMenuOption,
-    showAgentLaunchItems && !bot && !botGroup && agentMenu.state === 'settled'
-      ? agentMenu.customAgents
-      : undefined,
-    customLaunchTarget
-  )
 
   return (
     <>
@@ -189,12 +172,17 @@ const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
         <>
           <TabBarAgentPickerEntry
             inventory={agentPickerInventory}
+            customAgentRows={
+              agentMenu.state === 'settled'
+                ? agentMenu.rows.filter((row) => 'custom' in row && row.custom === true)
+                : undefined
+            }
             terminalPending={agentMenu.state === 'settled' && agentMenu.terminalPending}
             worktreeId={worktreeId}
             groupId={resolvedGroupId}
             excludedTabId={excludedTabId}
             menuOpen={newTabMenuOpen}
-            menuOptions={workspaceTabs === 'none' ? EMPTY_MENU_OPTIONS : searchMenu.menuOptions}
+            menuOptions={workspaceTabs === 'none' ? EMPTY_MENU_OPTIONS : createMenuOptions}
             // A group's home offers its agents only through its thread, below; a bot's
             // home searches its own chats in their place.
             hideAgents={botGroup !== null}
@@ -213,7 +201,7 @@ const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
             onOpenEntry={onOpenEntry}
             onQueryChange={setCreateMenuQuery}
             onQueueSwitchFocus={queueFocusAfterNewTabMenuClose}
-            onSelectMenuOption={searchMenu.onSelectMenuOption}
+            onSelectMenuOption={handleSelectCreateMenuOption}
             onDidOpenEntry={() => setNewTabMenuOpen(false)}
           />
           {showStaticCreateMenuItems ? <DropdownMenuSeparator className="my-0 mb-1.5" /> : null}
@@ -226,6 +214,7 @@ const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
             bot={bot}
             offers={botOffers}
             workspaceId={worktreeId}
+            groupId={resolvedGroupId}
             model={agentMenu}
             runLaunch={launchAgentRow}
           />
@@ -267,7 +256,6 @@ const TabBarNewTabMenuBody = React.memo(function TabBarNewTabMenuBody({
               onSelectPickerAgent={selectPickerAgent}
               hidePickerSearch={!terminalOnly && Boolean(onOpenEntry)}
               runLaunch={launchAgentRow}
-              customLaunchTarget={customLaunchTarget}
             />
           )}
         </>

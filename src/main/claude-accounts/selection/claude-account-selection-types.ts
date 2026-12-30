@@ -1,3 +1,4 @@
+import type { Store } from '../../persistence/loading-store/store'
 import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import type { RateLimitService } from '../../rate-limits/service/rate-limit-service'
 import type { ClaudeRuntimeAuthService } from '../runtime-auth-service'
@@ -12,7 +13,7 @@ export type ClaudeAccountSettings = Pick<
   | 'automaticAccountSwitchFloors'
 >
 
-export type ClaudeAccountStore = {
+export type ClaudeAccountStore = Pick<Store, 'updateSettingsAndFlush'> & {
   getSettings: () => ClaudeAccountSettings
   updateSettings: (
     patch: Partial<ClaudeAccountSettings>,

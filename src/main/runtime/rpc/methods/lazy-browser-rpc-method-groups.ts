@@ -13,7 +13,8 @@ export const LAZY_BROWSER_RPC_METHOD_GROUPS = [
         { BROWSER_CLIENT_HOST_METHODS },
         { DESKTOP_BROWSER_BRIDGE_RPC_METHODS },
         { BROWSER_CLIENT_FILE_CHANNEL_METHODS },
-        { BROWSER_NETWORK_TUNNEL_METHODS }
+        { BROWSER_NETWORK_TUNNEL_METHODS },
+        { MOBILE_BROWSER_TUNNEL_METHODS }
       ] = await Promise.all([
         import('./browser/browser-core'),
         import('./browser/browser-identity-rpc'),
@@ -23,7 +24,8 @@ export const LAZY_BROWSER_RPC_METHOD_GROUPS = [
         import('./browser/browser-client-host'),
         import('./browser/desktop-browser-bridge'),
         import('./browser/browser-client-file-channel'),
-        import('./browser/browser-network-tunnel')
+        import('./browser/browser-network-tunnel'),
+        import('./browser/mobile-browser-network-tunnel')
       ])
       return [
         ...BROWSER_CORE_METHODS,
@@ -34,28 +36,16 @@ export const LAZY_BROWSER_RPC_METHOD_GROUPS = [
         ...BROWSER_CLIENT_HOST_METHODS,
         ...DESKTOP_BROWSER_BRIDGE_RPC_METHODS,
         ...BROWSER_CLIENT_FILE_CHANNEL_METHODS,
-        ...BROWSER_NETWORK_TUNNEL_METHODS
+        ...BROWSER_NETWORK_TUNNEL_METHODS,
+        ...MOBILE_BROWSER_TUNNEL_METHODS
       ]
     },
     {
-      exactNames: ['network.browserTunnel'],
-      streamingNames: [
-        'browser.screencast',
-        'browser.downloadCopyStream',
-        'browser.grab.watch',
-        'browser.clientHost.attach',
-        'desktopBrowserBridge.attach',
-        'network.browserTunnel'
+      exactNames: [
+        'network.browserTunnel',
+        'network.mobileBrowserTunnel',
+        'network.mobileBrowserTunnel.unsubscribe'
       ]
-    }
-  ),
-  prefixRpcMethodGroup(
-    [],
-    async () =>
-      (await import('./browser/mobile-browser-network-tunnel')).MOBILE_BROWSER_TUNNEL_METHODS,
-    {
-      exactNames: ['network.mobileBrowserTunnel', 'network.mobileBrowserTunnel.unsubscribe'],
-      streamingNames: ['network.mobileBrowserTunnel']
     }
   )
 ] as const satisfies readonly LazyRpcMethodGroup[]

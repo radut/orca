@@ -53,7 +53,8 @@ export function useAutomationRunsDashboard({
   context,
   legacyTarget,
   authorityForRow,
-  reloadToken
+  reloadToken,
+  setRelativeNow
 }: {
   enabled: boolean
   rows: readonly AutomationListRow[]
@@ -61,6 +62,7 @@ export function useAutomationRunsDashboard({
   legacyTarget: (row: AutomationListRow) => AutomationHostTarget | null
   authorityForRow: (row: AutomationListRow) => AutomationAuthorityRef
   reloadToken: number
+  setRelativeNow: (now: number) => void
 }): DashboardState {
   const inputRef = useRef({ rows, context, legacyTarget, authorityForRow })
   useEffect(() => {
@@ -82,7 +84,7 @@ export function useAutomationRunsDashboard({
         .join('|'),
     [authorityForRow, context.capturedOwners, legacyTarget, rows]
   )
-  const [state, setState] = useState<DashboardState>(EMPTY_STATE)
+  const [state, setState] = useState<DashboardState>({ ...EMPTY_STATE, loading: true })
   const stateRef = useRef(state)
   useEffect(() => {
     stateRef.current = state
@@ -128,6 +130,8 @@ export function useAutomationRunsDashboard({
     if (!enabled) {
       // Re-entry never reuses old load-more cursors.
       committedRef.current = null
+      // Why: re-entry shows these entries until its reload starts; they must not count as loaded.
+      setState((current) => (current.loading ? current : { ...current, loading: true }))
       loadingRef.current = false
       return
     }
@@ -217,6 +221,8 @@ export function useAutomationRunsDashboard({
       Array.from({ length: Math.min(FETCH_CONCURRENCY, input.rows.length) }, fetchNext)
     ).then(() => {
       if (!cancelled) {
+        // The page clock ticks once a minute; summary counts would skip runs newer than its last tick.
+        setRelativeNow(Date.now())
         loadingRef.current = false
         if (writtenWhileLoadingRef.current) {
           writtenWhileLoadingRef.current = false
@@ -236,7 +242,7 @@ export function useAutomationRunsDashboard({
     return () => {
       cancelled = true
     }
-  }, [enabled, loadMore, loadMoreToken, queryKey, reloadToken, runWrites])
+  }, [enabled, loadMore, loadMoreToken, queryKey, reloadToken, runWrites, setRelativeNow])
 
   const currentEntries = useMemo(() => {
     const runsByRowKey = new Map<string, AutomationRunsDashboardRun[]>()

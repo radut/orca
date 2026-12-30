@@ -1,4 +1,3 @@
-import type { ChatAgentId } from '#shared/agent-launch/custom-acp/custom-acp-agent'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -36,10 +35,7 @@ export function hostPermissionRefusedText(
       )
 }
 
-export function notifyHostPermissionRefused(
-  agent: ChatAgentId,
-  kind: 'refused' | 'unverified'
-): void {
+export function notifyHostPermissionRefused(agent: string, kind: 'refused' | 'unverified'): void {
   const agentLabel = structuredAgentLabel(agent)
   toast.error(
     translate(

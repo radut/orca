@@ -25,6 +25,8 @@ export type NativeChatSessionOptionDispatchCommand = (
     delivery?: CatalogCommandDelivery
     /** Refuse the command rather than clear text the user has not sent. */
     keepUnsentText?: boolean
+    /** The unsent-text messages name effort; any other option gets the generic refusal. */
+    optionId?: string
     /** Let queued chat sends go first instead of cancelling them. */
     afterQueuedSends?: boolean
   }

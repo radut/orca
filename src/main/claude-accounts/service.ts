@@ -70,7 +70,8 @@ export class ClaudeAccountService {
       Pick<ClaudeRuntimeAuthService, 'getRuntimeConfigDir'> & {
         router: ListingRouter
       },
-    private readonly runLoginCommand = runClaudeCommandProcess
+    private readonly runLoginCommand = runClaudeCommandProcess,
+    private readonly resolveBaseEnvironment?: () => Promise<Record<string, string>>
   ) {
     this.mutations = new HostAccountMutationQueue('claude', store, (id) =>
       runtimeAuth.router.coveredBySystemDefault(id)
@@ -87,7 +88,11 @@ export class ClaudeAccountService {
   }
 
   private readonly runProxiedLoginCommand = proxiedClaudeLoginCommand(
-    (...args) => this.runLoginCommand(...args),
+    (args, config, timeoutMs, options) =>
+      this.runLoginCommand(args, config, timeoutMs, {
+        ...options,
+        resolveBaseEnvironment: this.resolveBaseEnvironment
+      }),
     () => this.store.getSettings()
   )
 

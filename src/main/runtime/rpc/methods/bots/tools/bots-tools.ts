@@ -81,10 +81,12 @@ export async function toolsHomeFor(
   agent: BotAgent,
   folder: BotToolsFolder
 ): Promise<BotToolsHome> {
-  if (agent !== 'claude' && agent !== 'codex') {
-    return { ...folder, agent, resolveLaunch: lazyAgentAccountLaunchContext(agent, runtime) }
+  // A custom agent's id is any string, so the literals are matched rather than narrowed.
+  const cliAgent = agent === 'claude' ? 'claude' : agent === 'codex' ? 'codex' : null
+  if (cliAgent) {
+    return { ...folder, agent, ...(await resolveAgentHostCli(runtime, cliAgent)) }
   }
-  return { ...folder, agent, ...(await resolveAgentHostCli(runtime, agent)) }
+  return { ...folder, agent, resolveLaunch: lazyAgentAccountLaunchContext(agent, runtime) }
 }
 
 const scrubs = new WeakMap<OrcaRuntimeService, ClaudeMirrorScrubs>()

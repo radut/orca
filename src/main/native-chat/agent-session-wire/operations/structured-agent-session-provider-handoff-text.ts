@@ -109,6 +109,8 @@ export async function buildStructuredAgentSessionProviderHandoffText(
     windowTokens?: number
     /** Called only when history is left out; returns a readable path to the whole record. */
     fullRecord?: () => Promise<string | null>
+    /** Messages the send itself carries; the handoff keeps only their attachments. */
+    carriedMessageIds?: readonly string[]
   } = {}
 ): Promise<ProviderHandoffContext | null> {
   const context = await journal.reads.continuationContext({
@@ -123,21 +125,30 @@ export async function buildStructuredAgentSessionProviderHandoffText(
     return null
   }
   const currentItemId = agentJournalSubmissionKey(currentClientMessageId)
+  const carriedItemIds = new Set((target.carriedMessageIds ?? []).map(agentJournalSubmissionKey))
   const items = [...context.items]
   for (const [partIndex, excerpt] of await readMissingContinuedExcerpts(context, journal.reads)) {
     const { index } = context.continued[partIndex]
     items[index] = withContinuedTranscriptHead(items[index], () => excerpt)
   }
-  const priorItems = items.filter(
-    (item) =>
-      item.itemId !== currentItemId &&
-      !(
-        item.body.kind === 'status' &&
-        (item.body.presentation === AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION ||
-          item.body.presentation === AGENT_SESSION_MODEL_SWITCHED_PRESENTATION ||
-          item.body.presentation === AGENT_SESSION_CONTEXT_HANDOFF_PRESENTATION)
-      )
-  )
+  const priorItems = items.flatMap((item) => {
+    const { body } = item
+    if (
+      item.itemId === currentItemId ||
+      (body.kind === 'status' &&
+        (body.presentation === AGENT_SESSION_HARNESS_SWITCHED_PRESENTATION ||
+          body.presentation === AGENT_SESSION_MODEL_SWITCHED_PRESENTATION ||
+          body.presentation === AGENT_SESSION_CONTEXT_HANDOFF_PRESENTATION))
+    ) {
+      return []
+    }
+    if (body.kind !== 'message' || !carriedItemIds.has(item.itemId)) {
+      return [item]
+    }
+    // The send itself carries only this message's words.
+    const blocks = body.blocks.filter((block) => block.type !== 'text')
+    return blocks.length > 0 ? [{ ...item, body: { ...body, blocks } }] : []
+  })
   if (priorItems.length === 0) {
     return null
   }
@@ -234,7 +245,8 @@ export async function loadProviderHandoffForSend(
   journal: AgentSessionJournal,
   record: AgentSessionRecord | null | undefined,
   send: { sessionId: string; clientMessageId: string; fence: number },
-  clearProviderHandoff?: () => Promise<void>
+  clearProviderHandoff?: () => Promise<void>,
+  carriedMessageIds: readonly string[] = []
 ): Promise<{ pending: boolean; handoff: ProviderHandoffContext | null }> {
   if (
     record?.providerSwitchedAtFence !== undefined &&
@@ -254,6 +266,7 @@ export async function loadProviderHandoffForSend(
     send.fence,
     {
       windowTokens: await providerHandoffWindowTokens(journal, record),
+      carriedMessageIds,
       fullRecord: () =>
         writeProviderHandoffFullRecord(journal, {
           ...send,

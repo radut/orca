@@ -8,6 +8,7 @@ import { NativeChatStructuredDockFooter } from './pane/dock/NativeChatStructured
 import { NativeChatOrcaStopContext } from './messages/notices/native-chat-orca-stop-context'
 import { NativeChatResurrectionProvider } from './resurrection/NativeChatResurrection'
 import { useNativeChatHandOff } from './pane/actions/use-native-chat-hand-off'
+import { useNativeChatContextWindowNotice } from './usage/use-native-chat-context-window-notice'
 import { useNativeChatStructuredPaneNotices } from '@/components/native-chat/messages/notices/use-native-chat-structured-pane-notices'
 import { useNativeChatSessionSwapState } from './pane/ownership/use-native-chat-session-swap-state'
 import { useStructuredChatLiveSession } from './session/structured/use-structured-chat-live-session'
@@ -40,6 +41,11 @@ import { useStructuredNativeChatHostFind } from './viewport/find/use-structured-
 import { NativeChatSurface, NativeChatSurfaceFindBar } from './NativeChatSurface'
 import type { NativeChatStructuredViewProps } from './native-chat-view-types'
 import { useNativeChatInterruptedContinuation } from './usage/NativeChatInterruptedContinue'
+import { structuredAgentSessionDraftScopeKey } from '@/store/native-chat/drafts/native-chat-draft-scope'
+import {
+  useNativeChatComposerImeHold,
+  useNativeChatHeldComposerHandoff
+} from '@/store/native-chat/mounted-composers/native-chat-composer-ime-hold'
 import { NativeChatPromptSlotNotices } from './composer/controls/NativeChatComposerNotices'
 import { NativeChatAntigravityAuthProvider } from './antigravity-auth/native-chat-antigravity-auth'
 import { useNativeChatInstallSlot } from './host-access/NativeChatInstallSlot'
@@ -144,7 +150,10 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   // Unknown prompts leave the composer usable; a send starts a turn whose cancel can resolve them.
   const promptsUnanswerable = pendingPromptsAllUnanswerableHere(controller.prompts)
   const subagents = useStructuredNativeChatSubagents({ ...activeProps, paneKey, controller })
-  const composerShown = (prompt === null || promptsUnanswerable) && readFailure?.final !== true
+  const answerable = prompt !== null && !promptsUnanswerable
+  const draftScopeKey = structuredAgentSessionDraftScopeKey(props.sessionId)
+  const imeHoldsComposer = useNativeChatComposerImeHold(draftScopeKey, answerable)
+  const composerShown = (!answerable || imeHoldsComposer) && readFailure?.final !== true
   // An owned prompt keeps its card; otherwise a missing program leaves the composer disabled.
   const sessionActive = hostExecution.phase === 'ready' || controller.turnId !== null
   const installLayout = viewState.kind === 'empty' ? 'hero' : 'strip'
@@ -172,11 +181,13 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     questionAnswerInputRef,
     transcriptRef: submits.messageListRef,
     fileLinkContext: imageOwner?.wslMovedFileLinkContext ?? fileLinkContext,
-    composerReady: composerShown && install.unavailableHint === undefined,
-    surfaceReady: !composerShown || install.unavailableHint !== undefined,
+    // A held box is not ready, so it claims focus once the card above it is answered.
+    composerReady: composerShown && !imeHoldsComposer && install.unavailableHint === undefined,
+    surfaceReady: !composerShown || imeHoldsComposer || install.unavailableHint !== undefined,
     conversationShown: viewState.kind === 'ready',
     ...paneCommands
   })
+  useNativeChatHeldComposerHandoff(surface.rootRef, draftScopeKey, imeHoldsComposer)
   const hostFind = useStructuredNativeChatHostFind(
     props.target,
     props.sessionId,
@@ -214,7 +225,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const home = ownerWorktreeId ? { worktreeId: ownerWorktreeId, target: props.target } : null
   const bot = useNativeChatBotHome(session, controller, transport, home, hostExecution)
 
-  const { setup, notices } = useNativeChatStructuredPaneNotices({
+  const { setup, notices: paneNotices } = useNativeChatStructuredPaneNotices({
     props: activeProps,
     ownerWorktreeId,
     provisionalLaunch,
@@ -233,6 +244,12 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     hostNotice,
     kickoffSignIn: bot.signInOwed
   })
+  const contextNotice = useNativeChatContextWindowNotice(
+    props.sessionId,
+    controller.contextUsage?.percentage,
+    handOff
+  )
+  const notices = contextNotice ? [...paneNotices, contextNotice] : paneNotices
   const usageProviderProps = {
     recovery: controller,
     pane: activeProps,
@@ -241,7 +258,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     dock: {
       shown: !readFailure?.final,
       composerShown,
-      answerablePrompt: prompt !== null && !promptsUnanswerable,
+      answerablePrompt: answerable,
       rootRef: surface.rootRef,
       questionAnswerInputRef,
       focusComposer
@@ -356,7 +373,13 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                     awaitingAuthority={controller.awaitingPromptAuthority}
                     declineReply={{ ...transport, agentLabel }}
                     onCancel={() => cancelStructuredPrompt(controller, prompt)}
-                    shouldFocus={!promptsUnanswerable && props.isVisible && props.isFocusedGroup}
+                    shouldFocus={
+                      !promptsUnanswerable &&
+                      !imeHoldsComposer &&
+                      props.isVisible &&
+                      props.isFocusedGroup
+                    }
+                    takesFocusedKeys={imeHoldsComposer}
                     answerInputRef={questionAnswerInputRef}
                     attachTo={{
                       target: props.target,

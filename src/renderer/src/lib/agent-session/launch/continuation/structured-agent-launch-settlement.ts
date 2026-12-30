@@ -1,4 +1,3 @@
-import type { ChatAgentId } from '#shared/agent-launch/custom-acp/custom-acp-agent'
 import {
   StructuredAgentSessionCreateRefusalError,
   StructuredAgentSessionCreateAbandonedError
@@ -110,7 +109,7 @@ async function settleStartedStructuredAgentLaunch(
 /** Exposes the durable identity before host acquisition so its chat can render immediately. */
 export function beginStructuredAgentLaunchSettlement(
   worktreeId: string,
-  agent: ChatAgentId,
+  agent: string,
   options: StructuredAgentLaunchOptions,
   hooks: StructuredAgentLaunchHooks
 ): StructuredAgentLaunchHandle {

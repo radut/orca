@@ -89,7 +89,7 @@ export const SERVE_COMMAND_SPECS: CommandSpec[] = [
     path: ['serve', 'service', 'install'],
     summary: 'Run orca serve as a per-user background service that restarts itself',
     usage:
-      'orca serve service install [--port <port>] [--bind <ip>] [--pairing-address <host>] [--allow-public | --refuse-public] [--command <path>] [--dry-run] [--json]',
+      'orca serve service install [--port <port>] [--bind <ip>] [--pairing-address <host>] [--allow-public | --refuse-public] [--command <path>] [--force] [--dry-run] [--json]',
     allowedFlags: [
       ...LOCAL_COMMAND_FLAGS,
       'port',
@@ -98,6 +98,7 @@ export const SERVE_COMMAND_SPECS: CommandSpec[] = [
       'allow-public',
       'refuse-public',
       'command',
+      'force',
       'dry-run'
     ],
     notes: [
@@ -105,7 +106,7 @@ export const SERVE_COMMAND_SPECS: CommandSpec[] = [
       'The service never prints a pairing link to its log. Pair clients with `orca pair` while it runs, or from the desktop app.',
       'On Linux the service stops at logout unless lingering is on (`loginctl enable-linger`); install reports it.',
       'Windows registers a per-user Task Scheduler task that starts at logon and runs `orca.exe serve --no-pairing` without --supervise (not available on Windows yet), so Task Scheduler restarts it up to 5 times, a minute apart. The task runs through `conhost.exe --headless` to keep the console hidden; some endpoint security tools flag that pattern. It serves only the default profile, because a task cannot set ORCA_USER_DATA_PATH.',
-      "Reinstalling replaces the unit and clears a previous give-up. --command defaults to the installed Orca app's `orca` command on PATH (`orca-ide` on Linux) and must not be a launcher tied to one Orca version. --dry-run prints the unit without installing it.",
+      "Reinstalling replaces a stock unit and clears a previous give-up. Customized or unmanaged Linux systemd units are preserved unless --force is passed. --command defaults to the installed Orca app's `orca` command on PATH (`orca-ide` on Linux) and must not be a launcher tied to one Orca version. --dry-run prints the unit without installing it.",
       "Needs the Orca app installed on this machine. The `orca` command in an Orca terminal on an SSH host belongs to that connection's server and cannot install a service."
     ],
     examples: [
