@@ -23,7 +23,7 @@ export function useMobileFleetWorkerOpen(
   const openMobileSession = useOpenMobileSession()
   const router = useRouteHandoff()
   return useCallback(
-    (host: FleetHost, worker: FleetHostWorker) => {
+    (host: Pick<FleetHost, 'environmentId'>, worker: FleetHostWorker) => {
       const executionHost =
         host.environmentId === LOCAL_EXECUTION_HOST_ID
           ? null
