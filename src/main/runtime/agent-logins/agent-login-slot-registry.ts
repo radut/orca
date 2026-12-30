@@ -3,16 +3,16 @@ import { watch, type FSWatcher } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { CLAUDE_INJECTED_CONFIG_DIR_ENV } from '#shared/agent-accounts/claude/claude-profile-routing'
-import type { Store } from '../persistence/loading-store/store'
-import type { RateLimitService } from '../rate-limits/service/rate-limit-service'
-import type { ClaudeRuntimeAuthService } from '../claude-accounts/runtime-auth-service'
-import type { ClaudeAccountService } from '../claude-accounts/service'
-import type { CodexAccountService } from '../codex-accounts/service'
-import type { CodexRuntimeHomeService } from '../codex-accounts/runtime-home-service'
-import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
+import type { Store } from '../../persistence/loading-store/store'
+import type { RateLimitService } from '../../rate-limits/service/rate-limit-service'
+import type { ClaudeRuntimeAuthService } from '../../claude-accounts/runtime-auth-service'
+import type { ClaudeAccountService } from '../../claude-accounts/service'
+import type { CodexAccountService } from '../../codex-accounts/service'
+import type { CodexRuntimeHomeService } from '../../codex-accounts/runtime-home-service'
+import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { agentLoginNotice, notifyLinkedTerminalRestart } from './agent-login-notices'
-import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
-import type { AutomaticSwitchAdapter } from '../providers/accounts/automatic-switch-adapter'
+import { getRuntimeDesktopSurface } from '../construction/runtime-desktop-surface'
+import type { AutomaticSwitchAdapter } from '../../providers/accounts/automatic-switch-adapter'
 import { linkedLoginSwitchAdapter } from './agent-login-switch-adapter'
 export { bindAgentLoginNotices } from './agent-login-notices'
 import { AgentLoginSlotService, type AgentLoginSlotDeps } from './agent-login-slot-service'
@@ -20,13 +20,13 @@ import type { AgentLoginAccount } from './agent-login-catalog'
 import {
   installAgentLoginSelectionRoute,
   linkedLoginSelection
-} from './agent-login-selection-route'
+} from '../../agent-login-route/agent-login-selection-route'
 import { claudeGlobalConfigPath } from './agent-login-identity'
 import { claimDefaultSignIns, placeOlderOriginals } from './agent-login-placement'
 import { syncLiveLogin } from './agent-login-live-sync'
 import { reconcileAndNoticeReselects } from './agent-login-live-reselect'
-import { normalizeClaudeRuntimeSelection } from '../claude-accounts/selection/runtime-selection'
-import { normalizeCodexRuntimeSelection } from '../codex-accounts/account-management/runtime-selection'
+import { normalizeClaudeRuntimeSelection } from '../../claude-accounts/selection/runtime-selection'
+import { normalizeCodexRuntimeSelection } from '../../codex-accounts/account-management/runtime-selection'
 
 let service: AgentLoginSlotService | null = null
 const switchListeners = new Set<() => void>()
@@ -104,7 +104,7 @@ function afterSwitch(wiring: AgentLoginSlotWiring): AgentLoginSlotDeps['afterSwi
       )
     }
     const { releaseIdleChatsOnOtherAccount } =
-      await import('../native-chat/agent-session-wire/host/structured-agent-session-account-switch')
+      await import('../../native-chat/agent-session-wire/host/structured-agent-session-account-switch')
     await releaseIdleChatsOnOtherAccount(getStructuredAgentSessionHost(), agent, committed)
   }
 }
