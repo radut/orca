@@ -1,5 +1,6 @@
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import { removeReviewerSnapshot } from './reviewer-snapshot'
+import { decideAttachedRest } from './attached-rest-report'
 import {
   clearAttachmentSnapshot,
   getWorkerAttachment,
@@ -56,7 +57,14 @@ export function installAttachedLifecycle(runtime: OrcaRuntimeService): void {
     if (own) {
       void dropSnapshot(runtime, own)
     }
-    const running = listWorkerAttachments(db, dispatchId).filter((a) => {
+    const attachments = listWorkerAttachments(db, dispatchId)
+    // Kept agents stay open, so their held idle turns are decided now; the others once stopped.
+    attachments
+      .filter((a) => a.keep)
+      .forEach((a) =>
+        decideAttachedRest(a.dispatchId, runtime.parts.workers.workerTurnStopReportDeps)
+      )
+    const running = attachments.filter((a) => {
       const state = db.workerDispatches.getWorkerDispatch(a.dispatchId)?.state
       return !a.keep && state !== undefined && !WORKER_SETTLED_STATES.includes(state)
     })
@@ -70,6 +78,7 @@ export function installAttachedLifecycle(runtime: OrcaRuntimeService): void {
             (error: unknown) =>
               console.warn('[orchestration] stopping an attached agent failed', attached, error)
           )
+          decideAttachedRest(attached.dispatchId, runtime.parts.workers.workerTurnStopReportDeps)
         }
       }
     )
