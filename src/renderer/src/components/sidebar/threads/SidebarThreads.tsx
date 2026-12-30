@@ -65,7 +65,7 @@ export default function SidebarThreads({
     [allThreads, orchestration]
   )
   const history = useThreadHistory(live, storeData, isBotWorkspace, workers)
-  const { threads, doneThreads } = useWithoutSetAsideThreads(history, storeData.snoozedAtByPaneKey)
+  const { threads, doneThreads } = useWithoutSetAsideThreads(history, storeData)
   const { listRef, restoreFocusAfterMove } = useThreadMoveFocus(threads, doneThreads)
   const toggleFold = useCallback(() => appStoreActions.toggleCollapsedGroup(FOLD_KEY), [])
   const { busy, launch, open, cancelReopen } = useThreadOpening({
