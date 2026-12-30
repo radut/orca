@@ -252,6 +252,11 @@ const COPY: Record<
     t('automations.runFailures.earlierRunQueued', EN.earlierRunQueued),
   mailSenderNotConfirmed: (_params, t) =>
     t('automations.runFailures.mailSenderNotConfirmed', EN.mailSenderNotConfirmed),
+  endpointProfileClosedToAutomations: (_params, t) =>
+    t(
+      'automations.runFailures.endpointProfileClosedToAutomations',
+      EN.endpointProfileClosedToAutomations
+    ),
   precheckDidNotExit: (params, t) =>
     withSeconds(params, (seconds) =>
       t('automations.runFailures.precheckDidNotExit', EN.precheckDidNotExit, { seconds })
