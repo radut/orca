@@ -42,7 +42,6 @@
 1 src/renderer/src/components/agent-cli-update/use-local-agent-cli-update-check.ts:wildcard
 1 src/renderer/src/components/agent/AgentInstallOffers.tsx:wildcard
 3 src/renderer/src/components/agent/AgentSettingsDialog.tsx:wildcard
-1 src/renderer/src/components/agent/ProjectAccountRow.tsx:wildcard
 3 src/renderer/src/components/agent/launch-menu/agent-menu-shortcut-labels.ts:wildcard
 1 src/renderer/src/components/agent/launch-menu/custom-acp-agent-menu-items.tsx:wildcard
 2 src/renderer/src/components/agent/launch-menu/use-agent-menu-detection.ts:wildcard
