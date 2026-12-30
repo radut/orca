@@ -18,6 +18,23 @@ type WorkspaceMoveReceipt = {
   warnings: string[]
 }
 
+/** The host a moved workspace first came from (`here` or a paired server's id); null if none. */
+export async function loadWorkspaceMoveOrigin(
+  worktreeId: string,
+  from: string | null
+): Promise<string | null> {
+  try {
+    const answer = await callRuntimeRpc<{ origin: string | null }>(
+      LOCAL,
+      'orchestration.workspaceMoveOrigin',
+      { worktree: worktreeId, ...(from ? { from } : {}) }
+    )
+    return answer.origin
+  } catch {
+    return null
+  }
+}
+
 /** Runs `orchestration.workspaceMove` with a progress toast that turns into the result. */
 export async function runWorkspaceMove(args: {
   worktreeId: string
