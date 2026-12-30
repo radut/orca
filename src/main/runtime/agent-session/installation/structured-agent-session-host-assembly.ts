@@ -4,6 +4,7 @@ import { pruneSharedCodexProofs } from '../../../codex/app-server/shared-servers
 import { createOpenClaudeConversationEntry } from '../../../claude/transcripts/claude-open-chat-retention'
 // Loaded on first host install: the host, router and every provider adapter stay out of startup.
 
+import { installNativeChatCardRepair } from '../../../native-chat/cards/native-chat-card-repair'
 import { writeStructuredAgentSessionOrcaNote } from '../../../native-chat/agent-session-wire/structured-agent-session-orca-note'
 import { subscribeTurnContextFeeds } from './structured-agent-session-turn-context-feeds'
 import { subscribeAccountRecoveryFeed } from './account-recovery-turn-feed'
@@ -214,14 +215,14 @@ export async function installOnJournal(
     (sessionId, keys) =>
       void store.updateRecord(sessionId, { kind: 'bot-context-keys', keys }).catch(() => {})
   )
+  installNativeChatCardRepair(host)
   let turnAttention:
     | ReturnType<NonNullable<StructuredAgentSessionRuntimeDeps['createTurnAttention']>>
     | undefined
   let stopAccountRecovery: (() => void) | undefined
   let stopTurnAttention: (() => void) | undefined
   let stopChatFileSweep: (() => void) | undefined
-  let stopCommands: (() => void) | undefined
-  let detachCatalog: (() => void) | undefined
+  let stopCommands: (() => void) | undefined, detachCatalog: (() => void) | undefined
   const stopOwnedWork = (): Promise<void> => {
     stopAccountRecovery?.()
     stopTabs?.()
