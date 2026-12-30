@@ -1,13 +1,15 @@
 import type { Repo } from '../../../../../src/shared/repository/repo-types'
 import { getRepoExecutionHostId } from '../../../../../src/shared/execution-host/execution-host'
-import { getProjectIdentityKey } from '../../../../../src/shared/project/host-setup/project-host-setup-projection'
 import {
+  foldProjectHostText,
   matchProjectHostQuery,
   scoreProjectHostQuery
 } from '../../../../../src/shared/project-host-query'
-import type {
-  NewWorkspaceProjectOption,
-  NewWorkspaceRunTargetOption
+import {
+  getSelectedNewWorkspaceProjectOption,
+  isNewWorkspaceCheckoutOption,
+  type NewWorkspaceProjectOption,
+  type NewWorkspaceRunTargetOption
 } from './new-workspace-project-targets'
 
 /** Id of a project row narrowed to one host, unique across hosts. */
@@ -28,8 +30,9 @@ export function searchNewWorkspaceProjectOptions<TRepo extends SearchRepo>(
   if (query.trim() === '') {
     return [...options]
   }
+  const hostReposOf = hostReposByOption(options, repos)
   const scored = options.flatMap((option) => {
-    const hostRepos = uniqueHostRepos(repos, option.id)
+    const hostRepos = hostReposOf.get(option.id) ?? []
     const hostLabels = hostRepos.map(hostLabelFor)
     const match = matchProjectHostQuery(query, {
       name: option.label,
@@ -47,13 +50,18 @@ export function searchNewWorkspaceProjectOptions<TRepo extends SearchRepo>(
       row: {
         ...option,
         id: newWorkspaceProjectHostRowId(option.id, getRepoExecutionHostId(hostRepos[index])),
-        detail: hostLabels[index],
+        detail: hostRowDetail(option, hostLabels[index]),
         repo: hostRepos[index]
       },
       score: scoreProjectHostQuery(query, projectText(option), hostLabels[index])
     }))
   })
   return byScore(scored)
+}
+
+// A clone's own row keeps its checkout detail, which names its host too, so same-named clones stay apart.
+function hostRowDetail(option: NewWorkspaceProjectOption<SearchRepo>, hostLabel: string): string {
+  return isNewWorkspaceCheckoutOption(option) && option.detail ? option.detail : hostLabel
 }
 
 function projectText(option: { label: string; detail?: string }) {
@@ -69,23 +77,31 @@ export function searchNewWorkspaceRunTargetOptions<TRepo extends SearchRepo>(
   options: readonly NewWorkspaceRunTargetOption<TRepo>[],
   query: string
 ): NewWorkspaceRunTargetOption<TRepo>[] {
-  const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean)
+  const words = foldProjectHostText(query.trim()).split(/\s+/).filter(Boolean)
   return options.filter((option) => {
-    const text = `${option.label} ${option.detail}`.toLowerCase()
+    const text = foldProjectHostText(`${option.label} ${option.detail}`)
     return words.every((word) => text.includes(word))
   })
 }
 
-function uniqueHostRepos<TRepo extends SearchRepo>(
-  repos: readonly TRepo[],
-  projectId: string
-): TRepo[] {
-  const byHost = new Map<string, TRepo>()
+// A repo belongs to the row it picks, so a clone with its own checkout row is not offered twice.
+// Grouped once per search: one repo per host for each row.
+function hostReposByOption<TRepo extends SearchRepo>(
+  options: readonly NewWorkspaceProjectOption<TRepo>[],
+  repos: readonly TRepo[]
+): Map<string, TRepo[]> {
+  const byOption = new Map<string, Map<string, TRepo>>()
   for (const repo of repos) {
+    const optionId = getSelectedNewWorkspaceProjectOption(options, repo)?.id
+    if (optionId === undefined) {
+      continue
+    }
+    const byHost = byOption.get(optionId) ?? new Map<string, TRepo>()
     const hostId = getRepoExecutionHostId(repo)
-    if (getProjectIdentityKey(repo) === projectId && !byHost.has(hostId)) {
+    if (!byHost.has(hostId)) {
       byHost.set(hostId, repo)
     }
+    byOption.set(optionId, byHost)
   }
-  return [...byHost.values()]
+  return new Map([...byOption].map(([id, byHost]) => [id, [...byHost.values()]]))
 }
