@@ -64,6 +64,8 @@ export type Repo = {
   worktreeBaseRef?: string
   /** Optional repo-scoped workspace root override. Relative paths resolve from `path`. */
   worktreeBasePath?: string
+  /** Worktree-relative folder new terminals and agents start in when it exists; absent means the root. */
+  defaultFolder?: string
   hookSettings?: RepoHookSettings
   editorFormatter?: EditorFormatter
   /** SSH target ID for remote repos. null/undefined = local. */

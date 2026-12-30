@@ -120,6 +120,7 @@ export function createRepoUpdateSchema<T extends Readonly<Record<string, z.ZodTy
         .unknown()
         .optional()
         .transform((value) => (value === null ? null : normalizeProjectDefaultTuiAgent(value))),
+      defaultFolder: OptionalString.nullable().optional(),
       projectGroupOrder: OptionalFiniteNumber.nullable().optional(),
       sourceControlAi: RepoSourceControlAiOverrides,
       workspaceCleanupPolicy: RepoWorkspaceCleanupPolicyParam.optional()
