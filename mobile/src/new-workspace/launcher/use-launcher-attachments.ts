@@ -3,6 +3,8 @@ import * as z from 'zod'
 import { formatNativeChatFileReference } from '../../../../src/shared/native-chat/input/composer/agent-image-paste'
 import type { ExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
 import { saveMobileClipboardImageAsTempFile } from '../../files/attachments/mobile-clipboard-image'
+import { CLIPBOARD_IMAGE_MAX_SOURCE_BYTES } from '../../../../src/shared/clipboard/clipboard-image'
+import { readPickedFileBase64 } from '../../platform/media-picking/picked-file-text'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useMediaPicker } from '../../platform/media-picking/media-picker'
 import {
@@ -86,7 +88,11 @@ export function useLauncherAttachments(args: {
           fileName ??
           t('chat.composerAttachments.imageNumber', 'Image #{{number}}', { number: imageNumber++ })
         setPending(t('chat.composerAttachments.uploadingFile', 'Uploading {{name}}', { name }))
-        const path = await saveMobileClipboardImageAsTempFile(client, file.base64, {
+        const base64 =
+          'readBytes' in file
+            ? await readPickedFileBase64(file, CLIPBOARD_IMAGE_MAX_SOURCE_BYTES)
+            : file.base64
+        const path = await saveMobileClipboardImageAsTempFile(client, base64, {
           connectionId,
           fileName
         })
@@ -104,7 +110,7 @@ export function useLauncherAttachments(args: {
           ? t(
               'files.fileExplorerUpload.tooLarge',
               "Files over {{max}} MB can't be uploaded from the phone yet.",
-              { max: Math.floor(MOBILE_PICKED_FILE_MAX_BYTES / (1024 * 1024)) }
+              { max: Math.floor((error.maxBytes ?? MOBILE_PICKED_FILE_MAX_BYTES) / (1024 * 1024)) }
             )
           : error instanceof ImageLibraryPermissionError
             ? t('session.useImageAttachment.permissionDenied', 'Photo permission denied')
