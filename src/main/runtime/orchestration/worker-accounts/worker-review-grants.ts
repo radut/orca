@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import type {
   AccountGrantPutParamsValue,
   WorkerAccountAgent
-} from '../../../../shared/orchestration/worker-accounts/worker-account-grant'
+} from '#shared/orchestration/worker-accounts/worker-account-grant'
 import type {
   WorkerReviewChoice,
   WorkerReviewPolicyValue

@@ -1,6 +1,6 @@
 import { withLaunchAccountPin } from '../../../providers/accounts/workspace-account-pin'
 import { withClaudeProfileTerminalEnv } from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
-import { claudeLaunchAccountPin } from '../../../../shared/agent-accounts/launch-account-pin'
+import { claudeLaunchAccountPin } from '#shared/agent-accounts/launch-account-pin'
 import { mintPtySessionId } from '../../../daemon/sessions/pty-session-id'
 import { LocalPtyProvider } from '../../../providers/local-pty/local-pty-provider'
 import {
