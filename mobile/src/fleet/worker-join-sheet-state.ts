@@ -7,6 +7,7 @@ import type {
 
 /** The worker-join sheet open now; Remove and Delete pool pass through a confirm. */
 export type WorkerJoinSheet =
+  | { kind: 'register' }
   | { kind: 'linkTtl' }
   | { kind: 'linkResult'; result: WorkerJoinLinkCreateResult }
   | { kind: 'links' }
