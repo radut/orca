@@ -8,6 +8,7 @@ import type {
 import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { useAppStore } from '@/store'
+import { appStoreActions } from '@/store/actions'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import {
   ACTIVE_OWNER_FIELDS,
@@ -69,7 +70,7 @@ async function startAndRememberReviewers(
     onStarted(started)
     // Read settings again after the await so edits made meanwhile are kept.
     const latest = useAppStore.getState().settings?.aiReview
-    void useAppStore.getState().updateSettings({
+    void appStoreActions.updateSettings({
       aiReview: { ...latest, defaultReviewers: reviewerIds }
     })
     return null
@@ -114,14 +115,23 @@ export function useAiReview(worktreeId: string | null, hostId?: ExecutionHostId)
   const [run, setRun] = useState<AiReviewRunStatus | null>(null)
   const [reviewers, setReviewers] = useState<AiReviewReviewer[] | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // Kept apart from action errors so a reload can clear only its own.
+  const [reviewersError, setReviewersError] = useState<string | null>(null)
   const [starting, setStarting] = useState(false)
   const [autoReview, setAutoReviewState] = useState<AiAutoReview | null>(null)
   const seenRunning = useRef(new Set<string>())
+  // Replies for a workspace this hook no longer shows are dropped.
+  const owner = `${key ?? ''}|${worktreeId ?? ''}`
+  const currentOwner = useRef(owner)
+  useEffect(() => {
+    currentOwner.current = owner
+  }, [owner])
 
   useEffect(() => {
     setRun(null)
     setReviewers(null)
     setError(null)
+    setReviewersError(null)
     if (!target || !worktreeId) {
       return
     }
@@ -172,8 +182,12 @@ export function useAiReview(worktreeId: string | null, hostId?: ExecutionHostId)
     if (!target || !worktreeId) {
       return
     }
-    listAiReviewers(target, worktreeId).then(setReviewers, (failure: unknown) =>
-      setError(aiReviewErrorMessage(failure))
+    listAiReviewers(target, worktreeId).then(
+      (next) => {
+        setReviewers(next)
+        setReviewersError(null)
+      },
+      (failure: unknown) => setReviewersError(aiReviewErrorMessage(failure))
     )
     readAiAutoReview(target, worktreeId).then(setAutoReviewState, () => setAutoReviewState(null))
   }, [target, worktreeId])
@@ -220,16 +234,19 @@ export function useAiReview(worktreeId: string | null, hostId?: ExecutionHostId)
     if (!target || !worktreeId || run?.state !== 'running') {
       return
     }
-    cancelAiReviewRun(target, worktreeId, run.runId).catch((failure: unknown) =>
-      setError(aiReviewErrorMessage(failure))
-    )
-  }, [run, target, worktreeId])
+    const requestedBy = owner
+    cancelAiReviewRun(target, worktreeId, run.runId).catch((failure: unknown) => {
+      if (currentOwner.current === requestedBy) {
+        setError(aiReviewErrorMessage(failure))
+      }
+    })
+  }, [owner, run, target, worktreeId])
 
   return {
     target,
     run,
     reviewers,
-    error,
+    error: error ?? reviewersError,
     starting,
     autoReview,
     setAutoReview,
