@@ -33,8 +33,13 @@ export class VoiceControlTranscriptLog {
     return this.writes
   }
 
+  /** Resolves once every append issued so far has reached disk (or been dropped). */
+  flush(): Promise<void> {
+    return this.writes
+  }
+
   async read(): Promise<VoiceTranscriptEntry[]> {
-    await this.writes
+    await this.flush()
     return readVoiceTranscriptLog(this.filePath)
   }
 
