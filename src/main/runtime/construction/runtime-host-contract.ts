@@ -21,6 +21,7 @@ import type { WorkspaceLayouts } from '../workspace-layout/workspace-layouts-con
 import type { RuntimeCommands } from './runtime-commands-contract'
 import type { RuntimeKey } from './runtime-key'
 import type { RuntimeStore } from './runtime-store-contract'
+import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 
 /** The store, the inputs, and what identifies this runtime. */
 export type RuntimeHost = {
@@ -41,6 +42,10 @@ export type RuntimeHost = {
   readonly service: OrcaRuntimeService
 
   requireStore(): RuntimeStore
+  /** The launch args a fresh terminal worker of this agent gets here, permission mode included. */
+  hostAgentLaunchArgs(agent: TuiAgent): string
+  /** Where this host puts worktrees, for the free-disk figure placement reads; unset reads home. */
+  readWorktreeRoot(): string | undefined
   /** This store's installationId; cross-store records name their parent's store by it. */
   readStoreInstallationId(): Promise<string | undefined>
   getStartedAt(): number

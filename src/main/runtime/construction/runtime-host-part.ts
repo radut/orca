@@ -38,6 +38,8 @@ import type { RuntimeHost, RuntimeHostDeps } from './runtime-host-contract'
 import { readRuntimeStatus } from './runtime-status-read'
 import type { RuntimeKey } from './runtime-key'
 import type { RuntimeStore } from './runtime-store-contract'
+import { resolveTuiAgentLaunchArgs } from '../../../shared/agent-launch/choices/tui-agent-launch-defaults'
+import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 
 export class RuntimeHostPart implements RuntimeHost {
   readonly runtimeId = randomUUID()
@@ -109,6 +111,14 @@ export class RuntimeHostPart implements RuntimeHost {
       throw new Error('runtime_unavailable')
     }
     return this.store
+  }
+
+  hostAgentLaunchArgs(agent: TuiAgent): string {
+    return resolveTuiAgentLaunchArgs(agent, this.requireStore().getSettings())
+  }
+
+  readWorktreeRoot(): string | undefined {
+    return this.store?.getSettings?.().workspaceDir || undefined
   }
 
   /** Non-throwing store read for fallback RPC paths that must degrade to null when store-less. */
