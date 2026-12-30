@@ -34,6 +34,8 @@ type TerminalPaneViewProps = {
   splitFrame?: TerminalFrame
   keyboardInset?: number
   title?: string
+  /** Shown over this pane's terminal, below its heading. */
+  overlay?: React.ReactNode
   onFrame?: (handle: string, frame: TerminalFrame) => void
   keyboardLift: number
   terminalTheme?: RuntimeMobileTerminalTheme
@@ -75,6 +77,7 @@ export function TerminalPaneView({
   splitFrame,
   keyboardInset = 0,
   title,
+  overlay,
   onFrame,
   keyboardLift,
   terminalTheme,
@@ -241,6 +244,7 @@ export function TerminalPaneView({
             onJumpToTail={() => webViewRef.current?.scrollToBottom()}
           />
         </View>
+        {overlay}
       </View>
     </View>
   )
