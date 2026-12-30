@@ -143,5 +143,6 @@ export async function findClaudeTerminalTranscript(sessionId: string): Promise<s
       return filePath
     }
   }
-  return null
+  // Then every root History searches, so a transcript in a custom or observed home still forks.
+  return resolveSessionFilePath('claude', sessionId)
 }
