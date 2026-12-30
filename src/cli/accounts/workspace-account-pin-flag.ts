@@ -15,8 +15,6 @@ import {
   getWorktreeExecutionHostId,
   parseExecutionHostId
 } from '#shared/execution-host/execution-host'
-import type { Repo } from '#shared/repository/repo-types'
-import type { RuntimeWorktreeRecord } from '#shared/worktree/catalog/runtime-worktree-contracts'
 
 /**
  * `--account` (worker-start: `--pin-account`) with `--agent claude|codex`: the saved account the
@@ -87,15 +85,12 @@ async function refuseSshWorkspaceAccountPin(
   client: HandlerContext['client'],
   worktree: string
 ): Promise<void> {
-  const record = (
-    await client.call<{ worktree: RuntimeWorktreeRecord }>('worktree.show', { worktree })
-  ).result.worktree
+  const record = (await client.call('worktree.show', { worktree })).result.worktree
   // A folder workspace's repoId names its project group, not a saved repo; its projected hostId decides.
   const repo =
     record.hostId !== undefined || projectGroupIdFromRepoId(record.repoId) !== null
       ? undefined
-      : (await client.call<{ repo: Repo }>('repo.show', { repo: `id:${record.repoId}` })).result
-          .repo
+      : (await client.call('repo.show', { repo: `id:${record.repoId}` })).result.repo
   if (parseExecutionHostId(getWorktreeExecutionHostId(record, repo))?.kind === 'ssh') {
     throw new RuntimeClientError(
       'invalid_argument',
