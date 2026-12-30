@@ -15,7 +15,7 @@ import {
   useUnsentReviewText
 } from '@/lib/source-control/review/comments/use-unsent-review-text'
 import { takeInterruptedNoteEditCaret, trackNoteEditFocus } from './note-edit-focus'
-import type { AiReviewNoteTag } from '../../../../shared/ai-review/ai-review-types'
+import type { AiReviewNoteTag } from '#shared/ai-review/ai-review-types'
 import { AiReviewNoteTagLine } from '../ai-review/AiReviewNoteTagLine'
 
 // Render note cards in per-zone React roots; keep persisted DiffComment names while UI says Note to distinguish PR review comments.
