@@ -1,3 +1,4 @@
+import type { AgentSessionResurrection } from '../../agent-session/lifecycle/agent-session-resurrection'
 import type {
   AgentSessionAttachResult,
   AgentSessionCancelResult,
@@ -141,6 +142,7 @@ export type AgentSessionRpcResults = {
   'agentSession.release': { released: true }
   'agentSession.reloadSkills': AgentSessionSkillReloadResult
   'agentSession.rename': { name: string | null; applied: boolean }
+  'agentSession.resurrect': { ok: boolean; resurrection: AgentSessionResurrection | null }
   'agentSession.respondToApproval': AgentSessionMutationResult<AgentSessionPromptResult>
   'agentSession.respondToQuestion': AgentSessionMutationResult<AgentSessionPromptResult>
   /** Without `sessions`, the host could not read what is left. */
