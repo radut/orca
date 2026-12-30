@@ -11,7 +11,7 @@ import type {
 import { OrchestrationError } from '../../orchestration-error'
 import { isPoolManager } from './pool-manager-role'
 import { inClusterEndpoint, K8sApiError, k8sCaller, type K8sCall } from './k8s-in-cluster-client'
-import { createTokenedPod, tokenlessPods } from './pool-pod-token-secret'
+import { createTokenedPod } from './pool-pod-token-secret'
 import {
   deletePoolPod,
   deletePoolVolume,
@@ -137,16 +137,9 @@ export async function syncPoolManager(
       await createTokenedPod(call, scope, create)
     })
   }
-  const [listed, volumes] = await Promise.all([
+  const [pods, volumes] = await Promise.all([
     listPoolPods(call, scope),
     chart.persistence ? listPoolVolumes(call, scope) : Promise.resolve([])
   ])
-  const tokenless = new Set(await tokenlessPods(call, scope, listed, Date.now()))
-  for (const name of tokenless) {
-    await step(`delete pod ${name} without its token`, () =>
-      ignoreMissing(deletePoolPod(call, scope, name))
-    )
-  }
-  const pods = listed.filter((p) => !tokenless.has(p.name))
   return { pods, chart, volumes, errors }
 }

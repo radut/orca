@@ -4,7 +4,7 @@ import { OrchestrationDb } from '../../db/orchestration-db'
 import type { JoinablePool } from '../../../../../shared/orchestration/worker-join/worker-join-contract'
 import { WORKER_JOIN_ERROR_CODES as CODES } from '../../../../../shared/orchestration/worker-join/worker-join-methods'
 import { mintJoinLink } from '../join-link-store'
-import { insertJoinedWorker } from '../joined-worker-store'
+import { insertJoinedWorker, retireJoinedWorker } from '../joined-worker-store'
 import { onDemandJoin } from './on-demand-pool-admission'
 import { POOL_MANAGER_LINK_LABEL } from './pool-manager-role'
 import { forgetPodTokens, notePodTokens } from './pool-pod-tokens'
@@ -172,5 +172,10 @@ describe('onDemandJoin', () => {
         () => true
       )
     ).toBe(CODES.linkInvalid)
+    // Its member retired (host removed in Orca) while the pod still runs: the token stays used.
+    retireJoinedWorker(db, 'env-a')
+    forgetPodTokens('p')
+    managerMade({ 'rel-p-a': 'token-a' })
+    expect(join(worker, undefined, 'rel-p-a', 'token-a')).toBe(CODES.linkInvalid)
   })
 })
