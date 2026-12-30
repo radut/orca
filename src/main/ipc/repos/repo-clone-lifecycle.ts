@@ -25,7 +25,7 @@ import {
 import {
   type ClaimedCloneTarget,
   cleanupClaimedCloneTarget,
-  cloneUrlFromForgePage,
+  cloneUrlFromPastedText,
   deriveValidatedClonePath,
   getClonePathComparisonKey,
   getSavedProjectPathKeys
@@ -92,7 +92,7 @@ export function registerRepoCloneHandlers(
   )
 
   ipc.handle('repos:clone', async (event, requested: RepoCloneArgs): Promise<Repo> => {
-    const args = { ...requested, url: cloneUrlFromForgePage(requested.url) }
+    const args = { ...requested, url: cloneUrlFromPastedText(requested.url) }
     const { clonePath, saved } = await admitClonePath(
       store,
       deriveValidatedClonePath(args),
