@@ -297,7 +297,7 @@ async function restartPaneAgentOnHost(
   request: PaneAgentRestartRequest
 ): Promise<PaneAgentRestartResult> {
   try {
-    const { restart } = await callRuntimeRpc<{ restart: PaneAgentRestartResult }>(
+    const { restart } = await callRuntimeRpc(
       { kind: 'environment', environmentId },
       'terminal.restartAgent',
       {
