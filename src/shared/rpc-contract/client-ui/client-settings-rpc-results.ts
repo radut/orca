@@ -25,6 +25,7 @@ export type ClientReadableSettingKey =
   | 'terminalScrollOnUserInput'
   | 'terminalScrollbackRows'
   | 'terminalWordSeparator'
+  | 'terminalAgentExitResumePrompt'
   | 'defaultTaskSource'
   | 'defaultTaskViewPreset'
   | 'visibleTaskProviders'
