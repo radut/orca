@@ -6,13 +6,12 @@ import { readAgentModelCatalog } from '../agents/agent-models'
 import { parseCliAgent } from '../agents/agent-launch-request'
 import { isNativeChatAgent } from '#shared/agent-launch/permissions/agent-chat-permission-support'
 import { getAgentSessionOptionLaunchCatalog } from '#shared/agent-session/options/agent-session-option-catalog'
-import type { RuntimeWorktreeRecord } from '#shared/worktree/catalog/runtime-worktree-contracts'
 import type { RuntimeClient } from '../runtime/client'
 import { guarded } from './orca-mcp-errors'
 import { hostArg, json, READ, workspaceArg, type OrcaMcpHosts } from './orca-mcp-tool-args'
 
 async function showWorkspace(client: RuntimeClient, workspace: string, signal: AbortSignal) {
-  const { result } = await client.call<{ worktree: RuntimeWorktreeRecord }>(
+  const { result } = await client.call(
     'worktree.show',
     { worktree: `id:${workspace}`, matchFolderWorkspaces: true },
     { signal }
