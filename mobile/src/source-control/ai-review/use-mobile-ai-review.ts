@@ -9,6 +9,7 @@ import { DiffCommentSchema } from '../../../../src/shared/file-review/diff-comme
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { refusedRpcMessageOrFallback } from '../../transport/rpc/rpc-refusal-message'
 import { RpcRefusedError } from '../../transport/rpc/rpc-refused-error'
+import { HOSTS_BEFORE, isMethodMissing } from '../../../../src/shared/older-versions/hosts-before'
 import { translate } from '../../i18n/mobile-i18n'
 import {
   MobileAiReviewRunSchema,
@@ -41,7 +42,7 @@ function failure(error: unknown): string {
     'Review with AI is not available. Update Orca on the host this workspace runs on.'
   )
   // An older host refuses the unknown method with its own wording; it needs the update instruction.
-  if (error instanceof RpcRefusedError && error.code === 'method_not_found') {
+  if (error instanceof RpcRefusedError && isMethodMissing(error, HOSTS_BEFORE.v1_4_327)) {
     return updateHost
   }
   return refusedRpcMessageOrFallback(error, updateHost)
@@ -96,6 +97,7 @@ export function useMobileAiReview(
   const [error, setError] = useState<string | null>(null)
   // Kept apart from start and cancel errors so a resumed stream clears only its own.
   const [streamError, setStreamError] = useState<string | null>(null)
+  const [findingsError, setFindingsError] = useState<string | null>(null)
   const [starting, setStarting] = useState(false)
 
   // Another workspace starts from nothing rather than showing the previous one's run.
@@ -108,6 +110,7 @@ export function useMobileAiReview(
     setReviewers(null)
     setError(null)
     setStreamError(null)
+    setFindingsError(null)
   }
   const currentWorktree = useRef(worktree)
   useEffect(() => {
@@ -121,12 +124,27 @@ export function useMobileAiReview(
       return
     }
     const request = ++findingsRequest.current
-    const apply = (next: DiffComment[]): void => {
-      if (request === findingsRequest.current && currentWorktree.current === worktree) {
-        setFindings(next)
+    const current = (): boolean =>
+      request === findingsRequest.current && currentWorktree.current === worktree
+    // A failed refresh keeps the findings already shown and says the list may be stale.
+    readFindings(client, worktree).then(
+      (next) => {
+        if (current()) {
+          setFindings(next)
+          setFindingsError(null)
+        }
+      },
+      () => {
+        if (current()) {
+          setFindingsError(
+            translate(
+              'sourceControl.aiReview.findingsFailed',
+              'Could not load the latest findings. Reopen this sheet to try again.'
+            )
+          )
+        }
       }
-    }
-    readFindings(client, worktree).then(apply, () => apply([]))
+    )
   }, [client, worktree])
 
   useEffect(() => {
@@ -161,15 +179,29 @@ export function useMobileAiReview(
     })
   }, [active, client, refreshFindings, worktree])
 
+  // Reopening the sheet loads again; only the newest load's reviewers or error may land.
+  const reviewersRequest = useRef(0)
   const load = useCallback(() => {
     if (!client) {
       return
     }
     setError(null)
+    const request = ++reviewersRequest.current
+    const current = (): boolean =>
+      request === reviewersRequest.current && currentWorktree.current === worktree
     aiReviewReviewersRun
       .request(client, { worktree }, { timeoutMs: CALL_TIMEOUT_MS })
-      .then((reply) => setReviewers(aiReviewReviewersRun.interpret(reply).reviewers))
-      .catch((caught: unknown) => setError(failure(caught)))
+      .then((reply) => {
+        const next = aiReviewReviewersRun.interpret(reply).reviewers
+        if (current()) {
+          setReviewers(next)
+        }
+      })
+      .catch((caught: unknown) => {
+        if (current()) {
+          setError(failure(caught))
+        }
+      })
     aiAutoReviewReadRun
       .request(client, { worktree }, { timeoutMs: CALL_TIMEOUT_MS })
       .then((reply) => setAutoReviewState(aiAutoReviewReadRun.interpret(reply)))
@@ -233,7 +265,7 @@ export function useMobileAiReview(
     reviewers,
     findings,
     autoReview,
-    error: error ?? streamError,
+    error: error ?? streamError ?? findingsError,
     starting,
     load,
     start,
