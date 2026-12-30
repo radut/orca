@@ -4,6 +4,7 @@ import type { RepoUpdate as RepoUpdateParams } from './repo-params'
 import type { SetupAgentStartupPolicy } from '../../workspace-setup/orca-yaml-hook-types'
 import type { ExternalWorktreeImportBase } from '../../worktree/visibility/external-worktree-inbox'
 import { sanitizeAgentWorkspaceTrustDecision } from '../../agent-launch/permissions/agent-workspace-trust-decision'
+import { sanitizeAgentSandboxPolicy } from '../../agent-launch/sandbox/agent-sandbox-policy'
 import { normalizeRepoToolAllowlist } from '../../agent-launch/permissions/agent-tool-allowlist'
 import { editorFormatterSchema } from '../../editor/formatting/editor-formatter'
 import { normalizeGhAccountBinding } from '../../github/accounts/account-binding'
@@ -37,6 +38,7 @@ type ClearedByNull =
   | 'ghAccount'
   | 'browserProfileId'
   | 'agentWorkspaceTrust'
+  | 'agentSandbox'
   | 'claudeAccountId'
   | 'codexAccountId'
 
@@ -121,6 +123,7 @@ export const REPO_UPDATE_CHECKS = {
   forkSyncMode: dropUnless(oneOf('ask', 'safe-auto', 'off')),
   // Null clears the repo's decision so the global default applies.
   agentWorkspaceTrust: orNull(dropUnless(sanitizeAgentWorkspaceTrustDecision)),
+  agentSandbox: orNull(dropUnless(sanitizeAgentSandboxPolicy)),
   toolAllowlist: dropUnless(normalizeRepoToolAllowlist),
   externalWorktreeVisibility: clearable(orNull(oneOf('hide', 'show'))),
   externalWorktreeVisibilityPromptDismissedAt: clearable(finiteNumber),
