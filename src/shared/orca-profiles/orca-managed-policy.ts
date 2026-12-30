@@ -25,7 +25,18 @@ export type OrcaManagedPolicy = {
   disableTelemetry?: boolean
   runtime?: ManagedRuntimePolicy
   source: OrcaManagedPolicySource
-}
+} & OrcaManagedFeatureSwitches
+
+/** Admin-only switches that turn a feature off on this device; absent means allowed. */
+export const ORCA_MANAGED_FEATURE_SWITCHES = [
+  'disableRemotePairing',
+  'disableRelay',
+  'disableArtifactPublishing'
+] as const
+
+export type OrcaManagedFeatureSwitch = (typeof ORCA_MANAGED_FEATURE_SWITCHES)[number]
+
+export type OrcaManagedFeatureSwitches = Partial<Record<OrcaManagedFeatureSwitch, true>>
 
 export type OrcaManagedPolicyLoadState =
   | { status: 'none' }
@@ -46,6 +57,7 @@ export type OrcaManagedPolicyErrorCode =
   | 'invalid-sso-domain-hint'
   | 'invalid-offline-grace-hours'
   | 'invalid-disable-telemetry'
+  | 'invalid-feature-switch'
   | 'allowed-org-ids-without-sign-in'
 
 export type OrcaManagedAuthGateReason =
@@ -188,6 +200,26 @@ export function parseRawManagedPolicy(
     return parsedRuntime.state
   }
 
+  const switches: OrcaManagedFeatureSwitches = {}
+  for (const name of ORCA_MANAGED_FEATURE_SWITCHES) {
+    const entry = readCaseInsensitiveKey(entries, name)
+    if (!entry.found || entry.value === undefined || entry.value === null) {
+      continue
+    }
+    const parsed = parseBooleanValue(entry.value)
+    if (parsed === null) {
+      return {
+        status: 'invalid',
+        source,
+        error: `Invalid ${name} value in managed policy.`,
+        errorCode: 'invalid-feature-switch'
+      }
+    }
+    if (parsed) {
+      switches[name] = true
+    }
+  }
+
   const effectiveRequireSignIn = requireSignIn ?? Boolean(allowedOrgIds?.length)
   if (!effectiveRequireSignIn && allowedOrgIds?.length) {
     return {
@@ -197,7 +229,12 @@ export function parseRawManagedPolicy(
       errorCode: 'allowed-org-ids-without-sign-in'
     }
   }
-  if (!effectiveRequireSignIn && !disableTelemetry && !parsedRuntime.runtime) {
+  if (
+    !effectiveRequireSignIn &&
+    !disableTelemetry &&
+    !parsedRuntime.runtime &&
+    Object.keys(switches).length === 0
+  ) {
     return { status: 'none' }
   }
 
@@ -210,6 +247,7 @@ export function parseRawManagedPolicy(
       offlineGraceHours,
       ...(disableTelemetry ? { disableTelemetry: true } : {}),
       ...(parsedRuntime.runtime ? { runtime: parsedRuntime.runtime } : {}),
+      ...switches,
       source
     }
   }

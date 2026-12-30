@@ -19,15 +19,20 @@ For enterprise control over plugin sources, see [Centrally managed catalogs](/do
 
 ## Configuration keys
 
-| Key                 | Type                                 | Default                            | Behavior                                                                                                  |
-| ------------------- | ------------------------------------ | ---------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `requireSignIn`     | Boolean (or DWORD `1`)               | `true` when `allowedOrgIds` is set | Requires signing in with an approved organization before using Orca Desktop, `orcad`, or `orca` CLI.      |
-| `allowedOrgIds`     | `string[]` or comma-separated string | _Optional_                         | Restricts sign-in and organization switching to specific organization IDs (`org_...`).                    |
-| `ssoDomainHint`     | Hostname string                      | _Optional_                         | Passed as `domain_hint` during sign-in to route directly to your identity provider.                       |
-| `offlineGraceHours` | Integer (`1`–`720`)                  | `72`                               | Hours a signed-in device may continue working offline before requiring an online refresh.                 |
-| `disableTelemetry`  | Boolean (or DWORD `1`)               | `false`                            | Forces desktop telemetry off regardless of local settings. Works standalone or alongside `requireSignIn`. |
+| Key                         | Type                                 | Default                            | Behavior                                                                                                                                                                     |
+| --------------------------- | ------------------------------------ | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `requireSignIn`             | Boolean (or DWORD `1`)               | `true` when `allowedOrgIds` is set | Requires signing in with an approved organization before using Orca Desktop, `orcad`, or `orca` CLI.                                                                         |
+| `allowedOrgIds`             | `string[]` or comma-separated string | _Optional_                         | Restricts sign-in and organization switching to specific organization IDs (`org_...`).                                                                                       |
+| `ssoDomainHint`             | Hostname string                      | _Optional_                         | Passed as `domain_hint` during sign-in to route directly to your identity provider.                                                                                          |
+| `offlineGraceHours`         | Integer (`1`–`720`)                  | `72`                               | Hours a signed-in device may continue working offline before requiring an online refresh.                                                                                    |
+| `disableTelemetry`          | Boolean (or DWORD `1`)               | `false`                            | Forces desktop telemetry off regardless of local settings. Works standalone or alongside `requireSignIn`.                                                                    |
+| `disableRemotePairing`      | Boolean (or DWORD `1`)               | `false`                            | Refuses new pairing offers (mobile QR codes, access links, `orca pair`) and adding servers from pairing links. Devices paired earlier keep working and can still be revoked. |
+| `disableRelay`              | Boolean (or DWORD `1`)               | `false`                            | Turns off Orca Relay on this device: no Relay host connection, no Relay pairing, and no dialing servers paired over Relay.                                                   |
+| `disableArtifactPublishing` | Boolean (or DWORD `1`)               | `false`                            | Refuses publishing and sharing artifacts as public links from this device, for the app, agents and the CLI. Existing links can still be deleted.                             |
 
 Key names are matched case-insensitively (`RequireSignIn` and `requireSignIn` are both accepted).
+
+The three `disable*` feature switches work standalone, without `requireSignIn`. Settings shows each as **Managed by your organization**, and refused actions name the switch that turned them off. A policy is read when Orca or `orcad` starts, so restart Orca after changing it. Each machine applies its own policy: a remote server follows the policy on that server.
 
 ## Agent restrictions (enforced by the host)
 

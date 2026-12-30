@@ -15,6 +15,8 @@ export type RemotePairingFailureKind =
   | 'environment-save-failed'
   /** A re-pair link that reaches a server other than the saved one. */
   | 'different-server'
+  /** This device's managed policy turns off joining hosts by pairing link. */
+  | 'disabled-by-policy'
 
 export type RemotePairingFailure = {
   ok: false
