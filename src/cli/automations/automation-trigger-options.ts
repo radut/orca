@@ -25,6 +25,7 @@ import {
 } from './automation-event-words'
 import { WEBHOOK_TRIGGER_OPTIONS } from '../webhooks/webhook-trigger-spec'
 import { GOOGLE_TRIGGER_OPTIONS } from '../google/google-event-trigger-spec'
+import { FLEET_TRIGGER_OPTIONS } from '../fleet/fleet-event-trigger-spec'
 import { GOOGLE_EVENT_SOURCES } from '../../shared/automation-google-triggers'
 
 // Offered only for a bot whose host's Orca Cloud takes webhooks.
@@ -35,6 +36,7 @@ const ALL_SOURCES: readonly AutomationEventSource[] = [
   'lark',
   'telegram',
   ...GOOGLE_EVENT_SOURCES,
+  'fleet',
   'webhook'
 ]
 
@@ -59,6 +61,9 @@ export function formatAutomationTriggerOptions(
   const sources = offeredEventSources(only, bot).map((source) => {
     if (source === 'webhook') {
       return WEBHOOK_TRIGGER_OPTIONS
+    }
+    if (source === 'fleet') {
+      return FLEET_TRIGGER_OPTIONS
     }
     if (source === 'gmail' || source === 'calendar') {
       return bot && !heard?.includes(source)
