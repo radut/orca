@@ -50,6 +50,8 @@ export function CustomAcpAgentsSetting({ settings }: Props): React.JSX.Element {
   const saved = normalizeCustomAcpAgents(settings.customAcpAgents)
   const [draft, setDraft] = useState<CustomAcpAgentDraft | null>(null)
   const [saveState, setSaveState] = useState<'idle' | 'saving' | 'failed'>('idle')
+  // Each write starts from the rendered list, which updates only once the previous write lands.
+  const [writing, setWriting] = useState(false)
   const defaultId = savedCustomAcpDefaultAgent(settings)?.id ?? null
   // Settings keep only the first CUSTOM_ACP_AGENT_LIMITS.agents rows, so none is added past them.
   const atLimit = saved.length >= CUSTOM_ACP_AGENT_LIMITS.agents
@@ -57,13 +59,19 @@ export function CustomAcpAgentsSetting({ settings }: Props): React.JSX.Element {
   const save = async (next: CustomAcpAgent[]): Promise<boolean> => {
     // A removed default would otherwise come back if an agent with its id were added again.
     const keepsDefault = next.some(({ id }) => id === settings.defaultCustomAcpAgent)
-    try {
-      await updateSettings({
-        customAcpAgents: next,
-        ...(settings.defaultCustomAcpAgent && !keepsDefault ? { defaultCustomAcpAgent: null } : {})
-      })
-    } catch (error) {
-      console.error('Failed to save custom ACP agents:', error)
+    setWriting(true)
+    const written = await updateSettings({
+      customAcpAgents: next,
+      ...(settings.defaultCustomAcpAgent && !keepsDefault ? { defaultCustomAcpAgent: null } : {})
+    }).then(
+      () => true,
+      (error: unknown) => {
+        console.error('Failed to save custom ACP agents:', error)
+        return false
+      }
+    )
+    setWriting(false)
+    if (!written) {
       return false
     }
     // New chats list this machine's agents from its runtime, which reads the saved settings.
@@ -88,6 +96,10 @@ export function CustomAcpAgentsSetting({ settings }: Props): React.JSX.Element {
       onChange={setDraft}
       onCancel={() => openDraft(null)}
       onSave={() => {
+        // Starting from the rendered list would undo a switch write still pending.
+        if (writing) {
+          return
+        }
         setSaveState('saving')
         // The draft stays open until the settings hold it, so a failed save can be retried.
         void save(saveCustomAcpAgentDraft(saved, current, randomSuffix)).then((ok) =>
@@ -109,7 +121,7 @@ export function CustomAcpAgentsSetting({ settings }: Props): React.JSX.Element {
             type="button"
             variant="outline"
             size="sm"
-            disabled={atLimit}
+            disabled={atLimit || writing}
             onClick={() => openDraft(emptyCustomAcpAgentDraft())}
           >
             <Plus />
@@ -130,7 +142,7 @@ export function CustomAcpAgentsSetting({ settings }: Props): React.JSX.Element {
           <CustomAcpAgentRow
             key={agent.id}
             agent={agent}
-            disabled={draft !== null}
+            disabled={draft !== null || writing}
             isDefault={agent.id === defaultId}
             onSetDefault={(isDefault) => setDefault(isDefault ? agent.id : null)}
             onEdit={() => openDraft(customAcpAgentDraftFrom(agent))}
