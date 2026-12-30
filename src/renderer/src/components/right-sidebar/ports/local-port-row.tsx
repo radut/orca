@@ -15,6 +15,8 @@ import {
 import type { WorkspacePort } from '../../../../../shared/workspace/ports/workspace-ports'
 import { useTranslate } from '@/i18n/use-translate'
 import { copyPortText } from './copy-port-text'
+import type { PortShare } from '../../../../../shared/workspace/ports/port-share-link'
+import { PortShareMenuItem, PortShareStatus } from './port-share-controls'
 
 const LOCAL_PORT_MENU_CONTENT_CLASS =
   '!rounded-md !border-border/60 !bg-popover !text-popover-foreground !shadow-[0_10px_24px_rgba(0,0,0,0.18)] !backdrop-blur-none'
@@ -27,7 +29,10 @@ export function LocalPortRow({
   onStop,
   onShowDetails,
   onOpenInBrowser,
-  onForward
+  onForward,
+  share,
+  onShare,
+  onRevokeShare
 }: {
   port: WorkspacePort
   onStop: (port: WorkspacePort) => void
@@ -36,6 +41,10 @@ export function LocalPortRow({
   onOpenInBrowser?: (port: WorkspacePort, event?: React.MouseEvent<HTMLButtonElement>) => void
   /** Present only when this client can forward the port over SSH and it isn't forwarded yet. */
   onForward?: (port: WorkspacePort) => void
+  share?: PortShare
+  /** Absent when this client can't share the port's host. */
+  onShare?: (port: WorkspacePort) => void
+  onRevokeShare?: (port: WorkspacePort) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const handleCopy = useCallback(() => {
@@ -145,6 +154,7 @@ export function LocalPortRow({
                   <span className="shrink-0 text-muted-foreground/70">{confidenceLabel}</span>
                 )}
               </div>
+              {share && <PortShareStatus share={share} onRevoke={() => onRevokeShare?.(port)} />}
             </div>
           </div>
         </ContextMenuTrigger>
@@ -254,6 +264,14 @@ export function LocalPortRow({
             <Plug size={13} />
             {forwardLabel}
           </ContextMenuItem>
+        )}
+        {onShare && (
+          <PortShareMenuItem
+            className={LOCAL_PORT_MENU_ITEM_CLASS}
+            shared={share !== undefined}
+            onShare={() => onShare(port)}
+            onRevoke={() => onRevokeShare?.(port)}
+          />
         )}
         <ContextMenuItem className={LOCAL_PORT_MENU_ITEM_CLASS} onSelect={handleCopy}>
           <Copy size={13} />
