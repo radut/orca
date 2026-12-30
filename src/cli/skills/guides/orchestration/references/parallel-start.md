@@ -6,6 +6,8 @@ about 4 from one shell command instead, then start the rest as that group return
 
 Rules:
 
+- Heavy Tasks in one group go to different hosts, never two full checks on one host and none on
+  your own machine (see "Heavy work" in `references/placement-and-remote.md`).
 - Put each spec in its own file and pass `--spec-file`, so no argument needs quoting.
 - Give each start its own receipt file and error file, and collect each exit status.
 - Read every receipt, including after a failure: a receipt with `next`, `failedStage` or recovery
