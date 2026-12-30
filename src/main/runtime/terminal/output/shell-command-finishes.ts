@@ -73,5 +73,6 @@ export class ShellCommandFinishes {
     input.releaseScreenIdle(ptyId, null)
     output.terminalSideEffects.record(ptyId, { kind: 'command-finished', exitCode })
     agents.openCodeRunLifetime.onCommandFinished(ptyId, exitCode)
+    this.deps.chatAgentWatchdog.noteShellCommandFinished(ptyId, exitCode)
   }
 }

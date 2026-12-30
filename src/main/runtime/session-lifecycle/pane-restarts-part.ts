@@ -21,6 +21,7 @@ import { SPLIT_PANE_START_TIMEOUT_MS } from '../terminal/launch/terminal-split-w
 import type { WindowLayoutCommand } from '../terminal/layout/runtime-layout-apply'
 import { paneStartKey, type RestoredPane } from '../terminal/recovery/restored-pane-start'
 import { InPlacePaneRestarts } from './in-place-pane-restarts'
+import { PaneAgentRestartForClient } from './projection/pane-agent-restart-for-client'
 import type { PaneRestarts, PaneRestartsDeps } from './pane-restarts-contract'
 import { readAgentPaneForeground } from './projection/agent-pane-foreground-read'
 import { PaneRestartAdmission } from './projection/pane-restart-admission'
@@ -36,6 +37,7 @@ export class PaneRestartsPart implements PaneRestarts {
 
   private readonly inPlaceRestarts: InPlacePaneRestarts
   private readonly replacedPaneStops: ReplacedPaneStops
+  private readonly forClient: PaneAgentRestartForClient
 
   constructor(private readonly deps: PaneRestartsDeps) {
     this.paneRestartAdmission = createRestartAdmission(deps)
@@ -52,6 +54,21 @@ export class PaneRestartsPart implements PaneRestarts {
       createRestartedPaneRows(deps)
     )
     this.replacedPaneStops = new ReplacedPaneStops(deps)
+    this.forClient = new PaneAgentRestartForClient(deps, (...args) =>
+      this.restartAgentPaneInPlace(...args)
+    )
+  }
+
+  restartPaneAgentOnHost(
+    ...args: Parameters<PaneRestarts['restartPaneAgentOnHost']>
+  ): ReturnType<PaneRestarts['restartPaneAgentOnHost']> {
+    return this.forClient.restartPaneAgentOnHost(...args)
+  }
+
+  paneAgentRestartSession(
+    ...args: Parameters<PaneRestarts['paneAgentRestartSession']>
+  ): ReturnType<PaneRestarts['paneAgentRestartSession']> {
+    return this.forClient.paneAgentRestartSession(...args)
   }
 
   /** Restarts a pane's agent conversation in a new terminal in the same tab and leaf. */

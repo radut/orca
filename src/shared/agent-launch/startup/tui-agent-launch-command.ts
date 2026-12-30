@@ -29,6 +29,7 @@ import {
 } from './tui-agent-startup-shell'
 import type { TuiAgent } from '../catalog/tui-agent'
 import { OPENCODE_STARTUP_EFFORT_ENV } from './opencode-startup-prompt'
+import { sessionModelArgs } from './tui-agent-session-model-args'
 import {
   STARTUP_UPDATE_PROMPT_SUPPRESSION_ARGS,
   STARTUP_UPDATE_PROMPT_SUPPRESSION_ENV
@@ -77,7 +78,7 @@ export type ResolvedAgentLaunchCommand =
   | {
       ok: true
       command: string
-      resumeLaunch: { agentCommand: string; agentArgs?: string }
+      resumeLaunch: { agentCommand: string; agentArgs?: string; launchModelArgs?: string }
       appliedSessionOptions: Record<string, SessionOptionValue>
       startupEnv?: Readonly<Record<string, string>>
     }
@@ -191,10 +192,8 @@ export function resolveAgentLaunchCommand(
     args.suppressAntigravityAgentView
   )
   // Claude resumes keep the launch model; agy also keeps its composed --effort so restart preserves effort.
-  const resumeOptionArgs = [
-    ...getAgentResumeLaunchModelArgs(args.agent, resolvedOptions.args),
-    ...(resolvedOptions.permissionArgs ?? [])
-  ]
+  const resumeModelArgs = getAgentResumeLaunchModelArgs(args.agent, resolvedOptions.args)
+  const resumeOptionArgs = [...resumeModelArgs, ...(resolvedOptions.permissionArgs ?? [])]
   const resumeArgs = render(
     insertBeforeAgentArgTerminator(args.agent, keptTokens, resumeOptionArgs)
   )
@@ -207,6 +206,9 @@ export function resolveAgentLaunchCommand(
       ? { [OPENCODE_STARTUP_EFFORT_ENV]: effort }
       : {})
   }
+  // Kept apart from a resume recipe that leaves the chosen model out: only a pane restart puts it back.
+  const keepsModel = resumeModelArgs.length > 0 || args.agent === 'antigravity'
+  const launchModelArgs = keepsModel ? '' : render(sessionModelArgs(resolvedOptions.args))
   return {
     ok: true,
     command: withArgs(render(launchTokens), launchHead),
@@ -217,7 +219,8 @@ export function resolveAgentLaunchCommand(
       resolvedOptions.permissionArgs ||
       resumeOptionArgs.length > 0
         ? { agentArgs: resumeArgs }
-        : {})
+        : {}),
+      ...(launchModelArgs ? { launchModelArgs } : {})
     },
     appliedSessionOptions: resolvedOptions.appliedValues,
     ...(Object.keys(startupEnv).length > 0 ? { startupEnv } : {})
