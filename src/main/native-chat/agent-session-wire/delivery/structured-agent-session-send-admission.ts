@@ -34,7 +34,7 @@ import { resolveAdmittedTargetSelection } from '../operations/structured-agent-s
 import { isAgentSessionProviderSwitchReleased } from '../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
 import type { StructuredAgentSessionCaller } from '../host/structured-agent-session-host-types'
 import { callerReadsAgentRefusal } from './structured-agent-session-queued-send-pick'
-import { scheduledSendAdmissionFor } from './structured-agent-session-scheduled-send-admission'
+import { sendHoldAdmission } from './structured-agent-session-memory-hold-admission'
 import {
   compactionAdmissionBlocked,
   type ConversationCommandAdmissionContext
@@ -107,7 +107,7 @@ export async function admitStructuredAgentSessionSend(
   queueOnly = false
 ): Promise<TurnOutcome<AgentSessionSendResult> | null> {
   const record = context.deps.store.getRecord?.(ctx.sessionId)
-  const scheduled = scheduledSendAdmissionFor(params, context.now())
+  const scheduled = sendHoldAdmission(context, ctx.sessionId, params, queueOnly)
   const fromPerson = params.userSend === true || params.personsMessage === true
   const fromAgent = !fromPerson && params.body.from !== undefined
   let { targetSelection, inheritedFromStaged } = resolveAdmittedTargetSelection(
