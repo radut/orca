@@ -3,10 +3,12 @@ import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-
 import { WORKTREE_LISTING_SCOPE_NOTES } from './worktree-listing-scope-notes'
 import { WORKTREE_CREATE_COMMAND_SPEC } from './worktree-create'
 import { WORKTREE_SET_COMMAND_SPEC } from './worktree-set'
+import { WORKTREE_MOVE_COMMAND_SPEC } from './worktree-move'
 import { SERVE_COMMAND_SPECS } from './serve'
 import { REPO_COMMAND_SPECS } from './repo'
 import { TERMINAL_SEND_COMMAND_SPEC } from './terminal-send'
 import { TERMINAL_CLOSE_COMMAND_SPEC } from './terminal-close'
+import { TERMINAL_ATTACH_COMMAND_SPEC } from './terminal-attach'
 import { TERMINAL_SET_PANE_TITLE_COMMAND_SPEC } from './terminal-set-pane-title'
 
 export const CORE_COMMAND_SPECS: CommandSpec[] = [
@@ -88,28 +90,7 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
     ],
     examples: ['orca worktree activate --worktree branch:fix-login --environment sandbox']
   },
-  {
-    path: ['worktree', 'move'],
-    summary: 'Move a workspace to another computer, uncommitted work, chats and terminals included',
-    rootHelp: {
-      section: 'Worktrees',
-      summary: 'Move a workspace to another computer with its work and chats'
-    },
-    usage:
-      'orca worktree move --worktree <selector> --to <host> [--from <host>] [--repo <selector>] [--force] [--dry-run] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'worktree', 'to', 'from', 'repo', 'force', 'dry-run'],
-    notes: [
-      'Needs the worker fleet on. --to and --from name a paired computer (or here); --from defaults to this computer.',
-      'A git workspace carries its branch, commits and staged, unstaged and untracked files (not ignored ones, nor secret-looking ones like .env); the target rebuilds it in a new worktree of the same project, cloning the project from its origin remote when the target has none. A folder workspace copies its files into the same-named project group there.',
-      'Its Claude and Codex chats move with it and resume there; its other terminals close and open fresh there. The workspace is removed from where it was once the target opened it and every chat followed; until then it stays.',
-      'Before anything moves the target is checked: reachable, the project present or clonable, room for the chats by fleet limits. A refusal says why. --dry-run stops after the check.',
-      '--force moves chats that are in a turn: the turn is cut and the agent resumes from where it stopped.'
-    ],
-    examples: [
-      'orca worktree move --worktree branch:fix-login --to build-box-1',
-      'orca worktree move --worktree path:/work/acme-web --to ci-pool --dry-run'
-    ]
-  },
+  WORKTREE_MOVE_COMMAND_SPEC,
   {
     path: ['worktree', 'current'],
     summary: 'Show the Orca-managed worktree for the current directory',
@@ -211,6 +192,7 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
     ]
   },
   TERMINAL_SEND_COMMAND_SPEC,
+  TERMINAL_ATTACH_COMMAND_SPEC,
   {
     path: ['terminal', 'wait'],
     summary: 'Wait for a terminal condition',
