@@ -34,6 +34,10 @@ export const WorkerDockState = lazyZodSchema(() =>
     'coordinator'
   ])
 )
+export const WorkerDockPlace = lazyZodSchema(() =>
+  z.object({ kind: z.enum(['local', 'host', 'pool']), name: z.string().optional() })
+)
+export type WorkerDockPlace = z.infer<typeof WorkerDockPlace>
 export const WorkerDockEntry = lazyZodSchema(() =>
   z.object({
     kind: z
@@ -61,7 +65,10 @@ export const WorkerDockEntry = lazyZodSchema(() =>
     /** Where a live worker reports its status, so a client can follow it there. Absent from older hosts. */
     paneKey: z.string().optional(),
     /** The host placement chose for it and why (arch §8.9); absent when nothing placed it. */
-    placement: z.object({ host: z.string(), why: z.string() }).optional()
+    placement: z.object({ host: z.string(), why: z.string() }).optional(),
+    /** Where it runs: a paired host or pool pod by its pairing name, or the chat's own computer
+     *  (sent only while the worker fleet is on); absent from older hosts. */
+    where: WorkerDockPlace.optional().catch(undefined)
   })
 )
 export type WorkerDockEntry = z.infer<typeof WorkerDockEntry>
