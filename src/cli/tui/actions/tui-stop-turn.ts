@@ -2,11 +2,6 @@
 // Escape key its own UI uses to interrupt.
 import { randomUUID } from 'node:crypto'
 import type { RuntimeClient } from '../../runtime/client'
-import type {
-  AgentSessionCancelResult,
-  AgentSessionHistoryPage,
-  AgentSessionMutationResult
-} from '#shared/agent-session/agent-session-wire'
 import {
   createStructuredAgentSessionOperationId,
   structuredAgentSessionPayloadFingerprint
@@ -14,29 +9,26 @@ import {
 
 export async function stopChatTurn(client: RuntimeClient, sessionId: string): Promise<string> {
   // The fence comes from the chat's own latest page; current hosts no longer check it.
-  const page = await client.call<AgentSessionHistoryPage>('agentSession.history', {
+  const page = await client.call('agentSession.history', {
     sessionId,
     direction: 'tail',
     limit: 1
   })
-  const fence = page.result.fence
+  const fence = page.result.ok ? page.result.page.fence : undefined
   const fields = {}
-  const response = await client.call<AgentSessionMutationResult<AgentSessionCancelResult>>(
-    'agentSession.cancel',
-    {
-      envelope: {
+  const response = await client.call('agentSession.cancel', {
+    envelope: {
+      sessionId,
+      clientOperationId: createStructuredAgentSessionOperationId(randomUUID),
+      expectedRuntimeFence: typeof fence === 'number' && fence > 0 ? fence : 1,
+      payloadFingerprint: structuredAgentSessionPayloadFingerprint({
+        method: 'agentSession.cancel',
         sessionId,
-        clientOperationId: createStructuredAgentSessionOperationId(randomUUID),
-        expectedRuntimeFence: typeof fence === 'number' && fence > 0 ? fence : 1,
-        payloadFingerprint: structuredAgentSessionPayloadFingerprint({
-          method: 'agentSession.cancel',
-          sessionId,
-          fields
-        })
-      },
-      ...fields
-    }
-  )
+        fields
+      })
+    },
+    ...fields
+  })
   const result = response.result
   if (!result.ok) {
     throw new Error(result.refusal.message ?? 'Orca refused to stop this chat.')
