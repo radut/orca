@@ -2,11 +2,8 @@ import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-sign
 import { agentJournalSubmissionKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
 import type { AgentSessionRewindCheckpointAvailability } from '../../../shared/agent-session/lifecycle/rewind/agent-session-rewind'
 import type { AgentSessionRewindReason } from '../../../shared/agent-session/lifecycle/rewind/agent-session-rewind-reasons'
-import type {
-  StructuredAgentSessionHostDeps,
-  StructuredAgentSessionHostSession
-} from '../agent-session-wire/host/structured-agent-session-host-types'
-import { hostStructuredAgentSessionCurrentWork } from '../agent-session-wire/observations/structured-agent-session-host-current-work'
+import type { StructuredAgentSessionHostDeps } from '../agent-session-wire/host/structured-agent-session-host-types'
+import { rewindSessionActive, type RewindCheckpointHostView } from './rewind-session-activity'
 import { rewindCheckpointStorage } from './rewind-checkpoint-storage'
 import { RewindCheckpointService, type RewindFileRestoreOutcome } from './rewind-checkpoint-service'
 import {
@@ -18,6 +15,7 @@ import {
   workspaceScopesOverlap,
   type WorkspaceScope
 } from './rewind-checkpoint-workspace-scope'
+import { createTurnUndoHost } from './turn-undo/turn-undo-host'
 
 export type StructuredAgentSessionRewindCheckpoints = {
   captureTurnBaseline: (
@@ -49,20 +47,12 @@ export type StructuredAgentSessionRewindCheckpoints = {
   stopIndexPasses: (sessionIds: readonly string[]) => Promise<void>
   /** A background pass outlives the app unless it is stopped on quit. */
   dispose: () => void
+  turnUndo: ReturnType<typeof createTurnUndoHost>['turnUndo']
+  turnUndoCompletionSubscriber: ReturnType<typeof createTurnUndoHost>['turnCompletionSubscriber']
 }
 
 export function createStructuredAgentSessionRewindCheckpoints(
-  readHost: () => {
-    deps: StructuredAgentSessionHostDeps
-    sessions: ReadonlyMap<string, StructuredAgentSessionHostSession>
-    conversationDelivery?: { loop: { isRunning: (id: string) => boolean } }
-    runtimeState: {
-      hasDeliveryWork: (id: string) => boolean
-      startFlights?: { has: (id: string) => boolean; startingSessionIds: () => string[] }
-    }
-    clientDelivery: { childWorkOpen: (id: string) => boolean }
-    now: () => number
-  }
+  readHost: () => RewindCheckpointHostView
 ): StructuredAgentSessionRewindCheckpoints {
   let service: RewindCheckpointService | null = null
   const getService = (): RewindCheckpointService => {
@@ -125,6 +115,9 @@ export function createStructuredAgentSessionRewindCheckpoints(
     return !record || deps.checkpointFolder(record.location, cwd) === cwd
   }
 
+  const sessionActive = (sessionId: string, signal?: AbortSignal): Promise<boolean> =>
+    rewindSessionActive(readHost(), sessionId, signal)
+
   const isWorkspaceBusy = async (
     cwd: string,
     wslDistro: string | null,
@@ -134,7 +127,7 @@ export function createStructuredAgentSessionRewindCheckpoints(
     if (signal?.aborted) {
       return false
     }
-    const { deps, sessions, conversationDelivery, runtimeState, clientDelivery } = readHost()
+    const { deps, sessions, runtimeState } = readHost()
     const targetRecord = deps.store.getRecord(excludingSessionId)
     const targetWorkspaceId = targetRecord?.location.workspaceId
     const targetDistro = normalizeWorkspaceWslDistro(cwd, wslDistro)
@@ -180,30 +173,27 @@ export function createStructuredAgentSessionRewindCheckpoints(
           overlaps = workspaceScopesOverlap(targetScope, otherScope)
         }
       }
-      if (!overlaps) {
-        continue
-      }
-      const active =
-        (runtimeState.startFlights?.has(otherId) ?? false) ||
-        (conversationDelivery?.loop.isRunning(otherId) ?? false) ||
-        runtimeState.hasDeliveryWork(otherId) ||
-        clientDelivery.childWorkOpen(otherId) ||
-        (
-          await hostStructuredAgentSessionCurrentWork(
-            { store: deps.store, sessions },
-            otherId,
-            signal
-          ).catch(() => null)
-        )?.working() === true
-      if (active) {
+      if (overlaps && (await sessionActive(otherId, signal))) {
         return true
       }
     }
     return false
   }
 
+  const turnUndo = createTurnUndoHost({
+    getService,
+    providerOf: (sessionId) => readHost().deps.store.getRecord(sessionId)?.provider,
+    workspaceOf: (sessionId) => readHost().deps.store.getRecord(sessionId)?.location.workspaceId,
+    sessionActive: (sessionId) => sessionActive(sessionId),
+    isWorkspaceBusy
+  })
+
   return {
+    turnUndo: turnUndo.turnUndo,
+    turnUndoCompletionSubscriber: turnUndo.turnCompletionSubscriber,
     captureTurnBaseline: async (sessionId, clientMessageId, signal, skipSnapshot) => {
+      // Every new send ends the pending turn's claim to an after-turn checkpoint, captured or not.
+      turnUndo.beforeBaseline(sessionId)
       const { deps } = readHost()
       const record = deps.store.getRecord(sessionId)
       const shouldCapture =
@@ -240,14 +230,16 @@ export function createStructuredAgentSessionRewindCheckpoints(
         }
         return
       }
-      await getService().captureTurnBaseline({
-        sessionId,
+      const turn = {
         itemId: agentJournalSubmissionKey(clientMessageId),
         cwd: dir.cwd,
         wslDistro: dir.wslDistro,
-        ...(workspaceId !== undefined ? { workspaceId } : {}),
-        signal
-      })
+        ...(workspaceId !== undefined ? { workspaceId } : {})
+      }
+      await getService().captureTurnBaseline({ sessionId, ...turn, signal })
+      if (!signal?.aborted) {
+        turnUndo.afterBaseline(sessionId, turn)
+      }
     },
     checkRewindCheckpoint: (sessionId, itemId, signal) =>
       getService().checkRewindCheckpoint({
@@ -291,10 +283,16 @@ export function createStructuredAgentSessionRewindCheckpoints(
           : removed
         if (toPrune.length > 0) {
           void getService().pruneAfterRewind(sessionId, toPrune)
+          void turnUndo.pruneAfterRewind(sessionId, toPrune)
         }
       }
     },
-    deleteSessionCheckpoints: (sessionId) => getService().deleteSessionCheckpoints(sessionId),
+    deleteSessionCheckpoints: async (sessionId) => {
+      await Promise.all([
+        getService().deleteSessionCheckpoints(sessionId),
+        turnUndo.deleteSessionCheckpoints(sessionId)
+      ])
+    },
     stopIndexPasses: async (sessionIds) => service?.stopIndexPasses(sessionIds),
     dispose: () => service?.dispose()
   }

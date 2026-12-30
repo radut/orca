@@ -43,6 +43,10 @@ function openChatWorkspaceId(sessionId: string, fallback: string): string {
   )
 }
 import {
+  NativeChatTurnUndoContext,
+  useNativeChatTurnUndoSurface
+} from '@/components/native-chat/tools/diffs/turn-undo/native-chat-turn-undo-context'
+import {
   NativeChatWaitingAgentMailContext,
   NativeChatWaitingAgentMailRowsContext,
   type NativeChatWaitingAgentMail
@@ -55,6 +59,7 @@ export function NativeChatRowActionsProvider({
   chat,
   forks,
   messages,
+  working,
   children
 }: {
   /** With the composer's transport: card clicks and other transcript sends go through it. */
@@ -70,6 +75,8 @@ export function NativeChatRowActionsProvider({
   forks: NativeChatPaneForks
   /** The transcript a Fork window cuts from. */
   messages: readonly NativeChatMessage[]
+  /** The chat is working, so no finished turn's files may be undone yet. */
+  working: boolean
   children: React.ReactNode
 }): React.JSX.Element {
   const worktreeId = useNativeChatTabOwnerWorktreeId(pane.tabId)
@@ -78,6 +85,7 @@ export function NativeChatRowActionsProvider({
   const usageLimited = useNativeChatOrcaStopView().usageLimitTurnItemId !== null
   useNativeChatWorktreeForkRequest(pane.tabId, forks.fork?.openWorktreeForkLatest)
   const followUp = useNativeChatFollowUpSend(pane.transport, agent)
+  const turnUndo = useNativeChatTurnUndoSurface(target, pane.sessionId, agent, working)
   // An unreachable host cannot open the source, so its divider shows plain words until it returns.
   const sourceOpenable = useAppStoreWithHostStatuses(
     (state, statuses) =>
@@ -110,7 +118,7 @@ export function NativeChatRowActionsProvider({
             <NativeChatWaitingAgentMailContext.Provider value={chat.waitingAgentMail}>
               <NativeChatWaitingAgentMailRowsContext.Provider value={chat.waitingAgentRows}>
                 <NativeChatFollowUpSendContext value={followUp}>
-                  {children}
+                  <NativeChatTurnUndoContext value={turnUndo}>{children}</NativeChatTurnUndoContext>
                 </NativeChatFollowUpSendContext>
               </NativeChatWaitingAgentMailRowsContext.Provider>
             </NativeChatWaitingAgentMailContext.Provider>
