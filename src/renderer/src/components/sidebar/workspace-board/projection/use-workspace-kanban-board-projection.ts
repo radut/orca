@@ -19,6 +19,8 @@ import type { WorkspaceStatusDefinition, Worktree } from '../../../../../../shar
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type { WorktreeDragGroup } from '../../worktree-list/drag/worktree-manual-order'
 import type { useRepoMap } from '@/store/repos/use-repository-catalog'
+import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
+import { selectSidebarChildrenByParentIdentity } from '@/store/slices/worktrees/metadata/cross-store-lineage-parents'
 
 export function useWorkspaceKanbanBoardProjection(args: {
   activeWorktreeId: string | null
@@ -38,6 +40,9 @@ export function useWorkspaceKanbanBoardProjection(args: {
     (worktreeActivityStamps) =>
       args.sortBy === 'manual' ? NO_ACTIVITY_STAMPS : worktreeActivityStamps
   )
+  const childrenByParentIdentity = useAppStoreWithHostStatuses(
+    selectSidebarChildrenByParentIdentity
+  )
   const worktreesByStatus = useMemo(
     () =>
       groupWorkspaceKanbanWorktrees({
@@ -47,13 +52,15 @@ export function useWorkspaceKanbanBoardProjection(args: {
         }),
         visibleWorktreeIds,
         workspaceStatuses: args.workspaceStatuses,
-        sortBy: args.sortBy
+        sortBy: args.sortBy,
+        childrenByParentIdentity
       }),
     [
       worktreeActivityStamps,
       args.allWorktrees,
       args.sortBy,
       args.workspaceStatuses,
+      childrenByParentIdentity,
       visibleWorktreeIds
     ]
   )
