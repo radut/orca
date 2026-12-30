@@ -87,7 +87,8 @@ export class ChatAgentWatchdog {
       }
       return true
     }
-    return this.isAgentGone(pane.paneKey)
+    // A Ctrl+Z's hold leaves its shell taking the typing.
+    return this.isAgentGone(pane.paneKey) || this.finishes.isSuspended(pane.ptyId)
   }
 
   noteCommandFinished(ptyId: string, exitCode: number | null): void {
