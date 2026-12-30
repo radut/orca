@@ -127,6 +127,7 @@ export function MobileAccountsScreen() {
     live,
     canSignIn: signIn.supported && live,
     orderWritable: accounts.orderState?.orderWritable === true,
+    orderedIds: (provider) => accounts.orderedAccounts[provider].map((account) => account.id),
     onSignIn: (provider, accountId) => signIn.start({ provider, accountId }),
     onBusyAccountId: setBusyAccountId,
     onChanged: refresh,
@@ -212,9 +213,8 @@ export function MobileAccountsScreen() {
     // Stored rows may name a selection or Codex target the desktop has since changed.
     const switchBlocked = busyAccountId !== null || resettingCodex || !live
     const spinner = <ActivityIndicator size="small" color={colors.textSecondary} />
-    const orderedIds = accounts.orderedAccounts[provider].map((account) => account.id)
-    const paused = new Set(accounts.orderState?.paused[provider] ?? [])
     const manageBlocked = busyAccountId !== null || resettingCodex
+    const paused = new Set(accounts.orderState?.paused[provider] ?? [])
     return (
       <View>
         <SectionHeader
@@ -278,7 +278,10 @@ export function MobileAccountsScreen() {
                     .join(' · ') || undefined
                 }
                 {...signedOutRow.props}
-                accessibilityLabel={signedOutRow.label(inlineLabel)}
+                accessibilityLabel={signedOutRow.label(
+                  inlineLabel,
+                  paused.has(account.id) ? t('accounts.manage.paused', 'Paused') : null
+                )}
                 // A signed-out account has no usage to show until it signs in again.
                 detail={
                   signedOut ? undefined : (
@@ -294,7 +297,7 @@ export function MobileAccountsScreen() {
                       ? undefined
                       : () => void selectAccount(provider, account.id)
                 }
-                {...manage.rowProps({ provider, account, orderedIds }, manageBlocked)}
+                {...manage.rowProps({ provider, account }, manageBlocked)}
               />
             )
           })}

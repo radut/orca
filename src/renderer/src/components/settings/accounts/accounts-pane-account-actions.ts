@@ -95,6 +95,15 @@ function beginAction(
   }
 }
 
+/** A removal that dropped the row but left sign-in files says where they are. */
+function showCleanupWarning(warning: string | undefined): void {
+  if (warning) {
+    toast.warning(translate('accounts.removedWithLeftovers', 'Account removed with files left'), {
+      description: warning
+    })
+  }
+}
+
 type SharedActionContext = {
   /** Host whose roster the action writes. */
   accountOwner: RuntimeClientTarget
@@ -216,7 +225,9 @@ export function createCodexAccountActionRunner(
     const runtimes = toRuntimeList(actionRuntime)
     let failedSelect: Promise<void> | undefined
     try {
-      await applyCodexResult(action, before, await operation(), runtimes)
+      const { cleanupWarning, ...next } = await operation()
+      await applyCodexResult(action, before, next, runtimes)
+      showCleanupWarning(cleanupWarning)
     } catch (failure) {
       if (action.startsWith('select:')) {
         // Not awaited here: an unreachable host must not hold back the toast.
@@ -276,8 +287,9 @@ export function createClaudeAccountActionRunner(
     const before = current
     const previousActiveAccountId = getProviderAccountActiveIdForView(before, actionRuntime)
     try {
-      const { runningSessions, ...next } = await operation()
+      const { runningSessions, cleanupWarning, ...next } = await operation()
       await syncClaudeAccounts(next)
+      showCleanupWarning(cleanupWarning)
       context.recordFeatureInteraction('claude-account-switching')
       const nextActiveAccountId = getProviderAccountActiveIdForView(next, actionRuntime)
       const switched = previousActiveAccountId !== nextActiveAccountId
