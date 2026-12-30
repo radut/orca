@@ -49,6 +49,7 @@ export function reusableChatRecord(
     ? ('skip' as const)
     : current
 }
+import { automationPromptWithOrigin } from './automation-prompt-origin'
 
 export async function reuseAutomationChat(
   runtime: OrcaRuntimeService,
@@ -110,7 +111,7 @@ export async function reuseAutomationChat(
             clientOperationId: operationId,
             expectedRuntimeFence: current.currentFence,
             delivery: 'queue-if-active',
-            body: structuredAgentSessionSendBody(automation.prompt, [])
+            body: structuredAgentSessionSendBody(automationPromptWithOrigin(automation), [])
           }),
           // Asked again once a mutation queued ahead of it lets the send run, and as it commits.
           beforeRun: gate.check,
