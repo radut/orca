@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { Alert } from 'react-native'
 import { TUI_AGENT_DISPLAY_NAMES } from '../../../../src/shared/agent-launch/catalog/tui-agent-display-names'
 import {
   BRIDGE_CHAT_FORK_VERB,
@@ -24,7 +25,7 @@ import { useNativeDeviceVerbs, type NativeDeviceVerb } from '../../platform/use-
 import { useNativeAddContextSheet } from './use-native-add-context-sheet'
 import { useOpenMobileSession } from '../../session/use-open-mobile-session'
 import { pageRouteWorkspace } from '../page-storage/page-storage-keys'
-import { showToast } from '../../ui/components/Toast'
+import { translate } from '../../i18n/mobile-i18n'
 import { hostDocumentSession } from '../../notifications/delivery-policy/notification-viewing-policy'
 import { useRpcClientContext } from '../../transport/connection/client-context'
 import { useHostClient } from '../../transport/connection/host-client-hooks'
@@ -151,15 +152,23 @@ export function useShellChatForkSheet(
         // A request the page already settled (it left) asks nothing more.
         const asked = open.current
         const live = (): boolean => open.current === asked
+        // The host document can show another session while this waits, without a new page document.
+        const stillShown = (): boolean => live() && showsWorkspace(params.worktreeId)
         void closed
-          .then(() => (live() ? askShellWorktreeForkBase(client, params.worktreeId, live) : null))
-          .then((base) =>
+          .then(() =>
+            stillShown() ? askShellWorktreeForkBase(client, params.worktreeId, stillShown) : null
+          )
+          .then((base) => {
+            if (live() && !showsWorkspace(params.worktreeId)) {
+              finish({ outcome: 'done', notices: [chatForkCopy.notOnScreen()] })
+              return
+            }
             finish(
               base
                 ? { outcome: 'here', target: wireTarget(params, { ...target, base }) }
                 : { outcome: 'cancelled' }
             )
-          )
+          })
           .finally(() => {
             running.current = false
           })
@@ -184,9 +193,10 @@ export function useShellChatForkSheet(
       }).then((notices) => {
         running.current = false
         relay.current = null
-        // The page that would say how it went is gone; a success shows as the opened fork.
+        // The page that would say how it went is gone, and a toast needs a mounted screen; a native
+        // alert does not. A success shows as the opened fork.
         if (ran.pageLeft && notices[0]) {
-          showToast({ message: notices[0] })
+          Alert.alert(translate('chat.fork.sheet.title', 'Fork chat'), notices[0])
         }
         finish({ outcome: 'done', notices })
       })
