@@ -43,6 +43,7 @@ import { botFailureMessage } from '../core/bot-failure-message'
 import { useBotScheduleSettings } from './MobileBotScheduleSettings'
 import { whoCanAskLine } from './bot-settings-lines'
 import { DrillRow } from '../../host-screen/workspace-options/workspace-option-rows'
+import { MobileRunsOnPage, runsOnValue, useRunsOnChoices } from '../../fleet/mobile-runs-on'
 
 /** Pages that claim Back themselves, for the pages they open. */
 const OWN_BACK: readonly SettingsRootPage[] = ['tools', 'look-around', 'tidy-up', 'original']
@@ -80,6 +81,7 @@ export function MobileBotSettingsTab(props: {
   const accessBot = { ...bot, accessHost: phoneAccessHost(status, props.hostName) }
   const [saving, setSaving] = useState(false)
   const locked = saving || !props.online
+  const runsOnChoices = useRunsOnChoices(props.client)
   const offlineBanner = <MobileBotSettingsOffline hostName={props.hostName} client={props.client} />
   const [deleting, setDeleting] = useState(false)
   const [page, setPage] = useState(typeof props.initialPage === 'string' ? props.initialPage : null)
@@ -327,6 +329,22 @@ export function MobileBotSettingsTab(props: {
         />
       )
     }
+    if (page === 'runs-on' && runsOnChoices) {
+      return (
+        <MobileRunsOnPage
+          title={t('fleet.runsOn.title', 'Runs on')}
+          choices={runsOnChoices}
+          value={bot.runsOn ?? null}
+          hereDetail={t('fleet.runsOn.botHere', 'Its automations run on {{host}}.', {
+            host: props.hostName
+          })}
+          disabled={locked}
+          banner={offlineBanner}
+          onBack={backToSettings}
+          onPick={(runsOn) => void save({ runsOn })}
+        />
+      )
+    }
     if (page === 'permissions') {
       return (
         <MobileBotPermissionsPage
@@ -357,6 +375,7 @@ export function MobileBotSettingsTab(props: {
         setWorkChoice={(updates) => void save(updates)}
         onDelete={() => setDeleting(true)}
         rows={features.flatMap((feature) => feature.rows)}
+        runsOn={runsOnChoices ? runsOnValue(runsOnChoices, bot.runsOn, t) : null}
         header={
           <>
             {props.onBack ? (

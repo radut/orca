@@ -158,6 +158,8 @@ export function mergeAutomationUpdate(
     precheck: Object.hasOwn(definedUpdates, 'precheck')
       ? normalizeAutomationPrecheck(definedUpdates.precheck)
       : normalizeAutomationPrecheck(current.precheck),
+    // null clears it, below.
+    runsOn: definedUpdates.runsOn ?? current.runsOn,
     projectId: repoId,
     // Why the wire object is ignored: contexts are the storing authority's own
     // registry speaking. A move restates them from that registry, anything else
@@ -207,6 +209,9 @@ export function mergeAutomationUpdate(
   } satisfies SentAutomation
   if (retainContexts && !Object.hasOwn(current, 'sourceContext')) {
     delete merged.sourceContext
+  }
+  if (updates.runsOn === null) {
+    delete merged.runsOn
   }
   applyAutomationSetupTrust(merged, definedUpdates, current)
   delete merged.launchSetup
