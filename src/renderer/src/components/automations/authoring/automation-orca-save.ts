@@ -24,6 +24,7 @@ import {
   type AutomationDispatchResult
 } from '../hosts/automation-row-action-dispatch'
 import { buildDraftPrecheck, buildDraftSchedule, draftEdits } from './automation-draft-model'
+import { runPolicy } from './automation-run-policy'
 import { buildAutomationRunContextForRepo } from './automation-run-context'
 import { resolveAutomationSetupDecisionForSave } from './automation-setup-decision'
 import { confirmAutomationSaveSetup } from './automation-setup-review'
@@ -189,6 +190,7 @@ export async function saveOrcaAutomation(
     edited('surface') ? surface : (currentAutomation?.surface ?? surface),
     currentAutomation
   )
+  const policy = runPolicy(draft, edited, missedRunGraceMinutes, currentAutomation)
   const updates: AutomationUpdateInput = {
     ...(edited('name') ? { name: draft.name } : {}),
     ...(edited('prompt') ? { prompt: draft.prompt } : {}),
@@ -216,7 +218,7 @@ export async function saveOrcaAutomation(
     ...(edited('reuseSession') || edited('workspaceMode')
       ? { reuseSession: draft.workspaceMode === 'existing' && draft.reuseSession }
       : {}),
-    ...(edited('missedRunGraceMinutes') ? { missedRunGraceMinutes } : {})
+    ...policy.edited
   }
   if (!currentAutomation || (scheduleEdited && currentAutomation.rrule !== rrule)) {
     updates.rrule = rrule
@@ -241,9 +243,7 @@ export async function saveOrcaAutomation(
     timezone,
     rrule: currentAutomation ? currentAutomation.rrule : rrule,
     dtstart: currentAutomation ? currentAutomation.dtstart : (updates.dtstart ?? time.now),
-    missedRunGraceMinutes: currentAutomation
-      ? currentAutomation.missedRunGraceMinutes
-      : missedRunGraceMinutes,
+    ...policy.base,
     ...updates
   })
 
