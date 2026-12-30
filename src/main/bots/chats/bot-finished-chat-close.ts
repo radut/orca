@@ -53,7 +53,7 @@ export function botChatAutoCloseEnabled(
   runtime: Partial<Pick<OrcaRuntimeService, 'parts'>>
 ): boolean {
   try {
-    return runtime.parts.host.requireStore?.().getSettings().botAutoCloseFinishedChats !== false
+    return runtime.parts?.host.requireStore?.().getSettings().botAutoCloseFinishedChats !== false
   } catch {
     return true
   }

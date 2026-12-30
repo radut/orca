@@ -6,12 +6,16 @@ import {
 } from '#shared/orchestration/hosts/host-fleet-role-contract'
 
 export type HostFactsRuntime = {
-  callOrchestrationWorkerServer(
-    selector: string,
-    method: string,
-    params: unknown,
-    timeoutMs?: number
-  ): Promise<unknown>
+  readonly parts: {
+    readonly orchestration: {
+      callOrchestrationWorkerServer(
+        selector: string,
+        method: string,
+        params: unknown,
+        timeoutMs?: number
+      ): Promise<unknown>
+    }
+  }
 }
 
 // A host that cannot answer this fast is no place for new work right now.

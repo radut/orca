@@ -19,8 +19,10 @@ export type FederationLeases = Pick<
 >
 
 /** The runtime as move and resume see it: the lease monitor when this build has one. */
-export type LeaseHost = Pick<OrcaRuntimeService, 'parts'> & {
-  parts?: { orchestration?: { getFederationLeases?: () => FederationLeases } }
+export type LeaseHost = {
+  parts: { orchestration: Pick<OrcaRuntimeService['parts']['orchestration'], 'getOrchestrationDb'> }
+} & {
+  readonly parts?: { readonly orchestration?: { getFederationLeases?: () => FederationLeases } }
 }
 
 export function federationLeases(runtime: LeaseHost): FederationLeases | null {

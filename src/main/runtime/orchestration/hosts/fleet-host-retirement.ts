@@ -29,7 +29,9 @@ import { coordinatorWorkerTunnels } from '../worker-join/coordinator-worker-tunn
 import { forgetParkedPod } from '../worker-join/pool-manager/parked-pool-pods'
 import { forgetHostLease } from './host-liveness-hooks'
 
-export type RetireRuntime = Pick<OrcaRuntimeService, 'parts'> & FederationLeasesHost
+export type RetireRuntime = {
+  parts: { orchestration: Pick<OrcaRuntimeService['parts']['orchestration'], 'getOrchestrationDb'> }
+} & FederationLeasesHost
 
 export type FleetHostRetirement = {
   reason: HostRemovedReason
