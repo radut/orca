@@ -108,7 +108,10 @@ describe('Store', () => {
             ]
           }
     )
-    const removeLogin = async () => rmSync(login, { force: true })
+    const removeLogin = async (): Promise<'removed'> => {
+      rmSync(login, { force: true })
+      return 'removed'
+    }
     const selection =
       provider === 'claude'
         ? new ClaudeAccountSelection(

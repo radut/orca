@@ -288,8 +288,8 @@ export class RuntimeAccountController {
     return toCodexRateLimitResetRpcResult(result, await claudeAccounts.listAccountsAsync())
   }
 
-  removeClaude(accountId: string): Promise<ClaudeRateLimitAccountsState> {
-    return this.requireServices().claudeAccounts.removeAccount(accountId)
+  removeClaude(accountId: string, expectedEmail?: string): Promise<ClaudeRateLimitAccountsState> {
+    return this.requireServices().claudeAccounts.removeAccount(accountId, expectedEmail)
   }
 
   beginClaudeSignIn(request: ClaudeSignInRequest): Promise<ClaudeAccountSignIn> {
@@ -318,8 +318,8 @@ export class RuntimeAccountController {
       : { codex: await codexAccounts.signInWithDeviceCode(channel, accountId) }
   }
 
-  removeCodex(accountId: string): Promise<CodexRateLimitAccountsState> {
-    return this.requireServices().codexAccounts.removeAccount(accountId)
+  removeCodex(accountId: string, expectedEmail?: string): Promise<CodexRateLimitAccountsState> {
+    return this.requireServices().codexAccounts.removeAccount(accountId, expectedEmail)
   }
 
   renameAccount(
