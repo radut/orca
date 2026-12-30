@@ -11,6 +11,8 @@ import {
 } from './codex-structured-model-catalog'
 import { codexSessionCapabilities } from './codex-structured-catalog-entry'
 
+export { reloadCodexSkills } from './codex-structured-skill-report'
+
 export function restoredCodexSessionOptions(
   options: Readonly<Record<string, string>> | undefined
 ): Map<string, string> {
