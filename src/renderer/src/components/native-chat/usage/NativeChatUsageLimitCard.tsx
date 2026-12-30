@@ -37,6 +37,7 @@ import {
   type UsageLimitPendingFocus
 } from './NativeChatUsageLimitRowControls'
 import { UsageLimitAutoSwitchButton } from './NativeChatUsageLimitAutoSwitchButton'
+import { UsageLimitSwitchAgentButton } from './NativeChatUsageLimitSwitchAgentButton'
 
 const AUTO_CONTINUE_OFF: NativeChatUsageLimitAutoContinueState = { kind: 'off' }
 
@@ -207,8 +208,10 @@ export function NativeChatUsageLimitCard({
   const autoSwitchButton = canAutoSwitch && actions?.showAutoSwitchLabel === true
   const showResumeMenu = canAutoSwitch && !autoSwitchButton
 
+  // While the chat waits, Switch agent sits beside the clock; once usage is back, Continue leads.
+  const switchAgentShown = Boolean(actions?.handOff) && slotKey === 'tools'
   const moreItems: UsageLimitMoreItem[] = [
-    ...(actions?.handOff
+    ...(actions?.handOff && !switchAgentShown
       ? [
           {
             key: 'handOff',
@@ -217,7 +220,7 @@ export function NativeChatUsageLimitCard({
                   'components.native-chat.usageLimitActions.handOffPreparing',
                   'Preparing hand off…'
                 )
-              : t('components.native-chat.usageLimitActions.handOff', 'Hand off to agent'),
+              : t('components.native-chat.usageLimitActions.switchAgent', 'Switch agent…'),
             disabled: !actionable || actions.disabled,
             onSelect: actions.handOff
           }
@@ -345,6 +348,13 @@ export function NativeChatUsageLimitCard({
                     disabled={!actionable}
                     closing={closing}
                     portalOwnerId={portalOwnerId}
+                  />
+                ) : null}
+                {switchAgentShown && actions?.handOff ? (
+                  <UsageLimitSwitchAgentButton
+                    onClick={actions.handOff}
+                    disabled={!actionable || actions.disabled}
+                    preparing={actions.preparing}
                   />
                 ) : null}
               </>
