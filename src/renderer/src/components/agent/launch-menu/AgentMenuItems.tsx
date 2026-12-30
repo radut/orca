@@ -30,6 +30,10 @@ import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { AgentMenuLoadingRows } from './AgentMenuLoadingRows'
 import { useNewTabAgentMenuRows } from './use-new-tab-agent-menu-rows'
 import type { NewTabAgentMenuModel } from '@/lib/agent-session/launch/new-tab/new-tab-agent-menu-model'
+import {
+  CustomAcpAgentMenuItems,
+  type CustomAcpAgentLaunchTarget
+} from './custom-acp-agent-menu-items'
 import { useAgentDetectionTargetForWorktree } from '@/lib/agent-session/launch/inventory/useAgentDetectionTarget'
 import {
   chatUnavailableLabel,
@@ -52,7 +56,16 @@ function QuickLaunchAgentMenuItemsInner(props: QuickLaunchAgentMenuItemsProps): 
   const detectionTarget = useAgentDetectionTargetForWorktree(props.worktreeId)
   const model = useNewTabAgentMenuRows(props.worktreeId, true, detectionTarget)
   const runLaunch = useTabAgentMenuLaunch(props)
-  return <ProjectedAgentMenuItems {...props} model={model} runLaunch={runLaunch} />
+  return (
+    <ProjectedAgentMenuItems
+      {...props}
+      model={model}
+      runLaunch={runLaunch}
+      {...(props.prompt === undefined
+        ? { customLaunchTarget: { worktreeId: props.worktreeId, groupId: props.groupId } }
+        : {})}
+    />
+  )
 }
 
 export function ProjectedAgentMenuItems({
@@ -60,6 +73,7 @@ export function ProjectedAgentMenuItems({
   prompt,
   model: latestModel,
   runLaunch,
+  customLaunchTarget,
   pickerInventory: latestInventory,
   onSelectPickerAgent,
   hidePickerSearch
@@ -68,6 +82,8 @@ export function ProjectedAgentMenuItems({
   prompt?: string
   model: NewTabAgentMenuModel
   runLaunch: React.ComponentProps<typeof SubscribedAgentLaunchPickerMenu>['runLaunch']
+  /** Absent hides custom ACP agents, e.g. where the launch carries a prompt they cannot take. */
+  customLaunchTarget?: CustomAcpAgentLaunchTarget
   pickerInventory?: AgentPickerInventorySource
   onSelectPickerAgent?: (agent: AgentPickerEntry['agent']) => void
   hidePickerSearch?: boolean
@@ -112,9 +128,11 @@ export function ProjectedAgentMenuItems({
       setHeld({ model, pickerInventory: entries && createAgentPickerInventorySource(entries) })
     }
   }
+  // Custom rows render below the empty-state message, so the message must not contradict them.
+  const hasCustomRows = !!customLaunchTarget && !!model.customAgents?.length
   return (
     <>
-      {detectionError || (!zeroReady && rows.length === 0) ? (
+      {detectionError || (!zeroReady && rows.length === 0 && !hasCustomRows) ? (
         <DropdownMenuItem variant="launch" disabled>
           <span className="font-normal text-muted-foreground">
             {needsServerUpdate
@@ -224,6 +242,13 @@ export function ProjectedAgentMenuItems({
           )
         })
       )}
+      {customLaunchTarget && model.customAgents?.length ? (
+        <CustomAcpAgentMenuItems
+          rows={model.customAgents}
+          disabled={disabled}
+          target={customLaunchTarget}
+        />
+      ) : null}
       <div
         // A mouse the menu opened under sends enter without focus, so blur could not release it.
         onPointerEnter={(event) => {

@@ -12,6 +12,7 @@ import { launchAgentInNewTabWithOutcome } from '@/lib/agent-session/launch/new-t
 import { seedBackgroundWorktreeCreationTerminals } from '@/lib/workspace/creation/worktree-creation-background-mount'
 import { showWorkspaceReadyToast } from '@/lib/workspace/creation/worktree-creation-ready-toast'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import { isCustomAcpAgentId } from '#shared/agent-launch/custom-acp/custom-acp-agent'
 import type { FolderWorkspaceCreateResult } from '#shared/folder-workspaces/folder-workspace-create'
 import { beginStructuredAgentSessionProvisionalLaunch } from '@/lib/agent-session/structured-agent-session-provisional-tab'
 import { captureNativeChatComposerFocusIntent } from '@/lib/text-input/focus/native-chat-composer-focus-intent'
@@ -123,9 +124,14 @@ export async function startCreatedFolderWorkspaceInBackground(
     // An older server opens the terminal when asked, and says itself when it could not.
     return runtimeEnvironmentId !== null || (primaryTabId !== null && delivery)
   }
+  const chatAgent = chatPlan.agent
+  // A folder's quick agent is a CLI; a custom ACP agent has no terminal to fall back to.
+  if (isCustomAcpAgentId(chatAgent)) {
+    return false
+  }
   const result = launchAgentInNewTabWithOutcome({
     agentSessionLaunchPlan: chatPlan,
-    agent: chatPlan.agent,
+    agent: chatAgent,
     worktreeId,
     // What its terminal takes where the host declines the chat.
     prompt: chatPlan.prompt,

@@ -26,6 +26,8 @@ import {
   type AgentTabLaunchContext
 } from '../../../lib/agent-session/launch/pane/agent-tab-launch-context'
 import type { TerminalAgentTabShortcut } from './terminal-agent-tab-shortcut'
+import { launchCustomAcpAgentChat } from '@/lib/agent-session/launch/new-tab/launch-custom-acp-agent-chat'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 
 /** New Agent for a team Member: a side chat with the bot, or why there is none here. False for others. */
 export function startsMemberSideChat(workspaceId: string, agent: TuiAgent | null): boolean {
@@ -83,8 +85,9 @@ export function launchAgentTabShortcut(
   {
     agent,
     pendingAgent,
-    groupId
-  }: Pick<TerminalAgentTabShortcut, 'agent' | 'pendingAgent'> & {
+    groupId,
+    customAgent
+  }: Pick<TerminalAgentTabShortcut, 'agent' | 'pendingAgent' | 'customAgent'> & {
     groupId?: string
   },
   isTargetCurrent: () => boolean
@@ -93,6 +96,16 @@ export function launchAgentTabShortcut(
     return
   }
   const context = captureAgentTabLaunchContext(worktreeId, groupId)
+  if (customAgent) {
+    launchCustomAcpAgentChat({
+      agent: customAgent.id,
+      worktreeId,
+      executionHostId: LOCAL_EXECUTION_HOST_ID,
+      groupId: context.groupId,
+      focusIntent: context.focusIntent
+    })
+    return
+  }
   if (agent) {
     launchAgentTab(worktreeId, agent, context)
     return
@@ -117,7 +130,7 @@ export function launchAgentTabShortcut(
 }
 
 export function launchFloatingWorkspaceAgentShortcut(
-  shortcut: Pick<TerminalAgentTabShortcut, 'agent' | 'pendingAgent'>
+  shortcut: Pick<TerminalAgentTabShortcut, 'agent' | 'pendingAgent' | 'customAgent'>
 ): void {
   launchAgentTabShortcut(FLOATING_TERMINAL_WORKTREE_ID, shortcut, () =>
     selectFloatingWorkspacePanelVisible(useAppStore.getState())
