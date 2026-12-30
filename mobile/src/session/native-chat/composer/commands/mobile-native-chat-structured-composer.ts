@@ -4,6 +4,7 @@ import type { PendingNativeChatFile } from '../attachments/mobile-native-chat-fi
 import type { MobileStructuredThreadGoal } from '../../input/tasks/use-mobile-structured-thread-goal'
 import type { MobileStructuredMcpPanel } from '../../mcp/use-mobile-structured-mcp-panel'
 import type { MobileStructuredAccountUsage } from '../../usage/use-mobile-structured-account-usage'
+import type { MobileStructuredSkillReload } from '../../skills/use-mobile-structured-skill-reload'
 
 export type MobileNativeChatStructuredComposer = {
   catalog: MobileComposerStructuredCatalog
@@ -21,6 +22,8 @@ export type MobileNativeChatStructuredComposer = {
   mcpPanel?: MobileStructuredMcpPanel | null
   /** Null unless the host shows this chat's account usage; `/usage` opens it. */
   accountUsage?: MobileStructuredAccountUsage | null
+  /** Null unless the chat's agent re-reads skills in place; `/reload` runs it. */
+  skillReload?: MobileStructuredSkillReload | null
   /** Why an Orca command (`/fork`, `/resume`) did not run, shown beside the composer. */
   onCommandNotice?: (message: string) => void
 }
