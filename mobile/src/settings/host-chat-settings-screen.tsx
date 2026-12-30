@@ -206,7 +206,10 @@ export default function HostChatSettingsScreen({
     launch.loaded &&
     !launch.available &&
     automationKeys.length === 0
-  const queueTitle = t('settings.hostChatSettings.queueFollowUpsTitle', 'Queue follow-ups')
+  const queueTitle = t(
+    'settings.hostChatSettings.queueFollowUpsDesktopTitle',
+    'Queue follow-ups on its desktop'
+  )
 
   return (
     <SettingsScreen
@@ -287,8 +290,8 @@ export default function HostChatSettingsScreen({
             <SettingsSection
               first={switches.length === 0}
               footer={t(
-                'settings.hostChatSettings.queueFollowUpsFooter',
-                'Messages sent while the agent works wait as cards until the turn ends, instead of going into the running turn.'
+                'settings.hostChatSettings.queueFollowUpsDesktopFooter',
+                'Changes only Orca on this computer: there, messages sent while the agent works wait as cards until the turn ends. This phone uses its own Queue follow-ups switch in Chat settings.'
               )}
             >
               <ListRow
