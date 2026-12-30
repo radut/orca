@@ -3,12 +3,26 @@ import type { TerminalOutcomeEntry } from './terminal-outcome-tracking'
 import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import { trackTerminalOutcome } from './terminal-outcome-tracking'
 import { scheduleUnmovedStopResume } from './terminal-limit-resume-plan'
+import { workspacePinnedOutcome } from './terminal-usage-limit-pinned'
 import { TerminalUsageLimit, type TerminalLimitSwitchOutcome } from './terminal-usage-limit'
 
 const UNMOVED: TerminalLimitSwitchOutcome = { outcome: 'unmoved' }
 
-/** The usage-limit trigger whose stops no account took resume at the earliest reset across accounts. */
+/** The usage-limit trigger whose stops no account took resume at the earliest reset across accounts;
+ *  a workspace pinned to its own account never switches the host's account. */
 export class ResumableTerminalUsageLimit extends TerminalUsageLimit {
+  protected override async handle(
+    ...args: Parameters<TerminalUsageLimit['handle']>
+  ): Promise<TerminalLimitSwitchOutcome> {
+    const [row, adapter, limit] = args
+    const terminal = adapter.terminal
+    const pane = terminal?.paneForKey
+      ? terminal.paneForKey(row.paneKey)
+      : (await terminal?.panes().catch(() => []))?.find((c) => c.paneKey === row.paneKey)
+    const pinned = pane && workspacePinnedOutcome(adapter, pane.pty, limit)
+    return pinned || super.handle(...args)
+  }
+
   override observe(
     change: AgentPaneChange,
     snapshot?: AgentStatusIpcPayload | null,
