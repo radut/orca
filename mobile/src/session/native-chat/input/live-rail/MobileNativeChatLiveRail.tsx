@@ -59,6 +59,10 @@ import {
 } from './mobile-native-chat-live-rail-model'
 import { MobileNativeChatLivePill, type LivePillStop } from './MobileNativeChatLivePill'
 import { MobileNativeChatRunningSheet } from './MobileNativeChatRunningSheet'
+import {
+  useMobileWorkerDockActions,
+  type MobileWorkerDockOwner
+} from '../tasks/use-mobile-worker-dock-actions'
 import { MobileNativeChatLiveSheetContext } from './mobile-native-chat-live-sheet-context'
 
 type Props = {
@@ -67,6 +71,8 @@ type Props = {
   workerDock: readonly WorkerDockEntry[]
   /** Open worker approvals: their workers read as waiting on you. */
   workerApprovals: readonly MobileWorkerApproval[]
+  /** The chat and host the phone reads it from, for Move and New worker; absent, the sheet offers neither. */
+  owner?: MobileWorkerDockOwner | null
 }
 
 const NO_TASKS: readonly LiveRailTask[] = []
@@ -155,7 +161,8 @@ function Rail({
   workflows,
   unlisted,
   hostClockOffsetMs,
-  stops
+  stops,
+  owner
 }: Props & {
   tasks: readonly LiveRailTask[]
   finished: readonly LiveRailTask[]
@@ -175,6 +182,11 @@ function Rail({
   // A worker opens once the sheet is gone.
   const afterClose = useRef<(() => void) | null>(null)
   const scrollRef = useRef<ScrollViewInstance>(null)
+  const actions = useMobileWorkerDockActions(owner)
+  const closeThen = (next: () => void) => {
+    afterClose.current = next
+    setOpen(false)
+  }
   const workers = useMemo(
     () => withApprovals(workerDock, workerApprovals),
     [workerDock, workerApprovals]
@@ -232,7 +244,10 @@ function Rail({
               .join(', ')}
             fontScale={fontScale}
             animate={animate}
-            onOpen={() => setOpen(true)}
+            onOpen={() => {
+              actions.refresh()
+              setOpen(true)
+            }}
           />
         )
       })}
@@ -261,12 +276,15 @@ function Rail({
           onOpenWorker: (dispatchId, name) => {
             const opener = dispatchOpener(openSender, dispatchId, name)
             if (opener) {
-              afterClose.current = opener
-              setOpen(false)
+              closeThen(opener)
             }
-          }
+          },
+          // The picker opens once this sheet is gone, as a worker opens.
+          onMoveWorker: actions.canMove ? (worker) => closeThen(() => actions.move(worker)) : null,
+          onNewWorker: actions.newWorker ? () => closeThen(actions.newWorker!) : null
         }}
       />
+      {actions.sheets}
     </>
   )
 }
