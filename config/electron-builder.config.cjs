@@ -214,6 +214,12 @@ const nativeChatVisualsResource = {
   from: 'resources/native-chat-visuals',
   to: 'native-chat-visuals'
 }
+// The coordinator packs this chart into each joinable pool's download.
+const workerPoolChartResource = {
+  from: 'resources/fleet/worker-pool-chart',
+  to: 'fleet/worker-pool-chart',
+  filter: ['**/*', '!ci/**']
+}
 // SSH hosts share the browser relay. Only Windows launches the other WSL helpers.
 const browserRelayResource = {
   from: 'out/relay/wsl',
@@ -276,6 +282,7 @@ const commonExtraResources = [
   skillFreshnessResources,
   ...agentBrowserSkillResources,
   nativeChatVisualsResource,
+  workerPoolChartResource,
   emojiShortcodeDatasetResource
 ]
 // electron-builder replaces these defaults when `depends` is configured; retain

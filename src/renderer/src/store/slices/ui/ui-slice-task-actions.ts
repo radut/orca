@@ -28,6 +28,7 @@ import {
   linearTeamIdsForHost,
   storedLinearTeamSelection
 } from '../linear/linear-team-choice'
+import { LOCAL_FLEET_VIEW } from '../../../../../shared/orchestration/fleet-dashboard/fleet-view-request'
 
 const LINEAR_TASK_PREFETCH_LIMIT = 36
 
@@ -71,6 +72,7 @@ export function createUiTaskActions(set: AppStoreSet, get: AppStoreGet): Partial
     previousViewBeforePlugins: 'terminal',
     previousViewBeforeArtifacts: 'terminal',
     previousViewBeforeFleet: 'terminal',
+    fleetView: LOCAL_FLEET_VIEW,
     setActiveView: (view) => set({ activeView: view }),
     taskPageData: {},
     taskResumeState: undefined,
