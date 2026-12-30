@@ -169,8 +169,7 @@ async function tickPool(runtime: ControllerRuntime, pool: JoinablePool): Promise
     result: observed,
     members: byName,
     plan,
-    demands,
-    maxPods: settings.maxPods
+    demands
   })
   const changes =
     plan.create.length +
@@ -190,6 +189,11 @@ async function tickPool(runtime: ControllerRuntime, pool: JoinablePool): Promise
         deleteVolumes
       })
     : observed
+  if (deleteVolumes.length > 0) {
+    console.info(
+      `[pool-manager] pool ${pool.name}: deleting free claims ${deleteVolumes.join(', ')}`
+    )
+  }
   if (changes) {
     notePoolPodChanges(poolPodChanges(pool.name, observed.pods, result.pods, plan, envByName))
   }
