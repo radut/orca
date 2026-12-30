@@ -82,13 +82,17 @@ function register(): void {
   serviceStopMock.mockClear()
   const store = { getSettings: () => ({ voice: {} }) }
   const runtime = {
-    getWorktreePs: async () => ({ worktrees: [] }),
-    // The dormant watcher's pump seam: a mailbox that never wakes on its own.
-    getOrchestrationDb: () => ({
-      getRun: () => null,
-      getOrCreateRunDelivery: () => undefined,
-      acknowledgeRunDelivery: () => undefined
-    }),
+    parts: {
+      overview: { getWorktreePs: async () => ({ worktrees: [] }) },
+      // The dormant watcher's pump seam: a mailbox that never wakes on its own.
+      orchestration: {
+        getOrchestrationDb: () => ({
+          getRun: () => null,
+          getOrCreateRunDelivery: () => undefined,
+          acknowledgeRunDelivery: () => undefined
+        })
+      }
+    },
     waitForMessage: () => new Promise(() => {})
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the handlers under test read only getSettings().voice.control, getWorktreePs(), and the dormant-watch pump seam above; the full Store/Runtime surface is fixture weight.

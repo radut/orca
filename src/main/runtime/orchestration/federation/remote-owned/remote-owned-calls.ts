@@ -1,4 +1,3 @@
-import type { FederationLeasesHost } from '../../federation-leases-host'
 import { createHash } from 'node:crypto'
 import type { RuntimeHostPart } from '../../../construction/runtime-host-part'
 import type { RuntimeOrchestrationPart } from '../../runtime-orchestration-part'
@@ -26,10 +25,11 @@ export type RemoteOwnedRuntime = {
       | 'resolveOrchestrationWorkerServer'
       | 'callOrchestrationWorkerServer'
       | 'coordinatorApprovalsEnabled'
+      | 'getFederationLeases'
     >
     mail: Pick<AgentMailPart, 'notifyMessageArrived'>
   }
-} & FederationLeasesHost
+}
 
 /**
  * Every call this Orca makes about a Run it coordinates on a paired server: as that Run's

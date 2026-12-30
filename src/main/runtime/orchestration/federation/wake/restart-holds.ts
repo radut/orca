@@ -9,7 +9,7 @@ import {
   type RestartHoldVerdict
 } from '../../db/federation/restart-hold-store'
 
-type HoldRuntime = { getOrchestrationDb(): OrchestrationDb }
+type HoldRuntime = { parts: { orchestration: { getOrchestrationDb(): OrchestrationDb } } }
 
 export type RestartHoldAnswer = { dispatchId: string; holdId: string; verdict: RestartHoldVerdict }
 

@@ -5,7 +5,9 @@ export const WORKER_FLEET_ENV = 'ORCA_WORKER_FLEET'
 
 type WorkerFleetSettings = { experimentalWorkerFleet?: boolean } | null | undefined
 
-export type WorkerFleetHost = { requireStore?: () => { getSettings(): WorkerFleetSettings } }
+export type WorkerFleetHost = {
+  parts: { host: { requireStore?: () => { getSettings(): WorkerFleetSettings } } }
+}
 
 /** The worker fleet's switch, read on each use so turning it off stops what checks it next. */
 export function workerFleetOn(
