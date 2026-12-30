@@ -17,6 +17,7 @@ import {
   FleetProjectLimitDialog
 } from './FleetLimitDialogs'
 import type { FleetActions } from './use-fleet-actions'
+import { FleetTrustDialog } from './FleetTrustDialog'
 import { FleetStopWorkerDialog, FleetUseAsWorkerDialog } from './FleetHostRoleDialogs'
 
 /** Whichever fleet dialog is open now. */
@@ -50,6 +51,8 @@ export function FleetActionDialogs({
       )
     case 'budget':
       return <FleetBudgetDialog host={dialog.host} actions={actions} />
+    case 'trust':
+      return <FleetTrustDialog host={dialog.host} actions={actions} />
     case 'poolBudget':
       return <FleetPoolBudgetDialog pool={dialog.pool} actions={actions} />
     case 'projectLimit':
