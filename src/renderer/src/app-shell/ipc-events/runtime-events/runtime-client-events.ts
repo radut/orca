@@ -14,6 +14,7 @@ import { emitMcpServersChangedWindowEvent } from '@/lib/mcp-servers-changed-wind
 import { emitProviderAccountOrderChanged } from '@/lib/provider-account-order-window-event'
 import { hostWindowEvent } from '@/lib/host-window-event'
 import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import { reloadHostStructuredAgents } from '../../../runtime/native-chat/agent-catalogs/host-structured-agents-sync'
 import {
   beginSleptRemoteMirroredPtyDropBatch,
   flushSleptRemoteMirroredPtyDropBatch
@@ -148,6 +149,10 @@ function handleRuntimeClientEventResponse(
     }
     if (Array.isArray(message.keys)) {
       onEvent(message)
+    }
+    // An install from another client changes the agents this host's new chat menus list.
+    if (Array.isArray(message.keys) && message.keys.includes('customAcpAgents')) {
+      void reloadHostStructuredAgents({ kind: 'environment', environmentId })
     }
     return
   }
