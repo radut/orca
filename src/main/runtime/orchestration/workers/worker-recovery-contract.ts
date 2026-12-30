@@ -26,6 +26,10 @@ import type { LegacyWorkerTerminalRecoveryResult } from '../terminal-authority/s
 import type { AgentWorkers } from './agent-workers-contract'
 import type { PaneRestartOwner } from './restart-resume/restart-resume-holds'
 import type { TerminalWorkerRestartResume } from './restart-resume/terminal-worker-restart-resume'
+import type {
+  WorkerAccountSwitchChange,
+  WorkerAccountSwitchOutcome
+} from './restart-resume/restart-resume-handoffs'
 
 /** Finds and resumes workers after a restart. */
 export type WorkerRecovery = {
@@ -40,6 +44,11 @@ export type WorkerRecovery = {
     materializeRenderer?: boolean
   }): Promise<LegacyWorkerTerminalRecoveryResult>
   paneRestartDispatchId(paneKey: string): string | null | undefined
+  /** Its coordinator moves this resting worker to another account: it resumes there and goes on once. */
+  resumeWorkerOnSwitchedAccount(
+    dispatchId: string,
+    change: WorkerAccountSwitchChange
+  ): Promise<WorkerAccountSwitchOutcome>
   capturePaneRestartWorker(pane: AutomaticSwitchTerminalPane): PaneRestartWorker
   holdWorkerAcrossRestart(
     pty: RuntimePtyWorktreeRecord,

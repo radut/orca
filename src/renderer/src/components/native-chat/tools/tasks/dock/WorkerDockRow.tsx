@@ -14,7 +14,8 @@ import { WorkerDockGlyph } from './WorkerDockGlyph'
 import {
   workerDockLoadingWords,
   workerDockRowWords,
-  type WorkerDockRowWords
+  type WorkerDockRowWords,
+  workerDockPlacementHint
 } from './worker-dock-row-words'
 import { useWorkerDockLiveTool } from './use-worker-dock-live-tool'
 import { workerDockGlyph } from './worker-dock-card-order'
@@ -187,6 +188,7 @@ export const WorkerDockRow = memo(function WorkerDockRow({
   const treeOpen = workflow !== undefined && opened?.get(rowId) === true
   const noteAge = useProgressNoteAge(row?.progressUpdatedAt)
   const liveTool = useWorkerDockLiveTool(row)
+  const placed = row ? workerDockPlacementHint(t, row) : ''
   const doing = row?.activity ?? liveTool
   const words = row
     ? workerDockRowWords(t, row, { mixed, expanded: Boolean(expandedDetail), doing, noteAge })
@@ -210,6 +212,7 @@ export const WorkerDockRow = memo(function WorkerDockRow({
     <div
       data-worker-dock-row={rowId}
       data-worker-dock-state={row?.state ?? 'loading'}
+      title={placed || undefined}
       data-worker-dock-expanded={expandedDetail ? 'true' : undefined}
       className={cn(
         '@container/dock-row min-w-0 rounded-md text-foreground',
