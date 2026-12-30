@@ -35,6 +35,14 @@ export const STRUCTURED_AGENT_SESSION_MCP_COMMAND: SlashCommandSuggestion = {
   orcaOwned: true
 }
 
+/** `/add-dir`, offered where this chat's host gives its agent typed folders. */
+export const STRUCTURED_AGENT_SESSION_ADD_DIR_COMMAND: SlashCommandSuggestion = {
+  name: 'add-dir',
+  description: 'Add a folder this chat can use',
+  argumentHint: '<path>',
+  orcaOwned: true
+}
+
 /** Session options remain available on hosts predating conversation commands. */
 export const STRUCTURED_AGENT_SESSION_SLASH_COMMANDS: readonly SlashCommandSuggestion[] = [
   { name: 'model', description: 'Choose the model' },
@@ -75,11 +83,13 @@ export function structuredSessionSlashCommands(
     compactInstructions,
     interactionModeSupported = false,
     mcpPanel = false,
+    addDirectory = false,
     menuAgent = agent
   }: {
     compactInstructions?: boolean
     interactionModeSupported?: boolean
     mcpPanel?: boolean
+    addDirectory?: boolean
     /** The agent the next send runs on; differs from `agent` while a switch is pending. */
     menuAgent?: AgentType
   } = {}
@@ -100,6 +110,7 @@ export function structuredSessionSlashCommands(
   const orcaOwned = [
     ...modeCommands,
     ...(mcpPanel ? [STRUCTURED_AGENT_SESSION_MCP_COMMAND] : []),
+    ...(addDirectory ? [STRUCTURED_AGENT_SESSION_ADD_DIR_COMMAND] : []),
     ...newCommands
   ]
   const hostOwned = [

@@ -30,6 +30,7 @@ export function useNativeChatComposerCatalog(
     structuredTransport?.optionSnapshot.some((entry) => entry.id === 'interactionMode') === true
   const accountUsage = structuredTransport?.accountUsage !== undefined
   const mcpPanel = structuredTransport?.mcpPanel !== undefined
+  const addDirectory = structuredTransport?.addDirectory !== undefined
   const fork = structuredTransport?.fork !== undefined
   const exportMarkdown = structuredTransport?.exportMarkdown !== undefined
   const reload = structuredTransport?.reloadSkills !== undefined
@@ -44,6 +45,7 @@ export function useNativeChatComposerCatalog(
         compactInstructions,
         interactionModeSupported,
         mcpPanel,
+        addDirectory: addDirectory && menuAgent === agent,
         menuAgent
       }),
       accountUsage,
@@ -55,6 +57,7 @@ export function useNativeChatComposerCatalog(
     return sideChat ? withNativeChatSideChatRows(commands, sideChatNotReady) : commands
   }, [
     accountUsage,
+    addDirectory,
     agent,
     menuAgent,
     exportMarkdown,
