@@ -43,3 +43,12 @@ export function dailyRowsOn<T extends { day: string }>(rows: readonly T[], day: 
   }
   return rows.slice(start, end)
 }
+
+/** Rows from `fromDay` through `toDay`, leaving out rows a clock moved back left past `toDay`. */
+export function dailyRowsBetween<T extends { day: string }>(
+  rows: readonly T[],
+  fromDay: string,
+  toDay: string
+): T[] {
+  return rows.filter((row) => row.day >= fromDay && row.day <= toDay)
+}
