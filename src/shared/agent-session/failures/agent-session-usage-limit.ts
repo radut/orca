@@ -27,18 +27,7 @@ export type AgentSessionUsageLimit = {
   resetsAt?: number
 }
 
-/** Past this, a reset time is not one a person waits for, so the words leave it out. */
-const MAX_RESET_WAIT_MS = 31 * 24 * 60 * 60 * 1000
-
-/** A reset time worth saying, as epoch ms: finite, positive and within a month of `now`. */
-export function usageLimitResetsAt(value: unknown, now: number): number | undefined {
-  return typeof value === 'number' &&
-    Number.isFinite(value) &&
-    value > 0 &&
-    value - now <= MAX_RESET_WAIT_MS
-    ? value
-    : undefined
-}
+export { usageLimitResetsAt } from './agent-session-usage-limit-resets-at'
 
 /** The model family a per-model limit counts against, from the chat's model (`claude-fable-5-2` is
  *  `Fable`); undefined when the model names no family with its own limit. */
