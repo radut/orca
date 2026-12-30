@@ -9,6 +9,8 @@ import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environm
 import type { ChatAgentWatchdogState } from '../../../../shared/native-chat/agent-presence/chat-agent-watchdog-policy'
 import type { RuntimeTerminalAgentStatus } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import { ChatAgentWatchdog } from './chat-agent-watchdog'
+import { isChatAgentSuspension } from '../../../../shared/native-chat/agent-presence/chat-agent-watchdog-policy'
+import { stopMomentNow, type StopMoment } from './agent-process-start-order'
 import type {
   ChatAgentRestartOutcome,
   ChatAgentWatchdogPane,
@@ -59,9 +61,14 @@ export class ChatAgentWatchdogPart implements ChatAgentWatch {
     this.chatAgentHydration.note(pty)
   }
 
-  noteShellCommandFinished(ptyId: string, exitCode: number | null): void {
-    this.suspensions.noteFinished(ptyId, exitCode)
+  noteShellCommandFinished(ptyId: string, exitCode: number | null, markedAt: StopMoment): void {
+    this.suspensions.noteFinished(ptyId, exitCode, markedAt)
     this.chatAgentWatchdogInstance?.noteCommandFinished(ptyId, exitCode)
+  }
+
+  /** Only a stop's mark is dated: its moment orders a later agent's start against the stop. */
+  finishMarkMoment(exitCode: number | null): StopMoment {
+    return isChatAgentSuspension(exitCode) ? stopMomentNow() : {}
   }
 
   async withChatAgentState(
