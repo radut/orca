@@ -15,6 +15,8 @@ import {
   joinablePoolDelete,
   joinablePoolList,
   joinablePoolInstallCommand,
+  joinablePoolUpdate,
+  joinablePoolUpgradeCommand,
   joinedWorkerList,
   joinedWorkerRemove,
   workerJoinLinkCreate,
@@ -30,6 +32,8 @@ import {
   readWorkerImageStatus
 } from './worker-join-readers'
 
+const ON_DEMAND_REFRESH_MS = 10_000
+
 export type MobileWorkerJoin = {
   links: JoinLinkSummary[] | null
   workers: JoinedWorker[] | null
@@ -42,6 +46,10 @@ export type MobileWorkerJoin = {
   revokeLink: (id: string) => Promise<boolean>
   removeWorker: (environmentId: string) => Promise<boolean>
   createPool: (pool: JoinablePoolInput) => Promise<boolean>
+  /** Saves every setting; the manager's apply now, chart values wait for helm. */
+  updatePool: (pool: JoinablePoolInput) => Promise<boolean>
+  /** `helm upgrade --reuse-values` with what changed; null when refused. */
+  readUpgradeCommand: (pool: string) => Promise<string | null>
   deletePool: (name: string) => Promise<boolean>
   /** One helm command holding a fresh pool link; copied, never shown. null when refused. */
   readInstallCommand: (pool: string) => Promise<string | null>
@@ -104,6 +112,15 @@ export function useMobileWorkerJoin(
     }
   }, [client, revision, tick])
   const reload = useCallback(() => setTick((n) => n + 1), [])
+  // On-demand pools change by themselves (pods start, end, queue): re-read while one is listed.
+  const hasOnDemand = pools?.some((p) => p.pool.mode === 'on-demand') ?? false
+  useEffect(() => {
+    if (!client || !hasOnDemand) {
+      return
+    }
+    const timer = setInterval(() => setTick((n) => n + 1), ON_DEMAND_REFRESH_MS)
+    return () => clearInterval(timer)
+  }, [client, hasOnDemand])
   const run = useCallback(
     async <T>(call: (client: RpcClient) => Promise<T>): Promise<{ value: T } | null> => {
       if (!client) {
@@ -157,6 +174,16 @@ export function useMobileWorkerJoin(
       (await run(async (c) =>
         joinablePoolCreate.interpret(await joinablePoolCreate.request(c, { pool }))
       )) !== null,
+    updatePool: async (pool) =>
+      (await run(async (c) =>
+        joinablePoolUpdate.interpret(await joinablePoolUpdate.request(c, { pool }))
+      )) !== null,
+    readUpgradeCommand: async (pool) => {
+      const answer = await run(async (c) =>
+        joinablePoolUpgradeCommand.interpret(await joinablePoolUpgradeCommand.request(c, { pool }))
+      )
+      return answer ? readInstallCommand(answer.value) : null
+    },
     deletePool: async (pool) =>
       (await run(async (c) =>
         joinablePoolDelete.interpret(await joinablePoolDelete.request(c, { pool }))
