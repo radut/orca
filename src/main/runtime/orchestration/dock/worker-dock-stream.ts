@@ -62,8 +62,7 @@ export function subscribeWorkerDock(
   activity?: WorkerDockActivityWatch,
   includeRows = true,
   currentOnly = false,
-  elsewhereActivity?: WorkerDockElsewhereActivitySource,
-  fleetOn?: () => boolean
+  elsewhereActivity?: WorkerDockElsewhereActivitySource
 ): () => void {
   const source = workerDockSession(party)
   const key = currentOnly ? `current:${party}` : party
@@ -149,8 +148,7 @@ export function subscribeWorkerDock(
         : undefined,
       onElsewhere: (read) => {
         elsewhere = read
-      },
-      fleetOn
+      }
     }
     const read = (rows: boolean) => {
       // Read with no transaction open, so the baseline is committed data.
