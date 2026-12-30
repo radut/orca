@@ -17,6 +17,7 @@ export const SETUP_REFUSAL_SENTENCES = {
   claudeAccountSetupFailed: (_context, _fact, _surface, say) => say('claudeAccountSetupFailed'),
   codexSystemHomeMissing: (_context, _fact, _surface, say) => say('codexSystemHomeMissing'),
   claudeEffortInvalid: (_context, _fact, _surface, say) => say('claudeEffortInvalid'),
+  pinnedAccountUnavailable: namingAgent('pinnedAccountUnavailable'),
   runtimeNotInstalled: namingAgent('runtimeNotInstalled'),
   autoPermissionUnavailable: namingAgent('autoPermissionUnavailable'),
   fullAccessAsRoot: namingAgent('fullAccessAsRoot'),

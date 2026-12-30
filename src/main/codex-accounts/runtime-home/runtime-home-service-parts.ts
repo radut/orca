@@ -66,7 +66,7 @@ export function createCodexRuntimeHomeParts(store: Store) {
     selection,
     history
   })
-  const pinned = new PinnedHostHome({ store, selection, historyPasses })
+  const pinned = new PinnedHostHome({ store, selection, history, historyPasses })
   const launchHomes = new HostLaunchHomeLookup(selection, pinned)
   const launch = new LaunchHomePreparation({
     store,
