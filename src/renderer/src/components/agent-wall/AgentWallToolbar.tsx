@@ -19,7 +19,7 @@ import {
 import { FilterOptionCount } from '@/components/dashboard/board/FilterOptionCount'
 import type { FilterOption } from '@/components/dashboard/board/agent-dashboard-filter-options'
 import { useTranslate } from '@/i18n/use-translate'
-import type { DashboardBucket } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
+import type { DashboardBucket } from '#shared/agent-status/presentation/dashboard-snapshot'
 import { useAgentWallStateLabel } from './AgentWallTile'
 
 export type AgentWallStateFilter = 'all' | DashboardBucket

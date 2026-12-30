@@ -16,8 +16,8 @@ import {
   hasClosedTerminalTabRecord,
   type ClosedTerminalTabTombstonesByTabId
 } from '../../../../../shared/workspace-layout/terminal-surfaces/closed-terminal-tab-tombstones'
-import { getProviderSessionClaimKey } from '../../../../../shared/agent-session/lifecycle/resume/sleeping-record-legacy-pane-key'
-import { isWorkspaceSleepRecord } from '../../../../../shared/workspace/lifecycle/workspace-sleep'
+import { getProviderSessionClaimKey } from '#shared/agent-session/lifecycle/resume/sleeping-record-legacy-pane-key'
+import { isWorkspaceSleepRecord } from '#shared/workspace/lifecycle/workspace-sleep'
 import {
   clearSleepingAgentWakeRequest,
   hasSleepingAgentWakeRequest,

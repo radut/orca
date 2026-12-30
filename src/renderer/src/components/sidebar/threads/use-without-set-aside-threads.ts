@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
-import { withoutSetAsidePanes } from '../../../../../shared/agent-status/presentation/agent-snooze'
-import type { ActivityMarks } from '../../../../../shared/agent-status/activity-marks/activity-mark-patch'
+import { withoutSetAsidePanes } from '#shared/agent-status/presentation/agent-snooze'
+import type { ActivityMarks } from '#shared/agent-status/activity-marks/activity-mark-patch'
 
 /** Filtered after history, so a set-aside thread is never saved as closed. */
 export function useWithoutSetAsideThreads<T extends { paneKey: string }>(

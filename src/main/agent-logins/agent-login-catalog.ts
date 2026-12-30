@@ -2,7 +2,7 @@
 // for Claude and Codex, Orca's saved accounts, whose own login file is the copy Orca switches to.
 import { access } from 'node:fs/promises'
 import { basename, join } from 'node:path'
-import type { AgentLoginView } from '../../shared/agent-logins/agent-login-slot-types'
+import type { AgentLoginView } from '#shared/agent-logins/agent-login-slot-types'
 import type { AgentLoginRecord } from './agent-login-state-file'
 import { isAgentLoginExhausted, type AgentLoginReading } from './agent-login-usage'
 

@@ -17,4 +17,4 @@ export const turnUndoScopedItemIds = (itemIds: readonly string[]): string[] =>
     return [turnUndoAfterKey(itemId), redo.before, redo.after]
   })
 
-export { AGENT_SESSION_TURN_UNDO_AGENTS as TURN_UNDO_PROVIDERS } from '../../../../shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'
+export { AGENT_SESSION_TURN_UNDO_AGENTS as TURN_UNDO_PROVIDERS } from '#shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'

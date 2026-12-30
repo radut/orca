@@ -2,7 +2,7 @@ import {
   REMOTE_OWNED_ITEM_KINDS,
   type RemoteOwnedWorkerMail,
   type RemoteOwnedWorkerState
-} from '../../../../../shared/orchestration/remote-owned-wire'
+} from '#shared/orchestration/remote-owned-wire'
 import { OrchestrationError } from '../../orchestration-error'
 import type { PulledRemoteOwnedItem } from './remote-owned-import'
 

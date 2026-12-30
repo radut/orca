@@ -21,8 +21,8 @@ import type { StructuredAgentSessionChildWorkProducer } from './structured-agent
 import type { StructuredAgentSessionStatusObserverOptions } from './structured-agent-session-status-observation'
 import type { StructuredAgentSessionStatusSink } from './structured-agent-session-status-ownership'
 import { structuredSummaryConversationNaming } from './structured-agent-session-status-summary'
-import { agentSessionResurrectionReason } from '../../../../shared/agent-session/lifecycle/agent-session-resurrection'
-import type { AgentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
+import { agentSessionResurrectionReason } from '#shared/agent-session/lifecycle/agent-session-resurrection'
+import type { AgentSessionFailureFact } from '#shared/agent-session/failures/agent-session-failure'
 
 export type StatusFeedSession = {
   lastPlanWrite?: JournalWriterCommit['planWrite']

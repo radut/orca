@@ -38,7 +38,7 @@ import {
   type RecentTerminalImage
 } from '../input/recent-terminal-images'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { CLOCK_TIME } from '../../../../../shared/i18n/regional-date-time-format'
+import { CLOCK_TIME } from '#shared/i18n/regional-date-time-format'
 
 type ImageLocation = { worktreeId: string; worktreePath: string; sourceTabId: string }
 

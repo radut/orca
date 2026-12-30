@@ -3,8 +3,8 @@ import {
   CLAUDE_SETTINGS_FILE_CHANGED,
   type ClaudeSettingsEdit,
   type ClaudeSettingsScope
-} from '../../../../../../shared/claude-settings/claude-settings-document'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+} from '#shared/claude-settings/claude-settings-document'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { extractIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import {

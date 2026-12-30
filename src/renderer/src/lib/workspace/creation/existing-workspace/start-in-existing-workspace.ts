@@ -8,10 +8,10 @@ import { directLaunchSurfaceRequest } from '@/lib/workspace/creation/work-item/l
 import type { WorktreeCreationRequest } from '@/lib/workspace/creation/pending-worktree-creation'
 import { reportAgentWorkspaceActivation } from '@/lib/workspace/activation/worktree-activation-outcome'
 import { activateAndRevealWorkspaceWithOutcome } from '@/lib/workspace/activation/worktree-activation'
-import { createNonSecureContextUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
-import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
-import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import type { LaunchSource } from '../../../../../../shared/telemetry/schemas/telemetry-property-schemas'
+import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { LaunchSource } from '#shared/telemetry/schemas/telemetry-property-schemas'
 
 /** A workspace that already exists on a host; `id` is a worktree id or a folder workspace key. */
 export type ExistingWorkspaceRef = { id: string; hostId: ExecutionHostId }

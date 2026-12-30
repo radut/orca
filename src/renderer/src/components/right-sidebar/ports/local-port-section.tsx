@@ -4,7 +4,7 @@ import { cn } from '@/lib/class-names'
 import { Collapse } from '@/components/ui/collapse'
 import type { WorkspacePort } from '../../../../../shared/workspace/ports/workspace-ports'
 import { LocalPortRow } from './local-port-row'
-import type { PortShare } from '../../../../../shared/workspace/ports/port-share-link'
+import type { PortShare } from '#shared/workspace/ports/port-share-link'
 
 export function LocalPortSection({
   id,

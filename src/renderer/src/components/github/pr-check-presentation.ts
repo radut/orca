@@ -7,7 +7,7 @@ import type {
   PRCheckJob
 } from '../../../../shared/github/checks/check-types'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { SHORT_MONTH_DAY_TIME } from '../../../../shared/i18n/regional-date-time-format'
+import { SHORT_MONTH_DAY_TIME } from '#shared/i18n/regional-date-time-format'
 
 export function getCheckStatusLabel(check: PRCheckDetail, t: Translate = translate): string {
   if (check.gitlabAllowedFailure === true && check.conclusion === 'neutral') {

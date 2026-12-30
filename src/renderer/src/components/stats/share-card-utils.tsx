@@ -11,7 +11,7 @@ import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translat
 import { GitHubIcon } from '@/components/icons/GitHubIcon'
 import { formatTokens } from './usage-formatters'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { SHORT_MONTH_DAY } from '../../../../shared/i18n/regional-date-time-format'
+import { SHORT_MONTH_DAY } from '#shared/i18n/regional-date-time-format'
 
 export type ClaudeShareData = {
   provider: 'claude'

@@ -6,13 +6,13 @@ import { Textarea } from '@/components/ui/textarea'
 import { useTranslate } from '@/i18n/use-translate'
 import { flowRpc } from '@/lib/flows/flow-rpc'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { Flow } from '../../../../shared/flows/flow-definition'
-import type { FlowRunView } from '../../../../shared/flows/flow-run-types'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { Flow } from '#shared/flows/flow-definition'
+import type { FlowRunView } from '#shared/flows/flow-run-types'
 import { FlowRunBoard } from './FlowRunBoard'
 import { FlowRunHistory } from './FlowRunHistory'
 import { flowRunIsLive } from './flow-step-tile'
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 const POLL_MS = 3_000
 

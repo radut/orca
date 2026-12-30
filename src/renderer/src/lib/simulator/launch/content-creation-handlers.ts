@@ -10,7 +10,7 @@ import { isFloatingWorkspacePanelFocused } from '@/store/workspaces/floating/flo
 import { toast } from 'sonner'
 import { useAppStore } from '@/store/index'
 import type { EmulatorEvent } from './content-creation-ipc-bridge'
-import { errorMessage } from '../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 export function applyEmulatorAutoAttach({
   worktreeId,

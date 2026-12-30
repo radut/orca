@@ -12,7 +12,7 @@ import type { UsageLimitContinueDeps } from './structured-agent-session-usage-li
 import type { UsageLimitAccountHolds } from './structured-agent-session-usage-limit-account-hold'
 import type { UsageLimitColdCuts } from './structured-agent-session-usage-limit-cold-cuts'
 import type { AgentSessionStatusSummary } from '../../../../shared/agent-session/agent-session-wire'
-import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 import { publishedUsageLimitContinue } from './structured-agent-session-usage-limit-published'
 
 /** Whether the connector requests a usage-limit cut owes still wait for its automatic continue. */

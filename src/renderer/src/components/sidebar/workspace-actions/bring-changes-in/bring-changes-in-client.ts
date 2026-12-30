@@ -9,8 +9,8 @@ import type {
   BringChangesInRequest,
   BringChangesInResult,
   BringChangesInUndoResult
-} from '../../../../../../shared/git/worktrees/bring-changes-in'
-import type { RpcMethodName } from '../../../../../../shared/rpc-contract/rpc-params-catalog.generated'
+} from '#shared/git/worktrees/bring-changes-in'
+import type { RpcMethodName } from '#shared/rpc-contract/rpc-params-catalog.generated'
 
 // Why long: the snapshot hashes the task's changed files, which can take a while in large checkouts.
 const TIMEOUT_MS = 120_000

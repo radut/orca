@@ -8,7 +8,7 @@ import {
 import {
   formatChatHeartbeatInterval,
   type ChatHeartbeat
-} from '../../../../../shared/native-chat/chat-heartbeat/chat-heartbeat-contract'
+} from '#shared/native-chat/chat-heartbeat/chat-heartbeat-contract'
 
 /** Marks a chat whose heartbeat is on, with its interval and count on hover. */
 export function ChatHeartbeatBadge({

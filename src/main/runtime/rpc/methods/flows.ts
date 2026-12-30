@@ -7,8 +7,8 @@ import {
   FlowRunStartParams,
   FlowRunStepParams,
   FlowSaveParams
-} from '../../../../shared/rpc-contract/flows/flow-params'
-import type { FlowSummary } from '../../../../shared/flows/flow-run-types'
+} from '#shared/rpc-contract/flows/flow-params'
+import type { FlowSummary } from '#shared/flows/flow-run-types'
 import { flowServices } from '../../../flows/flow-runtime'
 
 export const FLOW_METHODS = [

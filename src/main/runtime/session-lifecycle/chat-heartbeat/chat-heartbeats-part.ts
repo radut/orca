@@ -1,9 +1,9 @@
 import { randomUUID } from 'node:crypto'
-import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
-import { isTerminalHandle } from '../../../../shared/terminal/terminal-handle-prefix'
-import { chatPaneKey } from '../../../../shared/agent-session/view/chat-pane-address'
-import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
-import { AGENT_CONVERSATION_REFUSAL_CODES as CODES } from '../../../../shared/agent-conversations/agent-conversation-contracts'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import { isTerminalHandle } from '#shared/terminal/terminal-handle-prefix'
+import { chatPaneKey } from '#shared/agent-session/view/chat-pane-address'
+import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
+import { AGENT_CONVERSATION_REFUSAL_CODES as CODES } from '#shared/agent-conversations/agent-conversation-contracts'
 import {
   CHAT_HEARTBEAT_DEFAULT_EVERY_MS,
   CHAT_HEARTBEAT_DEFAULT_MESSAGE,
@@ -11,8 +11,8 @@ import {
   type ChatHeartbeatSetInput,
   type ChatHeartbeatSetResult,
   type ChatHeartbeatStopReason
-} from '../../../../shared/native-chat/chat-heartbeat/chat-heartbeat-contract'
-import { isChatHeartbeatDue } from '../../../../shared/native-chat/chat-heartbeat/chat-heartbeat-beat-decision'
+} from '#shared/native-chat/chat-heartbeat/chat-heartbeat-contract'
+import { isChatHeartbeatDue } from '#shared/native-chat/chat-heartbeat/chat-heartbeat-beat-decision'
 import { agentHookServer } from '../../../agent-hooks/server/agent-hook-server'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {

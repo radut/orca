@@ -5,8 +5,8 @@ import { useAppStore } from '@/store/index'
 import {
   activationTreatsNoteAsFinished,
   isWorkspaceSleepRecord
-} from '../../../../../shared/workspace/lifecycle/workspace-sleep'
-import { getProviderSessionClaimKey } from '../../../../../shared/agent-session/lifecycle/resume/sleeping-record-legacy-pane-key'
+} from '#shared/workspace/lifecycle/workspace-sleep'
+import { getProviderSessionClaimKey } from '#shared/agent-session/lifecycle/resume/sleeping-record-legacy-pane-key'
 import {
   paneWillConnectOnActivation,
   recordPaneCanColdRestoreInPlace

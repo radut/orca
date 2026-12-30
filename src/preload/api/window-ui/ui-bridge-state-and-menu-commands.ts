@@ -5,7 +5,7 @@ import { ipcRenderer } from 'electron'
 import { invokePty } from '../terminal/pty-direct-port-bridge'
 import { subscribeToIpc } from '../subscribe-to-ipc'
 import type { PersistedUIState } from '../../../shared/orca-profiles/persisted-ui-state-types'
-import type { MainKeyInput } from '../../../shared/keybindings/main-key-input'
+import type { MainKeyInput } from '#shared/keybindings/main-key-input'
 import type { KeybindingActionId } from '../../../shared/keybindings/types'
 import type { PreloadApi } from '../../api-types'
 import type {

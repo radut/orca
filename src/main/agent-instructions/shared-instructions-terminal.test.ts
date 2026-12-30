@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { tokenizeStartupCommand } from '../../shared/agent-launch/startup/tui-agent-startup-shell'
+import { tokenizeStartupCommand } from '#shared/agent-launch/startup/tui-agent-startup-shell'
 import { withSharedInstructionsArgs } from './shared-instructions-terminal'
 
 const TEXT = `Answer "briefly" — it's fine.\nNever push without asking.\n日本語 and émoji $(whoami) %PATH% \`x\``

@@ -3,12 +3,8 @@ import { AgentWallTile } from '@/components/agent-wall/AgentWallTile'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { openOrchestrationWorker } from '@/lib/open-orchestration-worker'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type {
-  FlowRunStepView,
-  FlowRunView,
-  FlowStepState
-} from '../../../../shared/flows/flow-run-types'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { FlowRunStepView, FlowRunView, FlowStepState } from '#shared/flows/flow-run-types'
 import { FLOW_STEP_TILE, flowRunIsLive, flowStepColumns } from './flow-step-tile'
 
 export function useFlowStepStateLabel(): (state: FlowStepState) => string {

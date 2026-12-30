@@ -6,13 +6,13 @@ import {
   CLAUDE_SETTINGS_FILE_CHANGED,
   readClaudeSettingsView,
   type ClaudeSettingsEdit
-} from '../../shared/claude-settings/claude-settings-document'
-import { getDiskBaselineSignature } from '../../shared/file-write/disk-baseline-signature'
-import { isDefinitiveAbsence } from '../../shared/errors/definitive-filesystem-absence'
+} from '#shared/claude-settings/claude-settings-document'
+import { getDiskBaselineSignature } from '#shared/file-write/disk-baseline-signature'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 import type {
   ClaudeUserSettingsEditReply,
   ClaudeUserSettingsRead
-} from '../../shared/rpc-contract/claude-settings/claude-user-settings-params'
+} from '#shared/rpc-contract/claude-settings/claude-user-settings-params'
 import {
   readUserClaudeConfigDir,
   resolveClaudeDefaultHome

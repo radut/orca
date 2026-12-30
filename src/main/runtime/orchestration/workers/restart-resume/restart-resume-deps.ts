@@ -1,8 +1,8 @@
 // What a restart resume needs from the runtime: reopening, binding and asking a worker to go on.
 
-import type { WorkerAccountGrantRefValue } from '../../../../../shared/orchestration/worker-accounts/worker-account-grant'
-import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
-import type { RuntimeTerminalPromptSubmitHold } from '../../../../../shared/terminal/runtime/runtime-terminal-send-contract'
+import type { WorkerAccountGrantRefValue } from '#shared/orchestration/worker-accounts/worker-account-grant'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import type { RuntimeTerminalPromptSubmitHold } from '#shared/terminal/runtime/runtime-terminal-send-contract'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { WorkerResumeSession } from '../../db/dispatch-context/worker-follow-up-lineage'
 

@@ -2,7 +2,7 @@ import { diffArrays } from 'diff'
 import type {
   AgentSessionTurnUndoFileAction,
   AgentSessionTurnUndoSkipReason
-} from '../../../../shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'
+} from '#shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'
 
 export const TURN_UNDO_MAX_FILE_BYTES = 1024 * 1024
 const BINARY_PROBE_BYTES = 8000

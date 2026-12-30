@@ -1,4 +1,4 @@
-import type { AgentSessionTurnUndoMode } from '../../../../shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'
+import type { AgentSessionTurnUndoMode } from '#shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'
 
 const MAX_NOTE_PATHS = 20
 

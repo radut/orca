@@ -6,7 +6,7 @@ import type {
   ClaudePluginAction,
   ClaudePluginActionResult,
   ClaudePluginInventory
-} from '../../shared/claude-plugins/claude-plugin-manager-contract'
+} from '#shared/claude-plugins/claude-plugin-manager-contract'
 import type { AgentHostCli } from '../runtime/rpc/methods/bots/items/agent-host-cli'
 import {
   parseAvailableClaudePlugins,

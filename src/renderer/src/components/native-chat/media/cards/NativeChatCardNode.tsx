@@ -5,14 +5,14 @@ import { createElement } from 'react'
 import { cn } from '@/lib/class-names'
 import { Separator } from '@/components/ui/separator'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import type { OrcaUiComponent } from '../../../../../../shared/native-chat/cards/orca-ui-catalog'
+import type { OrcaUiComponent } from '#shared/native-chat/cards/orca-ui-catalog'
 import {
   orcaUiAccessibility,
   orcaUiChildren,
   orcaUiIsRow,
   orcaUiTabs
-} from '../../../../../../shared/native-chat/cards/orca-ui-component-view'
-import type { OrcaUiScope } from '../../../../../../shared/native-chat/cards/orca-ui-resolve'
+} from '#shared/native-chat/cards/orca-ui-component-view'
+import type { OrcaUiScope } from '#shared/native-chat/cards/orca-ui-resolve'
 import { useNativeChatCardRender, type NativeChatCardNodeProps } from './native-chat-cards-context'
 import { NATIVE_CHAT_CARD_DISPLAY } from './native-chat-card-display'
 import { NATIVE_CHAT_CARD_CONTROLS } from './native-chat-card-controls'

@@ -1,5 +1,5 @@
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/orca-profiles/orca-cloud-team-policy'
-import { MANAGED_FEATURE_REFUSALS } from '../../shared/orca-profiles/orca-managed-feature-refusals'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '#shared/orca-profiles/orca-cloud-team-policy'
+import { MANAGED_FEATURE_REFUSALS } from '#shared/orca-profiles/orca-managed-feature-refusals'
 import { isTeamFeatureBlocked } from '../orca-profiles/cloud-auth/active-team-capabilities'
 import { isManagedFeatureSwitchOn } from '../orca-profiles/managed-policy/managed-policy-state'
 

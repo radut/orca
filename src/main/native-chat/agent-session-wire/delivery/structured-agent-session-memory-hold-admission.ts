@@ -1,5 +1,5 @@
-import type { AgentSessionWireRefusal } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
-import { memoryHoldReason } from '../../../../shared/agent-session/requests/agent-session-memory-hold'
+import type { AgentSessionWireRefusal } from '#shared/agent-session/failures/agent-session-wire-refusals'
+import { memoryHoldReason } from '#shared/agent-session/requests/agent-session-memory-hold'
 import type { StructuredAgentSessionMutationContext } from '../operations/structured-agent-session-mutation-context'
 import { hostLowMemoryGate } from '../recovery/structured-agent-session-low-memory-gate'
 import type { StructuredSendAdmissionParams } from './structured-agent-session-send-admission'
