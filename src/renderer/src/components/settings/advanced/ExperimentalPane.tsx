@@ -21,7 +21,7 @@ import { UnifiedSidebarExperimentalSetting } from './UnifiedSidebarExperimentalS
 import { SharedCodexServersExperimentalSetting } from './SharedCodexServersExperimentalSetting'
 import { HostExperimentalSetting } from './HostExperimentalSetting'
 import { MacTerminalHostIdentitySetting } from './MacTerminalHostIdentitySetting'
-import { FleetExperimentalSetting } from '../../fleet/FleetExperimentalSetting'
+import { FleetExperimentalSetting } from './FleetExperimentalSetting'
 import { ActivityCenterExperimentalSetting } from '../../activity/settings/ActivityCenterExperimentalSetting'
 import {
   LOCAL_SETTINGS_HOST_SCOPE,
