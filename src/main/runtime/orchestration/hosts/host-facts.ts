@@ -1,5 +1,9 @@
 import type { HostFacts } from '../../../../shared/orchestration/hosts/host-registry-contract'
 import { parseHostResources } from '../../../../shared/orchestration/hosts/host-resources-parse'
+import {
+  COMPUTER_USE_STATES,
+  type HostComputerUse
+} from '../../../../shared/orchestration/hosts/host-fleet-role-contract'
 
 export type HostFactsRuntime = {
   callOrchestrationWorkerServer(
@@ -38,6 +42,15 @@ async function readAgents(runtime: HostFactsRuntime, environmentId: string) {
   }
 }
 
+/** The computer use a host offers; null from a host that does not say (older, or fleet off there). */
+export function parseHostComputerUse(value: unknown): HostComputerUse | null {
+  if (!isRecord(value)) {
+    return null
+  }
+  const state = COMPUTER_USE_STATES.find((known) => known === value.state)
+  return state ? { state, reason: stringOrNull(value.reason) } : null
+}
+
 /** Asks a paired host about itself; throws when it does not answer. */
 export async function probeHostFacts(
   runtime: HostFactsRuntime,
@@ -59,6 +72,7 @@ export async function probeHostFacts(
     installationId: stringOrNull(descriptor.installationId),
     agents: await readAgents(runtime, environmentId),
     resources: parseHostResources(record.hostResources),
+    computerUse: parseHostComputerUse(record.hostComputerUse),
     observedAt: now().toISOString()
   }
 }

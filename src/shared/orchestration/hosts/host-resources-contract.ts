@@ -1,4 +1,5 @@
 import type { WorkWeight } from './host-registry-contract'
+import type { HostCapability } from './host-fleet-role-contract'
 
 /** What a host reports about its capacity in each full status.get (claims for fit, never trust). */
 export type HostResources = {
@@ -26,6 +27,8 @@ export type WorkNeeds = {
   ramMib: number
   diskMib: number
   cpu: number
+  /** What the host must offer beyond room (e.g. computer use); absent: nothing. */
+  capabilities?: HostCapability[]
 }
 
 const PROFILE_NEEDS: Readonly<Record<WorkProfile, Omit<WorkNeeds, 'profile'>>> = {
@@ -44,6 +47,7 @@ export type WorkNeedsRequest = {
   profile?: WorkProfile
   ramMib?: number
   diskMib?: number
+  capabilities?: readonly HostCapability[]
 }
 
 /** The start's needs: its profile (light work defaults to light, heavy to heavy) with overrides. */
@@ -55,7 +59,8 @@ export function workNeeds(request: WorkNeedsRequest): WorkNeeds {
     profile: custom ? 'custom' : profile,
     ramMib: request.ramMib ?? base.ramMib,
     diskMib: request.diskMib ?? base.diskMib,
-    cpu: base.cpu
+    cpu: base.cpu,
+    ...(request.capabilities?.length ? { capabilities: [...request.capabilities] } : {})
   }
 }
 

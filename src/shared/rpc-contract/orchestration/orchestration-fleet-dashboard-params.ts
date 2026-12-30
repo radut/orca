@@ -44,3 +44,11 @@ export const FleetWorkerMoveCancelParams = lazyZodSchema(() =>
 export const FleetPoolSuspendIdleParams = lazyZodSchema(() =>
   z.object({ pool: z.string().min(1).max(64) })
 )
+
+/** Use a paired host as a fleet worker as well as a remote host, or stop (it drains first). */
+export const FleetHostRoleParams = lazyZodSchema(() => z.object({ host: host() }).strict())
+
+/** On a worker host: offer computer use to work its coordinator places here (a person only), or stop. */
+export const FleetComputerUseOfferParams = lazyZodSchema(() =>
+  z.object({ offer: z.boolean() }).strict()
+)
