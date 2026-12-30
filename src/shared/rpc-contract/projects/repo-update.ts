@@ -34,6 +34,7 @@ type ClearedByNull =
   | 'hiddenAt'
   | 'ghAccount'
   | 'browserProfileId'
+  | 'agentWorkspaceTrust'
 
 /** The fields of the `repo.update` contract; a new one there must be typed and checked here. */
 export type RepoUpdate = {
@@ -112,7 +113,8 @@ export const REPO_UPDATE_CHECKS = {
   defaultJiraProject: dropUnless(normalizeJiraProjectReference),
   ghAccount: clearable(orNull((value) => normalizeGhAccountBinding(value) ?? undefined)),
   forkSyncMode: dropUnless(oneOf('ask', 'safe-auto', 'off')),
-  agentWorkspaceTrust: dropUnless(sanitizeAgentWorkspaceTrustDecision),
+  // Null clears the repo's decision so the global default applies.
+  agentWorkspaceTrust: orNull(dropUnless(sanitizeAgentWorkspaceTrustDecision)),
   externalWorktreeVisibility: clearable(orNull(oneOf('hide', 'show'))),
   externalWorktreeVisibilityPromptDismissedAt: clearable(finiteNumber),
   externalWorktreeInboxBaselinePaths: clearable(stringList),
