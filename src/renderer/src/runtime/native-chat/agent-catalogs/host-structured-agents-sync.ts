@@ -29,7 +29,7 @@ import {
   localStructuredChatsInUse,
   newAgentLaunchesMayOpenChats
 } from '../local-sessions/local-structured-chats'
-import { onHostCustomAcpAgentsChanged } from '../../../app-shell/ipc-events/runtime-events/runtime-client-events'
+import { onHostCustomAcpAgentsChanged } from './host-custom-acp-agents-changes'
 
 // Older hosts install structured storage just to answer; ask only with chats in use so unused profiles avoid that cost.
 function launchesMayOpenChats(state: Pick<AppState, 'settings'>): boolean {
@@ -111,8 +111,12 @@ export function installHostStructuredAgentsSync(): () => void {
     if (state.settings === previousState.settings) {
       return
     }
-    if (launchesMayOpenChats(state) && !launchesMayOpenChats(previousState)) {
+    const chatsTurnedOn = launchesMayOpenChats(state) && !launchesMayOpenChats(previousState)
+    // Hydration after an early capability probe still loads the saved custom agents.
+    if (chatsTurnedOn || (!previousState.settings && state.settings)) {
       void syncLocalHost(state.settings)
+    }
+    if (chatsTurnedOn) {
       syncPairedHosts(statuses)
     }
     // Any window's save lands here, so every window re-reads which local agents are enabled; hydration is not a save.
