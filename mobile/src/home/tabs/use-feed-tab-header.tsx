@@ -23,7 +23,7 @@ export function useFeedTabHeader(props: {
       trailing={
         <>
           <MobileNextNeedsYouButton
-            count={props.data.agentsNeedingYou.length + props.data.bots.needsYou}
+            count={props.data.agentsNeedingYou.length + props.data.botAsks}
             onNothingWaiting={nextToast.showToast}
           />
           <NavBarButton
