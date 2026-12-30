@@ -15,6 +15,10 @@ import {
 import { prepareTerminalChatForkForWorkspace } from '../../../ai-vault/terminal-chat-fork-cut'
 import { chatForkImportLaunchSource } from '../../../ai-vault/fork-transfer/chat-fork-import-placement'
 import { buildMobileTerminalChatFork } from './mobile-terminal-chat-fork'
+import {
+  ChatForkSourceUnavailableError,
+  chatForkSourceReasonOf
+} from '../../../ai-vault/fork-transfer/chat-fork-source-error'
 import type { AiVaultSessionResumePreparation } from '../../../../shared/ai-vault/resume/ai-vault-resume-preparation'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type { AgentLaunchRuntime } from '../../../../shared/agent-launch/startup/agent-launch-runtime'
@@ -120,7 +124,7 @@ export class MobileChatForkCreation {
                 tab.agentStatus.providerSession?.id === sourceId
             )
         ) {
-          throw new Error('chat_fork_source_unavailable')
+          throw new ChatForkSourceUnavailableError('not-own-chat')
         }
         // A terminal Claude chat: cut its own transcript; the copy lands in this worktree's project.
         const prepared = imported
@@ -146,14 +150,14 @@ export class MobileChatForkCreation {
                 .readMobileTabs(list)
                 ?.tabs.some((tab) => tab.type === 'agent-session' && tab.sessionId === sourceId)))
         ) {
-          throw new Error('chat_fork_source_unavailable')
+          throw new ChatForkSourceUnavailableError('chat-moved')
         }
         if (opts.signal?.aborted) {
           throw new Error('client_disconnected')
         }
         const sourceAgent = prepared.cliForkSource?.agent
         if (!sourceAgent || !isTuiAgent(sourceAgent)) {
-          throw new Error('chat_fork_source_unavailable')
+          throw new ChatForkSourceUnavailableError('agent-unsupported')
         }
         const settings = store.getSettings()
         const launchRuntime = this.host.resolveAgentLaunchRuntime(workspace, sourceAgent)
@@ -192,6 +196,14 @@ export class MobileChatForkCreation {
             : error instanceof Error
               ? error.message
               : ''
+        if (error instanceof ChatForkSourceUnavailableError) {
+          throw error
+        }
+        const reason = chatForkSourceReasonOf(error)
+        if (reason) {
+          console.warn('[mobile-chat-fork] preparation refused:', reason, error)
+          throw new ChatForkSourceUnavailableError(reason)
+        }
         if (
           code === 'chat_fork_source_unavailable' ||
           code === 'chat_fork_runtime_incompatible' ||

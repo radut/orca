@@ -4,6 +4,9 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { copyTerminalChatForkCut } from './terminal-chat-fork-cut'
+import { MobileChatForkCreation } from '../runtime/terminal/launch/mobile-terminal-chat-fork-create'
+import { mapRuntimeError } from '../runtime/rpc/responses/rpc-response'
+import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
 
 const SOURCE = '00000000-0000-4000-8000-000000000001'
 let root: string
@@ -179,3 +182,50 @@ it.skipIf(process.platform === 'win32')(
     }
   }
 )
+
+it('tells the phone a fork message missing from the saved chat, not only that the source failed', async () => {
+  const unreachable = () => {
+    throw new Error('not reached')
+  }
+  const creation = new MobileChatForkCreation({
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the cut is refused before the store's settings are read.
+    getStore: () => ({ getSettings: unreachable }) as unknown as RuntimeStore,
+    ensureStructuredAgentSessionHost: unreachable,
+    prepareSessionResume: unreachable,
+    assertStableReadyGraph: () => {},
+    readMobileTabs: () => undefined,
+    resolveAgentLaunchRuntime: unreachable,
+    getAvailableAuthoritativeWindowId: () => null,
+    getWorkspaceSession: () => null,
+    createOwnedTerminal: unreachable,
+    getLivePty: () => undefined,
+    getNotifier: () => null
+  })
+  vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const refused = await creation
+    .create({
+      workspace: {
+        id: 'wt',
+        path: '/repo/feature-fork',
+        connectionId: null,
+        repo: null,
+        folderWorkspace: null
+      },
+      worktreeId: 'wt',
+      list: 'wt',
+      opts: {
+        sourceChatFork: {
+          sessionId: SOURCE,
+          throughEntryId: '00000000-0000-4000-8000-0000000000ff'
+        },
+        clientMutationId: 'fork-1'
+      },
+      graphEpoch: 1
+    })
+    .catch((error: unknown) => error)
+  expect(mapRuntimeError('1', { runtimeId: 'host' }, refused).error).toEqual({
+    code: 'chat_fork_source_unavailable',
+    message: 'chat_fork_source_unavailable',
+    data: { chatForkSource: { reason: 'message-missing' } }
+  })
+})

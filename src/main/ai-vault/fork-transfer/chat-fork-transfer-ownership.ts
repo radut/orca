@@ -1,5 +1,10 @@
 import type { AiVaultCommitChatForkImportResult } from '#shared/rpc-contract/ai-vault/ai-vault-fork-transfer-params'
 import type { ChatForkTransferErrorCode } from '#shared/ai-vault/fork-transfer/chat-fork-transfer-limits'
+import {
+  chatForkSourceErrorData,
+  type ChatForkSourceErrorData,
+  type ChatForkSourceReason
+} from '#shared/ai-vault/fork-transfer/chat-fork-source-reason'
 
 export type StagedChatForkImportTarget = {
   worktreeId: string
@@ -14,8 +19,16 @@ export type StagedChatForkImport = StagedChatForkImportTarget & { filePath: stri
 export type ChatForkImportLaunch = AiVaultCommitChatForkImportResult
 
 export class ChatForkTransferError extends Error {
-  constructor(readonly code: ChatForkTransferErrorCode) {
+  readonly data?: ChatForkSourceErrorData
+
+  constructor(
+    readonly code: ChatForkTransferErrorCode,
+    reason?: ChatForkSourceReason
+  ) {
     super(code)
+    if (reason) {
+      this.data = chatForkSourceErrorData(reason)
+    }
   }
 }
 

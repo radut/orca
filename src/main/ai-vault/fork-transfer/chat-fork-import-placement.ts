@@ -7,6 +7,7 @@ import { materializeClaudeConversationTranscript } from '../../claude/transcript
 import type { AiVaultPrepareSessionResumeResult } from '#shared/ai-vault/resume/ai-vault-resume-preparation'
 import { chatForkTransferStore } from './chat-fork-transfer-store'
 import { ChatForkTransferError, type StagedChatForkImport } from './chat-fork-transfer-ownership'
+import { ChatForkSourceUnavailableError } from './chat-fork-source-error'
 
 /** The Claude home a chat launched on this host reads, so `claude --resume` finds the placed copy. */
 export function claudeImportHome(): string {
@@ -54,7 +55,7 @@ export function chatForkImportLaunchSource(
 ): AiVaultPrepareSessionResumeResult {
   const launch = store.findLaunch(ref.owner, ref.importId)
   if (!launch || launch.worktreeId !== worktreeId) {
-    throw new Error('chat_fork_source_unavailable')
+    throw new ChatForkSourceUnavailableError('import-missing')
   }
   return {
     useRealCodexHome: false,
