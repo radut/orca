@@ -3,6 +3,7 @@ import {
   SHARE_BY_SESSION
 } from '../../../../../shared/bots/sharing/bot-share-rpc-methods'
 import { STRUCTURED_AGENT_SESSION_CANCEL_METHOD } from '../structured-agent-session-cancel-method'
+import { STRUCTURED_AGENT_SESSION_ADD_DIRECTORY_METHODS } from './conversation/structured-agent-session-add-directory'
 import { STRUCTURED_AGENT_SESSION_AUTO_REVIEW_METHODS } from './conversation/structured-agent-session-auto-review-approval'
 import { STRUCTURED_AGENT_SESSION_CATALOG_METHODS } from './catalog/structured-agent-session-catalog-methods'
 import { STRUCTURED_AGENT_SESSION_USAGE_LIMIT_CONTINUE_METHODS } from './catalog/structured-agent-session-usage-limit-continue'
@@ -316,6 +317,7 @@ export const STRUCTURED_AGENT_SESSION_METHODS = [
   ...STRUCTURED_AGENT_SESSION_SEND_RECORDED_METHODS,
   ...STRUCTURED_AGENT_SESSION_CURRENT_REQUESTS_METHODS,
   ...STRUCTURED_AGENT_SESSION_CATALOG_METHODS,
+  ...STRUCTURED_AGENT_SESSION_ADD_DIRECTORY_METHODS,
   ...STRUCTURED_AGENT_SESSION_AUTO_REVIEW_METHODS,
   ...STRUCTURED_AGENT_SESSION_OPTIONS_READ_METHODS
 ]
