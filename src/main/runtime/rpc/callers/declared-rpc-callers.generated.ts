@@ -1122,6 +1122,8 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'nativeChat.subscribe': CALLERS_8,
   'nativeChat.unsubscribe': CALLERS_20,
   'network.browserTunnel': CALLERS_18,
+  'network.mobileBrowserTunnel': CALLERS_1,
+  'network.mobileBrowserTunnel.unsubscribe': CALLERS_2,
   'network.portForward': CALLERS_18,
   'notifications.getMissedSince': CALLERS_2,
   'notifications.pushCoverage': CALLERS_0,
