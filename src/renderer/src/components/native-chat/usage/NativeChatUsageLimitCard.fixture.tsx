@@ -87,6 +87,7 @@ export const claudeAccountLoading = fixture({
 })
 export const weekly = fixture({ agent: 'Codex', window: 'weekly', resetIn: 2 * 24 * 60 + 90 })
 export const noResetTime = fixture({ agent: 'Codex' })
+export const claudeSpendCap = fixture({ agent: 'Claude', window: 'spend', account: 'switch' })
 export const autoOff = fixture({ agent: 'Codex', window: 'session', resetIn: 134, auto: 'off' })
 export const autoScheduled = fixture({
   agent: 'Claude',
