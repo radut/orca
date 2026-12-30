@@ -1,3 +1,4 @@
+import { withLinkedAccountView } from '../../agent-logins/agent-login-account-view'
 import { ipcMain } from 'electron'
 import type { CodexAccountService } from '../../codex-accounts/service'
 import type { CodexAccountAddTarget } from '../../codex-accounts/account-management/codex-account-service-types'
@@ -47,7 +48,9 @@ export function registerCodexAccountHandlers(
     }
     forgetStaleCodexPanes(args.ptyIds.filter((ptyId): ptyId is string => typeof ptyId === 'string'))
   })
-  ipc.handle('codexAccounts:list', () => codexAccounts.listAccounts())
+  ipc.handle('codexAccounts:list', async () =>
+    withLinkedAccountView('codex', await codexAccounts.listAccounts())
+  )
   ipc.handle('codexAccounts:add', (_event, args?: CodexAccountAddTarget) =>
     codexAccounts.addAccount(args)
   )
@@ -71,11 +74,11 @@ export function registerCodexAccountHandlers(
   ipc.handle(
     'codexAccounts:select',
     (_event, args: { accountId: string | null } & CodexAccountSelectionTarget) => {
-      if (!args.runtime) {
-        // Legacy renderers omit runtime; infer it from the account so valid WSL selection still works.
-        return codexAccounts.selectAccount(args.accountId)
-      }
-      return codexAccounts.selectAccountForTarget(args.accountId, args)
+      // Legacy renderers omit runtime; infer it from the account so valid WSL selection still works.
+      const selected = args.runtime
+        ? codexAccounts.selectAccountForTarget(args.accountId, args)
+        : codexAccounts.selectAccount(args.accountId)
+      return selected.then((state) => withLinkedAccountView('codex', state))
     }
   )
 }

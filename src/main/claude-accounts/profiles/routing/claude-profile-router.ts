@@ -5,6 +5,7 @@ import {
   claudeHostLaunchPreparation
 } from './claude-account-usage-preparation'
 import { claudeSystemDefaultRunsAnotherAccount } from './claude-profile-routed-home'
+import { claudeLaunchHome, selectedHostClaudeAccountId } from './claude-profile-linked-login'
 import { claudeProfileSelectionHomes } from './claude-profile-selection-homes'
 import * as profileLifecycle from './claude-profile-launch-preparation'
 import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs'
@@ -30,7 +31,6 @@ import type { ClaudeEnvPatch } from '../../runtime-auth/environment'
 import type { ClaudeRuntimeAuthPreparation } from '../../runtime-auth/runtime-auth-types'
 import {
   findClaudeAccount,
-  findSelectedClaudeAccount,
   type ClaudeAccountSelectionTarget
 } from '../../selection/runtime-selection'
 import { wslClaudeProfilePointer } from '../wsl/claude-profile-wsl-paths'
@@ -130,8 +130,8 @@ export class ClaudeProfileRouter {
   }
 
   selectedProfile(): ClaudeProfileDescriptor | null {
-    const account = findSelectedClaudeAccount(this.args.getSettings(), { runtime: 'host' })
-    return account ? this.describe(account.id) : null
+    const id = selectedHostClaudeAccountId(this.args.getSettings())
+    return id ? this.describe(id) : null
   }
 
   private routedProfile(): ClaudeProfileDescriptor | null {
@@ -293,7 +293,7 @@ export class ClaudeProfileRouter {
   }
 
   launchEnv(): ClaudeEnvPatch {
-    return claudeHostLaunchEnv(this.pointerPath, this.routedHome())
+    return claudeHostLaunchEnv(this.pointerPath, claudeLaunchHome(this))
   }
 
   /** A broken account selection must not prevent opening a terminal. */
