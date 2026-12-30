@@ -1,6 +1,6 @@
 import {
   isChatAgentSuspension,
-  isDeliberateChatAgentExit
+  isPlannedChatAgentExit
 } from '../../../../shared/native-chat/agent-presence/chat-agent-watchdog-policy'
 import type {
   ChatAgentRestartOutcome,
@@ -11,6 +11,7 @@ import type {
 import { ClosedChatPaneSweep } from './closed-chat-pane-sweep'
 import {
   chatAgentExitedRecord,
+  chatAgentExitWithOom,
   chatAgentRunningRecord,
   chatAgentScheduledRecord,
   chatAgentStartedRecord
@@ -203,7 +204,7 @@ export class ChatAgentWatchdog {
     if (!exited?.state.exit) {
       return
     }
-    const { exitCode, cause } = exited.state.exit
+    const { cause } = exited.state.exit
     // Claimed before the slow kernel-log read, so a second report of the same exit stops here.
     this.generations.bump(pane.paneKey)
     this.update(pane.paneKey, exited)
@@ -215,11 +216,10 @@ export class ChatAgentWatchdog {
     if (!current || current.state.exit?.at !== at) {
       return
     }
-    const withOom = oom
-      ? { ...current, state: { ...current.state, exit: { at, exitCode, cause, oom } } }
-      : current
+    const withOom = chatAgentExitWithOom(current, oom)
     // A cancel or newer fact during the kernel-log read stands: no recovery is scheduled behind it.
-    if (isDeliberateChatAgentExit(cause) || !this.deps.autoRestartEnabled() || !isCurrent()) {
+    const planned = isPlannedChatAgentExit(cause, oom, record.seenPtyId === pane.ptyId)
+    if (planned || !this.deps.autoRestartEnabled() || !isCurrent()) {
       this.update(pane.paneKey, withOom)
       return
     }
@@ -268,36 +268,36 @@ export class ChatAgentWatchdog {
     // The pane must also still be this chat's pane: one switched to a terminal meanwhile is no longer watched.
     const stillWanted = (): boolean =>
       isCurrent() && this.deps.autoRestartEnabled() && this.isChatPane(pane)
-    // Someone resumed it by hand meanwhile: never two agents on one session.
-    const foreground = await this.deps.readForeground(pane.ptyId, pane.agent)
-    if (this.records.get(paneKey) !== record || !stillWanted()) {
-      return
-    }
-    if (foreground === 'agent') {
-      this.noteRunning(pane, record)
-      return
-    }
-    if (foreground !== 'shell') {
-      // Unproven either way: the next tick inspects again without spending an attempt.
-      return
-    }
-    const started = chatAgentStartedRecord(record, this.deps.now())
-    this.update(paneKey, started)
+    // In flight from its first read, so no heartbeat schedules a second attempt meanwhile.
     this.restartsInFlight.add(paneKey)
-    let outcome: ChatAgentRestartOutcome
     try {
-      outcome = await this.deps.restart(pane, started, stillWanted)
-    } catch {
-      outcome = { ok: false, reason: 'failed' }
+      // Someone resumed it by hand meanwhile: never two agents on one session.
+      const foreground = await this.deps.readForeground(pane.ptyId, pane.agent)
+      if (this.records.get(paneKey) !== record || !stillWanted()) {
+        return
+      }
+      if (foreground === 'agent') {
+        this.noteRunning(pane, record)
+        return
+      }
+      if (foreground !== 'shell') {
+        // Unproven either way: the next tick inspects again without spending an attempt.
+        return
+      }
+      const started = chatAgentStartedRecord(record, this.deps.now())
+      this.update(paneKey, started)
+      const outcome: ChatAgentRestartOutcome = await this.deps
+        .restart(pane, started, stillWanted)
+        .catch(() => ({ ok: false, reason: 'failed' }))
+      if (outcome.ok) {
+        this.restartProofDeadline.set(paneKey, this.deps.now() + RESTART_PROOF_MS)
+        return
+      }
+      // A cancel that landed while the attempt ran is settled as the user asked: no retry.
+      this.afterFailedRestart(paneKey, outcome.reason, !uncancelled())
     } finally {
       this.restartsInFlight.delete(paneKey)
     }
-    if (outcome.ok) {
-      this.restartProofDeadline.set(paneKey, this.deps.now() + RESTART_PROOF_MS)
-      return
-    }
-    // A cancel that landed while the attempt ran is settled as the user asked: no retry.
-    this.afterFailedRestart(paneKey, outcome.reason, !uncancelled())
   }
 
   /** `cancelled`, or a cancel since its attempt was dispatched, ends retrying. */
