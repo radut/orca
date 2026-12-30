@@ -13,6 +13,7 @@ type NeverLate =
   | 'phoneAlerts'
   | 'tabClose'
   | 'overview'
+  | 'chatHeartbeats'
   | 'hostMoves'
   | 'ending'
 
