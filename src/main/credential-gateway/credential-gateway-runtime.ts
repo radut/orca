@@ -9,13 +9,14 @@ import {
 import { pickWorkerAccount } from '../runtime/orchestration/worker-accounts/worker-account-pick'
 import {
   hostIsPresentAs,
-  hostMayUseGatewayNow
+  hostMayUseGatewayNow,
+  hostMaySwitchGatewayAccounts
 } from '../runtime/orchestration/worker-accounts/worker-account-trust'
 import { WORKER_ACCOUNT_SPREAD } from '../../shared/orchestration/worker-accounts/worker-account-grant'
 import { CredentialGatewayAccounting } from './credential-gateway-accounting'
 import { adoptLegacyGatewayDir } from './credential-gateway-legacy-dir'
 import { credentialGatewayEnv, credentialGatewayTls } from './credential-gateway-env'
-import { parseCredentialGatewayListenList, sourceIdentifiesHost } from './credential-gateway-listen'
+import { parseCredentialGatewayListenList } from './credential-gateway-listen'
 import { hostGitReadScope, gatewayReadScopeOfCheckout } from './credential-gateway-host-git'
 import {
   loadCredentialGatewayUsage,
@@ -30,6 +31,8 @@ import {
   deleteStoredGatewayLaunches,
   credentialGatewayLaunchStore
 } from './credential-gateway-launch-store'
+import { forgetIssuedGatewayCert } from '../runtime/orchestration/db/hosts/host-gateway-cert-store'
+import { currentGatewayCertificatePeer } from '../runtime/orchestration/hosts/credential-gateway/gateway-client-authorization'
 import type { CredentialGatewayAccountHome } from './credential-gateway-credentials'
 import {
   CredentialGatewayLaunchTokens,
@@ -174,6 +177,13 @@ export async function startCredentialGatewayFromEnvironment(
   if (!listen || active) {
     return null
   }
+  const tls = await credentialGatewayTls(env)
+  if (!tls) {
+    console.warn(
+      '[credential-gateway] not started: mutual TLS requires ORCA_CREDENTIAL_GATEWAY_TLS_*'
+    )
+    return null
+  }
   if (process.platform === 'darwin') {
     // There Claude keeps its login in the Keychain, which the credential gateway does not read.
     console.warn(
@@ -204,22 +214,13 @@ export async function startCredentialGatewayFromEnvironment(
         limited: request.limited ? 1 : 0
       })
   )
-  const tls = await credentialGatewayTls(env)
-  // Without client certificates a token is tied to its first source address, which only names a
-  // host where that address cannot be shared or rewritten.
-  if (!tls && !listen.every((address) => sourceIdentifiesHost(address.host))) {
-    console.warn(
-      '[credential-gateway] not started: off loopback and the tailnet it needs ORCA_CREDENTIAL_GATEWAY_TLS_*'
-    )
-    return null
-  }
   const deps: CredentialGatewayServerDeps = {
     gitMirrorRoot: await adoptLegacyGatewayDir(
       getAppEnvironment().getPath('userData'),
       'model-relay-git',
       'credential-gateway-git'
     ),
-    ...(tls ? { tls } : {}),
+    tls,
     tokens,
     accounting,
     ownsRefresh: credentialGatewayEnv('ORCA_CREDENTIAL_GATEWAY_OWNS_REFRESH', env) === '1',
@@ -227,13 +228,16 @@ export async function startCredentialGatewayFromEnvironment(
     onUsageLimit: (launch, resetsAt) => nextGatewayAccount(runtime, launch, resetsAt),
     // Checked on every request: a host whose trust dropped, or that left or was lost, stops at once.
     // A job token uses no account, so a host without account trust may still fetch its job's code.
+    peerForCertificate: (environmentId, fingerprint) =>
+      currentGatewayCertificatePeer(runtime, environmentId, fingerprint),
     launchAllowed: (launch) =>
-      launch.environmentId === null ||
+      launch.environmentId !== null &&
+      launch.peerFingerprint !== null &&
       (launch.agent === 'job'
-        ? launch.peerFingerprint !== null &&
-          hostIsPresentAs(launch.environmentId, launch.peerFingerprint)
-        : launch.peerFingerprint === null ||
-          hostMayUseGatewayNow(launch.environmentId, launch.peerFingerprint)),
+        ? hostIsPresentAs(launch.environmentId, launch.peerFingerprint)
+        : hostMayUseGatewayNow(launch.environmentId, launch.peerFingerprint) &&
+          (launch.mayUseAccounts !== 'any' ||
+            hostMaySwitchGatewayAccounts(launch.environmentId, launch.peerFingerprint))),
     hostGitReadScope,
     onLoginWaiting: loginWaitingWarning(),
     log: (line) => console.info('[credential-gateway]', line)
@@ -262,11 +266,11 @@ export function revokeGatewayLaunchesOfEnvironment(
   runtime: Pick<OrcaRuntimeService, 'parts'>,
   environmentId: string
 ): number {
+  const db = runtime.parts.orchestration.getOrchestrationDb()
+  forgetIssuedGatewayCert(db, environmentId)
   return active
     ? active.tokens.revokeEnvironment(environmentId)
-    : deleteStoredGatewayLaunches(runtime.parts.orchestration.getOrchestrationDb(), {
-        environmentId
-      })
+    : deleteStoredGatewayLaunches(db, { environmentId })
 }
 
 /** The worker's branch for its gateway launches: a git push from it may update only that branch.
