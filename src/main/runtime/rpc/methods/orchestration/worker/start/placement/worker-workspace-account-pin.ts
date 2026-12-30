@@ -49,7 +49,7 @@ export async function saveWorkerWorkspaceAccountPin(
     return
   }
   onStage('account_pin')
-  assertHostAccountPinUpdates(pin)
+  assertHostAccountPinUpdates(pin, worktreeId === undefined ? {} : undefined)
   if (worktreeId === undefined) {
     onStage('terminal_create')
     return
