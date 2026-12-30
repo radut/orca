@@ -2,7 +2,7 @@ import { readReachableCliStatus } from '../runtime/status/reachable-cli-status'
 import { readCallerPaneKey } from '../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import type { CommandHandler } from '../dispatch/dispatch'
-import { seenFromCaller, type WithRunLocation } from '../../shared/execution-host/host-run-location'
+import { seenFromCaller, type WithRunLocation } from '#shared/execution-host/host-run-location'
 import { shouldUseRendererBackedInteractiveTerminal } from './codex-command-classification'
 import {
   formatTerminalCreate,

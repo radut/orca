@@ -9,7 +9,7 @@ import { isPlainRecord } from '../../../../../shared/validation/plain-record'
 import {
   parseMemorySnapshotUnattributedCount,
   parseMemorySnapshotWorktrees
-} from '../../../../../shared/diagnostics/memory-snapshot-worktrees-parse'
+} from '#shared/diagnostics/memory-snapshot-worktrees-parse'
 
 export type RuntimeHostResourceResult =
   | { status: 'sampled'; snapshot: MemorySnapshot }
