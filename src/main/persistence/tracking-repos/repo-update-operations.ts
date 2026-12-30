@@ -176,6 +176,7 @@ export class RepoUpdatePersistenceOperations {
     const nullClears = [
       'browserProfileId',
       'agentWorkspaceTrust',
+      'agentSandbox',
       'ghAccount',
       'externalWorktreeDiscoverySuppressedAt',
       'hiddenAt'
