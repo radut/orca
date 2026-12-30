@@ -6980,6 +6980,7 @@
       "done": "Erledigt",
       "inProgress": "In Bearbeitung",
       "inReview": "Im Review",
+      "otherProjects": "Weitere Projekte",
       "pinned": "Angeheftet"
     },
     "workspaceStatus": {
