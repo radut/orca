@@ -32,3 +32,18 @@ export async function saveWorkerWorkspaceAccountPin(
   }
   await runtime.updateFolderWorkspace(folderWorkspaceId, pin, { requireUniqueId: true })
 }
+
+/** The pin is its own failure stage; terminal creation follows it. */
+export async function pinWorkerAccount(
+  runtime: Pick<OrcaRuntimeService, 'updateFolderWorkspace'> & {
+    parts: { workspaces: Pick<RuntimeWorkspacesPart, 'updateManagedWorktreeMeta'> }
+  },
+  worktreeId: string,
+  params: AgentAccountPinUpdates,
+  writer: RpcCallerScope | undefined,
+  onStage: (stage: string) => void
+): Promise<void> {
+  onStage('account_pin')
+  await saveWorkerWorkspaceAccountPin(runtime, worktreeId, params, writer)
+  onStage('terminal_create')
+}
