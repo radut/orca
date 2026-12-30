@@ -24,13 +24,16 @@ import {
   readJoinLinkCreated,
   readJoinLinks,
   readJoinablePools,
-  readJoinedWorkers
+  readJoinedWorkers,
+  readWorkerImageStatus
 } from './worker-join-readers'
 
 export type MobileWorkerJoin = {
   links: JoinLinkSummary[] | null
   workers: JoinedWorker[] | null
   pools: JoinablePoolDetails[] | null
+  /** What a new pool's image is prefilled with, and the coordinator's version. */
+  image: ReturnType<typeof readWorkerImageStatus>
   reload: () => void
   /** The link is returned once; the sheet shows it masked and copies it on request. */
   createLink: (ttlSeconds: number) => Promise<WorkerJoinLinkCreateResult | null>
@@ -51,6 +54,7 @@ export function useMobileWorkerJoin(
   const [links, setLinks] = useState<JoinLinkSummary[] | null>(null)
   const [workers, setWorkers] = useState<JoinedWorker[] | null>(null)
   const [pools, setPools] = useState<JoinablePoolDetails[] | null>(null)
+  const [image, setImage] = useState(() => readWorkerImageStatus(null))
   const [tick, setTick] = useState(0)
   useEffect(() => {
     if (!client) {
@@ -85,7 +89,10 @@ export function useMobileWorkerJoin(
     )
     void read(
       async () => joinablePoolList.interpret(await joinablePoolList.request(client, {})),
-      readJoinablePools,
+      (value) => {
+        setImage(readWorkerImageStatus(value))
+        return readJoinablePools(value)
+      },
       setPools
     )
     return () => {
@@ -115,6 +122,7 @@ export function useMobileWorkerJoin(
     links,
     workers,
     pools,
+    image,
     reload,
     createLink: async (ttlSeconds) => {
       const created = await run(async (c) =>
