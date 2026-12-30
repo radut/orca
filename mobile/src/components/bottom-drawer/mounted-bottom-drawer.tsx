@@ -23,6 +23,7 @@ import {
 } from './bottom-drawer-drag-motion'
 import { bottomDrawerStylesSheet } from './bottom-drawer-styles'
 import { useSheetContentPullDown } from './sheet-content-pull-down'
+import { useNativeDrawerModalPresence } from './native-drawer-modal-presence'
 import {
   useBottomDrawerModalHost,
   useBottomDrawerModalHostBackClaim
@@ -126,6 +127,7 @@ export function MountedBottomDrawer({
     sheetHeight,
     screenHeight: stageHeight
   })
+  useNativeDrawerModalPresence(!insideModalHost)
   const fillHeight = fillAvailable
     ? resolveBottomDrawerFillHeight({
         screenHeight: stageHeight,
