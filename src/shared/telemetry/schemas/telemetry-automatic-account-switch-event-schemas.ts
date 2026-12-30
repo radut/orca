@@ -39,6 +39,7 @@ export const AUTOMATIC_ACCOUNT_SWITCH_SKIP_REASONS = [
   'external_login',
   'source_unknown',
   'not_eligible',
+  'workspace-pinned',
   'child_work_active'
 ] as const
 const switchReasons = [
