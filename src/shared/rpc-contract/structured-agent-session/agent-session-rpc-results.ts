@@ -42,6 +42,7 @@ import type {
   AgentSessionQueuedMessageDeleteResult,
   AgentSessionQueuedMessageEditHoldResult,
   AgentSessionQueuedMessageMoveResult,
+  AgentSessionQueuedMessageScheduleResult,
   AgentSessionQueuedMessagesResumeResult,
   AgentSessionQueuedMessagesSendAllResult,
   AgentSessionQueuedMessageUpdateResult
@@ -128,6 +129,7 @@ export type AgentSessionRpcResults = {
   'agentSession.queuedMessageDelete': AgentSessionMutationResult<AgentSessionQueuedMessageDeleteResult>
   'agentSession.queuedMessageEditHold': AgentSessionQueuedMessageEditHoldResult
   'agentSession.queuedMessageMove': AgentSessionMutationResult<AgentSessionQueuedMessageMoveResult>
+  'agentSession.queuedMessageSchedule': AgentSessionMutationResult<AgentSessionQueuedMessageScheduleResult>
   'agentSession.queuedMessageSend': AgentSessionMutationResult<AgentSessionSendResult>
   'agentSession.queuedMessagesResume': AgentSessionMutationResult<AgentSessionQueuedMessagesResumeResult>
   'agentSession.queuedMessagesSendAll': AgentSessionMutationResult<AgentSessionQueuedMessagesSendAllResult>
