@@ -26,16 +26,33 @@ export function runsOnChoiceLabel(choice: RunsOnChoice, t: Translate): string {
     case 'here':
       return t('auto.components.automations.runsOn.here', 'This computer')
     case 'host':
-      return choice.name ?? choice.on ?? ''
+      return choice.missing
+        ? t('auto.components.automations.runsOn.hostMissing', '{{name}} (unavailable)', {
+            name: choice.name ?? choice.on ?? ''
+          })
+        : (choice.name ?? choice.on ?? '')
     case 'servers':
       return t('auto.components.automations.runsOn.servers', 'Any VM')
     case 'pool':
-      return t('auto.components.automations.runsOn.pool', 'Pool {{name}}', {
-        name: choice.name ?? ''
-      })
+      return choice.missing
+        ? t('auto.components.automations.runsOn.poolMissing', 'Pool {{name}} (unavailable)', {
+            name: choice.name ?? ''
+          })
+        : t('auto.components.automations.runsOn.pool', 'Pool {{name}}', {
+            name: choice.name ?? ''
+          })
     case 'any':
       return t('auto.components.automations.runsOn.any', 'Any fleet worker')
   }
+}
+
+/** Why a saved host or pool no longer works: runs can't be placed there until another is picked. */
+export function runsOnMissingHint(choice: RunsOnChoice, t: Translate): string {
+  return t(
+    'auto.components.automations.runsOn.missingHint',
+    '{{name}} isn’t in the fleet now, so runs can’t start there. Pick another place.',
+    { name: runsOnChoiceLabel({ ...choice, missing: undefined }, t) }
+  )
 }
 
 type AutomationRunsOnFieldProps = {
@@ -127,6 +144,7 @@ export function AutomationRunsOnField({
         </div>
         <p className="text-xs text-muted-foreground">
           {disabledReason ??
+            (current.missing ? runsOnMissingHint(current, t) : null) ??
             (onFleet
               ? t(
                   'auto.components.automations.runsOn.fleetHint',
