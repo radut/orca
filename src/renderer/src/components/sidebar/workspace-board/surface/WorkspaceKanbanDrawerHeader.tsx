@@ -27,6 +27,7 @@ type WorkspaceKanbanDrawerHeaderProps = {
   onMoveStatus: (statusId: string, direction: -1 | 1) => void
   onRemoveStatus: (statusId: string) => void
   onAddStatus: () => void
+  onImportFromVibeKanban: () => void
   onFilterMenuOpenChange: (open: boolean) => void
   onClose: () => void
 }
@@ -50,6 +51,7 @@ export default function WorkspaceKanbanDrawerHeader({
   onMoveStatus,
   onRemoveStatus,
   onAddStatus,
+  onImportFromVibeKanban,
   onFilterMenuOpenChange,
   onClose
 }: WorkspaceKanbanDrawerHeaderProps): React.JSX.Element {
@@ -113,6 +115,7 @@ export default function WorkspaceKanbanDrawerHeader({
           onMoveStatus={onMoveStatus}
           onRemoveStatus={onRemoveStatus}
           onAddStatus={onAddStatus}
+          onImportFromVibeKanban={onImportFromVibeKanban}
         />
         <Button
           variant="ghost"
