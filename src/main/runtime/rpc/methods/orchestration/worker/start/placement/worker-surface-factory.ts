@@ -1,6 +1,7 @@
 import type { RuntimeTerminalCreate } from '../../../../../../../../shared/terminal/runtime/runtime-terminal-create-contract'
 import type { AgentLaunchPreferences } from '../../../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
+import { workerNoPushGitEnv } from '../../../../../../orchestration/workers/launch/worker-no-push-git-env'
 import { workerTabPerson } from '../../../../../../../bots/team-share/chat-tab-person'
 import type { AgentLaunchSurfaceFactory } from '../../../../../../../agent-launch/agent-launch-surface-factories'
 import type { OrcaRuntimeService } from '../../../../../../orca-runtime'
@@ -78,6 +79,7 @@ export function workerSurfaceFactory(
         ...attachedRoleOf(args.params),
         ...(args.launch.preferences ? { launchPreferences: args.launch.preferences } : {}),
         ...(args.launch.accountEnv ? { accountEnv: args.launch.accountEnv } : {}),
+        ...(args.params.noPush ? { agentEnv: workerNoPushGitEnv(process.env) } : {}),
         ...(startupPrompt ? { startupPrompt } : {}),
         ...(onStartupPromptCarry ? { onStartupPromptCarry } : {}),
         title: args.terminalTitle,
