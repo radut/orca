@@ -61,6 +61,7 @@ describe('joinable pool bundle', () => {
       'gpu-orca-workers/chart/Chart.yaml',
       'gpu-orca-workers/chart/templates/NOTES.txt',
       'gpu-orca-workers/chart/templates/_helpers.tpl',
+      'gpu-orca-workers/chart/templates/join-secret.yaml',
       'gpu-orca-workers/chart/templates/networkpolicy.yaml',
       'gpu-orca-workers/chart/templates/pdb.yaml',
       'gpu-orca-workers/chart/templates/serviceaccount.yaml',
