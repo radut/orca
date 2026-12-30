@@ -178,6 +178,12 @@ import {
   AntigravityUnheldTerminalsParams
 } from './accounts/antigravity-accounts-params'
 import {
+  EndpointProfileAddParams,
+  EndpointProfileIdParams,
+  EndpointProfileSelectParams,
+  EndpointProfileUpdateParams
+} from './accounts/endpoint-profile-params'
+import {
   UsageCredentialApiKeyParams,
   UsageCredentialSessionCookieParams
 } from './accounts/usage-credentials-params'
@@ -388,7 +394,11 @@ import {
   BotShareStatusParams,
   BotShareStop
 } from './bots-share-params'
-import { BotTeamSharesAdd, BotTeamSharesRemove } from './bots-team-shares-params'
+import {
+  BotTeamSharesAdd,
+  BotTeamSharesRemove,
+  BotTeamSharesResend
+} from './bots-team-shares-params'
 import {
   BotToolAdd,
   BotToolFinishSignIn,
@@ -893,6 +903,7 @@ import {
   NotificationPushCoverageParams,
   NotificationRegisterPushParams,
   NotificationReportDesktopPresenceParams,
+  NotificationSetThreadSnoozeParams,
   NotificationUnsubscribeParams,
   NotificationsSubscribeParams
 } from './notifications/notifications-params'
@@ -1303,6 +1314,7 @@ import {
   ReadVisualParams
 } from './structured-agent-session/agent-session-visual-params'
 import { SkipAsyncQuestionsParams } from './structured-agent-session/skip-async-questions-params'
+import { AgentSessionAddDirectoryParams } from './structured-agent-session/structured-agent-session-add-directory-params'
 import { AutoReviewApprovalParams } from './structured-agent-session/structured-agent-session-auto-review-params'
 import {
   ContinueInterruptedParams,
@@ -1589,6 +1601,12 @@ export const RPC_PARAMS_BY_METHOD = {
   'accounts.deepseekClearApiKey': null,
   'accounts.deepseekCredentialsStatus': null,
   'accounts.deepseekSaveApiKey': UsageCredentialApiKeyParams,
+  'accounts.endpointProfileAdd': EndpointProfileAddParams,
+  'accounts.endpointProfileRemove': EndpointProfileIdParams,
+  'accounts.endpointProfileSelect': EndpointProfileSelectParams,
+  'accounts.endpointProfileTest': EndpointProfileIdParams,
+  'accounts.endpointProfileUpdate': EndpointProfileUpdateParams,
+  'accounts.endpointProfilesState': null,
   'accounts.finishClaudeSignIn': FinishClaudeSignInParams,
   'accounts.hostSignInCancel': HostAccountSignInFlowParams,
   'accounts.hostSignInStart': HostAccountSignInStartParams,
@@ -1662,6 +1680,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentHooks.status': null,
   'agentSession.accountUsage': OptionsParams,
   'agentSession.acknowledgeAttention': AcknowledgeAttentionParams,
+  'agentSession.addDirectory': AgentSessionAddDirectoryParams,
   'agentSession.adoptCodexThreadNames': AdoptCodexThreadNamesParams,
   'agentSession.agents': AgentsParams,
   'agentSession.approveAutoReviewDenial': AutoReviewApprovalParams,
@@ -1948,7 +1967,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.takeOver': BotTakeOverParams,
   'bots.teamShares.add': BotTeamSharesAdd,
   'bots.teamShares.remove': BotTeamSharesRemove,
-  'bots.teamShares.resend': BotTeamSharesRemove,
+  'bots.teamShares.resend': BotTeamSharesResend,
   'bots.teams.cancel': BotTeamsBot,
   'bots.teams.disconnect': BotTeamsCompany,
   'bots.teams.file': BotTeamsCompany,
@@ -2618,6 +2637,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'notifications.pushCoverage': NotificationPushCoverageParams,
   'notifications.registerPush': NotificationRegisterPushParams,
   'notifications.reportDesktopPresence': NotificationReportDesktopPresenceParams,
+  'notifications.setThreadSnooze': NotificationSetThreadSnoozeParams,
   'notifications.subscribe': NotificationsSubscribeParams,
   'notifications.testPush': null,
   'notifications.unregisterPush': null,

@@ -91,6 +91,7 @@ export type UISliceContextual = {
     | 'create-worktree'
     | 'edit-meta'
     | 'delete-worktree'
+    | 'delete-thread'
     | 'bring-changes-in'
     | 'preserved-branch-review'
     | 'forget-ssh-workspace'
@@ -117,6 +118,7 @@ export type UISliceContextual = {
     | 'agent-session-history'
     | 'chat-account-usage'
     | 'node-dist-mirror'
+    | 'move-tab-to-workspace'
     | 'workspace-status-picker'
     | 'agent-cli-update-failed'
   modalData: Record<string, unknown>
@@ -204,7 +206,6 @@ export type UISliceContextual = {
   setupScriptPromptDismissedRepoIds: readonly string[]
   dismissSetupScriptPrompt: (repoHostIdentity: string) => void
   setupGuideSidebarDismissed: boolean
-  setSetupGuideSidebarDismissed: (dismissed: boolean) => void
   setupGuideBrowserMilestoneMigrated: boolean
   setupGuideBrowserMilestoneLegacyComplete: boolean
   markSetupGuideBrowserMilestoneMigrated: (legacyComplete: boolean) => void

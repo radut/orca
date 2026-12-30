@@ -27,7 +27,7 @@ export function createCrewOrchestrationChanges(
     federatedWorkersChanged: (dispatchIds) => tellBotsOfPairedWorkers(deps, dispatchIds),
     sessionWorkersChanged: (sessionId) => {
       noteFlowSessionWorkersChanged(host.service, sessionId)
-      window.notifier?.orchestrationSessionWorkersChanged?.(sessionId)
+      window.notifier?.orchestrationSessionWorkersChanged(sessionId)
       events.emitClientEvent({ type: 'orchestrationSessionWorkersChanged', sessionId })
     },
     repliesChanged: () => agents.agentProjections.orchestrationReply.invalidate(),

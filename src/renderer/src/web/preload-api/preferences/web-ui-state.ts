@@ -104,6 +104,7 @@ export function mergeHostWebUIState(
     snoozedAtByPaneKey: local.snoozedAtByPaneKey,
     hiddenAtByPaneKey: local.hiddenAtByPaneKey,
     teammateActivityMarks: local.teammateActivityMarks,
+    threadNotificationSnoozes: local.threadNotificationSnoozes,
     wslMovedSectionCollapsed: local.wslMovedSectionCollapsed,
     hiddenWslMovedProjectKeys: local.hiddenWslMovedProjectKeys,
     usageMachine: local.usageMachine

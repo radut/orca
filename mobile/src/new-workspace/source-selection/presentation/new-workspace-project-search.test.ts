@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { getRepoExecutionHostId } from '../../../../../src/shared/execution-host/execution-host'
 import { buildNewWorkspaceProjectOptions } from './new-workspace-project-targets'
-import {
-  quickPickNewWorkspaceTargets,
-  searchNewWorkspaceProjectOptions
-} from './new-workspace-project-search'
+import { searchNewWorkspaceProjectOptions } from './new-workspace-project-search'
 
 const upstream = { owner: 'stablyai', repo: 'orca' }
 const repos = [
@@ -47,24 +44,5 @@ describe('searchNewWorkspaceProjectOptions', () => {
       () => 'Local Linux'
     )
     expect(result.map((option) => option.label)).toEqual(['linux', 'api'])
-  })
-})
-
-describe('quickPickNewWorkspaceTargets', () => {
-  const options = buildNewWorkspaceProjectOptions(repos)
-  const pick = (query: string, hostId: string | null = null) =>
-    quickPickNewWorkspaceTargets(options, repos, query, hostLabelFor, hostId, 5).map(
-      (row) => `${row.label}@${row.detail}`
-    )
-
-  it('offers one row per project and host so a pick sets both', () => {
-    expect(pick('orca')).toEqual(['orca@This Mac', 'orca@build-box'])
-    expect(pick('build orca')).toEqual(['orca@build-box'])
-    const [only] = quickPickNewWorkspaceTargets(options, repos, 'build orca', hostLabelFor, null, 5)
-    expect(getRepoExecutionHostId(only.repo)).toBe(getRepoExecutionHostId(repos[1]))
-  })
-
-  it('narrows to the host chosen as a quick filter', () => {
-    expect(pick('', getRepoExecutionHostId(repos[0]))).toEqual(['orca@This Mac', 'docs@This Mac'])
   })
 })

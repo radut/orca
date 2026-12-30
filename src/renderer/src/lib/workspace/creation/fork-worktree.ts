@@ -8,7 +8,7 @@ import { slugifyForWorkspaceName } from '#shared/workspace/naming/workspace-name
 import { FLOATING_TERMINAL_WORKTREE_ID } from '#shared/workspace/identity/floating-workspace-id'
 import type { WorkspaceSource } from '#shared/workspace/creation/workspace-source'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
-import { pickApprovedSetupHashes } from '#shared/worktree/creation/approved-setup-hashes'
+import { pickCheckedSetupApproval } from '#shared/worktree/creation/approved-setup-hashes'
 import { setupHooksCreateSource } from '#shared/worktree/setup-hooks-create-source'
 import { confirmWorkspaceSetupDecision } from './setup/workspace-setup-trust'
 import { translate } from '@/i18n/i18n'
@@ -120,7 +120,7 @@ export async function createForkWorktree(input: {
     // Why: a project two hosts publish refuses a host-less create; the fork belongs on its source's host.
     options: {
       executionHostId,
-      ...pickApprovedSetupHashes(confirmedSetup),
+      ...pickCheckedSetupApproval(confirmedSetup),
       ...(input.nestUnderSource ? { parentWorktreeId: input.sourceWorktreeId } : {})
     }
   })

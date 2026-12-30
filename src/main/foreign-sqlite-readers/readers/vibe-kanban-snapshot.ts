@@ -2,7 +2,7 @@ import { existsSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import SyncDatabase from '../../sqlite/sync-database'
 import type { SqliteRow } from '../../sqlite/sqlite-statement'
-import { columnExists, tableExists } from '../../opencode-usage/schema-helpers'
+import { columnExists, tableExists } from '../../sqlite/sqlite-schema-probes'
 import type { VibeKanbanSnapshotRead } from '../vibe-kanban-snapshot-result'
 import {
   VIBE_KANBAN_TASK_STATUSES,

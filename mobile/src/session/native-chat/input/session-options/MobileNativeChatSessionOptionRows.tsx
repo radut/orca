@@ -112,6 +112,7 @@ export function SessionOptionSummaryRow({
   label,
   value,
   valueIcon,
+  valueLines,
   subtitle,
   accessibleValue,
   valueColor,
@@ -121,6 +122,8 @@ export function SessionOptionSummaryRow({
   label: string
   value: string
   valueIcon?: ReactNode
+  /** Lines the value may take before it cuts; one by default. */
+  valueLines?: number
   /** Wraps under the label, for context too long for the one-line value. */
   subtitle?: string
   accessibleValue?: string
@@ -134,6 +137,7 @@ export function SessionOptionSummaryRow({
       title={label}
       subtitle={subtitle}
       value={tinted ? undefined : value}
+      valueLines={valueLines}
       valueIcon={tinted ? undefined : valueIcon}
       accessory={tinted}
       navigates={onPress !== undefined}

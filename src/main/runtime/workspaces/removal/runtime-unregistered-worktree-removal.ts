@@ -141,6 +141,7 @@ export async function removeRuntimeUnregisteredWorktree(args: {
           members: removedMeta.taskFolderMembers,
           anchorCheckoutPath: target.path,
           discardSubmoduleWork: args.discardSubmoduleWork,
+          worktreeId: target.id,
           keepCompanionChanges: args.keepCompanionChanges,
           force: args.force,
           deleteBranch: removedMeta.preserveBranchOnDelete !== true,

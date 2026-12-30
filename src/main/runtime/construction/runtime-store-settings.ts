@@ -21,6 +21,7 @@ export type RuntimeStoreSettings = Partial<
   nativeChatAgentAutoRestart?: GlobalSettings['nativeChatAgentAutoRestart']
   notifications?: GlobalSettings['notifications']
   claudeManagedAccounts?: GlobalSettings['claudeManagedAccounts']
+  activeEndpointProfileIds?: GlobalSettings['activeEndpointProfileIds']
   claudeOAuthUsageEnabled?: GlobalSettings['claudeOAuthUsageEnabled']
   httpProxyUrl?: GlobalSettings['httpProxyUrl']
   httpProxyBypassRules?: GlobalSettings['httpProxyBypassRules']
@@ -47,6 +48,8 @@ export type RuntimeStoreSettings = Partial<
   branchPrefixCustom: string
   defaultTuiAgent?: GlobalSettings['defaultTuiAgent']
   defaultWorktreeHostId?: GlobalSettings['defaultWorktreeHostId']
+  experimentalUnifiedSidebar?: GlobalSettings['experimentalUnifiedSidebar']
+  unifiedSidebarView?: GlobalSettings['unifiedSidebarView']
   newWorkspaceSetupOnly?: GlobalSettings['newWorkspaceSetupOnly']
   disabledTuiAgents?: GlobalSettings['disabledTuiAgents']
   agentCmdOverrides?: GlobalSettings['agentCmdOverrides']

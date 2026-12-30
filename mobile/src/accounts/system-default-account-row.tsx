@@ -12,6 +12,7 @@ export function SystemDefaultAccountRow({
   accessory,
   selected,
   linked,
+  place,
   onPress
 }: {
   usage: ReturnType<typeof getSystemDefaultProviderUsage>
@@ -20,6 +21,8 @@ export function SystemDefaultAccountRow({
   selected: boolean
   /** Converted: System default is the selected account's link, shown on its row. */
   linked: boolean
+  /** Where the agent's own login lives, when the computer names it. */
+  place?: string | null
   onPress?: () => void
 }) {
   const t = useMobileTranslation()
@@ -30,7 +33,9 @@ export function SystemDefaultAccountRow({
     // A blocked row drops its press instead of dimming, so the picked one keeps full contrast.
     <ListRow
       title={t('accounts.screen.default', 'System default')}
-      subtitle={t('accounts.screen.agentLogin', "Use the agent's own login")}
+      subtitle={[t('accounts.screen.agentLogin', "Use the agent's own login"), place]
+        .filter(Boolean)
+        .join(' · ')}
       detail={
         hasActiveProviderUsage(usage.limits) ? (
           <ProviderUsageWindows

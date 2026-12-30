@@ -95,16 +95,3 @@ export function decideAgentToolAllowlist(
   }
   return rule.unmatched === 'deny' ? 'deny' : 'ask'
 }
-
-/** Normalizes an update's tool allowlist in place: a malformed list is dropped, never saved. */
-export function withSanitizedToolAllowlist<T extends { toolAllowlist?: unknown }>(updates: T): T {
-  if ('toolAllowlist' in updates) {
-    const toolAllowlist = normalizeRepoToolAllowlist(updates.toolAllowlist)
-    if (toolAllowlist === undefined) {
-      delete updates.toolAllowlist
-    } else {
-      Object.assign(updates, { toolAllowlist })
-    }
-  }
-  return updates
-}

@@ -117,6 +117,7 @@ export async function installOnJournal(
     ...(deps.chatResurrection ? { chatResurrection: deps.chatResurrection } : {}),
     probeOwner: createStructuredAgentSessionOwnerProbe(deps.hostId),
     probeOwners: createStructuredAgentSessionOwnerProbes(deps.hostId),
+    resolveLaunchEnv: (provider) => context.environment.resolveAgentEnvironment(provider),
     resolveWorkspacePath: deps.resolveWorkspacePath,
     checkpointFolder: wslMovedChatCheckpointFolder,
     ...(deps.createWorkspacePathResolver

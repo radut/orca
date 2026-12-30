@@ -39,6 +39,7 @@ import { attemptHereRetriedOnServer, withQuestionLeftHere } from './remote-owned
 import { serverSupports } from './remote-owned-capabilities'
 import { callRemoteOwnedServer } from './remote-owned-calls'
 import { resendLostStart } from './resend-lost-start'
+import { trackRemoteStartSend } from './remote-starts-being-sent'
 import { withRemoteWorktreeDefault } from './remote-owned-start-defaults'
 import { resolveRemoteOwnedWorktreeLinkage } from '../cross-machine-child-parent'
 import { grantRemoteOwnedWorkerAccount } from '../../worker-accounts/worker-account-grant-send'
@@ -221,6 +222,8 @@ export async function startRemoteOwnedWorker(
   }
   let retryWarning = launch.warning
   let receipt: unknown
+  // Nothing awaits between the reservation and here, nor between the answer and its record below.
+  const sendEnded = trackRemoteStartSend(db, forward.key)
   let accountNote: string | undefined
   try {
     // After the reservation, so a refused start puts no login; its key makes a retry put the same one.
@@ -267,6 +270,8 @@ export async function startRemoteOwnedWorker(
       inServerTerms(error, { server: server.name, forward, neverSent }),
       server.name
     )
+  } finally {
+    sendEnded()
   }
   const started = StartedOnServer.safeParse(receipt)
   if (started.success) {

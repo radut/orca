@@ -68,8 +68,9 @@ export const MOBILE_WEB_APP_HOST_CATALOG_MAX_BYTES = 1024 * 1024
 // +128 KiB for the teammate shared-agent screens (~70 KB) on top of that;
 // +64 KiB for native chat cards (the A2UI core and its React Native components) (2026-12-05);
 // +64 KiB when the D88 stack reached 13,229,624, past the 13,189,120 fence (2026-12-27);
-// +256 KiB when the D91 stack reached 13,494,011 (main at the pin: 12,793,618) (2026-12-29).
-export const MOBILE_WEB_APP_BUNDLE_MAX_EAGER_BYTES = 12 * 1024 * 1024 + 912 * 1024
+// +256 KiB when the D91 stack reached 13,494,011 (main at the pin: 12,793,618) (2026-12-29);
+// +149 KiB when the D92 stack reached 13,668,716 (2026-12-30).
+export const MOBILE_WEB_APP_BUNDLE_MAX_EAGER_BYTES = 12 * 1024 * 1024 + 1061 * 1024
 // What only the app's own screens (Home, Settings) load; phones fetch it once per page update.
 export const MOBILE_WEB_APP_BUNDLE_MAX_APP_BYTES = 1024 * 1024
 export const MOBILE_WEB_APP_BUNDLE_MAX_ON_DEMAND_BYTES = 1024 * 1024
@@ -155,18 +156,18 @@ export const MOBILE_WEB_APP_BUNDLE_SCRIPT_SWEEP = [
   ['./h/[hostId]/automations.tsx', 16],
   ['./h/[hostId]/edit.tsx', 18],
   ['./h/[hostId]/files/[worktreeId].tsx', 29],
-  ['./h/[hostId]/files/preview/[worktreeId].tsx', 37],
-  ['./h/[hostId]/fleet.tsx', 44],
+  ['./h/[hostId]/files/preview/[worktreeId].tsx', 38],
+  ['./h/[hostId]/fleet.tsx', 45],
   ['./h/[hostId]/group/[groupId].tsx', 53],
   ['./h/[hostId]/history/[worktreeId].tsx', 54],
   ['./h/[hostId]/index.tsx', 67],
   ['./h/[hostId]/items/[worktreeId].tsx', 68],
-  ['./h/[hostId]/mcp.tsx', 75],
-  ['./h/[hostId]/new-workspace.tsx', 80],
-  ['./h/[hostId]/pr/[worktreeId].tsx', 80],
-  ['./h/[hostId]/review/[worktreeId].tsx', 93],
-  ['./h/[hostId]/session/[worktreeId].tsx', 88],
-  ['./h/[hostId]/shared/[environmentId]/[sessionId].tsx', 97],
+  ['./h/[hostId]/mcp.tsx', 76],
+  ['./h/[hostId]/new-workspace.tsx', 83],
+  ['./h/[hostId]/pr/[worktreeId].tsx', 84],
+  ['./h/[hostId]/review/[worktreeId].tsx', 97],
+  ['./h/[hostId]/session/[worktreeId].tsx', 94],
+  ['./h/[hostId]/shared/[environmentId]/[sessionId].tsx', 104],
   ['./h/[hostId]/shared/[environmentId]/index.tsx', 102],
   ['./h/[hostId]/source-control/[worktreeId].tsx', 104],
   ['./h/[hostId]/tasks.tsx', 111],

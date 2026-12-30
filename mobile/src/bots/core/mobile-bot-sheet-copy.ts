@@ -65,6 +65,10 @@ const EVENT_LABELS: Partial<Record<string, Partial<Record<string, (t: Translate)
   telegram: {
     message: (t) => t('bots.events.telegram.message', 'On a Telegram message')
   },
+  teams: {
+    mentioned: (t) => t('bots.events.teams.mentioned', 'When you’re mentioned in Microsoft Teams'),
+    message: (t) => t('bots.events.teams.message', 'On a Microsoft Teams message')
+  },
   fleet: {
     worker_finished: (t) => t('bots.events.fleet.workerFinished', 'When a fleet worker finishes'),
     worker_failed: (t) => t('bots.events.fleet.workerFailed', 'When a fleet worker fails'),

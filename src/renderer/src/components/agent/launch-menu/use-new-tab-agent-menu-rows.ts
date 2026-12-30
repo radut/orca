@@ -231,6 +231,7 @@ export function useAgentMenuObservation(
           pairingRevision: facts.pairingRevision,
           runtimeId: facts.runtimeId,
           settings,
+          settingsInherited: hostPreferences.inherited,
           key: acquisitionKey
         }
       }

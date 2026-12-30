@@ -34,6 +34,7 @@ import {
   diffSectionSavedContent,
   isEditableDiffSection
 } from './diff-section-types'
+import { currentGitDiscardCount } from '../../autosave/editor-autosave-holds'
 import { isEditorContentAtBaseline } from '../../model-lifetime/buffer-text/editor-content-dirty-state'
 import { appStoreActions } from '@/store/actions'
 import { useDiffHunkRevert } from './use-diff-hunk-revert'
@@ -290,6 +291,7 @@ export const DiffSectionItem = memo(function DiffSectionItem({
         return
       }
       const version = model.getAlternativeVersionId()
+      const typedAtGitDiscardCount = currentGitDiscardCount()
       setSections((prev) => {
         let changed = false
         const next = prev.map((s, i) => {
@@ -325,6 +327,7 @@ export const DiffSectionItem = memo(function DiffSectionItem({
             modifiedContent: current,
             bom,
             dirty,
+            typedAtGitDiscardCount,
             largeDiffRenderLimit: getLiveDiffSectionRenderLimit({
               section: s,
               modifiedEditor: modified,

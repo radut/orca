@@ -60,7 +60,16 @@ export function claudeListingDeps({
     refreshEnvironmentAfterMiss: environment.refreshAfterMissingProgram,
     resolveAuthPolicy: deps.resolveClaudeAuthPolicy,
     ...(deps.resolveClaudeCommand ? { resolveCommand: deps.resolveClaudeCommand } : {}),
-    ...claudeLaunchEnvOverlay(deps)
+    ...claudeLaunchEnvOverlay(deps),
+    resolveEndpointProfile: async () => {
+      const { endpointProfileLaunchEnv } =
+        await import('../../../endpoint-profiles/endpoint-profile-launch-env')
+      const { env, profile } = await endpointProfileLaunchEnv(
+        'claude',
+        deps.resolveAgentCommandSettings?.()
+      )
+      return profile ? { ...profile, env } : undefined
+    }
   }
 }
 
@@ -69,6 +78,7 @@ export function claudeModelCatalogDiscovery(
 ): AgentModelCatalogDiscovery {
   const probeDeps: ClaudeModelCatalogProbeDeps = {
     ...claudeListingDeps(context),
+    ...(context.deps.claudeCliFlags ? { cliFlags: context.deps.claudeCliFlags } : {}),
     resolveLaunchArgs: () => context.deps.resolveLaunchArgs('claude')
   }
   return {

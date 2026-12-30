@@ -28,6 +28,7 @@ import {
   type AgentStartupShell
 } from './tui-agent-startup-shell'
 import type { TuiAgent } from '../catalog/tui-agent'
+import { OPENCODE_STARTUP_EFFORT_ENV } from './opencode-startup-prompt'
 import {
   STARTUP_UPDATE_PROMPT_SUPPRESSION_ARGS,
   STARTUP_UPDATE_PROMPT_SUPPRESSION_ENV
@@ -194,6 +195,15 @@ export function resolveAgentLaunchCommand(
   const resumeArgs = render(resumeTokens)
   const addsOptionArgs = Boolean(resolvedOptions.permissionArgs) || resumeOptionArgs.length > 0
   const recordsArgs = addsOptionArgs || !sameTokens(keptTokens, rawTokens)
+  const effort = args.sessionOptions?.effort
+  const startupEnv = {
+    ...(args.suppressStartupUpdatePrompt ? STARTUP_UPDATE_PROMPT_SUPPRESSION_ENV[args.agent] : {}),
+    ...(args.agent === 'opencode' &&
+    typeof effort === 'string' &&
+    resolvedOptions.appliedValues.model !== undefined
+      ? { [OPENCODE_STARTUP_EFFORT_ENV]: effort }
+      : {})
+  }
   // Most agents' resume leaves the model out; a pane restart puts it back from this record.
   const placedModel = launchModelRecipe({
     agent: args.agent,
@@ -212,9 +222,7 @@ export function resolveAgentLaunchCommand(
       ...placedModel
     },
     appliedSessionOptions: resolvedOptions.appliedValues,
-    ...(args.suppressStartupUpdatePrompt && STARTUP_UPDATE_PROMPT_SUPPRESSION_ENV[args.agent]
-      ? { startupEnv: STARTUP_UPDATE_PROMPT_SUPPRESSION_ENV[args.agent] }
-      : {})
+    ...(Object.keys(startupEnv).length > 0 ? { startupEnv } : {})
   }
 }
 

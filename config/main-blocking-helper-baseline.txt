@@ -1245,7 +1245,7 @@
 2 src/main/runtime/orchestration/federation/remote-owned/remote-owned-item-mail.ts
 1 src/main/runtime/orchestration/federation/remote-owned/remote-owned-local-retry.ts # stack: counted since #82326
 5 src/main/runtime/orchestration/federation/remote-owned/remote-owned-reads.ts # +2 stack: counted since #82326
-27 src/main/runtime/orchestration/federation/remote-owned/remote-owned-route.ts
+26 src/main/runtime/orchestration/federation/remote-owned/remote-owned-route.ts
 13 src/main/runtime/orchestration/federation/remote-owned/remote-owned-start.ts # +4 stack: counted since #82326
 8 src/main/runtime/orchestration/federation/remote-owned/remote-owned-stop.ts # +2 stack: counted since #82326
 7 src/main/runtime/orchestration/federation/remote-owned/remote-owned-subject.ts # stack: counted since #82326

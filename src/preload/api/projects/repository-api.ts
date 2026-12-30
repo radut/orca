@@ -1,5 +1,4 @@
 import type { GitPushLease, GitPushTarget } from '../../../shared/worktree/types'
-import type { AgentSandboxPolicy } from '#shared/agent-launch/sandbox/agent-sandbox-policy'
 import type { GroupHookCheckResult } from '../../../shared/project/groups/project-group-hooks'
 import type { RepoCreateFailure } from '../../../shared/repository/creation/repo-create-failure-copy'
 import type {
@@ -8,8 +7,6 @@ import type {
   RepoCloneArgs
 } from '../../../shared/git/clone/clone-target-check'
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
-import type { GhAccountBinding } from '../../../shared/github/accounts/account-binding'
-import type { SetupAgentStartupPolicy } from '#shared/workspace-setup/orca-yaml-hook-types'
 import type {
   NestedRepoScanResult,
   ProjectGroup,
@@ -44,6 +41,7 @@ import type {
   BaseRefSearchResult,
   Repo
 } from '../../../shared/repository/repo-types'
+import type { RepoUpdate } from '../../../shared/rpc-contract/projects/repo-update'
 import type { WslMovedProject } from '../../../shared/wsl-move/wsl-moved-project'
 import type { HostRepoCatalogSeed } from '../../../shared/execution-host/host-repo-catalog-snapshot'
 
@@ -57,60 +55,14 @@ export type RepositoryApi = {
     path: string
     kind?: 'git' | 'folder'
     displayName?: string
-  }) => Promise<{ repo: Repo } | { error: string }>
+  }) => Promise<{ repo: Repo; alreadyExisted?: boolean } | { error: string }>
   removeForHost: (args: { repoId: string; hostId: string }) => Promise<void>
   reorder: (args: { orderedIds: string[] }) => Promise<{ status: 'applied' | 'rejected' }>
   reorderForHost: (args: {
     orderedIds: string[]
     hostId: string
   }) => Promise<{ status: 'applied' | 'rejected' }>
-  update: (args: {
-    repoId: string
-    hostId?: ExecutionHostId
-    updates: Partial<
-      Pick<
-        Repo,
-        | 'displayName'
-        | 'badgeColor'
-        | 'repoIcon'
-        | 'upstream'
-        | 'hookSettings'
-        | 'editorFormatter'
-        | 'worktreeBaseRef'
-        | 'worktreeBasePath'
-        | 'kind'
-        | 'issueSourcePreference'
-        | 'defaultJiraProject'
-        | 'externalWorktreeVisibilityPromptDismissedAt'
-        | 'externalWorktreeInboxBaselinePaths'
-        | 'importedExternalWorktreePaths'
-        | 'customWorktreeVisibilitySources'
-        | 'worktreeVisibilitySourcePreferences'
-        | 'projectGroupId'
-        | 'forkSyncMode'
-        | 'agentWorkspaceTrust'
-        | 'toolAllowlist'
-      >
-    > & {
-      projectGroupOrder?: number | null
-      externalWorktreeVisibility?: Repo['externalWorktreeVisibility'] | null
-      agentWorktreeVisibility?: Repo['agentWorktreeVisibility'] | null
-      sourceControlAi?: Repo['sourceControlAi'] | null
-      externalWorktreeDiscoverySuppressedAt?: Repo['externalWorktreeDiscoverySuppressedAt'] | null
-      hiddenAt?: Repo['hiddenAt'] | null
-      ghAccount?: GhAccountBinding | null
-      claudeAccountId?: string | null
-      codexAccountId?: string | null
-      workspaceCleanupPolicy?: Repo['workspaceCleanupPolicy'] | null
-      browserProfileId?: string | null
-      setupAgentStartupPolicy?: SetupAgentStartupPolicy
-      agentSandbox?: AgentSandboxPolicy | null
-      defaultTuiAgent?: Repo['defaultTuiAgent'] | null
-      defaultFolder?: string | null
-      importedExternalWorktreePathsBase?: string[]
-      forgottenWorktreePathsRestore?: string[]
-    }
-  }) => Promise<Repo>
+  update: (args: { repoId: string; hostId?: ExecutionHostId; updates: RepoUpdate }) => Promise<Repo>
   pickFolder: () => Promise<string | null>
   pickFolders: () => Promise<string[]>
   pickDirectory: () => Promise<string | null>

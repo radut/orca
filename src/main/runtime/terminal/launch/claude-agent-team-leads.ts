@@ -1,5 +1,8 @@
 import { TERMINAL_HANDLE_STALE_ERROR } from '../identity/terminal-identity-probe'
-import { applyClaudeLaunchPreparation } from '../../../claude-accounts/runtime-auth/environment'
+import {
+  claudePaneAccountEnv,
+  paneOverridesClaudeAccount
+} from '../../../claude-accounts/runtime-auth/pane-launch-account'
 import { LAUNCH_ACCOUNT_GRANT_ENV } from '#shared/agent-accounts/launch-account-pin'
 import {
   ensureClaudeAgentTeamsShimDir,
@@ -100,12 +103,16 @@ export class ClaudeAgentTeamLeads {
       ...process.env,
       ...args.baseEnv
     }
+    const paneEnv = args.baseEnv ?? {}
     // A granted lead already runs on its grant's login, as a pinned `claude` skips the host's.
     const auth =
-      args.prepareAuth && this.prepareClaudeAuth && !baseEnv[LAUNCH_ACCOUNT_GRANT_ENV]
+      args.prepareAuth &&
+      this.prepareClaudeAuth &&
+      !paneOverridesClaudeAccount(paneEnv) &&
+      !paneEnv[LAUNCH_ACCOUNT_GRANT_ENV]
         ? await this.prepareClaudeAuth()
         : null
-    const envToDelete = auth ? applyClaudeLaunchPreparation(baseEnv, auth) : []
+    const account = auth ? claudePaneAccountEnv(paneEnv, auth) : { env: {}, envToDelete: [] }
     const shimDir = await ensureClaudeAgentTeamsShimDir()
     const shimBin = resolveClaudeAgentTeamsShimBin(baseEnv)
     args.checkLeader?.()
@@ -115,8 +122,7 @@ export class ClaudeAgentTeamLeads {
       shimDir,
       shimBin
     })
-    const env = auth ? { ...auth.envPatch, ...launch.env } : launch.env
-    return { env, envToDelete }
+    return { env: { ...account.env, ...launch.env }, envToDelete: account.envToDelete }
   }
 
   shareLeadMcpEnv(leadEnv: Readonly<Record<string, string>>): void {

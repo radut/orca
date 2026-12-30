@@ -84,6 +84,7 @@ export type SidebarFeedPlan = {
   placeholderRepoIds: Set<string>
   visibleProjectGroups: readonly ProjectGroup[]
   visibleFolderWorkspaces: readonly FolderWorkspace[]
+  workspaceHostOrder: readonly ExecutionHostId[]
   orderedHostOptions: HostSectionOption[]
   hostScoped: boolean
   projectWindowScope?: ProjectWindowScope
@@ -290,6 +291,9 @@ export function planSidebarFeedRows(
         : undefined,
     hostScoped
   })
+  const workspaceHostOrder = normalizeExecutionHostOrder(
+    view.workspaceHostOrder ?? domains.desktop?.workspaceHostOrder
+  )
   return {
     visibleWorktrees,
     filterHiddenIdentities: folderScope.filterHiddenIdentities.size
@@ -301,10 +305,8 @@ export function planSidebarFeedRows(
     placeholderRepoIds,
     visibleProjectGroups,
     visibleFolderWorkspaces,
-    orderedHostOptions: orderHostSectionOptions(
-      hostOptions,
-      normalizeExecutionHostOrder(view.workspaceHostOrder ?? domains.desktop?.workspaceHostOrder)
-    ),
+    workspaceHostOrder,
+    orderedHostOptions: orderHostSectionOptions(hostOptions, workspaceHostOrder),
     hostScoped,
     ...(projectWindowScope ? { projectWindowScope } : {})
   }

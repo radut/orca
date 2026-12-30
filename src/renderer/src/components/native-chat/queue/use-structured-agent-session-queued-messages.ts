@@ -38,7 +38,12 @@ import { useStructuredAgentSessionQueueBatch } from './use-structured-agent-sess
 import { queuedMessageRescheduler } from '../send-later/native-chat-queued-reschedule'
 
 type QueueController = ReturnType<typeof useStructuredAgentSessionQueuedMessages>
-type OptionalQueueControls = 'reorder' | 'steerInterrupts' | 'mailSteerInterrupts' | 'sendAll'
+type OptionalQueueControls =
+  | 'reorder'
+  | 'editNewest'
+  | 'steerInterrupts'
+  | 'mailSteerInterrupts'
+  | 'sendAll'
 export type StructuredAgentSessionQueuedMessagesController = Omit<
   QueueController,
   OptionalQueueControls | 'held' | 'pause'
@@ -116,30 +121,6 @@ export function useStructuredAgentSessionQueuedMessages(args: {
     ],
     [chatAgent, nextWhileMonitoring, isWorking, cardSends, queuePaused, queuedMessages, submissions]
   )
-  const editing = useStructuredAgentSessionQueuedEdit({
-    transport: args.editTransport,
-    messages: queuedMessages,
-    cards: allCards,
-    submissions,
-    composerScopeKey: args.composerScopeKey,
-    promptOpen: args.hasPendingPrompt
-  })
-  const editingMessageId = editing.editor?.messageId
-  const mail = useStructuredAgentSessionWaitingAgentMail({
-    queuedMessages,
-    submissions,
-    queuePause,
-    allCards,
-    editingMessageId,
-    editCapable: editing.capable,
-    transcriptShown: args.transcriptShown
-  })
-  const reordered = useStructuredAgentSessionQueuedReorder(
-    mail.cards,
-    allCards,
-    args.editTransport,
-    capturePresentation
-  )
   // Send now and Delete look up any message the host holds, waiting agent mail included.
   const latestRef = useRef({ allCards, queuedMessages, sending })
   useEffect(() => {
@@ -204,6 +185,32 @@ export function useStructuredAgentSessionQueuedMessages(args: {
     [capturePresentation, cardAction, run]
   )
 
+  const editing = useStructuredAgentSessionQueuedEdit({
+    transport: args.editTransport,
+    messages: queuedMessages,
+    cards: allCards,
+    submissions,
+    composerScopeKey: args.composerScopeKey,
+    promptOpen: args.hasPendingPrompt,
+    remove
+  })
+  const editingMessageId = editing.editor?.messageId
+  const mail = useStructuredAgentSessionWaitingAgentMail({
+    queuedMessages,
+    submissions,
+    queuePause,
+    allCards,
+    editingMessageId,
+    editCapable: editing.capable,
+    transcriptShown: args.transcriptShown
+  })
+  const reordered = useStructuredAgentSessionQueuedReorder(
+    mail.cards,
+    allCards,
+    args.editTransport,
+    capturePresentation
+  )
+
   // The host's whole queue, in the order a pending drag will leave it: its head is what the shortcut sends.
   const order = reordered.held
   const head = enabled ? headSendableQueuedMessageCard(order, isWorking, steerInterrupts) : null
@@ -217,6 +224,32 @@ export function useStructuredAgentSessionQueuedMessages(args: {
   // The same checks as the press, read from rendered state, so the composer never offers a dead steer.
   const headSteers =
     head !== null && editingMessageId !== head.messageId && !inFlight.has(head.messageId)
+
+  const { begin: edit, capable: editCapable, editor } = editing
+  const editAcquiring = editor?.acquiring
+  /** Up in an empty composer edits the person's newest editable card; false leaves the key to prompt history. */
+  const editNewest = useCallback((): boolean => {
+    if (editAcquiring !== undefined) {
+      // A repeated Up lands here until the editor can take focus.
+      return editAcquiring
+    }
+    const newest = editCapable
+      ? reordered.cards.findLast((card) => !card.notEditable && !card.from)
+      : undefined
+    if (!newest) {
+      return false
+    }
+    // One still settling takes the key without opening an older message in its place.
+    const busy = readInFlight()
+    if (
+      newest.hold !== 'sending' &&
+      !busy.has(newest.messageId) &&
+      busy.get(QUEUE_KEY) !== 'sendAll'
+    ) {
+      void edit(newest.messageId)
+    }
+    return true
+  }, [edit, editAcquiring, editCapable, readInFlight, reordered.cards])
 
   const resume = useCallback(
     (): Promise<boolean> =>
@@ -309,9 +342,10 @@ export function useStructuredAgentSessionQueuedMessages(args: {
     steer,
     remove,
     ...(enabled ? { reschedule: queuedMessageRescheduler(admit) } : {}),
-    edit: editing.begin,
-    editCapable: editing.capable,
-    editor: editing.editor,
+    edit,
+    editNewest,
+    editCapable,
+    editor,
     steerHead: headSteers ? steerHead : undefined,
     isWorking,
     steerInterrupts,

@@ -245,7 +245,8 @@ export function useStructuredAgentSession(args: StructuredAgentSessionViewArgs) 
     readCurrent: transportEnabled && readCurrent,
     catchUpFailed,
     rewind,
-    conversationCommands: options.conversationCommands,
+    // Clear and compact are, like a rewind, for a Member's own chats.
+    conversationCommands: rewind.memberReason ? undefined : options.conversationCommands,
     accountUsage: options.accountUsage,
     compactInstructions: options.compactInstructions,
     ...structuredConversationCommandRunner({

@@ -15,6 +15,7 @@ import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { isCustomAcpAgentId } from '#shared/agent-launch/custom-acp/custom-acp-agent'
 import type { FolderWorkspaceCreateResult } from '#shared/folder-workspaces/folder-workspace-create'
 import { beginStructuredAgentSessionProvisionalLaunch } from '@/lib/agent-session/structured-agent-session-provisional-tab'
+import { captureNativeChatComposerFocusIntent } from '@/lib/text-input/focus/native-chat-composer-focus-intent'
 import type { FolderWorkspaceLaunchPlan } from './folder-workspace-launch-planning'
 
 type FolderWorkspaceOpening = {
@@ -50,6 +51,9 @@ export function openCreatedFolderWorkspace({
   if (chatPlan) {
     const started = beginStructuredAgentSessionProvisionalLaunch({
       plan: chatPlan,
+      // An intent opens the chat before the host answers; a declined draft must still reach the terminal.
+      focusIntent:
+        chatPlan.promptDelivery === 'draft' ? undefined : captureNativeChatComposerFocusIntent(),
       hooks: {},
       declinedTerminal: { agentArgs: launch.agentArgs },
       target: { worktreeId: folderWorkspaceKey(workspace.id) },

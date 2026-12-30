@@ -45,7 +45,7 @@ export function ThreadMenu({
         {onSnooze && (
           <ContextMenuItem onSelect={onSnooze}>
             <AlarmClock />
-            {t('threads.snooze', 'Snooze until next reply')}
+            {t('threads.snoozeUntilReply', 'Snooze until next reply')}
           </ContextMenuItem>
         )}
         {onHide && (

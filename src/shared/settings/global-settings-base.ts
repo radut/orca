@@ -1,3 +1,4 @@
+import type { UnifiedSidebarIntro } from './unified-sidebar-intro'
 import type { UnifiedSidebarView } from './unified-sidebar-view'
 import type { SettingsFileState } from './settings-file/settings-file-types'
 import type { SidebarSectionsIntro } from './sidebar-sections-intro'
@@ -43,6 +44,7 @@ import type { TerminalAgentExitResumeSettings } from '../terminal/agent-exit/ter
 import type { WorktreeDeletionPreferences } from '../worktree/removal/worktree-deletion-preferences'
 import type { AgentPermissionGlobalSettings } from '../agent-launch/permissions/tui-agent-permission-choice'
 import type { TerminalColorOverrideGlobalSettings } from '../terminal-themes/terminal-color-overrides'
+import type { EndpointProfileGlobalSettings } from '../endpoint-profiles/endpoint-profile-types'
 import type { BotsGlobalSettings } from '../bots-global-settings'
 import type { WindowMaterialSettings } from '../app-lifecycle/windows/window-material'
 import type { EditorSaveSettings } from '../editor/saving/editor-save-settings'
@@ -133,6 +135,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   DesktopWindowSettings &
   EditorSaveSettings &
   BotsGlobalSettings &
+  EndpointProfileGlobalSettings &
   BrowserPasswordsGlobalSettings &
   BrowserSignInImportGlobalSettings &
   BrowserMemorySaverGlobalSettings &
@@ -174,8 +177,13 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     /** Experimental: threads and workspaces share one sidebar list. Unset means no choice, so a
      *  later default can still apply. */
     experimentalUnifiedSidebar?: boolean
+    /** Experimental: braille dots replace the ring on agents at work. On unless switched off;
+     *  read it through newAgentLoaderEnabled. */
+    experimentalNewAgentLoader?: boolean
     /** Absent until a choice is made in the Unified sidebar. */
     unifiedSidebarView?: Partial<UnifiedSidebarView>
+    /** The one-time card that offers the Unified sidebar. */
+    unifiedSidebarIntro?: UnifiedSidebarIntro
   } & WslDriveRuntimeAskSetting &
   WslBridgeRemovalNoticeSetting &
   WslRuntimeRetiredNoticeSetting &

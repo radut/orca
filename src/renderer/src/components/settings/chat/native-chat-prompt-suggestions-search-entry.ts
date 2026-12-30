@@ -17,6 +17,10 @@ export function getNativeChatPromptSuggestionsSearchEntry() {
         [
           'components.settings.nativeChat.promptSuggestionsSearchAgents',
           'ACP Antigravity OpenCode Grok'
+        ],
+        [
+          'components.settings.nativeChat.promptSuggestionsFallbackTitle',
+          'Suggest next prompt for other agents'
         ]
       ]),
       // Russian wording for both the old «промпт» and the glossary «запрос» spellings; users search either.

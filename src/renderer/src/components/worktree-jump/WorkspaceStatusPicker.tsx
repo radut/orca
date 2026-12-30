@@ -9,7 +9,7 @@ import {
   CommandItem,
   CommandList
 } from '@/components/ui/command'
-import { FooterKey } from '@/components/worktree-jump/rows/worktree-jump-palette-row-content'
+import { FooterKeyHint } from '@/components/ui/footer-key-hint'
 import { getWorkspaceStatusVisualMeta } from '@/components/sidebar/workspace-status/presentation/workspace-status'
 import { useModalReturnFocus } from '@/lib/pane-manager/pane-focus/useModalReturnFocus'
 import { useTranslate } from '@/i18n/use-translate'
@@ -154,13 +154,15 @@ function WorkspaceStatusPickerContent({ visible }: { visible: boolean }): React.
       </CommandList>
       <div className="flex items-center justify-end border-t border-border/60 px-3.5 py-2.5 text-[11px] text-muted-foreground/82">
         <div className="flex items-center gap-2">
-          <FooterKey>
+          <FooterKeyHint>
             {t('auto.components.cmd.j.workspaceStatusPicker.enterKey', 'Enter')}
-          </FooterKey>
+          </FooterKeyHint>
           <span>{t('auto.components.cmd.j.workspaceStatusPicker.select', 'Select')}</span>
-          <FooterKey>{t('auto.components.cmd.j.workspaceStatusPicker.escKey', 'Esc')}</FooterKey>
+          <FooterKeyHint>
+            {t('auto.components.cmd.j.workspaceStatusPicker.escKey', 'Esc')}
+          </FooterKeyHint>
           <span>{t('auto.components.cmd.j.workspaceStatusPicker.close', 'Close')}</span>
-          <FooterKey>↑↓</FooterKey>
+          <FooterKeyHint>↑↓</FooterKeyHint>
           <span>{t('auto.components.cmd.j.workspaceStatusPicker.move', 'Move')}</span>
         </div>
       </div>

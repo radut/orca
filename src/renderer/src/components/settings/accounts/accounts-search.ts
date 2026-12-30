@@ -23,6 +23,8 @@ import {
   getAccountsZcodePlanSearchEntries
 } from './accounts-zcode-plan-search'
 
+import { getAccountsEndpointProfilesSearchEntries } from './accounts-endpoint-profiles-search'
+
 export {
   getAccountsDeepSeekSearchEntries,
   getAccountsMiniMaxSearchEntries,
@@ -55,6 +57,16 @@ export const getAccountsLocationSearchEntries = createLocalizedCatalog(() => [
       ['auto.components.settings.accounts.search.488a7e9206', 'linux'],
       ['auto.components.settings.accounts.search.9f70aa706c', 'provider'],
       ['auto.components.settings.accounts.search.e02c136ad0', 'auth']
+    ])
+  }
+])
+
+const getAutomaticSwitchingSearchEntries = createLocalizedCatalog(() => [
+  {
+    title: translate('accounts.automaticSwitch.title', 'Switch accounts automatically'),
+    keywords: searchKeywords([
+      ['auto.components.settings.accounts.search.06662af91e', 'account'],
+      ['auto.components.settings.accounts.search.5b3f18ef4a', 'switch']
     ])
   }
 ])
@@ -234,7 +246,8 @@ function buildAccountsPaneSearchEntries(includeZcodeCliSetup: boolean): Settings
     ...getAccountsCopilotSearchEntries(),
     ...getAccountsMistralVibeSearchEntries(),
     ...getAccountsZcodePlanSearchEntries({ includeCliSetup: includeZcodeCliSetup }),
-    ...getAccountsDeepSeekSearchEntries()
+    ...getAccountsDeepSeekSearchEntries(),
+    ...getAccountsEndpointProfilesSearchEntries()
   ]
 }
 
@@ -248,8 +261,12 @@ const getAccountsPaneSearchEntriesWithZcodeCli = createLocalizedCatalog(() =>
 
 export function getAccountsPaneSearchEntries(options?: {
   includeZcodeCliSetup?: boolean
+  includeAutomaticSwitching?: boolean
 }): SettingsSearchEntry[] {
-  return options?.includeZcodeCliSetup
-    ? getAccountsPaneSearchEntriesWithZcodeCli()
-    : getAccountsPaneSearchEntriesWithoutZcodeCli()
+  return [
+    ...(options?.includeAutomaticSwitching ? getAutomaticSwitchingSearchEntries() : []),
+    ...(options?.includeZcodeCliSetup
+      ? getAccountsPaneSearchEntriesWithZcodeCli()
+      : getAccountsPaneSearchEntriesWithoutZcodeCli())
+  ]
 }

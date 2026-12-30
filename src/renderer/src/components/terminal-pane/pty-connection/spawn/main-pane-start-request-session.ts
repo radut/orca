@@ -14,8 +14,8 @@ export type MainPaneStartHandlers = {
   refused?: (reason?: string) => void
   /** Main started nothing: the pane's start ran its course and its terminal ended. */
   exited?: () => void
-  /** The start waits for its sleeping recipe VM, or no longer does. */
-  vmWait?: (waiting: boolean) => void
+  /** The start waits for its sleeping recipe VM or idle-stopped host, or no longer does. */
+  hostWait?: (waiting: boolean) => void
 }
 
 export type MainPaneStartSession = PaneSessionBase &

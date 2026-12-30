@@ -23,6 +23,8 @@ export type NativeChatSessionOptionDispatchCommand = (
     detectAgentInteraction?: CatalogAgentInteractionDetection
     expectedChoiceLabel?: string
     delivery?: CatalogCommandDelivery
+    /** Refuse the command rather than clear text the user has not sent. */
+    keepUnsentText?: boolean
     /** Let queued chat sends go first instead of cancelling them. */
     afterQueuedSends?: boolean
   }

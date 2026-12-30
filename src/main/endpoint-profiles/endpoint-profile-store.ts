@@ -1,0 +1,94 @@
+import { z } from 'zod'
+import { withFileTransactionLock } from '../filesystem/file-transaction-lock'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { createEncryptedApiKeyFileStore } from '../credentials/encrypted-api-key-file-store'
+import { rememberKnownSecret } from '#shared/observability/known-secret-redaction'
+import {
+  ENDPOINT_PROFILE_AGENTS,
+  ENDPOINT_PROFILE_PROTOCOLS,
+  type EndpointProfile,
+  type EndpointProfileSummary
+} from '#shared/endpoint-profiles/endpoint-profile-types'
+
+// Profiles are sealed together with their keys, so a key can never be paired with another host's URL.
+const store = createEncryptedApiKeyFileStore({
+  fileName: 'endpoint-profiles.enc',
+  envelopePrefix: 'orca-endpoint-profiles:v1:',
+  providerLabel: 'Endpoint profiles',
+  logScope: 'endpoint-profiles'
+})
+
+export const endpointProfilesEnvelopeFile = store.envelopeFile
+export const endpointProfilesProtection = store.protection
+
+const KEY_HINT_MIN_LENGTH = 16
+
+const sealedProfilesSchema = lazyZodSchema(() =>
+  z.object({
+    profiles: z.array(
+      z.object({
+        id: z.string(),
+        label: z.string(),
+        protocol: z.enum(ENDPOINT_PROFILE_PROTOCOLS),
+        baseUrl: z.string(),
+        apiKey: z.string(),
+        models: z.array(z.string()).optional(),
+        presetId: z.string().optional(),
+        agents: z.array(z.enum(ENDPOINT_PROFILE_AGENTS)),
+        defaultModel: z.string().optional(),
+        allowAutomations: z.boolean().optional()
+      })
+    )
+  })
+)
+
+let pendingWrite: Promise<unknown> = Promise.resolve()
+
+export async function readEndpointProfiles(): Promise<EndpointProfile[]> {
+  // The store caches what it read; another process (desktop vs orca serve) may have removed the file since.
+  const raw = (await store.has()) ? await store.read() : null
+  if (raw === null) {
+    return []
+  }
+  let profiles: EndpointProfile[]
+  try {
+    profiles = sealedProfilesSchema.parse(JSON.parse(raw)).profiles
+  } catch {
+    // A parse error quotes the decrypted text, which holds the keys, and it reaches IPC and RPC callers.
+    throw new Error('Endpoint profiles could not be read')
+  }
+  rememberProfileKeys(profiles)
+  return profiles
+}
+
+// Redaction then masks a key in any later log or error, whatever its provider's key format.
+function rememberProfileKeys(profiles: readonly EndpointProfile[]): void {
+  for (const profile of profiles) {
+    rememberKnownSecret('endpoint-profile', profile.apiKey)
+  }
+}
+
+/** Serializes read-modify-write in this process and, by file lock, across Orca processes sharing ~/.orca. */
+export function changeEndpointProfiles(
+  change: (profiles: EndpointProfile[]) => EndpointProfile[]
+): Promise<EndpointProfile[]> {
+  const run = pendingWrite.then(async () => {
+    return withFileTransactionLock(store.envelopeFile().path, async () => {
+      const next = change(await readEndpointProfiles())
+      rememberProfileKeys(next)
+      await (next.length === 0 ? store.clear() : store.save(JSON.stringify({ profiles: next })))
+      return next
+    })
+  })
+  pendingWrite = run.catch(() => undefined)
+  return run
+}
+
+export function summarizeEndpointProfile(profile: EndpointProfile): EndpointProfileSummary {
+  const { apiKey, ...rest } = profile
+  return {
+    ...rest,
+    keyHint:
+      apiKey.length >= KEY_HINT_MIN_LENGTH ? `${apiKey.slice(0, 3)}…${apiKey.slice(-4)}` : null
+  }
+}

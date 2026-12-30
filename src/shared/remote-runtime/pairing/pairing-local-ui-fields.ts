@@ -48,6 +48,7 @@ export const PAIRING_LOCAL_UI_FIELDS = [
   'agentsCollapsedGroups',
   'activityInboxStatusFilter',
   'activityClearedAtByPaneKey',
+  'threadNotificationSnoozes',
   'manuallyUnreadTurnsByPaneKey',
   // A host keeps snoozes and hides through agentActivity.mark; older hosts reject the unknown keys.
   'snoozedAtByPaneKey',

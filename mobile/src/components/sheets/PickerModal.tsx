@@ -38,6 +38,8 @@ type Props<T extends string = string> = {
   onAfterClose?: () => void
   zIndex?: number
   searchable?: boolean
+  /** Rewrites the typed text before it is matched, for names that cannot hold every character. */
+  toSearchQuery?: (typed: string) => string
   /** True while options load; an empty list would otherwise look like a blank sheet. */
   loading?: boolean
   /** Set when loading failed; shown with Retry when `onRetry` is given. */
@@ -54,6 +56,7 @@ type PickerModalContentProps<T extends string = string> = Pick<
   | 'onLongSelect'
   | 'onClose'
   | 'searchable'
+  | 'toSearchQuery'
   | 'loading'
   | 'error'
   | 'onRetry'
@@ -72,6 +75,7 @@ export function PickerModal<T extends string = string>({
   onAfterClose,
   zIndex,
   searchable,
+  toSearchQuery,
   loading,
   error,
   onRetry,
@@ -88,6 +92,7 @@ export function PickerModal<T extends string = string>({
         onLongSelect={onLongSelect}
         onClose={onClose}
         searchable={searchable}
+        toSearchQuery={toSearchQuery}
         loading={loading}
         error={error}
         onRetry={onRetry}
@@ -104,6 +109,7 @@ function PickerModalContent<T extends string = string>({
   onLongSelect,
   onClose,
   searchable,
+  toSearchQuery,
   loading,
   error,
   onRetry,
@@ -113,7 +119,9 @@ function PickerModalContent<T extends string = string>({
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
   const [query, setQuery] = useState('')
-  const visibleOptions = searchable ? filterPickerOptions(options, query) : options
+  const visibleOptions = searchable
+    ? filterPickerOptions(options, toSearchQuery?.(query) ?? query)
+    : options
   // Put option rows in shown child; closed BottomDrawer returns null, avoiding hidden-content rebuilds on parent renders.
   const hasIcons = visibleOptions.some((opt) => opt.renderIcon !== undefined)
   const sections: { title: string | undefined; options: PickerOption<T>[] }[] = []

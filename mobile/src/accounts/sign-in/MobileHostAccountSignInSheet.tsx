@@ -1,8 +1,8 @@
 // Sign in to Claude or Codex on the paired computer, as bot import's numbered steps: open the page
 // in the phone's browser, then paste its code back (Claude) or enter the shown code there (Codex).
 // The desktop's HostAccountSignInPrompt.
+import { useEffect, useState } from 'react'
 import ClipboardPasteIcon from '@hugeicons/core-free-icons/ClipboardPasteIcon'
-import { useState } from 'react'
 import { Text, View } from 'react-native'
 import { ArrowUpRight, CircleAlert, ClipboardPaste, Copy } from 'lucide-react-native'
 import {
@@ -49,10 +49,12 @@ export function MobileHostAccountSignInSheet(props: {
     status?.phase === 'waiting' || status?.phase === 'verifying' ? status.prompt : undefined
   // Only the provider's own sign-in page is ever opened.
   const url = prompt && isHostAccountSignInPage(shown, prompt.url) ? prompt.url : null
+  const [codeHeld, setCodeHeld] = useState(false)
   return (
     <BottomDrawer
       visible={props.open}
       onClose={props.onCancel}
+      dismissible={!codeHeld && status?.phase !== 'verifying'}
       dragContentToDismiss={shown !== 'claude'}
     >
       <SheetHeader
@@ -93,6 +95,7 @@ export function MobileHostAccountSignInSheet(props: {
           url={url}
           verifying={status.phase === 'verifying'}
           submitCode={props.submitCode}
+          onCodeHeldChange={setCodeHeld}
         />
       ) : (
         <DeviceCodeSteps key={status.flowId} url={url} userCode={prompt?.userCode ?? null} />
@@ -144,6 +147,7 @@ function PastedCodeSteps(props: {
   url: string
   verifying: boolean
   submitCode: (code: string) => Promise<void>
+  onCodeHeldChange: (held: boolean) => void
 }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
@@ -157,8 +161,12 @@ function PastedCodeSteps(props: {
   const [refusal, setRefusal] = useState<string | null>(null)
   const trimmed = code.trim()
   const busy = sending || props.verifying
+  const { onCodeHeldChange } = props
+  // The code goes with this step, so a failed or new sign-in can be dismissed again.
+  useEffect(() => () => onCodeHeldChange(false), [onCodeHeldChange])
   const changeCode = (text: string) => {
     setCode(text)
+    onCodeHeldChange(text.trim().length > 0)
     setRefusal(null)
   }
   const paste = async () => {

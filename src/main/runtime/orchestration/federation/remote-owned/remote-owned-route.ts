@@ -31,7 +31,6 @@ import {
   isSessionAddress,
   numberField,
   paramsForServer,
-  serverNeverAnswered,
   stringField
 } from './remote-owned-answers'
 import { remoteWorkerShow, remoteServerName } from './remote-owned-reads'
@@ -46,7 +45,7 @@ import {
   unlinkedOnPairedComputer,
   withQuestionLink
 } from '../../../rpc/methods/orchestration/worker/start/worker-question-link'
-import { settleUnansweredAbandon, stopRemoteWorker } from './remote-owned-stop'
+import { abandonRemoteWorker, stopRemoteWorker } from './remote-owned-stop'
 import { routeStartByPlacement, startOn, type HostRouted } from '../../hosts/host-start-routing'
 import { runsOnThisOrca } from '../../transfer/worker-transfer-coordinator-calls'
 import { forwardedCaller, forwardWorkerMail } from './remote-worker-reply'
@@ -110,39 +109,35 @@ export async function routeRemoteOwnedCall(
     access.caller && stringField(values, access.caller),
     request.orchestrationRequestId
   )
-  if (
-    (request.method === 'orchestration.workerStop' ||
-      request.method === 'orchestration.workerAbandon') &&
-    subject.dispatchId
-  ) {
-    const caller = forwardedCaller(runtime, ctx, request.method, subject, undefined)
-    if (request.method === 'orchestration.workerStop') {
-      // Checked before it is owed; every send of an owed stop goes under one key, as the Run's debt.
-      return {
-        handled: true,
-        result: await stopRemoteWorker(runtime, subject.link, subject.dispatchId, forward)
-      }
+  const checkedCaller = () => forwardedCaller(runtime, ctx, request.method, subject, undefined)
+  if (request.method === 'orchestration.workerStop' && subject.dispatchId) {
+    // Checked before it is owed; every send of an owed stop goes under one key, as the Run's debt.
+    checkedCaller()
+    return {
+      handled: true,
+      result: await stopRemoteWorker(runtime, subject.link, subject.dispatchId, forward)
     }
-    try {
-      return {
-        handled: true,
-        result: await forwardToLink(
-          runtime,
-          subject,
-          request.method,
-          access,
-          { dispatch: subject.dispatchId, ...caller },
-          forward
-        )
-      }
-    } catch (error) {
-      if (!serverNeverAnswered(error) || !getOpenRemoteRunLink(db, subject.link.conversation_id)) {
-        throw error
-      }
-      return {
-        handled: true,
-        result: await settleUnansweredAbandon(runtime, subject.link, subject.dispatchId)
-      }
+  }
+  if (request.method === 'orchestration.workerAbandon' && record) {
+    const caller = checkedCaller()
+    return {
+      handled: true,
+      result: await abandonRemoteWorker(
+        runtime,
+        subject.link,
+        record,
+        forward,
+        // The abandon names who asks, so the server checks that caller as it does a local one.
+        (method, sent, sentAs) =>
+          forwardToLink(
+            runtime,
+            subject,
+            method,
+            access,
+            method === 'orchestration.workerAbandon' ? { ...sent, ...caller } : sent,
+            sentAs
+          )
+      )
     }
   }
   const person = request.method === 'orchestration.approvalAnswer' && isPersonCaller(ctx)

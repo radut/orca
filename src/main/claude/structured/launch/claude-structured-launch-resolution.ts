@@ -7,6 +7,7 @@ import {
   claudeAccountProbe,
   prepareClaudeLaunchAccount
 } from './claude-launch-account'
+import { applyClaudeEndpointProfile } from './claude-endpoint-profile-launch'
 import { assertStructuredAgentResolutionCurrent } from '../../../native-chat/agent-launch/structured-agent-command-resolution'
 import { activeProviderContext } from '../../../../shared/agent-session/conversation-context/agent-session-provider-context'
 import { getClaudeProfileRouter } from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
@@ -188,7 +189,8 @@ export function claudeStructuredLaunchPart(
         pluginDir: visuals.pluginDir,
         scratchDirectory: visuals.visuals.folder
       },
-      linkedRoot: linked.root
+      linkedRoot: linked.root,
+      addedDirectories: record.addedDirectories
     })
     const permission = claudeStructuredPermissionOptions(basis.permissionMode ?? 'ask')
     // --resume fails without a transcript; --session-id collides with an existing one.
@@ -243,6 +245,7 @@ export function claudeStructuredLaunchPart(
     const baseEnv = bound ? claudeTargetEnv(invocationEnv, bound) : invocationEnv
     const prepare = [router, baseEnv, accountHome.path, followDesktopSelection, pinTarget] as const
     const accountRecipe = bound ?? (await prepareClaudeLaunchAccount(...prepare))
+    await applyClaudeEndpointProfile(baseEnv, basis, tools, identity)
     const launchHome = accountRecipe.home
     // Read the config of the account directory the spawn pins, as session acquisition does.
     const launchEnv = { ...baseEnv, ...claudeConfigDirEnvPatch(launchHome, { env: baseEnv }) }

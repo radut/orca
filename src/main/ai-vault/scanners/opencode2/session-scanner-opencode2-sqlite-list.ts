@@ -4,12 +4,12 @@ import {
   splitOpenCodeSqliteCandidate
 } from '../../../../shared/agent-session/lifecycle/provider-handles/opencode-sqlite-session-path'
 import type { SessionFileCandidate } from '../../session-scanner-types'
+import { columnExists, tableExists } from '../../../sqlite/sqlite-schema-probes'
 import type SyncDatabase from '../../../sqlite/sync-database'
 import {
   openOpenCodeDatabaseReadonly,
   openCodeDatabaseScanIssue
 } from '../opencode/sqlite/session-scanner-opencode-sqlite-open'
-import { columnExists, tableExists } from '../../../opencode-usage/schema-helpers'
 import { scopedSessionRows } from '../session-scanner-sqlite-scope-rows'
 
 // V2 uses session_v2/session_message tables; guard evolving schemas in shared and channel databases.

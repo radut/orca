@@ -300,6 +300,7 @@ export function PRStatusStrip({
         {/* Why: narrow strips keep their room for the merge action; the header's Review still approves. */}
         {localState === 'open' && canMergeWithRepoContext ? (
           <PRApprovePopover
+            headSha={actions.reviewHeadSha}
             className="@max-2xl:hidden"
             viewerReview={viewerReview}
             ready={approveReady}

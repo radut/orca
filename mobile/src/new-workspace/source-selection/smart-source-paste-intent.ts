@@ -7,6 +7,7 @@ import {
   type RepoSlug
 } from '../../../../src/shared/github/repositories/links'
 import { parseGitLabIssueOrMRLink } from '../../../../src/shared/new-workspace/gitlab-links'
+import { findLinkInText } from '../../../../src/shared/text/link-in-text'
 import { isSmartWorkspaceSourceQueryWithinLimit } from '../../../../src/shared/new-workspace/smart-workspace-source-results'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { isMethodNotFoundRefusal } from '../../transport/rpc/rpc-acceptance-policies'
@@ -51,7 +52,7 @@ export function resolvePasteIntent(query: string): PasteIntent {
   if (normalizedGh.directNumber !== null && !/^https?:\/\//i.test(trimmed)) {
     return { kind: 'github-number', number: normalizedGh.directNumber }
   }
-  const glLink = parseGitLabIssueOrMRLink(trimmed)
+  const glLink = findLinkInText(trimmed, parseGitLabIssueOrMRLink)
   if (glLink) {
     return { kind: 'gitlab-link', link: glLink }
   }
@@ -75,12 +76,6 @@ export function deriveRepoSlug(repo: {
     return { owner: match[1], repo: match[2] }
   }
   return null
-}
-
-export function toPasteRepoCandidate(
-  repo: { id: string; displayName: string } & Parameters<typeof deriveRepoSlug>[0]
-): PasteRepoCandidate {
-  return { id: repo.id, displayName: repo.displayName, slug: deriveRepoSlug(repo) }
 }
 
 function slugsEqual(a: RepoSlug | null, b: RepoSlug | null): boolean {

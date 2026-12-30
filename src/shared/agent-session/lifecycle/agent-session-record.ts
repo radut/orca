@@ -50,6 +50,7 @@ import {
   type AgentSessionProviderSwitchFields
 } from './provider-switch/agent-session-provider-switch'
 import { isRecord } from '../../validation/record'
+import { isAgentSessionAddedDirectories } from '../options/protocol/agent-session-add-directory'
 import { isNonNegativeSafeInteger } from '../../validation/non-negative-safe-integer'
 export { isAgentSessionOptions }
 export type { AgentSessionForkedFrom, AgentSessionProviderConversationTitle }
@@ -66,9 +67,6 @@ export type AgentSessionExecutionLocation = {
   workspaceId: string
   workspaceKind: AgentSessionWorkspaceKind
 }
-
-/** Provider launch environment captured by the host when the session is created. */
-export type AgentSessionLaunchEnv = Record<string, string>
 
 /** Provider CLI arguments captured by the host when the session is created. */
 export type AgentSessionLaunchArgs = string[]
@@ -171,6 +169,8 @@ export type AgentSessionRecord = AgentSessionProviderSwitchFields & {
   /** Latest turn edge for lists that must not open conversation history. */
   lastTurn?: AgentSessionLastTurn
   launchArgs?: AgentSessionLaunchArgs
+  /** Absolute folders the user added with `/add-dir`; every later start of this chat passes them. */
+  addedDirectories?: string[]
   /** The chat this one was forked from; the marker after its inherited history derives from it. */
   forkedFrom?: AgentSessionForkedFrom
   /** Key of the host-owned instructions this provider context was confirmed to hold; absent: unknown. */
@@ -188,8 +188,6 @@ export type AgentSessionRecord = AgentSessionProviderSwitchFields & {
 const MAX_ID_LENGTH = 512
 /** A death evidence's `detail` past this fails a load, so whoever writes one cuts it here. */
 export const MAX_AGENT_SESSION_DEATH_DETAIL_CHARS = MAX_ID_LENGTH
-const MAX_LAUNCH_ENV_ENTRIES = 256
-const MAX_LAUNCH_ENV_VALUE_LENGTH = 65_536
 export { isAgentSessionId }
 
 const isBoundedString = (value: unknown, max: number): value is string =>
@@ -243,22 +241,6 @@ export function isAgentSessionProcessIdentity(
         (identity.processStartTimeMs as number) >= 0)) &&
     isBoundedString(identity.spawnToken, MAX_ID_LENGTH) &&
     (identity.runtime === undefined || isBoundedString(identity.runtime, MAX_ID_LENGTH))
-  )
-}
-
-export function isAgentSessionLaunchEnv(value: unknown): value is AgentSessionLaunchEnv {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
-    return false
-  }
-  const entries = Object.entries(value)
-  return (
-    entries.length <= MAX_LAUNCH_ENV_ENTRIES &&
-    entries.every(
-      ([key, entry]) =>
-        isBoundedString(key, MAX_ID_LENGTH) &&
-        typeof entry === 'string' &&
-        entry.length <= MAX_LAUNCH_ENV_VALUE_LENGTH
-    )
   )
 }
 
@@ -340,6 +322,8 @@ export function isPersistedAgentSessionObservationRecord(
       isAgentSessionConversationCommandRecord(record.conversationCommand)) &&
     hasValidOptionalConversationNamingFields(record) &&
     (record.launchArgs === undefined || isAgentSessionLaunchArgs(record.launchArgs)) &&
+    (record.addedDirectories === undefined ||
+      isAgentSessionAddedDirectories(record.addedDirectories)) &&
     hasValidOptionalProviderSwitchFields(record) &&
     !Object.hasOwn(record, 'launchEnv') &&
     isPersistedAgentSessionObservationLease(record.lease) &&
