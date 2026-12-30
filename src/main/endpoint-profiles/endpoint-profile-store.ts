@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { withFileTransactionLock } from '../filesystem/file-transaction-lock'
 import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { createEncryptedApiKeyFileStore } from '../credentials/encrypted-api-key-file-store'
+import { rememberKnownSecret } from '#shared/observability/known-secret-redaction'
 import {
   ENDPOINT_PROFILE_AGENTS,
   ENDPOINT_PROFILE_PROTOCOLS,
@@ -46,7 +47,25 @@ let pendingWrite: Promise<unknown> = Promise.resolve()
 export async function readEndpointProfiles(): Promise<EndpointProfile[]> {
   // The store caches what it read; another process (desktop vs orca serve) may have removed the file since.
   const raw = (await store.has()) ? await store.read() : null
-  return raw === null ? [] : sealedProfilesSchema.parse(JSON.parse(raw)).profiles
+  if (raw === null) {
+    return []
+  }
+  let profiles: EndpointProfile[]
+  try {
+    profiles = sealedProfilesSchema.parse(JSON.parse(raw)).profiles
+  } catch {
+    // A parse error quotes the decrypted text, which holds the keys, and it reaches IPC and RPC callers.
+    throw new Error('Endpoint profiles could not be read')
+  }
+  rememberProfileKeys(profiles)
+  return profiles
+}
+
+// Redaction then masks a key in any later log or error, whatever its provider's key format.
+function rememberProfileKeys(profiles: readonly EndpointProfile[]): void {
+  for (const profile of profiles) {
+    rememberKnownSecret('endpoint-profile', profile.apiKey)
+  }
 }
 
 /** Serializes read-modify-write in this process and, by file lock, across Orca processes sharing ~/.orca. */
@@ -56,6 +75,7 @@ export function changeEndpointProfiles(
   const run = pendingWrite.then(async () => {
     return withFileTransactionLock(store.envelopeFile().path, async () => {
       const next = change(await readEndpointProfiles())
+      rememberProfileKeys(next)
       await (next.length === 0 ? store.clear() : store.save(JSON.stringify({ profiles: next })))
       return next
     })
