@@ -14,7 +14,11 @@ import { composeWorktreeHostIdentity } from '../../../../src/shared/worktree/hos
 import type { Translate } from '../../i18n/mobile-i18n'
 
 import type { ExecutionHostHealth } from '../../../../src/shared/execution-host/execution-host-health'
-import type { Worktree, WorktreeHostContextView } from '../workspace-list/workspace-list-types'
+import type {
+  Worktree,
+  WorktreeHostContextView,
+  WorktreeRowView
+} from '../workspace-list/workspace-list-types'
 import { getHostHealthBadgeLabel } from '../execution-hosts/worktree-host-health'
 
 export type HostLabelSources = {
@@ -91,6 +95,29 @@ export function getWorktreeHostContextLabels(
   })
 }
 
+/** A workspace an orchestration worker runs in: its rows name the host even when every row shares it. */
+export function isWorkerWorkspace(worktree: Pick<Worktree, 'agents'>): boolean {
+  return (worktree.agents ?? []).some((agent) => Boolean(agent.taskTitle || agent.parentPaneKey))
+}
+
+/** A bot's worker line names its computer only when it isn't the bot's (the Bots list sets that);
+ *  other rows follow the card's host setting, and a worker names where it runs even with it off,
+ *  so a parent's children scan by host. */
+export function rowShowsHostBadge(
+  item: Pick<Worktree, 'agents'>,
+  view: Pick<WorktreeRowView, 'botWorkspace' | 'hostContextLabel' | 'hostContextHealthLabel'>,
+  hostDetail: boolean,
+  lineageDepth: number
+): boolean {
+  if (view.botWorkspace) {
+    return Boolean(view.hostContextLabel)
+  }
+  return (
+    (hostDetail && Boolean(view.hostContextLabel || view.hostContextHealthLabel)) ||
+    (lineageDepth > 0 && isWorkerWorkspace(item) && Boolean(view.hostContextLabel))
+  )
+}
+
 /** Each row's host context, looked up beside the row rather than written onto it. */
 export type WorktreeHostContextOf = (row: Worktree) => WorktreeHostContextView | undefined
 
@@ -105,7 +132,7 @@ export function buildWorktreeHostContextOf(
   const anyUnhealthy =
     [...sources.hostHealthById.values()].some(getHostHealthBadgeLabel) ||
     (sources.hostHealthLabelById?.size ?? 0) > 0
-  if (!labels && !anyUnhealthy) {
+  if (!labels && !anyUnhealthy && !worktrees.some(isWorkerWorkspace)) {
     return NO_WORKTREE_HOST_CONTEXT
   }
   return (worktree) => {
@@ -113,9 +140,11 @@ export function buildWorktreeHostContextOf(
     const hostContextHealthLabel =
       sources.hostHealthLabelById?.get(hostContextHostId) ??
       getHostHealthBadgeLabel(sources.hostHealthById.get(hostContextHostId))
+    const worker = isWorkerWorkspace(worktree)
     const hostContextLabel = labels
-      ? labels.get(getResolvedWorktreeRowIdentity(worktree, sources.repoHostIdByRepoId))
-      : hostContextHealthLabel && getHostContextLabel(hostContextHostId, sources)
+      ? (labels.get(getResolvedWorktreeRowIdentity(worktree, sources.repoHostIdByRepoId)) ??
+        (worker ? getHostContextLabel(hostContextHostId, sources) : undefined))
+      : (hostContextHealthLabel || worker) && getHostContextLabel(hostContextHostId, sources)
     if (!hostContextLabel) {
       return undefined
     }
