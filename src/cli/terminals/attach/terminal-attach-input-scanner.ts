@@ -19,6 +19,10 @@ const UNFINISHED_SEQUENCE_RE = new RegExp(
 const MAX_HELD = 512
 // A lone Escape or Alt with one key; anything longer held came from the terminal in one read.
 const LONGEST_TYPED_ESCAPE = 2
+// A reply split right after its CSI looks like Alt-[, which therefore waits for the next read too.
+const CSI = '\u001b['
+// Replies carry parameters, so a held CSI completed without one was typed: Alt-[ then a key.
+const CSI_PARAMETER_RE = /[0-?]/
 /** How long an unfinished sequence waits for the next read; a lone Escape goes out after this, as with tmux's escape-time. */
 export const HELD_INPUT_FLUSH_MS = 10
 
@@ -34,12 +38,13 @@ export class AttachInputScanner {
 
   /** Whether held input may be a typed Escape and needs a `final` scan after the flush delay. */
   get holding(): boolean {
-    return !this.pasting && this.held !== '' && this.held.length <= LONGEST_TYPED_ESCAPE
+    return !this.pasting && mayBeTypedEscape(this.held)
   }
 
   /** `final` sends a held lone Escape or Alt key as typed keys; longer fragments keep waiting for their rest. */
   scan(input: string, final = false): AttachInputScan {
     const text = this.held + input
+    const typedCsi = this.held === CSI && input !== '' && !CSI_PARAMETER_RE.test(input[0])
     this.held = ''
     const parts: AttachInputPart[] = []
     const emit = (kind: AttachInputPart['kind'], chunk: string): void => {
@@ -70,7 +75,8 @@ export class AttachInputScanner {
       if (this.armed && KITTY_Q_RE.test(text)) {
         return { parts, detach: true }
       }
-      const token = this.tokenAt(text, index, final)
+      const token: Token | null =
+        typedCsi && index === 0 ? { kind: 'key', text: ESC } : this.tokenAt(text, index, final)
       if (!token) {
         this.held = text.slice(index)
         break
@@ -113,12 +119,16 @@ export class AttachInputScanner {
       return { kind: 'reply', text: text.slice(index, replyEnd) }
     }
     const rest = text.slice(index)
-    return (!final || rest.length > LONGEST_TYPED_ESCAPE) &&
+    return (!final || !mayBeTypedEscape(rest)) &&
       rest.length <= MAX_HELD &&
       UNFINISHED_SEQUENCE_RE.test(rest)
       ? null
       : { kind: 'key', text: ESC }
   }
+}
+
+function mayBeTypedEscape(held: string): boolean {
+  return held !== '' && held.length <= LONGEST_TYPED_ESCAPE && held !== CSI
 }
 
 /** Length of the longest tail of `text` (from `start`) that could begin the paste end marker. */
