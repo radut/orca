@@ -19,6 +19,7 @@ import { NewWorkspaceComposerAdvancedSection } from './NewWorkspaceComposerAdvan
 import { NewWorkspaceComposerAgentSection } from './NewWorkspaceComposerAgentSection'
 import { focusStartPageField } from '@/lib/workspace/creation/start-page-field-focus'
 import { NewWorkspaceComposerFooter } from './NewWorkspaceComposerFooter'
+import { NewWorkspaceComposerStartFields } from './NewWorkspaceComposerStartFields'
 import { NewWorkspaceComposerNameSection } from './NewWorkspaceComposerNameSection'
 import { ComposerMemberBaseBranchesSection } from '../branch-selection/ComposerMemberBaseBranchesSection'
 import {
@@ -29,6 +30,7 @@ import {
   EMPTY_EPHEMERAL_VM_RECIPES,
   EMPTY_PROJECT_HOST_SETUP_OPTIONS,
   EMPTY_PROJECT_OPTIONS,
+  EXISTING_WORKSPACE_ADVANCED_OVERRIDES,
   type NewWorkspaceComposerCardProps
 } from './new-workspace-composer-card-props'
 import type { NeedsSetupProjectHostOption } from '../../../lib/workspace/creation/project-host-setup-options'
@@ -89,6 +91,8 @@ export default function NewWorkspaceComposerCard(
     onAddProjectEntryRequest,
     onNestedDialogOpenChange
   } = props
+  // Why: an existing workspace keeps its branch, so every new-worktree field is hidden.
+  const startsInExistingWorkspace = Boolean(props.existingWorkspace)
   const projectOptions = props.projectOptions ?? EMPTY_PROJECT_OPTIONS
   const projectHostSetupOptions = props.projectHostSetupOptions ?? EMPTY_PROJECT_HOST_SETUP_OPTIONS
   const ephemeralVmRecipes = props.ephemeralVmRecipes ?? EMPTY_EPHEMERAL_VM_RECIPES
@@ -379,6 +383,7 @@ export default function NewWorkspaceComposerCard(
       selectedRepoExecutionHostId={selectedRepoExecutionHostId}
       selectedRepoProjectId={selectedRepoProjectId}
       activeFolderWorkspaceId={activeFolderWorkspaceId}
+      {...(startsInExistingWorkspace ? EXISTING_WORKSPACE_ADVANCED_OVERRIDES : {})}
     />
   )
 
@@ -427,8 +432,17 @@ export default function NewWorkspaceComposerCard(
         <>
           <div className={cn('min-h-0 min-w-0 space-y-4 pt-3', contentClassName)}>
             {projectSection}
-            {nameSection}
-            {memberBranchesSection}
+            <NewWorkspaceComposerStartFields
+              {...props}
+              disabled={sparseHasUnsavedChanges || props.creating}
+              onNamePlainEnter={handleNamePlainEnter}
+              newWorkspaceFields={
+                <>
+                  {nameSection}
+                  {memberBranchesSection}
+                </>
+              }
+            />
             <NewWorkspaceComposerAgentSection
               {...props}
               createDisabled={props.createDisabled || sparseHasUnsavedChanges}

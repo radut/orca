@@ -54,6 +54,8 @@ type NewWorkspaceComposerNameSectionProps = Pick<
   onNamePlainEnter: () => void
   /** The start page draws the field alone; its branch choices sit in the page's own rows. */
   startPage?: SmartWorkspaceNameFieldProps['startPage']
+  /** The field only picks the task to hand the agent; no workspace or branch is named. */
+  startsInExistingWorkspace?: boolean
 }
 
 export function NewWorkspaceComposerNameSection({
@@ -85,6 +87,7 @@ export function NewWorkspaceComposerNameSection({
   onSmartNameModeChange,
   smartNameMode,
   onNamePlainEnter,
+  startsInExistingWorkspace = false,
   forkPushWarning,
   canReuseSelectedBranch,
   reuseSelectedBranch,
@@ -122,9 +125,11 @@ export function NewWorkspaceComposerNameSection({
         >
           {bare
             ? t('startPage.nameLabel', 'Workspace name or source')
-            : selectedRepoIsGit
-              ? t('auto.components.NewWorkspaceComposerCard.ac3748dcda', 'Create From')
-              : t('auto.components.NewWorkspaceComposerCard.0ee17638fe', 'Workspace name')}{' '}
+            : startsInExistingWorkspace
+              ? t('auto.components.NewWorkspaceComposerCard.taskSource', 'Task')
+              : selectedRepoIsGit
+                ? t('auto.components.NewWorkspaceComposerCard.ac3748dcda', 'Create From')
+                : t('auto.components.NewWorkspaceComposerCard.0ee17638fe', 'Workspace name')}{' '}
           <span className="text-muted-foreground/70">
             {t('auto.components.NewWorkspaceComposerCard.0c5d6a479c', '[Optional]')}
           </span>

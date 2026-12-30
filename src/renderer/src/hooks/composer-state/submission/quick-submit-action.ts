@@ -20,14 +20,18 @@ import { scheduleComposerCreateHandoff } from '@/lib/workspace/creation/composer
 import { getComposerMemberDraft } from '@/lib/workspace/creation/composer-member-base-branches-draft'
 
 import type { ComposerGroups } from '../composer-groups'
+import { resolveExistingWorkspaceTarget } from '../workspace-target/existing-workspace-target'
+import { useExistingWorkspaceSubmit } from './existing-workspace-submit'
 
 export function useQuickSubmitAction(
   groups: Pick<
     ComposerGroups,
     | 'composerTargetStore'
+    | 'initialTargetState'
     | 'runtimeTargetSelection'
     | 'sourceContextState'
     | 'workspaceIdentityState'
+    | 'disabledTuiAgents'
     | 'asyncComposerState'
     | 'derivedComposerState'
     | 'setupScript'
@@ -35,9 +39,12 @@ export function useQuickSubmitAction(
     | 'githubSubmitResolution'
     | 'branchStartPointActions'
     | 'folderSubmitOrchestration'
+    | 'multipleCreateReset'
     | 'quickCreationExecution'
   >
 ) {
+  const { existingWorkspace } = resolveExistingWorkspaceTarget(groups)
+  const { submitExistingWorkspace } = useExistingWorkspaceSubmit(groups)
   const { draftScopeKey, isInFront, isSubmissionCancelled, onCreated, telemetrySource } =
     groups.composerTargetStore
   const {
@@ -75,6 +82,10 @@ export function useQuickSubmitAction(
 
   const submitQuick = useCallback(
     async (requestedAgent: TuiAgent | null, options?: QuickSubmitOptions): Promise<void> => {
+      if (existingWorkspace) {
+        await submitExistingWorkspace(existingWorkspace, requestedAgent, options)
+        return
+      }
       if (isProjectGroupTarget) {
         await submitFolderTarget(requestedAgent, options)
         return
@@ -280,6 +291,7 @@ export function useQuickSubmitAction(
       draftScopeKey,
       effectiveLinkedPR,
       executeQuickCreation,
+      existingWorkspace,
       fallbackCreatureName,
       isInFront,
       isProjectGroupTarget,
@@ -309,6 +321,7 @@ export function useQuickSubmitAction(
       smartSourceSelectionRef,
       sourceIntentBlocksCreate,
       sparseError,
+      submitExistingWorkspace,
       submitFolderTarget,
       taskSourceContext,
       telemetrySource

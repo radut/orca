@@ -285,9 +285,11 @@ export function useComposerGroups(options: ComposerStateInput): ComposerGroups {
   })
   const quickSubmitAction = useQuickSubmitAction({
     composerTargetStore,
+    initialTargetState,
     runtimeTargetSelection,
     sourceContextState,
     workspaceIdentityState,
+    disabledTuiAgents,
     asyncComposerState,
     derivedComposerState,
     setupScript,
@@ -295,6 +297,7 @@ export function useComposerGroups(options: ComposerStateInput): ComposerGroups {
     githubSubmitResolution,
     branchStartPointActions,
     folderSubmitOrchestration,
+    multipleCreateReset,
     quickCreationExecution
   })
   return {
