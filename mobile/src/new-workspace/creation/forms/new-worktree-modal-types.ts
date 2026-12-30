@@ -20,6 +20,7 @@ export type MobileWorkspaceRepo = Pick<SharedRepo, 'id' | 'displayName' | 'path'
       | 'hiddenAt'
       | 'hookSettings'
       | 'projectGroupId'
+      | 'defaultTuiAgent'
     >
   >
 

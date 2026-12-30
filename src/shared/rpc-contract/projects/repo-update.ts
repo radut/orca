@@ -5,6 +5,7 @@ import type { SetupAgentStartupPolicy } from '../../workspace-setup/orca-yaml-ho
 import type { ExternalWorktreeImportBase } from '../../worktree/visibility/external-worktree-inbox'
 import { sanitizeAgentWorkspaceTrustDecision } from '../../agent-launch/permissions/agent-workspace-trust-decision'
 import { sanitizeAgentSandboxPolicy } from '../../agent-launch/sandbox/agent-sandbox-policy'
+import { normalizeProjectDefaultTuiAgent } from '../../agent-launch/choices/default-agent-settings'
 import { normalizeRepoToolAllowlist } from '../../agent-launch/permissions/agent-tool-allowlist'
 import { editorFormatterSchema } from '../../editor/formatting/editor-formatter'
 import { normalizeGhAccountBinding } from '../../github/accounts/account-binding'
@@ -39,6 +40,7 @@ type ClearedByNull =
   | 'browserProfileId'
   | 'agentWorkspaceTrust'
   | 'agentSandbox'
+  | 'defaultTuiAgent'
   | 'claudeAccountId'
   | 'codexAccountId'
 
@@ -124,6 +126,7 @@ export const REPO_UPDATE_CHECKS = {
   // Null clears the repo's decision so the global default applies.
   agentWorkspaceTrust: orNull(dropUnless(sanitizeAgentWorkspaceTrustDecision)),
   agentSandbox: orNull(dropUnless(sanitizeAgentSandboxPolicy)),
+  defaultTuiAgent: orNull(dropUnless(normalizeProjectDefaultTuiAgent)),
   toolAllowlist: dropUnless(normalizeRepoToolAllowlist),
   externalWorktreeVisibility: clearable(orNull(oneOf('hide', 'show'))),
   externalWorktreeVisibilityPromptDismissedAt: clearable(finiteNumber),
