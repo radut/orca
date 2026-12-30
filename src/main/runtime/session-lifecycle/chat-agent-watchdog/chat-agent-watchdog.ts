@@ -98,8 +98,14 @@ export class ChatAgentWatchdog {
   noteCommandFinished(ptyId: string, exitCode: number | null): void {
     const pane = this.deps.listChatPanes().find((candidate) => candidate.ptyId === ptyId)
     const record = pane ? this.records.get(pane.paneKey) : undefined
+    if (!pane || record?.seenPtyId !== ptyId) {
+      return
+    }
     // Only a running agent's finish counts: a restart in flight owns the pane until it settles.
-    if (!pane || record?.seenPtyId !== ptyId || record.state.phase !== 'running') {
+    if (record.state.phase !== 'running') {
+      if (!isChatAgentSuspension(exitCode)) {
+        this.correctInferredExit(pane.paneKey, exitCode, this.deps.now())
+      }
       return
     }
     // A command run in the shell before the agent's exit is confirmed must not replace the agent's code.
@@ -113,7 +119,6 @@ export class ChatAgentWatchdog {
     if (isChatAgentSuspension(exitCode)) {
       return
     }
-    this.correctInferredExit(pane.paneKey, exitCode, at)
     this.deps.schedule(() => {
       // recordExit takes only a running agent's exit.
       void this.generations
