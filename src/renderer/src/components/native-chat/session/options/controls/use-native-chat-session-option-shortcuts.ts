@@ -122,6 +122,8 @@ export function useNativeChatSessionOptionShortcuts(args: {
         surface && choices?.descriptor.settable
           ? nextChatModeStop({
               ...choices,
+              // The host's managed policy refuses these, so the chord skips them as the menu does.
+              modes: choices.modes.filter((mode) => !choices.managedModes.includes(mode)),
               interaction: snapshot.find((entry) => entry.id === 'interactionMode')
             })
           : null
