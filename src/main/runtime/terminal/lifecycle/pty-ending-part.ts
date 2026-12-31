@@ -34,6 +34,7 @@ export class PtyEndingPart implements PtyEnding {
       this.dropViewers(ptyId)
       output.recentPtyOutputs.release(ptyId, exit.pty, !exit.stopRequested && !exit.retainsPane)
       input.agentPromptLifecycles.forgetExplicitStatusFloor(ptyId)
+      this.deps.chatAgentWatchdog.notePtyExit(ptyId)
       records.ptyGenerations.forget(ptyId)
       pruning.forgetProcess(ptyId)
       this.disbandLedAgentTeam(ptyId)

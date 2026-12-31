@@ -16,7 +16,8 @@ export class ShellCommandFinishes {
       hostProvesAgent: (ptyId) => agents.launchedAgentHostProvesAgent(ptyId),
       readForeground: (ptyId, agent) => agents.readCommandMarkForeground(ptyId, agent),
       onFinishMark: (ptyId) => deps.output.terminalSideEffects.noteFinishMark(ptyId),
-      onFinished: (ptyId, exitCode, startedAt) => this.finish(ptyId, exitCode, startedAt)
+      onFinished: (ptyId, exitCode, startedAt) => this.finish(ptyId, exitCode, startedAt),
+      onStarted: (ptyId) => deps.chatAgentWatchdog.noteShellCommandStarted(ptyId)
     })
   }
 
@@ -69,6 +70,7 @@ export class ShellCommandFinishes {
     }
     // A backgrounded pane's mark proves its agent's exit as a foreground pane's does.
     void workers.recheckHookAgentPresenceForPty(ptyId)
+    this.deps.chatAgentWatchdog.noteShellCommandFinishing(ptyId)
     orchestration.retirePtyAgentLaunchAuthority(ptyId, true)
     input.releaseScreenIdle(ptyId, null)
     output.terminalSideEffects.record(ptyId, { kind: 'command-finished', exitCode })
