@@ -15,7 +15,9 @@ describe('acpTakesSharedInstructions', () => {
     const refused = ACP_LAUNCH_SPECS.filter((spec) => !acpTakesSharedInstructions(spec))
       .map((spec) => spec.agent)
       .sort()
-    expect(refused).toEqual([...SHARED_INSTRUCTIONS_CHAT_FOLDER_ONLY_AGENTS].sort())
+    // Muse chats run over MSP (#87514), which takes no owner instructions either.
+    const listed = SHARED_INSTRUCTIONS_CHAT_FOLDER_ONLY_AGENTS.filter((agent) => agent !== 'muse')
+    expect(refused).toEqual([...listed].sort())
   })
 })
 
