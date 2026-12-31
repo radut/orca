@@ -27,7 +27,10 @@ import {
   peekCachedBrowserFrame
 } from './screencast/mobile-browser-frame-state'
 import { displayBrowserUrl, normalizeBrowserUrl } from './pane-view/browser-url'
-import { useBrowserResumeHandoff } from './pane-view/use-browser-resume-handoff'
+import {
+  useBrowserResumeHandoff,
+  type BrowserResumeHandoff
+} from './pane-view/use-browser-resume-handoff'
 import { useMobileBrowserCertificateProceed } from './certificate/mobile-browser-certificate-proceed'
 import type { BrowserDialogState } from './screencast/mobile-browser-stream-events'
 import {
@@ -71,8 +74,8 @@ type MobileBrowserPaneProps = {
   bare?: boolean
   pageOverlay?: ReactNode
   // The page the user left the phone-drawn tab on; the host page goes there before it streams.
-  resumeUrl?: string
-  onResumed?: () => void
+  resumeHandoff?: BrowserResumeHandoff
+  onResumed?: (handoff: BrowserResumeHandoff) => void
 }
 
 const DEFAULT_ZOOM: BrowserZoomState = { scale: 1, offsetX: 0, offsetY: 0 }
@@ -92,7 +95,7 @@ export function MobileBrowserPane({
   drawing,
   bare,
   pageOverlay,
-  resumeUrl,
+  resumeHandoff,
   onResumed
 }: MobileBrowserPaneProps) {
   const windowDimensions = useWindowDimensions()
@@ -247,8 +250,8 @@ export function MobileBrowserPane({
   })
 
   // Navigations resolve true only once the host confirms them; its reply can be empty even then.
-  const navigateTo = useCallback(
-    async (url: string): Promise<boolean> => {
+  const navigateHost = useCallback(
+    async (url: string) => {
       cancelGestureRef.current()
       let confirmed = false
       const settled = await sendBrowserRequest(
@@ -261,6 +264,13 @@ export function MobileBrowserPane({
         },
         { showBusy: true, timeoutMs: 30_000 }
       )
+      return { settled, confirmed }
+    },
+    [sendBrowserRequest]
+  )
+  const navigateTo = useCallback(
+    async (url: string): Promise<boolean> => {
+      const { settled, confirmed } = await navigateHost(url)
       if (settled?.url !== undefined) {
         // The user may already be editing the next address when the host replies.
         if (!addressFocusedRef.current) {
@@ -271,15 +281,20 @@ export function MobileBrowserPane({
       }
       return confirmed
     },
-    [resetBrowserZoomState, sendBrowserRequest]
+    [navigateHost, resetBrowserZoomState]
+  )
+  // The handoff leaves the address and zoom to the tab's new URL, which spares a draft typed while it waited.
+  const navigateHandoff = useCallback(
+    async (url: string) => (await navigateHost(url)).confirmed,
+    [navigateHost]
   )
 
   useBrowserResumeHandoff({
     client,
     pageId: tab.browserPageId,
     tabUrl: tab.url,
-    resumeUrl,
-    navigateTo,
+    handoff: resumeHandoff,
+    navigateTo: navigateHandoff,
     onResumed
   })
 
@@ -291,10 +306,12 @@ export function MobileBrowserPane({
         return false
       }
       // The user's own address replaces the page the drawn tab handed over.
-      onResumed?.()
+      if (resumeHandoff) {
+        onResumed?.(resumeHandoff)
+      }
       return navigateTo(url)
     },
-    [navigateTo, onResumed]
+    [navigateTo, onResumed, resumeHandoff]
   )
 
   const { setViewportSurfaceNode, cancelGesture, pageInput, sendDialogCommand } =
