@@ -50,6 +50,8 @@ export async function runNativeChatRecapFork(input: {
   draft?: string
   name?: string
   signal?: AbortSignal
+  /** False once you've moved on while its worktree was made: it opens without taking you there. */
+  reveal?: boolean
 }): Promise<boolean> {
   const { recap } = input
   if (input.signal?.aborted) {
@@ -57,7 +59,9 @@ export async function runNativeChatRecapFork(input: {
   }
   const worktree = useAppStore.getState().getKnownWorktreeById(input.worktreeId)
   // The launch owns itself from here: showing the destination hides the window, whose cleanup aborts its signal.
-  activateAndRevealWorktree(input.worktreeId, { sidebarRevealBehavior: 'auto' })
+  if (input.reveal !== false) {
+    activateAndRevealWorktree(input.worktreeId, { sidebarRevealBehavior: 'auto' })
+  }
   return launchAgentSessionContinuation({
     agent: input.agent,
     prompt: input.draft ? `${recap}\n\n${input.draft}` : recap,
