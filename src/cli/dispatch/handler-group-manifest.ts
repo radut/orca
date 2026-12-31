@@ -5,6 +5,7 @@ import { FLEET_HANDLER_GROUPS } from './orchestration-fleet-handler-group'
 import { BOT_HANDLER_GROUPS } from '../bots/bot-handler-groups'
 import { BROWSER_HANDLER_GROUPS } from '../browser/browser-handler-groups'
 import { JIRA_HANDLER_GROUP } from '../jira/jira-handler-group'
+import { REVIEW_HANDLER_GROUP } from '../review/review-handler-group'
 import { LINEAR_HANDLER_GROUP } from '../linear/linear-handler-group'
 import { REFERENCE_HANDLER_GROUP } from '../references/reference-handler-group'
 import { SERVE_PAIRING_HANDLER_GROUPS } from '../server/serve-pairing-handler-groups'
@@ -106,6 +107,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     keys: ['file open', 'file diff', 'file open-changed'],
     load: async () => (await import('../files/file.js')).FILE_HANDLERS
   },
+  REVIEW_HANDLER_GROUP,
   {
     name: 'terminal',
     keys: [
