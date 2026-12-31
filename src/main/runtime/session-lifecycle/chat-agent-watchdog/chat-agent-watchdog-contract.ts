@@ -1,6 +1,7 @@
 import type { PaneAgents } from '../../agent-session/status/pane-agents-contract'
 import type { RuntimeHost } from '../../construction/runtime-host-contract'
 import type { SessionTabLists } from '../../session-tabs/publication/session-tab-lists-contract'
+import type { PtyHost } from '../../terminal/lifecycle/pty-host-contract'
 import type { TerminalRecords } from '../../terminal/records/terminal-records-contract'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
 import type { RuntimeWindow } from '../../window-ownership/runtime-window-contract'
@@ -30,7 +31,14 @@ export type ChatAgentWatch = {
   cancelChatAgentAutoRestart(handle: string, sessionId?: string): Promise<void>
   cancelChatAgentAutoRestartForPaneKey(paneKey: string, sessionId?: string): Promise<void>
   /** A Ctrl+Z'd agent still holds its session until `fg`: a Resume would run it twice. */
-  isPaneAgentSuspended(ptyId: string): boolean
+  isPaneAgentSuspended(ptyId: string): Promise<boolean>
+  /** A finish mark is about to retire the launch that names the pane's agent. */
+  noteShellCommandFinishing(ptyId: string): void
+  /** A command began in front of the shell: a stopped agent may be back (`fg`). */
+  noteShellCommandStarted(ptyId: string): void
+  /** The hook server proved the pane's agent gone, which ends a stop it held. */
+  noteWorkerAgentExit(paneKey: string): void
+  notePtyExit(ptyId: string): void
 }
 
 export type ChatAgentWatchdogDeps = {
@@ -38,6 +46,7 @@ export type ChatAgentWatchdogDeps = {
   host: RuntimeHost
   records: TerminalRecords
   agents: PaneAgents
+  ptyHost: PtyHost
   tabs: SessionTabLists
   restarts: PaneRestarts
 }

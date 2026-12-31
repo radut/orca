@@ -77,7 +77,7 @@ export class PaneAgentRestartForClient {
     }
     let providerSession: AgentProviderSessionMetadata | null = null
     if (request.mode === 'resume') {
-      if (this.isPaneAgentSuspended(pty.ptyId)) {
+      if (await this.isPaneAgentSuspended(pty.ptyId)) {
         return { ok: false, reason: 'suspended' }
       }
       providerSession = isResumableTuiAgent(agent)
@@ -101,7 +101,7 @@ export class PaneAgentRestartForClient {
   }
 
   /** A Ctrl+Z'd agent still holds its session until `fg`: a Resume would run it twice. */
-  private isPaneAgentSuspended(ptyId: string): boolean {
+  private isPaneAgentSuspended(ptyId: string): Promise<boolean> {
     return this.deps.chatAgentWatchdog().isPaneAgentSuspended(ptyId)
   }
 
