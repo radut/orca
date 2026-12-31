@@ -60,6 +60,9 @@ beforeEach(() => {
       createElement(MobileBrowserSurface, {
         hostId: 'host-a',
         client: null,
+        connState: 'disconnected',
+        presentedConnState: 'disconnected',
+        hostName: null,
         worktreeId: 'wt-1',
         tab: TAB,
         screencastSupported: true,
