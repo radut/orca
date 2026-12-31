@@ -193,8 +193,9 @@ export function useStructuredAgentSessionOptions(args: StructuredAgentSessionOpt
   const setOption = useCallback(
     async (id: string, value: string | boolean) => {
       reportOrcaOpenedChatUsed(sessionId)
-      await setStructuredOption(id, value)
+      const applied = await setStructuredOption(id, value)
       return {
+        ...(applied ? {} : { refused: true as const }),
         snapshot: lockSnapshotRef.current(
           structuredAgentSessionShownSnapshot(
             optionView(optionStateRef.current, launchSeedOptions, pickerOptions)
