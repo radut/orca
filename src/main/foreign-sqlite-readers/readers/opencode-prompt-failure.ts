@@ -1,5 +1,5 @@
 import { isPlainRecord } from '#shared/validation/plain-record'
-import { usageLimitResetsAt } from '#shared/agent-session/failures/agent-session-usage-limit'
+import { usageLimitResetsAt } from '#shared/agent-session/failures/agent-session-usage-limit-resets-at'
 import { readOpenCodeDatabase } from '../../ai-vault/scanners/opencode/sqlite/session-scanner-opencode-sqlite-open'
 import { columnExists, tableExists } from '../../sqlite/sqlite-schema-probes'
 import {
