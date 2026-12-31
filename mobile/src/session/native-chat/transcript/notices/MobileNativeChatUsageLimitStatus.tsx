@@ -32,7 +32,10 @@ import {
   useUsageLimitTimePassed,
   type MobileNativeChatUsageLimit
 } from '../../status/use-mobile-native-chat-usage-limit'
-import { MobileNativeChatNoticeContext } from './mobile-native-chat-notice-context'
+import {
+  MobileNativeChatNoticeContext,
+  MobileNativeChatSwitchAgentContext
+} from './mobile-native-chat-notice-context'
 import { failToast } from '../../../../components/feedback/fail-toast'
 import { triggerError } from '../../../../platform/haptics/haptics'
 
@@ -91,6 +94,7 @@ export function MobileNativeChatUsageLimitCard({
   const sheet = useMobileNativeChatDetailsSheet()
   // Kept once shown: Switch account opens as it slides away, by when the limit may offer nothing.
   const [shownSheet, setShownSheet] = useState(false)
+  const switchAgent = useContext(MobileNativeChatSwitchAgentContext)
   // Views without a toast (a shared agent's chat) say a refused change on the card instead.
   const [failed, setFailed] = useState(false)
   const failure = readWholeAgentSessionFailureFact(notice.failure)
@@ -156,8 +160,13 @@ export function MobileNativeChatUsageLimitCard({
   const continuesItself = autoOn && continueNow === null
   const mark = (size: number) => <Gauge size={size} color={ink} strokeWidth={2} />
   const settable = auto !== null && setAuto !== null && auto.autoContinuePending === null
+  const offersSwitchAgent = answered !== null && waiting ? switchAgent : undefined
   const waits =
-    !continuesItself && (auto !== null || switchAccount !== null || continueNow !== null)
+    !continuesItself &&
+    (auto !== null ||
+      switchAccount !== null ||
+      continueNow !== null ||
+      offersSwitchAgent !== undefined)
   const hasSheet = hasDetails || auto !== null || (continuesItself && switchAccount !== null)
   const showSheet = () => {
     setShownSheet(true)
@@ -203,6 +212,10 @@ export function MobileNativeChatUsageLimitCard({
             switchAccount && {
               label: t('chat.usageLimit.switchAccount', 'Switch account'),
               onPress: switchAccount
+            },
+            offersSwitchAgent && {
+              label: t('chat.usageLimit.switchAgent', 'Switch agent'),
+              onPress: offersSwitchAgent
             }
           ]}
           // Nothing to press: it goes on by itself, or there is no way round it here.
