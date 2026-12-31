@@ -1,0 +1,115 @@
+import type { AgentPaneRestartRefusal } from './restart-agent-pane-types'
+import type { PaneRestartsDeps } from '../pane-restarts-contract'
+import type { PaneRestarts } from '../pane-restarts-contract'
+import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
+import {
+  isResumableTuiAgent,
+  normalizeAgentProviderSession,
+  type AgentProviderSessionMetadata
+} from '../../../../shared/agent-session/lifecycle/agent-session-resume'
+import { getAiVaultAgentProviderSession } from '../../../../shared/ai-vault/resume/ai-vault-resume-startup'
+import { isAiVaultAgent } from '../../../../shared/ai-vault/contracts/ai-vault-types'
+import { pickPaneAgentRestartSession } from '../../../../shared/native-chat/agent-presence/pane-agent-restart-session'
+import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
+import type {
+  PaneAgentRestartRefusal,
+  PaneAgentRestartRequest,
+  PaneAgentRestartResult
+} from '../../../../shared/native-chat/agent-presence/pane-agent-restart-contract'
+
+export const HOST_RESTART_REFUSALS: Record<AgentPaneRestartRefusal, PaneAgentRestartRefusal> = {
+  not_local: 'pane_unavailable',
+  viewer_cannot_follow: 'pane_unavailable',
+  saved_layout_differs: 'pane_unavailable',
+  no_resume_command: 'no_launch_command',
+  wrong_successor: 'pane_unavailable',
+  stale_pane: 'pane_unavailable',
+  worker_unavailable: 'pane_unavailable',
+  restart_unavailable: 'pane_unavailable',
+  restart_in_progress: 'held_elsewhere',
+  resume_in_progress: 'held_elsewhere',
+  shared_session: 'held_elsewhere',
+  turn_started: 'held_elsewhere',
+  superseded: 'held_elsewhere',
+  resume_conflict: 'held_elsewhere',
+  busy: 'held_elsewhere',
+  preflight_failed: 'failed',
+  history_unavailable: 'failed',
+  foreground_unverified: 'failed',
+  timeout: 'failed',
+  resume_save_failed: 'failed',
+  account_preparation_failed: 'failed',
+  stop_failed: 'failed',
+  create_failed: 'failed'
+}
+
+/** A paired client's Resume or Start new session, run by the host itself when no window of its own
+ *  holds the pane: a serve host has none, and a desktop restarts only panes it has mounted. */
+export class PaneAgentRestartForClient {
+  constructor(
+    private readonly deps: Pick<PaneRestartsDeps, 'records' | 'agents' | 'sessions'>,
+    private readonly restartInPlace: PaneRestarts['restartAgentPaneInPlace']
+  ) {}
+
+  async restartPaneAgentOnHost(
+    handle: string,
+    request: Omit<PaneAgentRestartRequest, 'paneKey'>
+  ): Promise<PaneAgentRestartResult> {
+    const { agent } = request
+    if (!isTuiAgent(agent)) {
+      return { ok: false, reason: 'no_launch_command' }
+    }
+    const pty = this.deps.records.getLivePtyForHandle(handle)?.pty
+    if (!pty?.connected) {
+      return { ok: false, reason: 'pane_unavailable' }
+    }
+    let providerSession: AgentProviderSessionMetadata | null = null
+    if (request.mode === 'resume') {
+      providerSession = isResumableTuiAgent(agent)
+        ? this.paneAgentRestartSession(pty, agent, request)
+        : null
+      if (!providerSession) {
+        return { ok: false, reason: 'no_resume' }
+      }
+    }
+    // A fresh terminal (after an Orca restart) holds no recipe: the saved one keeps the model and flags.
+    const launchConfig =
+      request.mode === 'resume' && !pty.launchConfig ? request.launchConfig : undefined
+    const result = await this.restartInPlace(pty.ptyId, {
+      agent,
+      providerSession,
+      keepLaunchModel: true,
+      ...(launchConfig ? { launchConfig } : {})
+    })
+    return result.ok ? { ok: true } : { ok: false, reason: HOST_RESTART_REFUSALS[result.reason] }
+  }
+
+  /** The named conversation, keeping the transcript path the pane's own rows recorded for it. */
+  paneAgentRestartSession(
+    pty: RuntimePtyWorktreeRecord,
+    agent: string,
+    request: Pick<PaneAgentRestartRequest, 'sessionId' | 'transcriptPath'>
+  ): AgentProviderSessionMetadata | null {
+    const paneKey = this.deps.records.paneOfPty(pty).paneKey
+    const rows = paneKey
+      ? this.deps.agents.getAgentStatusRowsForPane(paneKey).filter((row) => row.agentType === agent)
+      : []
+    const saved = paneKey
+      ? this.deps.sessions.getWorkspaceSessionForWorktree(pty.worktreeId)
+          ?.sleepingAgentSessionsByPaneKey?.[paneKey]
+      : undefined
+    const candidates = [
+      ...rows.map((row) => normalizeAgentProviderSession(row.providerSession)),
+      saved?.agent === agent ? normalizeAgentProviderSession(saved.providerSession) : null
+    ]
+    const named =
+      request.sessionId && isAiVaultAgent(agent)
+        ? getAiVaultAgentProviderSession({
+            agent,
+            sessionId: request.sessionId,
+            ...(request.transcriptPath ? { filePath: request.transcriptPath } : {})
+          })
+        : null
+    return pickPaneAgentRestartSession(candidates, request.sessionId, named)
+  }
+}

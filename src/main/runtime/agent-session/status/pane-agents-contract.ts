@@ -1,3 +1,4 @@
+import type { ChatAgentWatch } from '../../session-lifecycle/chat-agent-watchdog/chat-agent-watchdog-contract'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type { AgentProviderSessionMetadata } from '#shared/agent-session/lifecycle/agent-session-resume'
 import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
@@ -181,4 +182,5 @@ export type PaneAgentsDeps = {
   resume: Late<AgentResume, 'sleptAgents'>
   workers: Late<AgentWorkers, 'recheckHookAgentPresenceForPty'>
   ingestion: Late<PtyOutputIngestion, 'applyTrackedPtyTitle'>
+  chatAgentWatchdog: Late<ChatAgentWatch, 'withChatAgentState'>
 }
