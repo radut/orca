@@ -1,92 +1,20 @@
 import {
-  HORIZONTAL_SPACE,
-  QUOTED_LINE_VALUE,
   isShortPasswordName,
   redactCredentialAssignments,
   redactShortPasswordAssignments
 } from './credential-assignment-redaction'
-import { replaceSecretKeys } from './secret-key-shapes'
-import { findKnownSecretSpans, replaceMergedSpans } from './known-secret-redaction'
+import { redactEnvironmentLines } from './environment-line-redaction'
+import {
+  redactProviderAndKnownSecrets,
+  STANDALONE_BEARER,
+  URL_PASSWORD,
+  URL_USERINFO
+} from './provider-secret-redaction'
 import { isServerPathKey, redactServerPaths } from './server-path-redaction'
 
 // Apply idempotent redaction at sink write, bundle collection and server ingest.
 // Server mode also strips product-telemetry identity keys.
 // Envelope bounds limit size; truncating attributes would lose diagnostic stack tails.
-
-// With what is left of a value the shared key list took a part of.
-const STANDALONE_BEARER =
-  /\bBearer\s+(?:\[redacted:[\w-]+\](?=\.*[\w~+/=-]))?[A-Za-z0-9._~+/=-]+(?:\[redacted:[\w-]+\][A-Za-z0-9._~+/=-]*)*/gi
-
-// Classic 20+-char GitLab PATs (including trailing -/_) and GitLab 17.5+ routable PATs (.01.<crc>).
-const GITLAB_PAT_RE =
-  /(?<![A-Za-z0-9])glpat-([A-Za-z0-9_-]{20,}(?:\.[0-9a-zA-Z]{2}\.[0-9a-zA-Z]{7,})?)/g
-
-// Require mixed case or letters with digits so worded/repeated placeholders stay readable.
-function hasMixedTokenChars(body: string): boolean {
-  const hasLower = /[a-z]/.test(body)
-  const hasUpper = /[A-Z]/.test(body)
-  const hasDigit = /\d/.test(body)
-  return (hasLower && hasUpper) || (hasDigit && (hasLower || hasUpper))
-}
-
-function replaceMixedToken(pattern: RegExp): (input: string, marker: string) => string {
-  return (input, marker) =>
-    input.replace(pattern, (match, body: string) => (hasMixedTokenChars(body) ? marker : match))
-}
-
-type ProviderPattern =
-  | { tag: string; re: RegExp }
-  | { tag: string; replace: (input: string, marker: string) => string }
-
-// Looser than the shared key list, which runs first. sk-ant- before sk-, so it keeps its tag.
-const PROVIDER_PATTERNS: ProviderPattern[] = [
-  { tag: 'anthropic-key', re: /sk-ant-[a-zA-Z0-9_-]{40,}/g },
-  { tag: 'openai-key', re: /sk-(?:proj-)?[a-zA-Z0-9_-]{32,}/g },
-  { tag: 'github-token', re: /gh[pousr]_[A-Za-z0-9]{36,}/g },
-  { tag: 'github-token', re: /github_pat_[A-Za-z0-9_]{22,}/g },
-  { tag: 'gitlab-token', replace: replaceMixedToken(GITLAB_PAT_RE) },
-  {
-    tag: 'aws-access-key-id',
-    re: /AKIA[0-9A-Z]{16}|(?<![A-Za-z0-9])ASIA[0-9A-Z]{16}(?![A-Za-z0-9])/g
-  },
-  {
-    tag: 'aws-secret-access-key',
-    re: /aws_secret_access_key\s*[:=]\s*[A-Za-z0-9/+=]{40}/gi
-  },
-  { tag: 'slack-token', re: /xox[baprsoe]-[A-Za-z0-9-]{10,}/g },
-  { tag: 'slack-token', re: /(?<![A-Za-z0-9])xapp-\d-[A-Za-z0-9-]{10,}/g },
-  {
-    tag: 'pem',
-    // Keep complete blocks independent and remove unfinished secret suffixes.
-    re: /-----BEGIN [A-Z ]+-----[\s\S]*?(?:-----END [A-Z ]+-----|(?![\s\S]))/g
-  }
-]
-
-// Strip both user:pass@ and token@ while retaining host/path diagnostics.
-// After user: a raw delimiter still belongs to the password; before it, it ends the authority.
-const URL_USERINFO = /(https?:\/\/)(?:[^\s/?#"<>]+|[^\s/@:?#"<>]*:[^\s/@]+)@/gi
-// Other schemes keep a bare user (ssh://git@host); only user:password@ goes; the user may hold @.
-// The password may mix @ with # or ?. It goes past the first # or ? to a later @ only when no :
-// or = sits between the @ before that mark and the later @, so a key=value stays whole for the
-// rules that run after this one.
-// Digits are a port only before a character that ends an address in text (redis://c:6379,a@b.c);
-// 12.x or 2024!x is a password. An image tag before @sha256:<hex> stays; @sha256:5432 is a host.
-// The user is a [redacted:x] marker or has no bracket, so no IPv6 host is one; file:// has a drive.
-// A marker holds no /, which keeps a failed scan from running into the rest of the text.
-const URL_PASSWORD =
-  /(\b(?!file:)[a-z][a-z0-9+.-]{1,31}:\/\/)(?:\[redacted[\w:-]*\]|[^\s/:?#"<>[\]]*):(?!\d{1,5}[,;'`)\]}|&?#\\])(?:(?:[^\s/?#"<>]*@)?[^\s/?#"<>@:=]*[?#][^\s/:="<>]*|[^\s/?#"<>]*|[^\s/@"<>]+)@(?!sha\d+:(?!\d{1,5}(?:[^0-9a-f]|$)))/gi
-
-// Only a closed quote, an explicit separator or a prior environment pass can delimit log fields.
-const MARKED_FIELD = String.raw`(?:(?<quote>\\?["'])\[redacted:labeled-kv\]\k<quote>|\[redacted:env-value\])(?=(?:[ \t]+[a-z][\w-]*=[\w.-]+)+[ \t]*$)`
-// Match whole multiline .env values, including Bearer tails, but skip empty values.
-const ENV_LINE = new RegExp(
-  String.raw`^${HORIZONTAL_SPACE}([A-Z_][A-Z0-9_]*)${HORIZONTAL_SPACE}=${HORIZONTAL_SPACE}(?:${MARKED_FIELD}|${QUOTED_LINE_VALUE}${HORIZONTAL_SPACE}|\S.*)`,
-  'my'
-)
-// Match the engine’s non-ASCII horizontal whitespace semantics (NBSP, BOM…) without crossing lines.
-const HORIZONTAL_WHITESPACE_RUN = /[^\S\r\n\u2028\u2029]*/y
-// Scan regex line terminators without invoking the regex engine for no-match lines.
-const LINE_TERMINATORS = ['\n', '\r', '\u2028', '\u2029'] as const
 
 // Case-insensitive because HTTP header casing varies.
 const CLIENT_ATTR_BLOCKLIST = new Set([
@@ -137,59 +65,15 @@ function shouldDropAttributeKey(key: string, mode: RedactorMode): boolean {
   return false
 }
 
-function redactProviderShapes(input: string): string {
-  return applyProviderPatterns(
-    replaceSecretKeys(input, (kind) => `[redacted:${kind}]`),
-    PROVIDER_PATTERNS
-  )
-}
-
 /** Redacts concrete provider tokens, Bearer values, and URL credentials without rewriting prose or .env lines. */
 export function redactProviderTokens(input: string): string {
   if (typeof input !== 'string' || input.length === 0) {
     return input
   }
-  return redactProviderShapes(input)
+  return redactProviderAndKnownSecrets(input, false)
     .replace(STANDALONE_BEARER, '[redacted:labeled-kv]')
     .replace(URL_USERINFO, '$1[redacted]@')
     .replace(URL_PASSWORD, '$1[redacted]@')
-}
-
-function applyProviderPatterns(input: string, patterns: readonly ProviderPattern[]): string {
-  let out = input
-  for (const pattern of patterns) {
-    const marker = `[redacted:${pattern.tag}]`
-    out = 're' in pattern ? out.replace(pattern.re, marker) : pattern.replace(out, marker)
-  }
-  return out
-}
-
-// Redaction tags are stable identifiers used by external NDJSON tools.
-function redactProviderAndKnownSecrets(input: string): string {
-  const known = findKnownSecretSpans(input)
-  if (known.length === 0) {
-    return redactProviderShapes(input)
-  }
-  // Found in the original text and merged, so neither kind can leave part of the other visible.
-  const spans = [...known]
-  for (const pattern of PROVIDER_PATTERNS) {
-    if (!('re' in pattern)) {
-      continue
-    }
-    for (const match of input.matchAll(pattern.re)) {
-      spans.push({
-        start: match.index,
-        end: match.index + match[0].length,
-        mask: `[redacted:${pattern.tag}]`
-      })
-    }
-  }
-  // Key shapes and matcher-function patterns (JWTs) have no spans; they run over the merged result.
-  const merged = replaceSecretKeys(replaceMergedSpans(input, spans), (kind) => `[redacted:${kind}]`)
-  return applyProviderPatterns(
-    merged,
-    PROVIDER_PATTERNS.filter((pattern) => !('re' in pattern))
-  )
 }
 
 /** Idempotent so sink, bundle and server passes can safely repeat. */
@@ -198,7 +82,7 @@ export function redactString(input: string, mode: RedactorMode = 'client'): stri
     return input
   }
   // Assignment rewrites can otherwise erase the markers identifying whole credentials.
-  let out = redactProviderAndKnownSecrets(input)
+  let out = redactProviderAndKnownSecrets(input, true)
 
   out = redactCredentialAssignments(out).replace(STANDALONE_BEARER, '[redacted:labeled-kv]')
 
@@ -209,73 +93,6 @@ export function redactString(input: string, mode: RedactorMode = 'client'): stri
   out = redactShortPasswordAssignments(redactEnvironmentLines(out))
 
   return mode === 'server' ? redactServerPaths(out) : out
-}
-
-/** Scan horizontal ASCII whitespace directly; defer non-ASCII semantics to the regex engine. */
-function skipHorizontalWhitespace(input: string, index: number): number {
-  const length = input.length
-  while (index < length) {
-    const code = input.charCodeAt(index)
-    if (code === 0x20 || code === 0x09 || code === 0x0b || code === 0x0c) {
-      index++
-    } else if (code < 0x80) {
-      return index
-    } else {
-      HORIZONTAL_WHITESPACE_RUN.lastIndex = index
-      HORIZONTAL_WHITESPACE_RUN.test(input)
-      if (HORIZONTAL_WHITESPACE_RUN.lastIndex === index) {
-        return index
-      }
-      index = HORIZONTAL_WHITESPACE_RUN.lastIndex
-    }
-  }
-  return index
-}
-
-function redactEnvironmentLines(input: string): string {
-  const parts: string[] = []
-  let copiedThrough = 0
-  let start = 0
-  // Search each terminator kind once per occurrence; -2 is unsearched, -1 exhausted.
-  const nextTerminator = [-2, -2, -2, -2]
-  while (start < input.length) {
-    const content = skipHorizontalWhitespace(input, start)
-    if (content === input.length) {
-      break
-    }
-    // Leading whitespace cannot change the first key character; reject impossible starts once.
-    const code = input.charCodeAt(content)
-    if ((code >= 0x41 && code <= 0x5a) || code === 0x5f) {
-      ENV_LINE.lastIndex = start
-      const match = ENV_LINE.exec(input)
-      if (match) {
-        parts.push(input.slice(copiedThrough, start), `${match[1]}=[redacted:env-value]`)
-        copiedThrough = ENV_LINE.lastIndex
-        start = copiedThrough + 1
-        continue
-      }
-    }
-    let terminator = -1
-    for (let kind = 0; kind < LINE_TERMINATORS.length; kind++) {
-      let next = nextTerminator[kind]!
-      if (next !== -1 && next < content) {
-        next = input.indexOf(LINE_TERMINATORS[kind]!, content)
-        nextTerminator[kind] = next
-      }
-      if (next !== -1 && (terminator === -1 || next < terminator)) {
-        terminator = next
-      }
-    }
-    if (terminator === -1) {
-      break
-    }
-    start = terminator + 1
-  }
-  if (parts.length === 0) {
-    return input
-  }
-  parts.push(input.slice(copiedThrough))
-  return parts.join('')
 }
 
 /** Recurse through containers with cycle protection for error payloads. */
