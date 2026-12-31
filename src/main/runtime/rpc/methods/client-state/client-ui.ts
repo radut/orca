@@ -1,13 +1,7 @@
 import { assertSettingsWriteAllowed, isPairedDesktopPerson } from './settings-write-access'
-import type { HostUiReply } from '#shared/rpc-contract/client-ui/client-ui-rpc-results'
 import type { AddedReplyField } from '#shared/rpc-contract/added-reply-field'
 import { showManagedDisabledAgents } from '../../../../orca-profiles/managed-policy/managed-runtime-policy'
 import { CLIENT_JIRA_FILTER_METHODS } from './client-jira-filters'
-import {
-  omitPairingLocalUiFields,
-  type PairingLocalUiField
-} from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
-import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
 import { isWorkspaceHostScope } from '../../../../../shared/orcad-migration/orcad-migration-client-state-value-validation'
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../../core'
 import { isPersonCaller } from '../orchestration/access/worker-approval-access'
@@ -17,7 +11,6 @@ import { syncBotGroupSeats } from '../../../../bots/chats/bot-launch-sync'
 import { changeOriginOf } from '../../callers/rpc-change-origin'
 import { botsBlockedByTeam } from '../../../../bots/access/bot-team-policy'
 import { withoutSendCheckedEffortPicks } from '../../../../native-chat/agent-session-wire/options/send-checked-effort-picks'
-import { isHostOwnPhone } from '../../callers/host-own-phone'
 import { omitChatNamingForNonDesktopCaller } from '../../../client/settings/runtime-client-settings-update-reply'
 import {
   NativeChatSessionOptionsMutation,
@@ -29,7 +22,11 @@ import {
   UiUpdate
 } from '../../../../../shared/rpc-contract/client-ui/client-ui-params'
 import { UiMutateOrcaHookTrust } from '../../../../../shared/rpc-contract/client-ui/client-ui-hook-trust-params'
-import { UiSetWorkspaceNotificationMuted } from '../../../../../shared/rpc-contract/client-ui/client-ui-notification-mute-params'
+import { omitPairingLocalUiFields } from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
+import { uiForCaller } from './client-ui-for-caller'
+import type { PersistedUIState } from '../../../../../shared/orca-profiles/persisted-ui-state-types'
+import { isHostOwnPhone } from '../../callers/host-own-phone'
+import { CLIENT_UI_NOTIFICATION_MUTE_METHODS } from './client-ui-notification-mute-methods'
 // Keep schema/PersistedUIState parity assertions in the typecheck graph so drift fails before reaching paired clients.
 
 import { TerminalQuickCommandsUpdate } from '../../../../../shared/rpc-contract/terminal/terminal-quick-command-params'
@@ -41,24 +38,6 @@ import {
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 
 type BlockedByTeam = AddedReplyField<RpcResultByMethod['settings.get'], 'botsBlockedByTeam'>
-type NeverSent = Partial<
-  Record<Exclude<PairingLocalUiField, 'hideWorkspacesFromOtherDevices'>, never>
->
-
-function uiForCaller(
-  state: PersistedUIState,
-  context: Pick<RpcContext, 'clientKind' | 'pairedDeviceParentId' | 'runtime'>
-): HostUiReply['ui'] & NeverSent {
-  const committedState: PersistedUIState = {
-    ...state,
-    trustedOrcaHooks: context.runtime.parts.commands.getCommittedTrustedOrcaHooks()
-  }
-  const ui = omitPairingLocalUiFields(committedState)
-  // Presence tells the phone this host shares the filter; older hosts omit it, preserving the phone's local value.
-  return isHostOwnPhone(context)
-    ? { ...ui, hideWorkspacesFromOtherDevices: state.hideWorkspacesFromOtherDevices === true }
-    : ui
-}
 
 const projectSettingsForCaller = <T extends { chatNaming?: unknown }>(
   settings: T,
@@ -253,27 +232,7 @@ export const CLIENT_UI_METHODS = [
       return { ui: uiForCaller(persisted, context) }
     }
   }),
-  defineMethod({
-    name: 'ui.setWorkspaceNotificationMuted',
-    permission: 'workspace',
-    share: 'not-shared',
-    callers: { phone: 'paired-desktop', teammate: 'refused' },
-    params: UiSetWorkspaceNotificationMuted,
-    handler: ({ worktreeId, muted }, context) => {
-      const next = { ...context.runtime.parts.commands.getUIState().notificationsMutedByWorktree }
-      if (muted) {
-        next[worktreeId] = true
-      } else {
-        delete next[worktreeId]
-      }
-      return {
-        ui: uiForCaller(
-          context.runtime.parts.commands.updateUIState({ notificationsMutedByWorktree: next }),
-          context
-        )
-      }
-    }
-  }),
+  ...CLIENT_UI_NOTIFICATION_MUTE_METHODS,
   defineMethod({
     name: 'ui.recordFeatureInteraction',
     permission: 'workspace',

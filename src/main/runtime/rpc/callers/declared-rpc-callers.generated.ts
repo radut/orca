@@ -1688,6 +1688,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'ui.set': CALLERS_2,
   'ui.setCollapsed': CALLERS_2,
   'ui.setJiraQuickFilters': CALLERS_1,
+  'ui.setTabNotificationMuted': CALLERS_2,
   'ui.setWorkspaceNotificationMuted': CALLERS_2,
   'updater.check': CALLERS_1,
   'updater.download': CALLERS_1,

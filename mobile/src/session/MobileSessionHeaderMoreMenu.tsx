@@ -38,6 +38,7 @@ import { getMobileTerminalActionSheetActions } from '../terminal/session/tab-act
 import { useSessionThreadActions, type SessionThreadScope } from './use-session-thread-actions'
 import { useMobileWorkerKeepOpenActions, workerSubjectOf } from './tabs/mobile-worker-auto-close'
 import { mobileNativeChatHoldsUnsent } from './native-chat/composer/drafts/mobile-native-chat-unsent'
+import { useMobileTabNotificationMuteActions } from './tabs/use-mobile-tab-notification-mute-actions'
 import type { MobileSessionTab } from './tabs/mobile-session-tabs'
 import type { MobileSessionTabSummary } from './tabs/mobile-session-tab-rows'
 import {
@@ -146,6 +147,11 @@ export function MobileSessionHeaderMoreMenu({ controller, tabs, anchorRef, align
     controller.feedback.showToast
   )
   const thread = useSessionThreadActions(controller, activeSessionTab ?? null, menu.visible)
+  const muteActions = useMobileTabNotificationMuteActions(
+    controller.connection.client,
+    controller.connection.connState,
+    menu.visible ? menu.tab : null
+  )
   // Prefetch on an active browser tab so the profile footer is ready before the menu opens.
   const wantsBrowserProfiles =
     (activeSessionTab?.type === 'browser' && Boolean(activeSessionTab.browserProfileId)) ||
@@ -384,7 +390,7 @@ export function MobileSessionHeaderMoreMenu({ controller, tabs, anchorRef, align
         // A builder, so a closed menu scans no tabs on the header's renders.
         groups={() => [
           thread.rows,
-          [...tabRows(), ...workerActions],
+          [...tabRows(), ...muteActions, ...workerActions],
           workspace,
           menuTab ? closeActions(menuTab) : []
         ]}
