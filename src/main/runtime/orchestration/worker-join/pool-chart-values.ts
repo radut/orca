@@ -1,0 +1,117 @@
+import { isIPv6 } from 'node:net'
+import { parseDocument, stringify } from 'yaml'
+import type {
+  CoordinatorJoinEndpoint,
+  JoinablePool
+} from '../../../../shared/orchestration/worker-join/worker-join-contract'
+
+/** The pool's chart values, its join Secret and the README; the link goes only into the Secret. */
+
+export const JOIN_SECRET_KEY = 'link'
+
+export function joinSecretName(pool: Pick<JoinablePool, 'name'>): string {
+  return `${pool.name}-join`
+}
+
+function splitImage(image: string): { repository: string; digest: string } {
+  const at = image.lastIndexOf('@')
+  if (at <= 0) {
+    throw new Error('Pool image must be repository@sha256:<digest>')
+  }
+  return { repository: image.slice(0, at), digest: image.slice(at + 1) }
+}
+
+function poolResources(size: JoinablePool['size']): Record<string, Record<string, string>> {
+  const memory = `${size.memoryMib}Mi`
+  const ephemeral: Record<string, string> =
+    size.ephemeralMib > 0 ? { 'ephemeral-storage': `${size.ephemeralMib}Mi` } : {}
+  return {
+    requests: { cpu: String(size.cpu), memory, ...ephemeral },
+    limits: { memory, ...ephemeral }
+  }
+}
+
+/** The chart's own values.yaml with this pool's values set in place, so its comments stay. */
+export function renderPoolChartValues(
+  chartValuesYaml: string,
+  pool: JoinablePool,
+  coordinator: CoordinatorJoinEndpoint
+): string {
+  const doc = parseDocument(chartValuesYaml)
+  const image = splitImage(pool.image)
+  const set: [string[], unknown][] = [
+    [['coordinator', 'address'], coordinator.addresses[0] ?? ''],
+    [['coordinator', 'port'], coordinator.port],
+    [['coordinator', 'publicKey'], coordinator.publicKeyB64],
+    [['pool', 'name'], pool.name],
+    [['replicas'], pool.maxMembers],
+    [['image', 'repository'], image.repository],
+    [['image', 'digest'], image.digest],
+    [['join', 'existingSecret'], joinSecretName(pool)],
+    [['join', 'key'], JOIN_SECRET_KEY],
+    [['resources'], poolResources(pool.size)],
+    [['persistence', 'storageClass'], pool.storageClass ?? ''],
+    [['persistence', 'size'], `${pool.storageGib}Gi`]
+  ]
+  for (const [path, value] of set) {
+    doc.setIn(path, doc.createNode(value))
+  }
+  return doc.toString()
+}
+
+/** The namespace and the Secret holding the link; applied once, or moved into a secret manager. */
+export function renderJoinSecretManifest(pool: JoinablePool, link: string): string {
+  // The chart's pods meet the restricted Pod Security Standard; the namespace enforces it.
+  const namespace = {
+    apiVersion: 'v1',
+    kind: 'Namespace',
+    metadata: {
+      name: pool.namespace,
+      labels: { 'pod-security.kubernetes.io/enforce': 'restricted' }
+    }
+  }
+  const secret = {
+    apiVersion: 'v1',
+    kind: 'Secret',
+    metadata: {
+      name: joinSecretName(pool),
+      namespace: pool.namespace,
+      labels: { 'app.kubernetes.io/part-of': pool.name }
+    },
+    type: 'Opaque',
+    stringData: { [JOIN_SECRET_KEY]: link }
+  }
+  return [
+    '# The join link of this pool. Apply it or keep it in your secret manager; never commit it.',
+    stringify(namespace).trimEnd(),
+    '---',
+    stringify(secret)
+  ].join('\n')
+}
+
+export function renderPoolReadme(pool: JoinablePool, coordinator: CoordinatorJoinEndpoint): string {
+  const host = coordinator.addresses[0] ?? ''
+  const address = `${isIPv6(host) ? `[${host}]` : host}:${coordinator.port}`
+  return `# Orca worker pool ${pool.name}
+
+Members of this pool join the Orca coordinator at ${address} and dial out to it, so they need no
+Service, load balancer or address of their own.
+
+\`\`\`sh
+kubectl apply -f join-secret.yaml
+helm upgrade --install ${pool.name} ./chart --namespace ${pool.namespace}
+\`\`\`
+
+- \`join-secret.yaml\` holds the join link. Keep it out of git: apply it as is, or put its \`${JOIN_SECRET_KEY}\` value into
+  your secret manager as Secret \`${joinSecretName(pool)}\` in namespace \`${pool.namespace}\`.
+- \`chart/values.yaml\` has no secret, so the chart can live in git and be deployed by Argo CD or Flux.
+- Scale with \`--set replicas=N\`; the pool has ${pool.maxMembers} seats. A member keeps its seat across restarts
+  while its volume stays.
+- To take a member away, drain or remove it in Orca and scale down. A member removed without scaling down is
+  retired and does not join again.
+- Downloading the chart again from Orca makes a new link and revokes the pool's earlier links; members that
+  already joined keep their seats.
+- \`podDisruptionBudget.maxUnavailable\` is 1, so node drains and upgrades go one member at a time. An evicted
+  member's running turn resumes elsewhere; drain the member in Orca first for a clean move.
+`
+}

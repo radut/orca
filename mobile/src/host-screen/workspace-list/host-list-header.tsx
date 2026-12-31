@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, type ReactElement } from 'react'
 import { Text } from 'react-native'
 import type { MobileRelayHost } from '../../../../src/shared/remote-runtime/relay/mobile-relay-hosts-contract'
 import { DesktopLinkPairingBanner } from '../../components/host-connection/DesktopLinkPairingBanner'
@@ -17,7 +17,8 @@ export function HostListHeader({
   onRepair,
   serverHosts,
   serverRows,
-  hostName
+  hostName,
+  fleetSection
 }: {
   connState: ConnectionState
   /** What to check on a computer that is off, unless the list's own state says it. */
@@ -29,6 +30,7 @@ export function HostListHeader({
   /** Every server row the desktop listed, before search or filters narrow them. */
   serverRows: readonly Worktree[]
   hostName: string
+  fleetSection?: ReactElement | null
 }) {
   // Why (#52540): under the title, so an empty, searched or filtered list all say it the same way.
   const wslHostGaps = useMemo(
@@ -45,6 +47,7 @@ export function HostListHeader({
       {wslHostGaps.length > 0 ? (
         <DesktopWslHostNoticeLine gaps={wslHostGaps} computerName={hostName} />
       ) : null}
+      {fleetSection}
     </>
   )
 }
