@@ -1,5 +1,5 @@
 import type { Translate } from '@/i18n/use-translate'
-import type { BringChangesInBlocker } from '../../../../../../shared/git/worktrees/bring-changes-in'
+import type { BringChangesInBlocker } from '#shared/git/worktrees/bring-changes-in'
 
 export type BlockerCopy = { message: string; paths: string[] }
 

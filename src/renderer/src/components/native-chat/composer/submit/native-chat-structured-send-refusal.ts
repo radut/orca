@@ -1,6 +1,6 @@
 import { translate } from '@/i18n/i18n'
-import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
-import { structuredAgentSessionCommandChangesConversation } from '../../../../../../shared/agent-session/view/structured-agent-session-composer'
+import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
+import { structuredAgentSessionCommandChangesConversation } from '#shared/agent-session/view/structured-agent-session-composer'
 import type { NativeChatComposerImageAttachment } from '../../../../store/native-chat/attachments/native-chat-image-attachment'
 import { nativeChatAttachImagesAgainReason } from '../../attachments/chips/native-chat-image-reattach'
 

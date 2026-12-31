@@ -4,7 +4,7 @@ import { windowsSystem32Binary } from '@orca/process-host/windows-system-binary'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { encodeServeTaskXml } from '../runtime/serve/supervision/serve-task-scheduler'
 import type { ServeServiceSpec } from '../runtime/serve/supervision/serve-service-unit'
-import { schtasksPath } from '../../shared/remote-runtime/serve-supervisor/serve-task-scheduler-paths'
+import { schtasksPath } from '#shared/remote-runtime/serve-supervisor/serve-task-scheduler-paths'
 import type { ServeServiceDeps, ServeServiceStatus } from './serve-service'
 
 /** The task runs as the installing user; its logon trigger is scoped to them. */

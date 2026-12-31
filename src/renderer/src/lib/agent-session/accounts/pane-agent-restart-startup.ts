@@ -1,11 +1,11 @@
 import type {
   AgentProviderSessionMetadata,
   SleepingAgentLaunchConfig
-} from '../../../../../shared/agent-session/lifecycle/agent-session-resume'
-import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
+} from '#shared/agent-session/lifecycle/agent-session-resume'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type { AccountRestartAgent } from '@/store/terminals/terminal-contracts'
 import type { LocalRuntimeProjectLookup } from '@/runtime/hosts/preflight/local-preflight-context'
-import type { ProjectExecutionRuntimeResolution } from '../../../../../shared/execution-host/project-execution-runtime'
+import type { ProjectExecutionRuntimeResolution } from '#shared/execution-host/project-execution-runtime'
 
 /** An in-place pane restart's startup: the pane's shell runs `command` once it is ready. */
 export type PaneAgentRestartStartup = {

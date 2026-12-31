@@ -7,8 +7,8 @@ import {
   AgentLoginCustomAgentParams,
   AgentLoginSlotParams,
   AgentLoginSwitchParams
-} from '../../../../../shared/rpc-contract/accounts/agent-login-slot-params'
-import type { AgentLoginSlotsState } from '../../../../../shared/agent-logins/agent-login-slot-types'
+} from '#shared/rpc-contract/accounts/agent-login-slot-params'
+import type { AgentLoginSlotsState } from '#shared/agent-logins/agent-login-slot-types'
 import { getAgentLoginSlots } from '../../../../agent-logins/agent-login-slot-registry'
 import type { AgentLoginSlotService } from '../../../../agent-logins/agent-login-slot-service'
 import { agentLoginSlotsView } from '../../../../agent-logins/agent-login-slot-view'

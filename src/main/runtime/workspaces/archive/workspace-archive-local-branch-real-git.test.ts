@@ -8,7 +8,7 @@ import { promisify } from 'node:util'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 
 import { installRealWorkerThreadChildProcesses } from '../../../worker-thread-child-process/worker-thread-child-process-real.test-fixtures'
-import { removeTree } from '../../../../shared/file-write/windows-transient-lock-removal'
+import { removeTree } from '#shared/file-write/windows-transient-lock-removal'
 import { listWorktreesStrict } from '../../../git/worktrees/catalog/worktree-listing'
 import { areWorktreePathsEqual } from '../../../git/worktrees/catalog/worktree-path-comparison'
 import { removeWorktree } from '../../../git/worktrees/removal/worktree-removal'

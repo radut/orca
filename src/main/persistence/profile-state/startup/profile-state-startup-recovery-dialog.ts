@@ -7,10 +7,7 @@ import {
   includesProjectListSection,
   profileStateSectionLabels
 } from '../recovery/profile-state-section-labels'
-import {
-  regionalDateTimeFormat,
-  DATE_TIME_NUMERIC
-} from '../../../../shared/i18n/regional-date-time-format'
+import { regionalDateTimeFormat, DATE_TIME_NUMERIC } from '#shared/i18n/regional-date-time-format'
 
 function formatRecoveryTime(time: Date): string {
   return regionalDateTimeFormat(DATE_TIME_NUMERIC).format(time)

@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { AgentLoginSlotView } from '../../../../../../shared/agent-logins/agent-login-slot-types'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { AgentLoginSlotView } from '#shared/agent-logins/agent-login-slot-types'
 import { Badge } from '../../../ui/badge'
 import { Button } from '../../../ui/button'
 import { Input } from '../../../ui/input'
@@ -15,7 +15,7 @@ import {
   agentLoginUnsupportedText,
   agentLoginUsageSummary
 } from './agent-login-slot-words'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 type Props = { slot: AgentLoginSlotView; target: RuntimeClientTarget }
 

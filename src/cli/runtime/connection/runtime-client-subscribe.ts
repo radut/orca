@@ -1,14 +1,14 @@
 import type {
   RuntimeRpcResponse,
   RuntimeRpcSuccess
-} from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
-import type { PairedRuntimeConnection } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
+} from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { PairedRuntimeConnection } from '#shared/remote-runtime/pairing/paired-runtime-connection'
 import type {
   CliStatusResult,
   RuntimeStatus
-} from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { runtimeHostConnectionState } from '../../../shared/remote-runtime/host-status/runtime-host-connection-state'
-import { projectRemoteAppStatus } from '../../../shared/remote-runtime/session-graph/cli-app-status-projection'
+} from '#shared/remote-runtime/session-graph/runtime-session-contracts'
+import { runtimeHostConnectionState } from '#shared/remote-runtime/host-status/runtime-host-connection-state'
+import { projectRemoteAppStatus } from '#shared/remote-runtime/session-graph/cli-app-status-projection'
 import { readMetadata } from '../profile/metadata'
 import { isProcessRunning } from './runtime-pid-liveness'
 import { runtimeNotRunningError } from './runtime-restarting-error'
@@ -17,8 +17,8 @@ import type { RemoteRuntimeCompatGate } from './remote-runtime-compat-gate'
 import { openLocalRuntimeStream } from './local-stream-transport'
 import { loadWebSocketTransport } from '../client-lazy-loaders'
 import { RuntimeClientError, RuntimeRpcFailureError } from './types'
-import { RemoteRuntimeClientError } from '../../../shared/remote-runtime/remote-runtime-client-error'
-import type { RemoteRuntimeTransportSubscription } from '../../../shared/remote-runtime/requests/remote-runtime-subscription-contract'
+import { RemoteRuntimeClientError } from '#shared/remote-runtime/remote-runtime-client-error'
+import type { RemoteRuntimeTransportSubscription } from '#shared/remote-runtime/requests/remote-runtime-subscription-contract'
 import { subscribeThroughCompatGate } from './remote-runtime-compat-subscribe'
 
 export type RuntimeStreamCallbacks<TResult> = {

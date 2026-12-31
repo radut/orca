@@ -1,6 +1,6 @@
 import { ipcRenderer } from 'electron'
 import { subscribeToIpc } from './subscribe-to-ipc'
-import type { OsDateTimeRegion } from '../../shared/i18n/regional-date-time-format'
+import type { OsDateTimeRegion } from '#shared/i18n/regional-date-time-format'
 import type { AppIdentity } from '../../shared/app-lifecycle/identity/app-identity'
 import type { MacosUpgradeSupport } from '../../shared/updater/requirements/macos-upgrade-support'
 import type { FloatingTerminalCwdRequest } from '../../shared/ui-chrome/ui-chrome-types'

@@ -8,7 +8,7 @@ import { cn } from '@/lib/class-names'
 import { appStoreActions } from '@/store/actions'
 import { Mic, MicOff, Square, X } from 'lucide-react'
 import { DictationGrapes } from '../dictation/DictationGrapes'
-import type { VoiceControlErrorKind } from '../../../../shared/voice-control-types'
+import type { VoiceControlErrorKind } from '#shared/voice-control-types'
 import { dispatchVoiceControlAction } from './voice-control-events'
 import {
   setVoiceControlTranscriptPanelOpen,

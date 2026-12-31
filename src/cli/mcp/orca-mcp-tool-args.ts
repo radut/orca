@@ -1,7 +1,7 @@
 // Shared shapes for the `orca mcp serve` tools.
 import type { CallToolResult, ToolAnnotations } from '@modelcontextprotocol/sdk/types.js'
 import * as z from 'zod'
-import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import type { RuntimeClient } from '../runtime/client'
 
 export type OrcaMcpHost = { host: string; name: string }

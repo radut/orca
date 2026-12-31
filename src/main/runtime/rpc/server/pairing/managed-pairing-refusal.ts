@@ -1,4 +1,4 @@
-import { MANAGED_FEATURE_REFUSALS } from '../../../../../shared/orca-profiles/orca-managed-feature-refusals'
+import { MANAGED_FEATURE_REFUSALS } from '#shared/orca-profiles/orca-managed-feature-refusals'
 import { isManagedFeatureSwitchOn } from '../../../../orca-profiles/managed-policy/managed-policy-state'
 import { pairingUnavailable, type PairingOfferUnavailable } from '../runtime-rpc-pairing-types'
 

@@ -1,4 +1,4 @@
-import type { ChatHeartbeat } from '../../../../shared/native-chat/chat-heartbeat/chat-heartbeat-contract'
+import type { ChatHeartbeat } from '#shared/native-chat/chat-heartbeat/chat-heartbeat-contract'
 import { versionedJsonRecordFile } from '../versioned-json-record-file'
 
 function isChatHeartbeat(value: unknown): value is ChatHeartbeat {

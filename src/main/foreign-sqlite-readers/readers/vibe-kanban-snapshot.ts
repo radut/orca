@@ -12,8 +12,8 @@ import {
   type VibeKanbanTaskStatus,
   type VibeKanbanWorkspace,
   type VibeKanbanWorkspaceRepo
-} from '../../../shared/vibe-kanban-import/vibe-kanban-snapshot'
-import { errorMessage } from '../../../shared/errors/error-message'
+} from '#shared/vibe-kanban-import/vibe-kanban-snapshot'
+import { errorMessage } from '#shared/errors/error-message'
 
 class VibeKanbanDatabaseError extends Error {
   constructor(

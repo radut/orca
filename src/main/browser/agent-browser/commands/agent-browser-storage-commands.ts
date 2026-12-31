@@ -4,7 +4,7 @@ import type {
   BrowserCookieCopyResult,
   BrowserCookieDeleteResult,
   BrowserCookie
-} from '../../../../shared/browser/runtime/runtime-browser-cookie-contracts'
+} from '#shared/browser/runtime/runtime-browser-cookie-contracts'
 import { agentBrowserCookieSetArguments } from '../protocol/agent-browser-cookie-set-arguments'
 import { acquireElectronDebugger } from '../../cdp/debugger/electron-debugger-lease'
 import { sendGuestCdpCommand } from '../../cdp/debugger/guest-cdp-command'

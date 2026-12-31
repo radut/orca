@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import {
   parseAgentToolNames,
   type AgentToolAllowlistRule,
   type AgentToolAllowlistUnmatched,
   type RepoToolAllowlist
-} from '../../../../../shared/agent-launch/permissions/agent-tool-allowlist'
+} from '#shared/agent-launch/permissions/agent-tool-allowlist'
 import { Textarea } from '../../ui/textarea'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsSegmentedControl } from '../form-controls/SettingsFormControls'

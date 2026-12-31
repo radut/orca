@@ -6,7 +6,7 @@ import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { ExternalLink } from 'lucide-react'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { DATE_NUMERIC } from '../../../../../shared/i18n/regional-date-time-format'
+import { DATE_NUMERIC } from '#shared/i18n/regional-date-time-format'
 export function TaskPageGitLabTodoList({
   groups
 }: {

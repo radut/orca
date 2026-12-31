@@ -1,6 +1,6 @@
 // When and on which account a usage-limited terminal agent resumes, and the resume itself.
-import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
-import type { TerminalLimitResume } from '../../../../shared/terminal/limit-resume/terminal-limit-resume'
+import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
+import type { TerminalLimitResume } from '#shared/terminal/limit-resume/terminal-limit-resume'
 import type {
   AutomaticSwitchAdapter,
   AutomaticSwitchProvider,

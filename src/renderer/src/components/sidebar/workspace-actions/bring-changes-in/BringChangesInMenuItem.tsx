@@ -5,7 +5,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { appStoreActions } from '@/store/actions'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useWorktreesForRepo } from '@/store/slices/worktrees/listing/use-worktree-catalog'
-import type { Worktree } from '../../../../../../shared/worktree/types'
+import type { Worktree } from '#shared/worktree/types'
 import { bringChangesInMainCheckout, mainCheckoutName } from './bring-changes-in-eligibility'
 
 /** "Bring changes into <main folder>": hidden for the main checkout itself, folders and SSH checkouts. */

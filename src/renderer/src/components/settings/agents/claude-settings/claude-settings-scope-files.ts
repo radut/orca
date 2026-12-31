@@ -5,17 +5,17 @@ import {
   type ClaudeSettingsEdit,
   type ClaudeSettingsScope,
   type ClaudeSettingsView
-} from '../../../../../../shared/claude-settings/claude-settings-document'
-import { getDiskBaselineSignature } from '../../../../../../shared/file-write/disk-baseline-signature'
+} from '#shared/claude-settings/claude-settings-document'
+import { getDiskBaselineSignature } from '#shared/file-write/disk-baseline-signature'
 import {
   isConfirmedFileNotFoundError,
   missingOrIdenticalPrecondition
-} from '../../../../../../shared/file-write/file-write-disk-precondition'
+} from '#shared/file-write/file-write-disk-precondition'
 import type {
   ClaudeUserSettingsEditReply,
   ClaudeUserSettingsRead
-} from '../../../../../../shared/rpc-contract/claude-settings/claude-user-settings-params'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+} from '#shared/rpc-contract/claude-settings/claude-user-settings-params'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { readWorktreeFileContent } from '@/runtime/files/reads/runtime-file-read-client'
 import {

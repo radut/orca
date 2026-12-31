@@ -6,7 +6,7 @@ import {
   formatPortShareLink,
   PORT_SHARE_DURATION_MS,
   type PortShare
-} from '../../shared/workspace/ports/port-share-link'
+} from '#shared/workspace/ports/port-share-link'
 
 type ClosableSocket = { destroy(): unknown; on(event: 'close', listener: () => void): unknown }
 

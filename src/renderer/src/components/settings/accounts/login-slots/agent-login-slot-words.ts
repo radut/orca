@@ -1,11 +1,11 @@
 // The words a login switching row shows, in the person's language.
 import type { Translate } from '@/i18n/use-translate'
-import { formatUsageLimitResetClock } from '../../../../../../shared/agent-session/failures/agent-session-usage-limit'
+import { formatUsageLimitResetClock } from '#shared/agent-session/failures/agent-session-usage-limit'
 import type {
   AgentLoginSlotView,
   AgentLoginUsageWindow,
   AgentLoginView
-} from '../../../../../../shared/agent-logins/agent-login-slot-types'
+} from '#shared/agent-logins/agent-login-slot-types'
 
 /** The account's sign-in name; "Account N" only when the agent's login names no one. */
 export function agentLoginLabel(login: AgentLoginView, t: Translate): string {

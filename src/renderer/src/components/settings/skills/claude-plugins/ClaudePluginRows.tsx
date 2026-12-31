@@ -12,7 +12,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type {
   ClaudeInstalledPlugin,
   ClaudeMarketplace
-} from '../../../../../../shared/claude-plugins/claude-plugin-manager-contract'
+} from '#shared/claude-plugins/claude-plugin-manager-contract'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 
 const ROW = 'flex min-h-[42px] items-center gap-3'

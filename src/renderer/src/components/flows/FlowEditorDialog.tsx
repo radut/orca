@@ -19,11 +19,11 @@ import {
   flowValidationMessage,
   type Flow,
   type FlowStep
-} from '../../../../shared/flows/flow-definition'
+} from '#shared/flows/flow-definition'
 import { FlowStepsEditor, newFlowStep } from './FlowStepsEditor'
 import { useFlowAgents } from './use-flow-agents'
 import { FlowDraftSection } from './FlowDraftSection'
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 async function saveFlow(work: () => Promise<Flow>): Promise<{ flow: Flow } | { error: string }> {
   try {

@@ -61,7 +61,7 @@ import {
   X,
   type LucideIcon
 } from 'lucide-react'
-import type { OrcaUiIconName } from '../../../../../../shared/native-chat/cards/orca-ui-icon-names'
+import type { OrcaUiIconName } from '#shared/native-chat/cards/orca-ui-icon-names'
 
 const ICONS: Record<OrcaUiIconName, LucideIcon> = {
   accountCircle: CircleUser,

@@ -2,7 +2,7 @@ import { hasErrorCode } from '#shared/errors/errno-code'
 import { hasRecentUserGestureFor } from '@/runtime/rpc/calls/runtime-rpc-background-read'
 import { isIdleStopRefusal } from '@/runtime/rpc/compatibility/runtime-compatibility-probe'
 import { parseRelayedWslHostEnvironmentId } from '#shared/remote-runtime/relay/relayed-wsl-host-id'
-import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { readRuntimeHostStatusEntry } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import {

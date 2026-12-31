@@ -1,6 +1,6 @@
 import { readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { ClaudeManagedAccount } from '../../../shared/agent-accounts/managed-account-types'
+import type { ClaudeManagedAccount } from '#shared/agent-accounts/managed-account-types'
 import { parseClaudeOAuthCredentialsJson } from '../../rate-limits/providers/claude/claude-oauth-credentials'
 import {
   claudeStateFileAsync,

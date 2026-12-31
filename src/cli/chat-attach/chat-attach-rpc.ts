@@ -7,21 +7,21 @@ import {
   type AgentSessionMutationResult,
   type AgentSessionSendResult,
   type AgentSessionSubscribeEvent
-} from '../../shared/agent-session/agent-session-wire'
+} from '#shared/agent-session/agent-session-wire'
 import type {
   AgentJournalMessageItem,
   AgentJournalSubmission
-} from '../../shared/agent-session/journal/agent-session-journal-types'
+} from '#shared/agent-session/journal/agent-session-journal-types'
 import {
   createStructuredAgentSessionOperationId,
   structuredAgentSessionPayloadFingerprint
-} from '../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
-import { dispatchWasWithdrawn } from '../../shared/agent-session/requests/structured-agent-session-dispatch-rejection'
+} from '#shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
+import { dispatchWasWithdrawn } from '#shared/agent-session/requests/structured-agent-session-dispatch-rejection'
 import {
   structuredAgentSessionMessageSendMutation,
   structuredAgentSessionStoredText
-} from '../../shared/agent-session/requests/structured-agent-session-send-mutation'
-import { errorMessage } from '../../shared/errors/error-message'
+} from '#shared/agent-session/requests/structured-agent-session-send-mutation'
+import { errorMessage } from '#shared/errors/error-message'
 
 export function subscribeChatAttachStream(args: {
   client: RuntimeClient

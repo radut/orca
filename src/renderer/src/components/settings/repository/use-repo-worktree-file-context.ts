@@ -1,11 +1,11 @@
 import { useMemo } from 'react'
-import { composeWorktreeId, getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
+import { composeWorktreeId, getRepoIdFromWorktreeId } from '#shared/worktree/id'
 import {
   getRepoExecutionHostId,
   getRepoSshConnectionId,
   getWorktreeExecutionHostId,
   parseExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import { useAppStore } from '../../../store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useAppStoreWithHostStatuses } from '../../../store/slices/runtime-status/views/use-runtime-status-view'
@@ -16,8 +16,8 @@ import {
 } from '../../../store/slices/worktrees/listing/worktree-host-ownership'
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
-import type { Repo } from '../../../../../shared/repository/repo-types'
-import type { Worktree } from '../../../../../shared/worktree/types'
+import type { Repo } from '#shared/repository/repo-types'
+import type { Worktree } from '#shared/worktree/types'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
 
 const EMPTY_WORKTREES: Worktree[] = []

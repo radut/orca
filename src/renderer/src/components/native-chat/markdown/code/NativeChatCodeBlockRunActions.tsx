@@ -23,8 +23,8 @@ import { useAppStore } from '@/store/index'
 import { getRuntimeEnvironmentDisplayName } from '@/store/repos/owner-routing'
 import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
-import { folderWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 
 const ACTION_BUTTON =
   'flex size-6 shrink-0 items-center justify-center rounded-md text-chat-foreground-faint transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50'

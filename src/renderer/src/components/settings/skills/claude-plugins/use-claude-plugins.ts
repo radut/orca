@@ -3,8 +3,8 @@ import { toast } from 'sonner'
 import type {
   ClaudePluginAction,
   ClaudePluginInventory
-} from '../../../../../../shared/claude-plugins/claude-plugin-manager-contract'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+} from '#shared/claude-plugins/claude-plugin-manager-contract'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { notifyInstalledAgentSkillsChanged } from '@/hooks/skills/discovery/installed-agent-skill-discovery'
 import { discoverSkillsForRuntimeTarget } from '@/runtime/skills/configuration/runtime-skills-client'
 import {
@@ -12,7 +12,7 @@ import {
   runClaudePluginAction,
   runtimeTargetSupportsClaudePlugins
 } from '@/runtime/skills/claude-plugins/claude-plugins-client'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 export type ClaudePluginsLoad =
   | { state: 'loading' }

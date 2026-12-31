@@ -2,14 +2,14 @@ import type { CommandHandler } from '../dispatch/dispatch'
 import { getOptionalStringFlag } from '../arguments/flags'
 import { printResult } from '../output/command-result-output'
 import { RuntimeClient } from '../runtime/client'
-import { listEnvironments } from '../../shared/remote-runtime/host-store/runtime-environment-store'
-import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
-import type { RuntimeTerminalFocus } from '../../shared/terminal/runtime/runtime-terminal-contracts'
+import { listEnvironments } from '#shared/remote-runtime/host-store/runtime-environment-store'
+import type { RuntimeRpcSuccess } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { RuntimeTerminalFocus } from '#shared/terminal/runtime/runtime-terminal-contracts'
 import {
   nextNeedsYou,
   orderNeedsYou,
   type NeedsYouListResult
-} from '../../shared/needs-you/needs-you-queue'
+} from '#shared/needs-you/needs-you-queue'
 import { revealPairedTerminalOnLocalDesktop } from '../terminals/paired-terminal-desktop-reveal'
 import {
   formatNeedsYouList,

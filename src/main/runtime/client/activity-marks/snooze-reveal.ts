@@ -1,4 +1,4 @@
-import { agentAnsweredSnooze } from '../../../../shared/agent-status/presentation/agent-snooze'
+import { agentAnsweredSnooze } from '#shared/agent-status/presentation/agent-snooze'
 import { activityMarkRegistryForStore, type ActivityMarkRegistry } from './activity-mark-registry'
 
 type PaneStatus = Parameters<typeof agentAnsweredSnooze>[0] & { paneKey: string }
