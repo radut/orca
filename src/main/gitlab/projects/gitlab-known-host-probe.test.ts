@@ -5,6 +5,7 @@ import {
   parseGlabAuthStatusHosts,
   rememberGlabHostWebLocations
 } from './gitlab-known-host-probe'
+import { parseGlabHostLogins } from './glab-auth-status-parsing'
 
 describe('parseGlabAuthStatusHosts', () => {
   it.each([
@@ -20,6 +21,39 @@ describe('parseGlabAuthStatusHosts', () => {
     ].join(eol)
 
     expect(parseGlabAuthStatusHosts(output)).toEqual(['gitlab.com', 'gitlab.internal:8443'])
+  })
+})
+
+describe('parseGlabHostLogins', () => {
+  it('keeps a failing host beside working ones, from stderr-style colored output', () => {
+    const check = '\u001b[0;32m\u2713\u001b[0m'
+    const output = [
+      'gitlab.com',
+      `  ${check} Logged in to gitlab.com as alice (keyring)`,
+      `  ${check} Token found: **************************`,
+      '\u001b[1mgitlab.example.com:8443\u001b[0m',
+      '  x gitlab.example.com:8443: API call failed: GET https://gitlab.example.com:8443/api/v4/user: 401 {message: 401 Unauthorized}',
+      `  ${check} REST API Endpoint: https://gitlab.example.com:8443/api/v4/`,
+      'git.example.com',
+      '  ! No token found (checked config file, keyring, and environment variables).',
+      'tools.example.com',
+      `  ${check} Logged in to tools.example.com as bob (/home/bob/.config/glab-cli/config.yml)`,
+      'ERROR: one or more hosts failed',
+      ''
+    ].join('\r\n')
+
+    expect(parseGlabHostLogins(output)).toEqual([
+      { host: 'gitlab.com', signedIn: true },
+      { host: 'gitlab.example.com:8443', signedIn: false },
+      { host: 'git.example.com', signedIn: false },
+      { host: 'tools.example.com', signedIn: true }
+    ])
+  })
+
+  it('reads a login line that has no host header above it', () => {
+    expect(
+      parseGlabHostLogins('\u2713 Logged in to gitlab.example.com as alice (GITLAB_TOKEN)\n')
+    ).toEqual([{ host: 'gitlab.example.com', signedIn: true }])
   })
 })
 

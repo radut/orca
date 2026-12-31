@@ -1,3 +1,4 @@
+import { Children } from 'react'
 import { ExternalLink, Github, Gitlab, Terminal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Collapse } from '@/components/ui/collapse'
@@ -18,6 +19,7 @@ import {
 } from './source-control-preflight-card-status'
 import { usePreflightHostScope } from './preflight-host-scope'
 import type { PreflightStatusHost } from '@/store/slices/preflight/preflight'
+import type { GlabHostLogins } from './integrations-pane-status'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
@@ -92,7 +94,7 @@ function ProviderAccountScopeDetails({
     )
   )
   const subordinateRowClass = useIntegrationSubordinateRowClass('text-xs')
-  const hasChildren = Boolean(children)
+  const hasChildren = Children.toArray(children).length > 0
   // Under the Settings Host menu the menu names the host, so the card says nothing of it.
   if (hostScope) {
     return (
@@ -231,6 +233,35 @@ export function GitHubIntegrationCard({
   )
 }
 
+/** Names glab's hosts only, never the account; a failing host is listed apart from working ones. */
+function GlabHostLoginSummary({ hosts }: { hosts: GlabHostLogins }): React.JSX.Element {
+  const t = useTranslate()
+  const signedIn = hosts.filter((login) => login.signedIn).map((login) => login.host)
+  const failed = hosts.filter((login) => !login.signedIn).map((login) => login.host)
+  return (
+    <div className="space-y-1 text-xs [overflow-wrap:anywhere]">
+      {signedIn.length > 0 ? (
+        <p className="text-muted-foreground">
+          {t(
+            'auto.components.settings.cli.source.control.integration.cards.glabConnectedHosts',
+            'Connected to {{hosts}}',
+            { hosts: signedIn.join(', ') }
+          )}
+        </p>
+      ) : null}
+      {failed.length > 0 ? (
+        <p className="text-status-warning-text">
+          {t(
+            'auto.components.settings.cli.source.control.integration.cards.glabFailedHosts',
+            'Sign-in failed for {{hosts}}',
+            { hosts: failed.join(', ') }
+          )}
+        </p>
+      ) : null}
+    </div>
+  )
+}
+
 export function GitLabIntegrationCard({
   hostScope,
   pickedPreflight
@@ -241,6 +272,12 @@ export function GitLabIntegrationCard({
   const status = unavailable ? 'unavailable' : statuses.glabStatus
   const connected = status === 'connected'
   const commandRowClass = useIntegrationCommandRowClass()
+  const hostSummary =
+    !unreachableNote &&
+    (connected || status === 'not-authenticated') &&
+    statuses.glabHosts.length > 0 ? (
+      <GlabHostLoginSummary hosts={statuses.glabHosts} />
+    ) : null
 
   return (
     <IntegrationCardShell
@@ -271,6 +308,7 @@ export function GitLabIntegrationCard({
       statusLabel={integrationStatusLabel(status, t)}
     >
       <ProviderAccountScopeDetails host={host} hostScope={hostScope}>
+        {hostSummary}
         {status !== 'checking' && !connected && !unreachableNote ? (
           status === 'unavailable' ? (
             <>

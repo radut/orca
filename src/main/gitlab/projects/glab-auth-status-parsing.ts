@@ -61,3 +61,26 @@ export function parseGlabAuthenticatedHosts(output: string): string[] {
   }
   return Array.from(hosts)
 }
+
+export type GlabHostLogin = { host: string; signedIn: boolean }
+
+/** Each host block glab reports, and whether its login works; a header with no detail lines is not a host. */
+export function parseGlabHostLogins(output: string): GlabHostLogin[] {
+  const signedIn = new Set(parseGlabAuthenticatedHosts(output))
+  const hosts = new Set<string>()
+  let header: string | undefined
+  for (const line of stripAnsiEscapeSequences(output).split(/\r?\n/)) {
+    if (!line.trim()) {
+      continue
+    }
+    if (line === line.trimStart()) {
+      header = parseGlabAuthStatusHostHeader(line)
+    } else if (header) {
+      hosts.add(header)
+    }
+  }
+  for (const host of signedIn) {
+    hosts.add(host)
+  }
+  return [...hosts].map((host) => ({ host, signedIn: signedIn.has(host) }))
+}
