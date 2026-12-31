@@ -23,12 +23,13 @@ replicas: 1
 # on-demand mode: the manager Deployment. It joins with the pool link, takes no work, and may only
 # create, label and delete this pool's pods and volumes in this namespace.
 manager:
+  # It runs a full Orca server (about 500 MiB at rest): 512Mi fails its start every time.
   resources:
     requests:
-      cpu: 100m
-      memory: 512Mi
+      cpu: 500m
+      memory: 2Gi
     limits:
-      memory: 512Mi
+      memory: 2Gi
 
 image:
   # Orca's worker image; the published chart pins the delivery's digest below. Override both to use another.
