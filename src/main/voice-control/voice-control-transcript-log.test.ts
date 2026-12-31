@@ -18,14 +18,20 @@ afterEach(() => {
 })
 
 describe('VoiceControlTranscriptLog', () => {
-  it('appends entries and reads them back in order', () => {
+  it('appends entries and reads them back in order', async () => {
     const log = new VoiceControlTranscriptLog(voiceControlTranscriptLogPath(dir))
-    log.append({ ts: 1, kind: 'user', text: 'clone the repo' })
-    log.append({ ts: 2, kind: 'assistant', text: 'on it' })
-    log.append({ ts: 3, kind: 'command', command: 'git status', cwd: '/tmp/x', output: 'clean' })
-    log.append({ ts: 4, kind: 'update', spokenName: 'oak', text: 'done' })
-    log.append({ ts: 5, kind: 'ui', summary: 'Clicked "Assigned to me".' })
-    expect(log.read()).toEqual([
+    await log.append({ ts: 1, kind: 'user', text: 'clone the repo' })
+    await log.append({ ts: 2, kind: 'assistant', text: 'on it' })
+    await log.append({
+      ts: 3,
+      kind: 'command',
+      command: 'git status',
+      cwd: '/tmp/x',
+      output: 'clean'
+    })
+    await log.append({ ts: 4, kind: 'update', spokenName: 'oak', text: 'done' })
+    await log.append({ ts: 5, kind: 'ui', summary: 'Clicked "Assigned to me".' })
+    expect(await log.read()).toEqual([
       { ts: 1, kind: 'user', text: 'clone the repo' },
       { ts: 2, kind: 'assistant', text: 'on it' },
       { ts: 3, kind: 'command', command: 'git status', cwd: '/tmp/x', output: 'clean' },
@@ -34,57 +40,57 @@ describe('VoiceControlTranscriptLog', () => {
     ])
   })
 
-  it('reads an empty list when the file does not exist', () => {
-    expect(readVoiceTranscriptLog(join(dir, 'nope', 'transcript.jsonl'))).toEqual([])
+  it('reads an empty list when the file does not exist', async () => {
+    expect(await readVoiceTranscriptLog(join(dir, 'nope', 'transcript.jsonl'))).toEqual([])
   })
 
-  it('skips a torn tail line and keeps the rest', () => {
+  it('skips a torn tail line and keeps the rest', async () => {
     const filePath = voiceControlTranscriptLogPath(dir)
     const log = new VoiceControlTranscriptLog(filePath)
-    log.append({ ts: 1, kind: 'user', text: 'hello' })
+    await log.append({ ts: 1, kind: 'user', text: 'hello' })
     // A crash mid-append leaves a partial line; the read must survive it.
     writeFileSync(filePath, `${readFileSync(filePath, 'utf8')}{"ts":2,"kind":"us`)
-    expect(log.read()).toEqual([{ ts: 1, kind: 'user', text: 'hello' }])
+    expect(await log.read()).toEqual([{ ts: 1, kind: 'user', text: 'hello' }])
   })
 
-  it('skips lines that fail the entry shape guard', () => {
+  it('skips lines that fail the entry shape guard', async () => {
     const filePath = voiceControlTranscriptLogPath(dir)
     const log = new VoiceControlTranscriptLog(filePath)
-    log.append({ ts: 1, kind: 'user', text: 'kept' })
+    await log.append({ ts: 1, kind: 'user', text: 'kept' })
     writeFileSync(
       filePath,
       `${readFileSync(filePath, 'utf8')}${JSON.stringify({ ts: 2, kind: 'bogus' })}\n${JSON.stringify({ kind: 'user' })}\n`
     )
-    expect(log.read()).toEqual([{ ts: 1, kind: 'user', text: 'kept' }])
+    expect(await log.read()).toEqual([{ ts: 1, kind: 'user', text: 'kept' }])
   })
 
-  it('readback is bounded to the newest 200 entries', () => {
+  it('readback is bounded to the newest 200 entries', async () => {
     const log = new VoiceControlTranscriptLog(voiceControlTranscriptLogPath(dir))
     for (let i = 0; i < 210; i++) {
-      log.append({ ts: i, kind: 'user', text: `line ${i}` })
+      await log.append({ ts: i, kind: 'user', text: `line ${i}` })
     }
-    const read = log.read()
+    const read = await log.read()
     expect(read).toHaveLength(200)
     expect(read.at(-1)).toEqual({ ts: 209, kind: 'user', text: 'line 209' })
   })
 
-  it('rotates to .1 when the file exceeds the size cap and keeps appending', () => {
+  it('rotates to .1 when the file exceeds the size cap and keeps appending', async () => {
     const filePath = voiceControlTranscriptLogPath(dir)
     // Just over 1 MB of pre-existing log (e.g. left by the previous app run — the log
     // seeds its size on first append, so growth within a run is its own writes).
     mkdirSync(dirname(filePath), { recursive: true })
     writeFileSync(filePath, `${'x'.repeat(1024 * 1024 + 1)}\n`)
     const log = new VoiceControlTranscriptLog(filePath)
-    log.append({ ts: 1, kind: 'user', text: 'after rotation' })
-    expect(log.read()).toEqual([{ ts: 1, kind: 'user', text: 'after rotation' }])
+    await log.append({ ts: 1, kind: 'user', text: 'after rotation' })
+    expect(await log.read()).toEqual([{ ts: 1, kind: 'user', text: 'after rotation' }])
     expect(statSync(`${filePath}.1`).size).toBeGreaterThan(1024 * 1024)
   })
 
-  it('never throws when the directory is not writable', () => {
+  it('never rejects when the directory is not writable', async () => {
     const log = new VoiceControlTranscriptLog(join(dir, 'a-file-in-the-way', 'transcript.jsonl'))
     // Block mkdir by creating a file where the directory should be.
     writeFileSync(join(dir, 'a-file-in-the-way'), 'x')
-    expect(() => log.append({ ts: 1, kind: 'user', text: 'ignored' })).not.toThrow()
-    expect(log.read()).toEqual([])
+    await expect(log.append({ ts: 1, kind: 'user', text: 'ignored' })).resolves.toBeUndefined()
+    expect(await log.read()).toEqual([])
   })
 })

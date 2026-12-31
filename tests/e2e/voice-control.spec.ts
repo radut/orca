@@ -96,6 +96,7 @@ test.describe('voice control (live OpenAI realtime)', () => {
   })
 
   test('reaches live and routes a spoken question through list_agents', async ({ orcaPage }) => {
+    // Why: the opt-in live run waits on real OpenAI realtime round-trips (connect, speech, tool call).
     test.setTimeout(5 * 60_000)
     if (!OPENAI_API_KEY) {
       throw new Error('ORCA_OPENAI_API_KEY is required for the live voice control journey.')

@@ -46,7 +46,7 @@ export type VoiceControlServiceDeps = {
   /** CLI binary name the coordinator prompt advertises (`orca`, or `orca-dev` in dev). */
   cliCommand: string
   /** Tail of the durable transcript — baked into the session as the coordinator's memory. */
-  readRecentTranscript: () => VoiceTranscriptEntry[]
+  readRecentTranscript: () => Promise<VoiceTranscriptEntry[]>
   /** Durable transcript sink — user/assistant lines are written here from the sideband.
    *  `durableText` replaces `text` in the persisted copy only; the live feed keeps the
    *  real text. Used so pasted secrets never reach disk or a later session's memory. */

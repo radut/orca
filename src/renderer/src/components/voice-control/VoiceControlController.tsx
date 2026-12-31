@@ -70,6 +70,8 @@ export function VoiceControlController() {
     }
   }, [])
 
+  const microphoneDeviceId = settings?.voice?.microphoneDeviceId ?? null
+  const voiceGating = settings?.voice?.control?.voiceGating ?? true
   const startControl = useCallback(async () => {
     const currentState = getVoiceControlUiState().state
     if (currentState !== 'idle' && currentState !== 'error') {
@@ -98,8 +100,8 @@ export function VoiceControlController() {
     try {
       const session = await createVoiceControlSession({
         sessionId: started.sessionId,
-        microphoneDeviceId: settings?.voice?.microphoneDeviceId ?? null,
-        voiceGating: settings?.voice?.control?.voiceGating ?? true,
+        microphoneDeviceId,
+        voiceGating,
         onIceFailed: () => {
           publishVoiceControlState({
             sessionId: started.sessionId,
@@ -142,7 +144,7 @@ export function VoiceControlController() {
       }
       await window.api.voiceControl.stop(started.sessionId)
     }
-  }, [settings?.voice?.microphoneDeviceId, settings?.voice?.control?.voiceGating, stopControl])
+  }, [microphoneDeviceId, voiceGating, stopControl])
 
   useEffect(() => {
     const cleanupState = window.api.voiceControl.onStateChanged((event) => {
