@@ -12,6 +12,7 @@ export type AgentListRowHandlers = Readonly<{
   onSetRead: (rows: readonly AgentListRow[], read: boolean) => void
   onClear: (rows: readonly AgentListRow[]) => void
   thread: ThreadHandlers
+  onShowHidden?: () => void
 }>
 
 export function clearSwipeAction(

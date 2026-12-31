@@ -19,7 +19,8 @@ export const AgentActivityMarkParams = lazyZodSchema(() =>
           acknowledgedAgentsByPaneKey: MarkChanges.optional(),
           activityClearedAtByPaneKey: MarkChanges.optional(),
           manuallyUnreadTurnsByPaneKey: MarkChanges.optional(),
-          snoozedAtByPaneKey: MarkChanges.optional()
+          snoozedAtByPaneKey: MarkChanges.optional(),
+          hiddenAtByPaneKey: MarkChanges.optional()
         })
         .strict()
     })
