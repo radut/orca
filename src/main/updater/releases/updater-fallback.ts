@@ -20,6 +20,10 @@ export function compareVersions(left: string, right: string): number {
     : compareAppVersions(left, right)
 }
 export const isPrereleaseVersion = isPrereleaseAppVersion
+/** Semver build metadata ("1.2.3+build.4") marks a build that public releases never publish, so they must not replace it. */
+export function isUnpublishedBuildVersion(version: string): boolean {
+  return (parse(version.trim())?.build.length ?? 0) > 0
+}
 export const isValidVersion = isValidAppVersion
 
 export function statusesEqual(left: UpdateStatus, right: UpdateStatus): boolean {

@@ -16,7 +16,7 @@ import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime
 import { getActiveTeamCapabilities } from '../../orca-profiles/cloud-auth/active-team-capabilities'
 import type { UpdateCheckVariant } from '../lifecycle/updater-types'
 import { getEmergencyUpdateFloor } from './updater-emergency-policy'
-import { compareVersions, isValidVersion } from './updater-fallback'
+import { compareVersions, isUnpublishedBuildVersion, isValidVersion } from './updater-fallback'
 import { fetchLatestStableReleaseTag } from './updater-latest-stable-release'
 import {
   fetchNewerReleaseTagsWithReadiness,
@@ -242,6 +242,9 @@ export async function resolveRemoteServerReleaseTarget(
   const effectiveTeam = effectiveTeamPolicyForServer(policyContext, currentVersion)
   if (isTeamUpdatesDisabled(effectiveTeam, currentVersion)) {
     return { kind: 'disabled' }
+  }
+  if (isUnpublishedBuildVersion(currentVersion)) {
+    return { kind: 'not-available', delayedUpdate: null }
   }
   const selection = serverReleaseSelection(effectiveTeam, currentVersion, options, policyContext)
   const now = (deps.now ?? Date.now)()
