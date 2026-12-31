@@ -229,6 +229,21 @@ export function unscopedLineLimit(
 const POOLED_LIMIT = /all available accounts have exhausted a shared session or weekly usage limit/i
 const POOLED_RESET = /earliest reset at (\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?Z)/i
 
+// An API organization's spend cap: a 429 the CLI copies through as api_error_code (the transcript's
+// apiErrorCode), from the body's error.details.error_code; other relays may put it in error.type.
+const SPEND_LIMIT_CODES = new Set(['enforced_spend_limit_reached', 'contract_spend_limit_reached'])
+
+/** The spend-cap limit a failed message's error code names, which gives no reset; null otherwise. */
+export function claudeSpendLimit(message: Record<string, unknown>): AgentSessionUsageLimit | null {
+  const named = [
+    message.api_error_code,
+    message.apiErrorCode,
+    message.api_error_type,
+    message.apiErrorType
+  ].some((code) => typeof code === 'string' && SPEND_LIMIT_CODES.has(code.trim().toLowerCase()))
+  return named ? { window: 'spend' } : null
+}
+
 /** Progress snapshots repeat every failure. Recognize the limit without recalculating its reset. */
 export function isClaudeUsageLimitError(text: string): boolean {
   const trimmed = text.trim()
