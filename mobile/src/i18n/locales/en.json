@@ -4664,6 +4664,7 @@
     "composerAttachments": {
       "file": "File",
       "fileMeta": "{{type}} · {{size}}",
+      "fileMetaLimit": "{{type}} · {{size}} of {{max}} MB max",
       "attachedImage": "Attached image",
       "removeImage": "Remove image",
       "uploadingFile": "Uploading {{name}}",
