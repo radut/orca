@@ -41,6 +41,7 @@ import { ClaudeConversationNaming } from '../conversation-naming/claude-conversa
 import { syncClaudePromptSuggestionPause } from './claude-prompt-suggestion-pause'
 import { ClaudePromptSuggestionReaders } from './claude-prompt-suggestion-readers'
 import * as keptPermission from '../relay/claude-kept-permission'
+import { grantClaudeAddedDirectories } from './permissions/claude-attachment-folder-grant'
 
 export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAdapter {
   private readonly sessions = new Map<string, claudeState.ClaudeSession>()
@@ -217,6 +218,21 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
   manageMcp: NonNullable<StructuredAgentSessionAdapter['manageMcp']> = (record, operation) =>
     mcpSkills.manageClaudeMcpWithSkills(this.sessions, record.sessionId, operation)
   readonly mcpApps = createClaudeMcpApps(this.sessions)
+  addDirectories: NonNullable<StructuredAgentSessionAdapter['addDirectories']> = async (
+    sessionId,
+    directories
+  ) => {
+    const session = this.sessions.get(sessionId)
+    if (!session || session.connection.closed) {
+      return 'not-running'
+    }
+    const applied = await grantClaudeAddedDirectories(session, {
+      sessionId,
+      directories,
+      timeoutMs: this.deps.requestTimeoutMs
+    })
+    return applied ? 'applied' : 'later'
+  }
   readonly atRestCommands: claudeState.ClaudeStructuredSessionAdapterDeps['atRestCommands']
   holdsDispatch = (sessionId: string): boolean => claudeHoldsDispatch(this.sessions.get(sessionId))
   requiresModelTransitionRestart = claudeOptions.claudeModelTransitionRestart(this.sessions)

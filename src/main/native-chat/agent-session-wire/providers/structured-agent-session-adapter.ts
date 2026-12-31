@@ -188,6 +188,11 @@ export type StructuredAgentSessionMcpApps = {
 
 export type StructuredAgentSessionAdapter = AdapterControls & {
   readAccountUsage?(record: AgentSessionRecord, signal: AbortSignal): Promise<CodexAccountUsageRead>
+  /** `/add-dir`: gives a running agent `directories` now; `later` when only its next start can. */
+  addDirectories?(
+    sessionId: string,
+    directories: readonly string[]
+  ): Promise<'applied' | 'later' | 'not-running'>
   /** The `/mcp` panel's read or action on the chat's MCP servers; never enters the mutation queue. */
   manageMcp?(
     record: AgentSessionRecord,

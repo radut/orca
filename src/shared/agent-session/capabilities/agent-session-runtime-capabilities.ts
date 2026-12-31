@@ -159,6 +159,9 @@ export const AGENT_SESSION_MCP_RUNTIME_CAPABILITY = 'agent-session.mcp.v1' as co
 // The host answers agentSession.reloadSkills, from desktops and phones alike.
 export const AGENT_SESSION_RELOAD_SKILLS_RUNTIME_CAPABILITY =
   'agent-session.reload-skills.v1' as const
+// The host answers agentSession.addDirectory, the Claude chat's typed `/add-dir`.
+export const AGENT_SESSION_ADD_DIRECTORY_RUNTIME_CAPABILITY =
+  'agent-session.add-directory.v1' as const
 // Why: hosts before this report accountUsage in options but refuse agentSession.accountUsage from a phone.
 export const AGENT_SESSION_PHONE_ACCOUNT_USAGE_RUNTIME_CAPABILITY =
   'agent-session.account-usage.phone.v1' as const
@@ -281,6 +284,7 @@ export const AGENT_SESSION_RUNTIME_CAPABILITIES = /* @__PURE__ */ (() =>
     AGENT_SESSION_PHONE_IMAGE_RETRY_CAPABILITY,
     AGENT_SESSION_PHONE_THREAD_GOAL_RUNTIME_CAPABILITY,
     AGENT_SESSION_MCP_RUNTIME_CAPABILITY,
+    AGENT_SESSION_ADD_DIRECTORY_RUNTIME_CAPABILITY,
     AGENT_SESSION_RELOAD_SKILLS_RUNTIME_CAPABILITY,
     AGENT_SESSION_PHONE_ACCOUNT_USAGE_RUNTIME_CAPABILITY,
     AGENT_SESSION_PHONE_USAGE_LIMIT_CONTINUE_CANCEL_RUNTIME_CAPABILITY,

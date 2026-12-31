@@ -24715,7 +24715,9 @@
         "effortChanged": "Effort: {{level}}",
         "permissionModeChanged": "Mode: {{mode}}",
         "permissionBlockedByOrganization": "Blocked by your organization's policy on this host",
-        "searchBotChats": "Search chats"
+        "searchBotChats": "Search chats",
+        "addDirAlreadyAdded": "This chat already has {{directory}}.",
+        "addDirFailed": "Could not add the folder. Try again."
       },
       "tool": {
         "exitCode": "exit {{value0}}",
@@ -25682,7 +25684,8 @@
         "modelPickerFailed": "Could not open the model picker.",
         "effortPickerFailed": "Could not open the effort picker.",
         "modelApplyFailed": "Could not apply model {{value}}.",
-        "effortApplyFailed": "Could not apply effort {{value}}."
+        "effortApplyFailed": "Could not apply effort {{value}}.",
+        "addDirPathMissing": "Type a folder path after /add-dir."
       },
       "githubPeek": {
         "updated": "updated {{time}}",
