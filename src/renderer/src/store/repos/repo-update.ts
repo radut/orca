@@ -174,9 +174,16 @@ export function createRepoUpdateActions(
                 agentWorktreeVisibility,
                 workspaceCleanupPolicy,
                 browserProfileId,
+                agentWorkspaceTrust,
                 ...updatesWithoutClearSentinels
               } = sanitizedUpdates
               mergedRepo = { ...mergedRepo, ...updatesWithoutClearSentinels }
+              if (agentWorkspaceTrust === null) {
+                const { agentWorkspaceTrust: _trust, ...repoWithoutTrust } = mergedRepo
+                mergedRepo = repoWithoutTrust
+              } else if (agentWorkspaceTrust !== undefined) {
+                mergedRepo = { ...mergedRepo, agentWorkspaceTrust }
+              }
               if (sourceControlAi === null) {
                 const { sourceControlAi: _sourceControlAi, ...repoWithoutSourceControlAi } =
                   mergedRepo
