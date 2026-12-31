@@ -34,6 +34,8 @@ import {
   type WorkerObservationFrom
 } from './background-wait-observations'
 import type { WorkerTurnStopDispatch, WorkerTurnStopReportDeps } from './worker-turn-stop-report'
+import { QuietWaitReports } from './worker-quiet-wait-reports'
+import type { QuietWaitCustody } from './quiet-wait-custody'
 
 export type WorkerBackgroundWaitsDeps = WorkerTurnStopReportDeps & {
   readHookRow: (paneKey: string) => AgentStatusIpcPayload | null
@@ -49,7 +51,8 @@ type PaneWorker = {
 }
 
 /** A worker whose turn ended while its own background tasks still run is waiting, not stopped: its
- *  Dispatch records that passive presence without waking the coordinator while the tasks run. */
+ *  Dispatch records that passive presence. A wait that outlasts its due (`quietWaitDue`) gets one
+ *  quiet-wait notice (`QuietWaitReports`). */
 export class WorkerBackgroundWaits {
   /** Panes last seen waiting, by the turn end they wait from: a repeat hook post is no new fact. */
   private readonly waitingSince = new Map<string, number>()
@@ -58,8 +61,17 @@ export class WorkerBackgroundWaits {
   /** What each waiting pane's background tasks run, for the wake that names them. */
   private readonly waitCommands = new Map<string, string[]>()
   private readonly fallbacks: ChatWorkerBackgroundFallbacks
+  private readonly quiet: QuietWaitReports
+  /** The restart sweep's hold on quiet-wait notices (`BackgroundWaitCustody`). */
+  readonly custody: QuietWaitCustody
 
   constructor(private readonly deps: WorkerBackgroundWaitsDeps) {
+    this.quiet = new QuietWaitReports(deps, {
+      recordsWait: (paneKey, since) => this.waitingSince.get(paneKey) === since,
+      workersOf: (paneKey, row) => this.workersOf(paneKey, row),
+      arm: (db, dispatchId, liveness) => this.arm(db, dispatchId, liveness)
+    })
+    this.custody = this.quiet.custody
     this.fallbacks = new ChatWorkerBackgroundFallbacks({
       ...deps,
       workersOf: (paneKey, row) => this.workersOf(paneKey, row),
@@ -89,6 +101,7 @@ export class WorkerBackgroundWaits {
       this.waitingSince.delete(change.paneKey)
       this.failedSince.delete(change.paneKey)
       this.waitCommands.delete(change.paneKey)
+      this.quiet.cancel(change.paneKey)
       this.fallbacks.cancel(change.paneKey)
       console.warn('[orchestration] observing a worker background wait failed', error)
     }
@@ -109,6 +122,7 @@ export class WorkerBackgroundWaits {
     if (!rowsShowWait(row ? [row] : [], recorded)) {
       if (recorded.chat && recorded.paneKey && chatStillRestsSince(row, recorded.since)) {
         if (recorded.fallbackPending) {
+          this.quiet.drop(recorded.paneKey, dispatchId)
           this.fallbacks.rearmAfterRestart(
             recorded.paneKey,
             { since: recorded.since, commands: recorded.commands },
@@ -118,10 +132,15 @@ export class WorkerBackgroundWaits {
         }
         const dispatch = db.dispatches.getDispatchContextById(dispatchId)
         if (dispatch && isDispatchOpen(db, { kind: 'local', dispatch })) {
+          // The rest stays while the host answers; its silent turn is still noticed meanwhile.
+          this.quiet.restoreUnshown(db, dispatchId, recorded, row)
           return () => this.reportLostWait(db, dispatchId, recorded, liveness)
         }
       }
-      settleWorkerRestUnreported(db, dispatchId)
+      // The rest stays as the owner of a notice armed for it, until that notice is decided.
+      if (!this.quiet.restoreUnshown(db, dispatchId, recorded, row)) {
+        settleWorkerRestUnreported(db, dispatchId)
+      }
       return undefined
     }
     if (recorded.paneKey) {
@@ -129,6 +148,7 @@ export class WorkerBackgroundWaits {
       if (recorded.commands?.length) {
         this.waitCommands.set(recorded.paneKey, recorded.commands)
       }
+      this.quiet.restore(db, dispatchId, { ...recorded, paneKey: recorded.paneKey }, 'live')
     }
     return undefined
   }
@@ -158,6 +178,7 @@ export class WorkerBackgroundWaits {
     ) {
       return
     }
+    this.quiet.drop(wait.paneKey, dispatchId)
     const fence = `background-exit:${wait.since}`
     try {
       this.observeWorkers(
@@ -201,6 +222,7 @@ export class WorkerBackgroundWaits {
     if (workers.length > 0) {
       this.failedSince.set(paneKey, failed.since)
       this.waitingSince.set(paneKey, failed.since)
+      this.quiet.cancel(paneKey)
     }
     return true
   }
@@ -222,6 +244,7 @@ export class WorkerBackgroundWaits {
         this.waitingSince.set(paneKey, wait.since)
         this.waitCommands.set(paneKey, wait.commands)
       }
+      this.quiet.watch(paneKey, row, wait, workers)
       this.observeWorkers(workers, backgroundWaitObservation(paneKey, row, wait))
       return
     }
@@ -230,6 +253,7 @@ export class WorkerBackgroundWaits {
       return
     }
     this.waitingSince.delete(paneKey)
+    this.quiet.cancel(paneKey)
     const commands = this.waitCommands.get(paneKey)
     this.waitCommands.delete(paneKey)
     // A chat whose tasks ended without waking it is idle now: its held finish is reported after the
