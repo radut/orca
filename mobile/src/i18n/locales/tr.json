@@ -62,6 +62,7 @@
       "savedOn": "{{host}} üzerine kaydedilir",
       "newCode": "Yeni kod al",
       "openPage": "Oturum açma sayfasını aç",
+      "paste": "Yapıştır",
       "pasteStep": "Kodu yapıştır",
       "clipboardEmpty": "Pano boş.",
       "clipboardUnavailable": "Pano okunamadı.",
