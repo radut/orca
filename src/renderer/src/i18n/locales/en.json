@@ -27022,6 +27022,10 @@
         "text": "This project moved to the {{distro}} host, so new chats start there.",
         "open": "New chat there"
       },
+      "promptOrigin": {
+        "automation": "From automation {{name}}",
+        "anAutomation": "From an automation"
+      },
       "loadingLatestMessages": "Loading latest messages…"
     },
     "tab": {

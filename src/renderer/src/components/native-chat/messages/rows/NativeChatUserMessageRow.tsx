@@ -27,6 +27,7 @@ import { NativeChatAgentMessageCard } from './NativeChatAgentMessageCard'
 import { NativeChatAgentMessageSenders } from '../agent-senders/NativeChatAgentMessageSenders'
 import { NativeChatConnectorAskerTag } from '../../NativeChatConnectorAskerTag'
 import { NativeChatTypedByTag, useOtherPersonTypist } from '../../NativeChatTypedByTag'
+import { NativeChatPromptOriginTag } from '../../NativeChatPromptOriginTag'
 import {
   NativeChatSlackMirrorPostLine,
   NativeChatSlackMirrorTag,
@@ -203,7 +204,9 @@ export function NativeChatUserMessageRow({
       )}
     >
       {!from && message.asker ? <NativeChatConnectorAskerTag asker={message.asker} /> : null}
-      {!from && !message.asker && (message.itemOwner || typist || slackPost?.state === 'posted') ? (
+      {!from &&
+      !message.asker &&
+      (message.itemOwner || typist || message.promptOrigin || slackPost?.state === 'posted') ? (
         <div className="flex min-w-0 max-w-full flex-wrap items-center justify-end gap-1.5">
           {message.itemOwner ? (
             <NativeChatAgentMessageSenders
@@ -212,6 +215,9 @@ export function NativeChatUserMessageRow({
               target={runtimeContext?.target}
               queued
             />
+          ) : null}
+          {message.promptOrigin ? (
+            <NativeChatPromptOriginTag origin={message.promptOrigin} />
           ) : null}
           {typist ? <NativeChatTypedByTag typist={typist} /> : null}
           {slackPost?.state === 'posted' ? (
