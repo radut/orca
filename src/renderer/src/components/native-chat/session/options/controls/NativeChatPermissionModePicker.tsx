@@ -13,6 +13,7 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
+import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import {
   AGENT_CHAT_PERMISSION_MODE_OPTION_ID,
   isAgentChatPermissionMode,
@@ -108,6 +109,8 @@ export type NativeChatPermissionModePickerProps = {
   inherit?: { label: string; description: string; onSelect: () => void }
   /** Where focus lands after a pick; see `useNativeChatPickerFocusReturn`. */
   focusComposer?: () => void
+  /** The chord that cycles modes from the composer, shown in the tooltip. */
+  shortcut?: string | null
 }
 
 const INHERIT_VALUE = 'inherit'
@@ -124,6 +127,7 @@ function NativeChatPermissionModePickerInner({
   appearance = 'compact',
   inherit,
   activeValue,
+  shortcut,
   focusComposer
 }: NativeChatPermissionModePickerProps): React.JSX.Element {
   const t = useTranslate()
@@ -255,6 +259,17 @@ function NativeChatPermissionModePickerInner({
           {iconOnly && hintLabel ? (
             <span className="block max-w-72 break-words opacity-70">{hintLabel}</span>
           ) : null}
+          {shortcut ? (
+            <span className="block max-w-72 break-words opacity-70">
+              {t(
+                'components.native-chat.composer.permissionCycleShortcut',
+                '{{shortcut}} to cycle',
+                {
+                  shortcut
+                }
+              )}
+            </span>
+          ) : null}
         </TooltipContent>
       </Tooltip>
       <DropdownMenuContent
@@ -305,6 +320,42 @@ export const NativeChatPermissionModePicker = memo(NativeChatPermissionModePicke
 
 const NO_PENDING_MARK = (): void => {}
 
+/** The composer's permission modes, read for the agent a pending switch goes to. */
+export function composerPermissionChoices(
+  snapshot: readonly SessionOptionDescriptor[],
+  switchAgent: string | undefined
+): {
+  descriptor: SessionOptionDescriptor
+  current: string | undefined
+  reported: string | undefined
+  settingsAgent: string | undefined
+  modes: AgentChatPermissionMode[]
+  /** Picking for an agent the chat switches to: none of this chat's values apply. */
+  switching: boolean
+} | null {
+  const descriptor = snapshot.find((entry) => entry.id === AGENT_CHAT_PERMISSION_MODE_OPTION_ID)
+  if (!descriptor || descriptor.kind.type !== 'select') {
+    return null
+  }
+  const current = descriptor.kind.currentValue
+  const switchSupport = switchAgent ? agentChatPermissionModes(switchAgent) : null
+  const modes = descriptor.kind.choices
+    .map((choice) => choice.value)
+    .filter(isAgentChatPermissionMode)
+    .filter((mode) => !switchSupport || switchSupport.modes.includes(mode))
+  if (modes.length === 0) {
+    return null
+  }
+  return {
+    descriptor,
+    current: switchAgent ? undefined : current,
+    reported: switchAgent ? undefined : descriptor.kind.reportedValue,
+    settingsAgent: descriptor.kind.settingsAgent,
+    modes,
+    switching: switchSupport !== null
+  }
+}
+
 /** The snapshot's permission descriptor, absent where the host states none; never locked by work. */
 export function NativeChatComposerPermissionPicker({
   surface,
@@ -319,31 +370,25 @@ export function NativeChatComposerPermissionPicker({
   switchAgent?: string
   focusComposer?: () => void
 }): React.JSX.Element | null {
-  const descriptor = snapshot.find((entry) => entry.id === AGENT_CHAT_PERMISSION_MODE_OPTION_ID)
-  const current = descriptor?.kind.type === 'select' ? descriptor.kind.currentValue : undefined
-  if (!surface || !descriptor || descriptor.kind.type !== 'select') {
+  const shortcut = useOptionalShortcutLabel('chat.cyclePermissionMode')
+  const choices = composerPermissionChoices(snapshot, switchAgent)
+  if (!surface || !choices) {
     return null
   }
+  const { descriptor, current, reported, settingsAgent, modes, switching } = choices
   const { disabledReason } = descriptor
   const blockedReason = typeof disabledReason === 'object' ? disabledReason.said : undefined
-  const switchSupport = switchAgent ? agentChatPermissionModes(switchAgent) : null
-  const modes = descriptor.kind.choices
-    .map((choice) => choice.value)
-    .filter(isAgentChatPermissionMode)
-    .filter((mode) => !switchSupport || switchSupport.modes.includes(mode))
-  if (modes.length === 0) {
-    return null
-  }
   return (
     <NativeChatPermissionModePicker
-      current={switchAgent ? undefined : current}
-      reported={switchAgent ? undefined : descriptor.kind.reportedValue}
+      current={current}
+      reported={reported}
+      shortcut={shortcut}
       appearance="icon"
       modes={modes}
       activeValue={
         !switchAgent && descriptor.valueSource === 'dispatched' ? descriptor.activeValue : undefined
       }
-      agent={switchSupport ? switchAgent : (agent ?? descriptor.kind.settingsAgent ?? null)}
+      agent={switching ? switchAgent : (agent ?? settingsAgent ?? null)}
       disabled={!descriptor.settable && !blockedReason}
       blockedReason={blockedReason}
       focusComposer={focusComposer}

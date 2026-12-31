@@ -159,6 +159,10 @@ const STATIC_TITLE_COPY = {
     translate('keybindings.title.chatDecreaseEffort', 'Decrease reasoning effort'),
   'chat.exportMarkdown': () =>
     translate('keybindings.title.chatExportMarkdown', 'Export chat as Markdown'),
+  'chat.cyclePermissionMode': () =>
+    translate('keybindings.title.chatCyclePermissionMode', 'Cycle permission mode'),
+  'chat.raiseEffort': () => translate('keybindings.title.chatRaiseEffort', 'Raise effort'),
+  'chat.lowerEffort': () => translate('keybindings.title.chatLowerEffort', 'Lower effort'),
   'botItem.back': () => translate('keybindings.title.botItemBack', 'Back to items'),
   'botItem.previous': () => translate('keybindings.title.botItemPrevious', 'Previous item'),
   'botItem.next': () => translate('keybindings.title.botItemNext', 'Next item'),

@@ -36,6 +36,7 @@ import { useNativeChatComposerCommandPicker } from './pickers/use-native-chat-co
 import { useUploadNotices as useUp } from '../attachments/uploads/native-chat-upload-refusal-copy'
 import type * as C from './native-chat-composer-types'
 import type { NativeChatComposerHandle as ComposerHandle } from '@/store/native-chat/mounted-composers/native-chat-composer-handle'
+import { nativeChatComposerTargetKey } from './submit/native-chat-composer-target'
 
 /** Send through the chat’s structured transport or verified PTY route, with agent-aware autocomplete and image handling. */
 export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatComposerProps>(
@@ -211,13 +212,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       setDraft,
       setCaret,
       setActiveSuggestion,
-      targetKey: JSON.stringify([
-        paneKey,
-        targetPtyId,
-        structuredTransport?.sessionId,
-        structuredTransport?.worktreeId,
-        structuredTransport?.runtimeEnvironmentId
-      ]),
+      targetKey: nativeChatComposerTargetKey(paneKey, targetPtyId, structuredTransport),
       agent,
       disabled,
       resolveAttachmentOwner: fileDrops.resolveAttachmentOwner,
@@ -392,7 +387,8 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       chordHold: steerChord.hold,
       setActiveSuggestion: mentions.navigateSuggestion,
       setDraft,
-      setCaret
+      setCaret,
+      sessionOptionKeys: launchPrompt ? undefined : sessionOptions.keys
     })
 
     const draftEvents = useNativeChatDraftEvents({
