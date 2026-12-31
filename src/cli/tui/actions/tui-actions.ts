@@ -1,10 +1,10 @@
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 // What the action keys do. Creating reuses the CLI's own handlers and runtime calls; nothing here
 // deletes, changes settings, or answers an approval.
 import type { RuntimeClient } from '../../runtime/client'
 import type { TuiDialog } from '../model/tui-state'
 import type { TuiNode, TuiTree } from '../model/tui-tree'
 import type { AgentSendResult } from '#shared/agent-conversations/agent-conversation-contracts'
-import type { RuntimeTerminalCreate } from '#shared/terminal/runtime/runtime-terminal-create-contract'
 import { ORCA_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/orca-session-address-prefix'
 import { listEnabledAgents } from '../../agents/installed-agents'
 import {
@@ -97,10 +97,13 @@ export async function newTerminal(host: TuiActionHost, node: TuiNode): Promise<v
   try {
     const created = await host
       .client()
-      .call<{ terminal: RuntimeTerminalCreate }>('terminal.create', {
-        worktree: `id:${workspace.worktree.worktreeId}`,
-        focus: false
-      })
+      .call<Extract<RpcResultByMethod['terminal.create'], { terminal: unknown }>>(
+        'terminal.create',
+        {
+          worktree: `id:${workspace.worktree.worktreeId}`,
+          focus: false
+        }
+      )
     host.notify(`Opened a terminal in ${workspace.label}.`)
     await host.refresh()
     host.select(`t:${created.result.terminal.handle}`)

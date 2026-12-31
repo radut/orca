@@ -1,14 +1,14 @@
 import { readReachableCliStatus } from '../runtime/status/reachable-cli-status'
 import { readCallerPaneKey } from '../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
+import type { RuntimeTerminalListResult } from '#shared/terminal/runtime/runtime-terminal-contracts'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import type { CommandHandler } from '../dispatch/dispatch'
-import { seenFromCaller, type WithRunLocation } from '#shared/execution-host/host-run-location'
+import { seenFromCaller } from '#shared/execution-host/host-run-location'
 import { shouldUseRendererBackedInteractiveTerminal } from './codex-command-classification'
 import {
   formatTerminalCreate,
   formatTerminalFocus,
   formatTerminalList,
-  type TerminalListWithHosts,
   formatTerminalRead,
   formatTerminalRename,
   formatTerminalSetPaneTitle,
@@ -61,7 +61,9 @@ const terminalFocusHandler: CommandHandler = async ({ flags, client, cwd, json }
 
 export const TERMINAL_HANDLERS: Record<string, CommandHandler> = {
   'terminal list': async ({ flags, client, cwd, json }) => {
-    const result = await client.call<TerminalListWithHosts>('terminal.list', {
+    const result = await client.call<
+      Extract<RpcResultByMethod['terminal.list'], RuntimeTerminalListResult>
+    >('terminal.list', {
       worktree: await getOptionalWorktreeSelector(flags, 'worktree', cwd, client),
       limit: getOptionalPositiveIntegerFlag(flags, 'limit'),
       // Omit topology from JSON unless requested to keep agent responses small.
@@ -72,9 +74,7 @@ export const TERMINAL_HANDLERS: Record<string, CommandHandler> = {
     printResult({ ...result, result: { ...result.result, terminals } }, json, formatTerminalList)
   },
   'terminal show': async ({ flags, client, cwd, json }) => {
-    const result = await client.call<{
-      terminal: WithRunLocation<RpcResultByMethod['terminal.show']['terminal']>
-    }>('terminal.show', {
+    const result = await client.call('terminal.show', {
       terminal: await getTerminalHandle(flags, cwd, client)
     })
     const [terminal] = seenFromCaller([result.result.terminal], client.isRemote)

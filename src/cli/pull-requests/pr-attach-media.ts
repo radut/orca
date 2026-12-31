@@ -1,7 +1,7 @@
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import { readFile, stat } from 'node:fs/promises'
 import { basename } from 'node:path'
 import type { GitHubWorkItemDetails } from '#shared/github/work-items/work-item-types'
-import type { RuntimeWorktreeRecord } from '#shared/worktree/catalog/runtime-worktree-contracts'
 import {
   assertGitHubImage,
   GITHUB_IMAGE_MAX_BYTES
@@ -66,7 +66,7 @@ async function resolveRepoSelector({ flags, client, cwd }: HandlerContext): Prom
   if (client.isRemote) {
     throw new RuntimeClientError('invalid_argument', 'Pass --repo to choose the repo on that host.')
   }
-  const shown = await client.call<{ worktree: RuntimeWorktreeRecord }>('worktree.show', {
+  const shown = await client.call<RpcResultByMethod['worktree.show']>('worktree.show', {
     worktree: 'current',
     cwd
   })
