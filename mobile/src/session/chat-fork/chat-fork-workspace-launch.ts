@@ -4,6 +4,7 @@ import { relayChatForkTranscript } from '../../../../src/shared/rpc-contract/ai-
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { randomV4Uuid } from '../../platform/random-v4-uuid'
 import { RpcIncompatibleReplyError } from '../../transport/rpc/rpc-incompatible-reply-error'
+import { RpcRefusedError } from '../../transport/rpc/rpc-refused-error'
 import { createMobileStructuredAgentSession } from '../native-chat/agent-session/mobile-structured-agent-session-launch'
 import { sessionTabCreateTerminal } from '../tabs/mobile-session-tab-write-operations'
 import { chatForkRelayCallFor } from './chat-fork-transfer-operations'
@@ -24,7 +25,8 @@ export type ChatForkLaunchOutcome =
   | { kind: 'opened' }
   /** The request may have landed: no reply came back. */
   | { kind: 'unconfirmed' }
-  | { kind: 'failed'; message: string }
+  /** refusal: the host's refusal, which has its own guidance. */
+  | { kind: 'failed'; message: string; refusal?: { code: string; data?: unknown } }
   /** It failed and the person was already told why. */
   | { kind: 'reported' }
 
@@ -139,6 +141,13 @@ async function createForkTerminal(
     // An unreadable success may still have created the terminal; a retry would mint a second fork.
     if (error instanceof RpcIncompatibleReplyError) {
       return { kind: 'unconfirmed' }
+    }
+    if (error instanceof RpcRefusedError) {
+      return {
+        kind: 'failed',
+        message: error.message,
+        refusal: { code: error.code, data: error.data }
+      }
     }
     return { kind: 'failed', message: error instanceof Error ? error.message : '' }
   }

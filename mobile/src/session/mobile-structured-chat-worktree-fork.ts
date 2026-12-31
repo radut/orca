@@ -11,18 +11,22 @@ import { TUI_AGENT_DISPLAY_NAMES } from '../../../src/shared/agent-launch/catalo
 import type { TuiAgent } from '../../../src/shared/agent-launch/catalog/tui-agent'
 import type { StructuredAgentSessionForkSource } from '../../../src/shared/agent-session/lifecycle/operations/structured-agent-session-create'
 import { getRepoIdFromWorktreeId } from '../../../src/shared/worktree/id'
+import { sliceAtCodeUnitLimit } from '../../../src/shared/text/surrogate-safe-text-slice'
 import { slugifyForWorkspaceName } from '../../../src/shared/workspace/naming/workspace-name'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { sessionWorktreeRecordRead } from '../worktree/catalog/session-worktree-record-operations'
 import { createWorktreeWithNameRetry } from '../new-workspace/creation/worktree-create-retry'
 import type { WorktreeCreateIdempotencyProbe } from '../new-workspace/creation/worktree-create-idempotency-policy'
 import { createMobileStructuredAgentSession } from './native-chat/agent-session/mobile-structured-agent-session-launch'
-import { readMobileProjectKind } from './agent-launch/mobile-project-kind-read'
+import { readMobileProject } from './agent-launch/mobile-project-kind-read'
 import {
   launchChatForkInWorkspace,
   type ChatForkLaunchOutcome
 } from './chat-fork/chat-fork-workspace-launch'
 import { nameMobileForkedChat } from './chat-fork/chat-fork-name'
+import { repoSetupHooksRead } from '../new-workspace/creation/mobile-workspace-source-operations'
+import { readRepoHooksSetupCommand } from '../new-workspace/creation/setup-hook-trust'
+import { mobileChatForkRefusalMessage } from '../terminal/session/creation/mobile-chat-fork-create-feedback'
 
 /** A worktree you drive, or a background subagent that reports back to the chat it came from. */
 export type MobileWorktreeForkMode = 'worktree' | 'subagent'
@@ -79,6 +83,15 @@ function subagentFirstMessage(task: string, sourceSessionId: string, label: stri
 /** Where the fork's new worktree branches from: the project's main branch, or the source's own branch. */
 export type MobileWorktreeForkBase = 'main' | 'current'
 
+// The alert bridge refuses button labels over 200 characters, so a long branch is shortened for display only.
+const FORK_BASE_BRANCH_LABEL_LIMIT = 80
+
+function forkBaseBranchLabel(branch: string): string {
+  return branch.length <= FORK_BASE_BRANCH_LABEL_LIMIT
+    ? branch
+    : `${sliceAtCodeUnitLimit(branch, FORK_BASE_BRANCH_LABEL_LIMIT - 1)}…`
+}
+
 /** Asks where the new worktree should branch from; main is the default. Null when cancelled. */
 export function askMobileWorktreeForkBase(
   branch: string | null
@@ -101,7 +114,7 @@ export function askMobileWorktreeForkBase(
           ? [
               {
                 text: translate('chat.fork.worktree.baseCurrent', 'This branch ({{branch}})', {
-                  branch
+                  branch: forkBaseBranchLabel(branch)
                 }),
                 onPress: () => resolve('current' as const)
               }
@@ -134,6 +147,46 @@ export function readMobileWorktreeForkSource(
       return record.accepted ? record.value : undefined
     })
     .catch(() => undefined)
+}
+
+/** A repo that asks every create needs run or skip before the host makes the worktree; others inherit. */
+async function resolveForkSetupDecision(
+  client: RpcClient,
+  repoId: string
+): Promise<'inherit' | 'run' | 'skip' | null> {
+  const hooks = await repoSetupHooksRead
+    .request(client, { repo: `id:${repoId}` })
+    .then((reply) => repoSetupHooksRead.interpret(reply))
+    .catch(() => null)
+  // An unread reply inherits; the host then refuses an asking repo before creating anything.
+  if (hooks?.setupRunPolicy !== 'ask' || !readRepoHooksSetupCommand(hooks)) {
+    return 'inherit'
+  }
+  return new Promise((resolve) => {
+    Alert.alert(
+      translate('chat.fork.worktree.setupTitle', 'Run setup?'),
+      translate(
+        'chat.fork.worktree.setupMessage',
+        'This project asks whether to run its setup script in each new worktree.'
+      ),
+      [
+        {
+          text: translate('chat.fork.worktree.setupRun', 'Run setup'),
+          onPress: () => resolve('run')
+        },
+        {
+          text: translate('chat.fork.worktree.setupSkip', 'Skip setup'),
+          onPress: () => resolve('skip')
+        },
+        {
+          text: translate('chat.fork.worktree.cancel', 'Cancel'),
+          style: 'cancel',
+          onPress: () => resolve(null)
+        }
+      ],
+      { cancelable: true, onDismiss: () => resolve(null) }
+    )
+  })
 }
 
 /** Creates a sibling worktree, opens the copied chat there and goes to it; the source is untouched. */
@@ -174,9 +227,14 @@ export async function forkMobileStructuredChatIntoWorktree(input: {
   const branch = source?.branch?.trim() || null
   const repoId = getRepoIdFromWorktreeId(input.sourceWorktreeId)
   // A folder project's "worktree" would be the same folder, so two agents would share it.
-  const kind = await readMobileProjectKind(client, repoId)
+  const { kind, remote } = await readMobileProject(client, repoId)
   if (kind !== 'git') {
     report(kind === 'folder' ? mobileWorktreeForkCopy.notGit() : mobileWorktreeForkCopy.unread())
+    return
+  }
+  // The host starts no terminal copy fork in an SSH or WSL folder; refuse before creating a worktree for it.
+  if (input.terminal && !input.recap && !input.openIn && remote) {
+    report(mobileWorktreeForkCopy.terminalRemote())
     return
   }
   const base = input.base ?? (await askMobileWorktreeForkBase(branch))
@@ -195,6 +253,10 @@ export async function forkMobileStructuredChatIntoWorktree(input: {
   if (subagent && !task) {
     return
   }
+  const setupDecision = await resolveForkSetupDecision(client, repoId)
+  if (!setupDecision) {
+    return
+  }
   const sourceName = source?.displayName?.trim() || branch || 'chat'
   const baseName = slugifyForWorkspaceName(`${sourceName}-fork`) || 'session-fork'
   const created = await createWorktreeWithNameRetry({
@@ -204,7 +266,7 @@ export async function forkMobileStructuredChatIntoWorktree(input: {
     // A taken name retries as name-2, name-3…; the title says the same number.
     buildParams: (name, attempt) => ({
       repo: `id:${repoId}`,
-      setupDecision: 'inherit',
+      setupDecision,
       name,
       displayName:
         attempt === 0
@@ -245,7 +307,9 @@ export async function forkMobileStructuredChatIntoWorktree(input: {
       kind: 'unconfirmed'
     }))
     input.openWorktree(created.worktreeId, created.name, created.warning)
-    if (outcome.kind === 'unconfirmed') {
+    if (outcome.kind === 'failed' && outcome.refusal) {
+      report(mobileChatForkRefusalMessage(agentName, outcome.refusal.code, outcome.refusal.data))
+    } else if (outcome.kind === 'unconfirmed') {
       report(mobileWorktreeForkCopy.unconfirmed(agentName))
     } else if (outcome.kind === 'failed') {
       report(
@@ -272,11 +336,13 @@ export async function forkMobileStructuredChatIntoWorktree(input: {
   // A subagent works in the background; you stay in this chat.
   if (task) {
     if (result.kind === 'created') {
+      const started = translate('chat.fork.subagent.started', 'Subagent started in {{name}}', {
+        name: created.name
+      })
+      // A subagent never opens its worktree, so the host's warning (such as skipped setup) shows here.
       input.showToast(
-        translate('chat.fork.subagent.started', 'Subagent started in {{name}}', {
-          name: created.name
-        }),
-        3000
+        created.warning ? `${started}\n${created.warning}` : started,
+        created.warning ? 6000 : 3000
       )
     }
   } else {
@@ -302,6 +368,11 @@ const mobileWorktreeForkCopy = {
     translate(
       'chat.fork.worktree.unread',
       'Couldn’t read this project from the host. Try the fork again.'
+    ),
+  terminalRemote: () =>
+    translate(
+      'chat.fork.worktree.terminalRemote',
+      'A terminal chat in an SSH or WSL project can’t fork into a new worktree yet.'
     ),
   notGit: () =>
     translate(
