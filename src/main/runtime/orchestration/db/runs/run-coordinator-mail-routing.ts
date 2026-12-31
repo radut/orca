@@ -144,6 +144,17 @@ export class RunCoordinatorMailStore extends OrchestrationStore {
     return Number(changed.changes) > 0
   }
 
+  /**
+   * Drops this handle's stale cache rows so a synthetic coordinator with no pane/session
+   * identity (where unbindOtherRunsForCoordinator matches nothing) still resolves to exactly
+   * one mailbox — the run it just opened. Rows are a routing cache; the runs table is untouched.
+   */
+  forgetRunCoordinatorHandlesExcept(terminalHandle: string, keepRunId: string): void {
+    this.db
+      .prepare(`DELETE FROM run_coordinator_handles WHERE terminal_handle = ? AND run_id != ?`)
+      .run(terminalHandle, keepRunId)
+  }
+
   routeAllUnreadDirectMessagesToRunMailbox(runId: string, directHandle: string): number {
     const moved = this.db
       .prepare(
