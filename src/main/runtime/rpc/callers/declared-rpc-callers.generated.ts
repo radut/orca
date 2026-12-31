@@ -219,6 +219,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'agentHooks.status': CALLERS_0,
   'agentSession.accountUsage': CALLERS_8,
   'agentSession.acknowledgeAttention': CALLERS_9,
+  'agentSession.addDirectory': CALLERS_0,
   'agentSession.adoptCodexThreadNames': CALLERS_10,
   'agentSession.agents': CALLERS_8,
   'agentSession.approveAutoReviewDenial': CALLERS_10,

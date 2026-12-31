@@ -60,13 +60,16 @@ it('resumes the transcript a chat wrote before its first turn committed a handle
     ...agentSessionRecordFixture(agentSessionLeaseFixture({ sessionId: 'sess-first-turn-crash' })),
     provider: 'claude',
     providerHandleChain: [],
-    accountHome: { variable: 'CLAUDE_CONFIG_DIR', path: accountHome }
+    accountHome: { variable: 'CLAUDE_CONFIG_DIR', path: accountHome },
+    addedDirectories: [join(root, 'added')]
   }
 
   for (const cwd of [repo, link]) {
     const { launch } = await resolveClaudeLaunchPartFixture(record, { cwd, providerHandle: null })
     expect(launch.options.resume).toBe(providerSessionId)
     expect(launch.options.sessionId).toBeUndefined()
+    // A folder the user added with /add-dir stays with every resume of this chat.
+    expect(launch.options.additionalDirectories).toEqual([join(root, 'added')])
   }
 })
 

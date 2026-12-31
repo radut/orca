@@ -189,6 +189,8 @@ export type ClaudeSession = ClaudeHeldSendState & {
   /** The uploads whose folders this process was last given, once its writes so far settle; null
    *  until one has read the chat's claims. */
   attachmentGrant?: Promise<ReadonlySet<string> | null>
+  /** `/add-dir` folders this process was given live; every permissions write carries them. */
+  addedDirectories?: readonly string[]
   /** Claude is compacting the conversation: set by a root `compacting` status, cleared by the
    *  next root status, a result or idle. */
   compacting?: boolean

@@ -11,6 +11,13 @@ import { claudeTakesFlagSettings } from '../launch/claude-structured-options'
 /** Claude's Bash sandbox denies several paths per working folder, so hundreds stop every command. */
 const MAX_WORKING_FOLDERS = 32
 
+type GrantSession = Pick<
+  ClaudeSession,
+  'attachmentGrant' | 'addedDirectories' | 'cliFlag' | 'flagSettingsControl'
+> & {
+  connection: Pick<ClaudeSession['connection'], 'applyFlagSettings' | 'closed'>
+}
+
 /** Claude's allow rule for an absolute folder; it writes `C:\x` as `/c/x`. */
 function readRule(folder: string): string {
   const path =
@@ -22,12 +29,36 @@ function readRule(folder: string): string {
   return `Read(/${path}/**)`
 }
 
+/** Each write replaces the one before, so it carries every upload folder and `/add-dir` folder. */
+async function writeClaudeFolderPermissions(
+  session: GrantSession,
+  uploads: ReadonlySet<string>,
+  timeoutMs: number | undefined
+): Promise<void> {
+  const store = getAgentSessionAttachmentStore()
+  const folders = store ? [...uploads].map((uploadId) => join(store.rootDir, uploadId)) : []
+  await session.connection.applyFlagSettings(
+    {
+      permissions: {
+        additionalDirectories: [
+          ...(session.addedDirectories ?? []),
+          ...folders.slice(0, MAX_WORKING_FOLDERS)
+        ],
+        allow: folders.map(readRule)
+      }
+    },
+    { timeoutMs }
+  )
+}
+
+function grantLogger(logger: StructuredAgentSessionLogger | undefined) {
+  return neverThrowingStructuredAgentSessionLogger(logger ?? createStructuredAgentSessionLogger())
+}
+
 /** Before an input goes to Claude, lets it read every upload folder this chat claims and work in the
  *  newest, never the store root: in dontAsk mode Claude refuses any other file without asking Orca. */
 export function grantClaudeAttachmentFolders(
-  session: Pick<ClaudeSession, 'attachmentGrant' | 'cliFlag' | 'flagSettingsControl'> & {
-    connection: Pick<ClaudeSession['connection'], 'applyFlagSettings' | 'closed'>
-  },
+  session: GrantSession,
   input: {
     sessionId: string
     timeoutMs?: number
@@ -44,22 +75,10 @@ export function grantClaudeAttachmentFolders(
       claimed = new Set(await store.claimedUploads(input.sessionId))
       const added = [...claimed].some((uploadId) => !granted?.has(uploadId))
       if (added && (await claudeTakesFlagSettings(session)) && !session.connection.closed) {
-        const folders = [...claimed].map((uploadId) => join(store.rootDir, uploadId))
-        await session.connection.applyFlagSettings(
-          {
-            // Each write replaces the one before, so it carries every folder.
-            permissions: {
-              additionalDirectories: folders.slice(0, MAX_WORKING_FOLDERS),
-              allow: folders.map(readRule)
-            }
-          },
-          { timeoutMs: input.timeoutMs }
-        )
+        await writeClaudeFolderPermissions(session, claimed, input.timeoutMs)
       }
     } catch (error) {
-      neverThrowingStructuredAgentSessionLogger(
-        input.logger ?? createStructuredAgentSessionLogger()
-      ).warn('granting Claude the chat attachments failed', {
+      grantLogger(input.logger).warn('granting Claude the chat attachments failed', {
         scope: 'claude-attachment-grant',
         sessionId: input.sessionId,
         error
@@ -70,4 +89,35 @@ export function grantClaudeAttachmentFolders(
   })
   session.attachmentGrant = next
   return next
+}
+
+/** Gives the running Claude `/add-dir` folders now; false when it can't take them live. */
+export function grantClaudeAddedDirectories(
+  session: GrantSession,
+  input: {
+    sessionId: string
+    directories: readonly string[]
+    timeoutMs?: number
+    logger?: StructuredAgentSessionLogger
+  }
+): Promise<boolean> {
+  let applied = false
+  const next = (session.attachmentGrant ?? Promise.resolve(null)).then(async (granted) => {
+    try {
+      if ((await claudeTakesFlagSettings(session)) && !session.connection.closed) {
+        session.addedDirectories = [...input.directories]
+        await writeClaudeFolderPermissions(session, granted ?? new Set(), input.timeoutMs)
+        applied = true
+      }
+    } catch (error) {
+      grantLogger(input.logger).warn('giving Claude an added folder failed', {
+        scope: 'claude-attachment-grant',
+        sessionId: input.sessionId,
+        error
+      })
+    }
+    return granted
+  })
+  session.attachmentGrant = next
+  return next.then(() => applied)
 }
