@@ -18,7 +18,9 @@ import { ORCHESTRATION_CALLER_METHODS } from './caller-show'
 import { ORCHESTRATION_HOST_REGISTRY_METHODS } from './host-registry-methods'
 import { ORCHESTRATION_HOST_JOB_METHODS } from './host-job-methods'
 import { ORCHESTRATION_HOST_POOL_METHODS } from './host-pool-methods'
+import { ORCHESTRATION_JOINABLE_POOL_METHODS } from './joinable-pool-methods'
 import { ORCHESTRATION_FLEET_DASHBOARD_METHODS } from './fleet-dashboard-methods'
+import { ORCHESTRATION_WORKER_JOIN_METHODS } from './worker-join-methods'
 import { ORCHESTRATION_SPREAD_METHODS } from './spread-methods'
 import type { OrchestrationMethodAccessDeclaration } from './access/orchestration-method-access'
 
@@ -43,6 +45,8 @@ export const ORCHESTRATION_METHODS = requiringOrcadFeature('orchestration', [
   ...ORCHESTRATION_HOST_REGISTRY_METHODS,
   ...ORCHESTRATION_HOST_JOB_METHODS,
   ...ORCHESTRATION_HOST_POOL_METHODS,
+  ...ORCHESTRATION_JOINABLE_POOL_METHODS,
   ...ORCHESTRATION_SPREAD_METHODS,
-  ...ORCHESTRATION_FLEET_DASHBOARD_METHODS
+  ...ORCHESTRATION_FLEET_DASHBOARD_METHODS,
+  ...ORCHESTRATION_WORKER_JOIN_METHODS
 ] satisfies readonly { readonly orchestrationAccess: OrchestrationMethodAccessDeclaration }[])
