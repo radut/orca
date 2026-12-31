@@ -11,7 +11,7 @@ import { runProcess } from '@orca/process-host'
  * side. (`quoteWindowsCmdArgument` percent-breaks its input; it is for literal argv
  * elements, not a shell line. Same shape as ssh-proxy-command.ts.)
  *
- * Acknowledged tradeoff (docs/reference/windows-edr-posture.md): `cmd.exe /c` carrying
+ * Acknowledged tradeoff (Windows EDR posture): `cmd.exe /c` carrying
  * free text is the shape obfuscated-command-line detectors score. For a shell tool the
  * free text IS the request, so the line is inherent; what we control is adding no
  * further interpreter hops.

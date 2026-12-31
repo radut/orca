@@ -34,6 +34,7 @@ import {
   selectOpenAsyncQuestion,
   type ChatAttachTarget
 } from './chat-attach-status'
+import { errorMessage } from '../../shared/errors/error-message'
 export { resolveChatAttachTarget, type ChatAttachTarget } from './chat-attach-status'
 
 export type ChatAttachSession = ReturnType<typeof createChatAttachSession>
@@ -267,7 +268,7 @@ export function createChatAttachSession(args: {
             skippedAsyncItemId = prev
             onStateChange()
           }
-          onNotice(error instanceof Error ? error.message : String(error))
+          onNotice(errorMessage(error))
         })
     },
     dispose: () => void (statusMonitor.dispose(), liveRead.dispose())

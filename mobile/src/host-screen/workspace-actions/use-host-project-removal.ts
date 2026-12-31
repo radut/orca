@@ -12,6 +12,7 @@ import type { HostScreenState } from '../use-host-screen-state'
 import type { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { forgetRemovedServerProject } from '../catalog/forget-removed-server-project'
 import type { FetchWorktreesOptions } from '../catalog/held-action-error'
+import { errorMessage } from '../../../../src/shared/errors/error-message'
 
 // The host stops the project's terminals within 10 s before it answers; desktop's own budget for repo.rm.
 const REMOVE_PROJECT_TIMEOUT_MS = 15_000
@@ -119,7 +120,7 @@ export function useHostProjectRemoval(args: {
         }
         failed = true
         triggerError()
-        const reason = error instanceof Error ? error.message : String(error)
+        const reason = errorMessage(error)
         setActionError(
           `${t('hostScreen.removeProject.failed', 'Failed to remove project')}: ${reason}`
         )
