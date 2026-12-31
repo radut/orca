@@ -41,6 +41,7 @@ vi.mock('expo-web-browser', () => ({
 }))
 vi.mock('expo-secure-store', () => ({
   WHEN_UNLOCKED_THIS_DEVICE_ONLY: 1,
+  AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY: 1,
   getItemAsync: async (key: string) => {
     await device.beforeKeychain(key)
     return device.keychain.get(key) ?? null
