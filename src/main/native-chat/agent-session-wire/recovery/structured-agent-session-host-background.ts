@@ -19,6 +19,7 @@ import {
 import type { AgentSessionStatusSummary } from '../../../../shared/agent-session/agent-session-wire'
 import { agentSessionRunLaunchFence } from '../../../../shared/agent-session/lifecycle/agent-session-run-placement'
 import { structuredAgentSessionChildHasOpenWork } from '../termination/structured-agent-session-idle-sweep'
+import type { ChildWorkFilter } from '../observations/structured-agent-session-open-child-work'
 import { retainedStructuredAgentSessionWork } from '../delivery/structured-agent-session-outgrown-retirement'
 import { usageLimitContinueHostCalls } from './structured-agent-session-usage-limit-goal-resume'
 import type { UsageLimitContinueDeps } from './structured-agent-session-usage-limit-continue-deps'
@@ -27,6 +28,10 @@ import {
   createUnopenedRootRecovery,
   type UnopenedRootRecovery
 } from './structured-agent-session-unopened-root-recovery'
+import {
+  createScheduledSendRelease,
+  type ScheduledSendReleaseDeps
+} from './structured-agent-session-scheduled-sends'
 export type { AccountSwitchVerdict } from './structured-agent-session-switch-verdicts'
 
 export type UsageLimitMailHoldWake = {
@@ -46,6 +51,8 @@ export type UsageLimitSweepDeps = UsageLimitContinueDeps & {
   ) => UsageLimitMailHoldWake | undefined
   unopenedRoots?: UnopenedRootRecovery
   stopRootCommits?: () => void
+  /** Rides the sweep's timer: other host-held sends that wait for a time. */
+  onTick?: () => void
 }
 
 export type UsageLimitDeliveryHooks = {
@@ -61,6 +68,10 @@ export function start(
   host: Parameters<typeof usageLimitContinueHostCalls>[0] &
     NonNullable<Parameters<typeof wakeStructuredMailQueue>[0]> & {
       reconcileRestartLeases?: () => Promise<void>
+      queued: { refresh: (id: string) => void } & Pick<
+        ScheduledSendReleaseDeps,
+        'queuedMessageSend'
+      >
     },
   {
     conversationDelivery,
@@ -88,6 +99,31 @@ export function start(
   const readLoaded = (id: string) => delivery.readUsageLimitCut(id, true)
   let limit: StructuredAgentSessionUsageLimitContinue | undefined
   const hasUnreconciled = () => context.deps.store.hasUnreconciledLease()
+  const agentBusy = (id: string, filter?: ChildWorkFilter): boolean => {
+    const child = context.sessions.get(id)?.child
+    return (
+      conversationDelivery.hasPendingWake(id) ||
+      runtimeState.hasDeliveryWork(id, filter && 'execution') ||
+      (child != null &&
+        (child.phase === 'starting' ||
+          context.childWorkOpen(id, filter) ||
+          // Journal activity includes the child work that a filter lets go.
+          (filter ? runtimeState.hasDirectActivity(id) : db.isSessionActive(id))))
+    )
+  }
+  const scheduledSends = createScheduledSendRelease({
+    database: db,
+    logger: context.deps.logger,
+    now: context.now,
+    settling: hasUnreconciled,
+    chatOpen: (id) => isUsageLimitChatOpen(context.deps.store, id),
+    fence: (id) => context.deps.store.getConversation(id)?.currentFence,
+    agentBusy,
+    usageLimited: (id) => limit?.blocksSend(id) ?? Promise.resolve(false),
+    serialize: context.serialize,
+    openConversation: context.openConversation,
+    queuedMessageSend: host.queued.queuedMessageSend
+  })
   const unopenedRoots = createUnopenedRootRecovery({
     openDeps: context.deps,
     store: context.deps.store,
@@ -137,23 +173,13 @@ export function start(
       readLoaded,
       delivery.reobserveTurnEnd
     ),
-    agentBusy: (id, filter) => {
-      const child = context.sessions.get(id)?.child
-      return (
-        conversationDelivery.hasPendingWake(id) ||
-        runtimeState.hasDeliveryWork(id, filter && 'execution') ||
-        (child != null &&
-          (child.phase === 'starting' ||
-            context.childWorkOpen(id, filter) ||
-            // Journal activity includes the child work that a filter lets go.
-            (filter ? runtimeState.hasDirectActivity(id) : db.isSessionActive(id))))
-      )
-    },
+    agentBusy,
     hasRunningCommands: (id) => context.childWorkOpen(id, 'commands'),
     hasLiveAgent: (id) => context.sessions.get(id)?.child != null,
     updateMailHold: createUsageLimitMailHold(context, host),
     unopenedRoots,
     stopRootCommits: db.onSessionCommit(unopenedRoots.committed),
+    onTick: scheduledSends.tick,
     now: context.now
   })
   conversationDelivery.pendingGoneRunRepairs?.bindRecovered((id) => limit?.recovered(id))

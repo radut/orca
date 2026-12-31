@@ -7,6 +7,10 @@ import { NativeChatInstallSlot } from '../../host-access/NativeChatInstallSlot'
 import type { NativeChatStructuredViewProps } from '../../native-chat-view-types'
 import { useUsageLimitHoldsQueue } from '../../queue/use-usage-limit-holds-queue'
 import { NativeChatDockStandaloneJoinedCardSlot } from './native-chat-dock-joined-card'
+import {
+  NativeChatSendLaterContext,
+  useNativeChatSendsLater
+} from '../../send-later/native-chat-send-later-context'
 
 type ComposerProps = Parameters<typeof NativeChatComposer>[0]
 
@@ -42,6 +46,7 @@ export function NativeChatStructuredDockFooter({
   messages: NonNullable<ComposerProps['recallSource']>['messages']
 }): React.JSX.Element {
   const limitHeld = useUsageLimitHoldsQueue()
+  const sendsLater = useNativeChatSendsLater(pane.target, transport)
   return (
     <>
       <NativeChatDockStandaloneJoinedCardSlot />
@@ -56,21 +61,23 @@ export function NativeChatStructuredDockFooter({
         </RecoverableRenderErrorBoundary>
       )}
       {composerShown ? (
-        <NativeChatComposer
-          ref={composerRef}
-          terminalTabId={pane.tabId}
-          paneKey={paneKey}
-          draftScopeKey={structuredAgentSessionDraftScopeKey(pane.sessionId)}
-          targetPtyId={null}
-          agent={pane.agent}
-          {...composerStopControls}
-          unavailableHint={install.unavailableHint}
-          steerHead={limitHeld ? undefined : steerHead}
-          editNewestQueued={editNewestQueued}
-          structuredTransport={transport}
-          notices={notices}
-          recallSource={{ messages, withoutImageMarkers: true }}
-        />
+        <NativeChatSendLaterContext value={sendsLater}>
+          <NativeChatComposer
+            ref={composerRef}
+            terminalTabId={pane.tabId}
+            paneKey={paneKey}
+            draftScopeKey={structuredAgentSessionDraftScopeKey(pane.sessionId)}
+            targetPtyId={null}
+            agent={pane.agent}
+            {...composerStopControls}
+            unavailableHint={install.unavailableHint}
+            steerHead={limitHeld ? undefined : steerHead}
+            editNewestQueued={editNewestQueued}
+            structuredTransport={transport}
+            notices={notices}
+            recallSource={{ messages, withoutImageMarkers: true }}
+          />
+        </NativeChatSendLaterContext>
       ) : null}
     </>
   )
