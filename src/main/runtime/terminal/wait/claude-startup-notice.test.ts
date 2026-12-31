@@ -62,7 +62,8 @@ it('keeps waiting while the pane shows only the launch line, then starts at the 
       agents: { readLaunchedAgentForeground: vi.fn(async () => 'agent' as const) },
       input: { sendTerminal, waitForTerminal: vi.fn() },
       output: { subscribeToTerminalData: vi.fn(() => () => {}) },
-      queries: { readTerminal }
+      queries: { readTerminal },
+      records: { getTerminalPtyIdForHandle: () => null }
     }
   }
   const wait = vi.fn(async () => {
