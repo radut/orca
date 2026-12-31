@@ -23,16 +23,19 @@ import { heavyPodHosts } from '../worker-join/pool-manager/on-demand-pool-placem
 import { readOwnComputerUse } from '../../hosts/host-computer-use'
 
 export type HostRegistryRuntime = HostFactsRuntime & {
-  getOrchestrationDb(): OrchestrationDb
-  listOrchestrationWorkerServers(): Promise<readonly { environmentId: string; name: string }[]>
-  resolveOrchestrationWorkerServer(selector: string): Promise<OrchestrationWorkerServer>
-  /** Where this coordinator puts worktrees, for its own free-disk figure. */
-  parts?: {
-    host?: { readWorktreeRoot?(): string | undefined }
-    orchestration?: { getFederationLeases?: () => unknown }
+  readonly parts: {
+    readonly orchestration: {
+      getOrchestrationDb(): OrchestrationDb
+      listOrchestrationWorkerServers(): Promise<readonly { environmentId: string; name: string }[]>
+      resolveOrchestrationWorkerServer(selector: string): Promise<OrchestrationWorkerServer>
+    }
+    /** Where this coordinator puts worktrees, for its own free-disk figure. */
+    readonly host: {
+      readWorktreeRoot?(): string | undefined
+      /** Names this runtime to its updater, which knows the running version. */
+      getRuntimeId?(): string
+    }
   }
-  /** Names this runtime to its updater, which knows the running version. */
-  getRuntimeId?(): string
 } & FleetSwitchHost &
   WorkerFleetHost &
   LeaseSourceRuntime
@@ -51,9 +54,9 @@ export type HostListOptions = {
 }
 
 /** This Orca's own version, the one status.get gives a paired client; null when it can't tell. */
-export async function ownAppVersion(
-  runtime: Pick<HostRegistryRuntime, 'getRuntimeId'>
-): Promise<string | null> {
+export async function ownAppVersion(runtime: {
+  parts: Pick<HostRegistryRuntime['parts'], 'host'>
+}): Promise<string | null> {
   if (!runtime.parts.host.getRuntimeId) {
     return null
   }

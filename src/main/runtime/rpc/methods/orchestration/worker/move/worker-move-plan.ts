@@ -85,7 +85,11 @@ export function takeMove(
 }
 
 export function describeSource(
-  runtime: Pick<OrcaRuntimeService, 'parts'>,
+  runtime: {
+    parts: {
+      orchestration: Pick<OrcaRuntimeService['parts']['orchestration'], 'getOrchestrationDb'>
+    }
+  },
   dispatchId: string
 ): MoveSource {
   const db = runtime.parts.orchestration.getOrchestrationDb()
@@ -130,7 +134,11 @@ export function serverHost(
 }
 
 export function currentDispatchOf(
-  runtime: Pick<OrcaRuntimeService, 'parts'>,
+  runtime: {
+    parts: {
+      orchestration: Pick<OrcaRuntimeService['parts']['orchestration'], 'getOrchestrationDb'>
+    }
+  },
   source: MoveSource
 ): string | null {
   const db = runtime.parts.orchestration.getOrchestrationDb()
@@ -140,7 +148,14 @@ export function currentDispatchOf(
 }
 
 /** The server the worker ran on, by the name its Run's link recorded; this computer when local. */
-export function sourceName(runtime: Pick<OrcaRuntimeService, 'parts'>, source: MoveSource): string {
+export function sourceName(
+  runtime: {
+    parts: {
+      orchestration: Pick<OrcaRuntimeService['parts']['orchestration'], 'getOrchestrationDb'>
+    }
+  },
+  source: MoveSource
+): string {
   const link = source.conversationId
     ? getRemoteRunLink(runtime.parts.orchestration.getOrchestrationDb(), source.conversationId)
     : undefined
@@ -149,7 +164,11 @@ export function sourceName(runtime: Pick<OrcaRuntimeService, 'parts'>, source: M
 
 /** The project the worker's start named on its host; null for a local worker or none named. */
 export function startRepoOf(
-  runtime: Pick<OrcaRuntimeService, 'parts'>,
+  runtime: {
+    parts: {
+      orchestration: Pick<OrcaRuntimeService['parts']['orchestration'], 'getOrchestrationDb'>
+    }
+  },
   source: MoveSource
 ): string | null {
   return source.environmentId === null

@@ -6,7 +6,7 @@ import {
 } from '../../federation/wake/restart-holds'
 import type { HomeAnswer } from './restart-resume-deps'
 
-type HomeRuntime = { getOrchestrationDb(): OrchestrationDb }
+type HomeRuntime = { parts: { orchestration: { getOrchestrationDb(): OrchestrationDb } } }
 
 /**
  * Work another Orca placed here (a peer Run) resumes after a restart only once that Orca says go:

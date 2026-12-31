@@ -20,7 +20,7 @@ describe('restart holds', () => {
   it('holds work until its home answers that hold, and keeps the answer until the hold is settled', () => {
     const store = new OrchestrationDb(':memory:')
     db = store
-    const runtime = { getOrchestrationDb: () => store }
+    const runtime = { parts: { orchestration: { getOrchestrationDb: () => store } } }
     const heldAt = '2026-12-01T07:00:00.000Z'
     const { holdId } = holdRestartedWorker(runtime, { dispatchId: 'ctx_a', heldAt })
     expect(holdRestartedWorker(runtime, { dispatchId: 'ctx_a', heldAt: 'later' }).holdId).toBe(
@@ -50,9 +50,12 @@ describe('restart holds', () => {
     // The resumer and the answer RPC hold different runtime wrappers over the same database.
     const { holdId: laterHold } = holdRestartedWorker(runtime, { dispatchId: 'ctx_c', heldAt })
     const resumerSeen: RestartHoldAnswer[] = []
-    onRestartHoldAnswer({ getOrchestrationDb: () => store }, (answer) => resumerSeen.push(answer))
+    onRestartHoldAnswer(
+      { parts: { orchestration: { getOrchestrationDb: () => store } } },
+      (answer) => resumerSeen.push(answer)
+    )
     answerRestartHold(
-      { getOrchestrationDb: () => store },
+      { parts: { orchestration: { getOrchestrationDb: () => store } } },
       { dispatchId: 'ctx_c', heldAt, verdict: 'go' }
     )
     expect(resumerSeen).toContainEqual({ dispatchId: 'ctx_c', holdId: laterHold, verdict: 'go' })

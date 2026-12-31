@@ -274,7 +274,11 @@ export async function startCredentialGatewayFromEnvironment(
 
 /** A removed host's launches end, whether or not the credential gateway runs right now. */
 export function revokeGatewayLaunchesOfEnvironment(
-  runtime: Pick<OrcaRuntimeService, 'parts'>,
+  runtime: {
+    parts: {
+      orchestration: Pick<OrcaRuntimeService['parts']['orchestration'], 'getOrchestrationDb'>
+    }
+  },
   environmentId: string
 ): number {
   const db = runtime.parts.orchestration.getOrchestrationDb()
