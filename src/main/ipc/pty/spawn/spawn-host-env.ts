@@ -19,6 +19,7 @@ import { buildPtyHostEnv } from '../../../pty/host-env/assembly'
 import { codexLaunchAccountPin } from '#shared/agent-accounts/launch-account-pin'
 import { applyGrantedLaunchLogin } from '../../../runtime/orchestration/worker-accounts/worker-account-grant-spawn'
 import { selectTerminalCodexHome } from '../../../pty/host-env/codex-pin-unavailable-home'
+import { applyEndpointProfileEnvironment } from '../../../pty/host-env/endpoint-profile-env'
 import { detectBareShellPluginAgentsOnPath } from '../../../agent-hooks/installation/bare-shell-plugin-agent-presence'
 import { blockedWslDistroForPath } from '../../../wsl/filesystem/wsl-unc-access-gate'
 import { runAsWslLaunchUserAct } from '../../../wsl/discovery/wsl-background-exec-gate'
@@ -235,6 +236,12 @@ async function resolvePtySpawnHostEnvForAct(args: PtySpawnHostEnvArgs): Promise<
           : Promise.resolve(false),
         deps.runtime?.parts.host.hasPairedRemoteClients() ?? Promise.resolve(false)
       ])
+    await applyEndpointProfileEnvironment(env, {
+      launchAgent: isTuiAgent(args.launchAgent) ? args.launchAgent : undefined,
+      launchCommand,
+      isWsl,
+      settings: ptySettings
+    })
     await readPersistedWindowsPathSegmentsAsync()
     const userDataPath = getAppEnvironment().getPath('userData')
     buildPtyHostEnv(sessionId, env, {
