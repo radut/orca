@@ -136,12 +136,6 @@ export class AgentSuspensions {
   ): Promise<LaunchedAgentForeground> {
     const { agents, ptyHost } = this.deps
     if (this.stoppedJobs(ptyId).length > 0) {
-      // A missed `fg` read is retried here, so a resumed agent's hold cannot outlast it.
-      await Promise.all(
-        this.stoppedJobs(ptyId)
-          .filter((job) => !job.process && job.soleAtCommand)
-          .map((job) => this.clearIfAgentInFront(ptyId, job))
-      )
       if (await this.isSuspended(ptyId)) {
         return 'unknown'
       }
@@ -153,8 +147,14 @@ export class AgentSuspensions {
   }
 
   /** Whether a stopped agent still holds its session: stopped, running behind the shell, unreadable, or known
-   *  only by name. Back in front of its terminal or gone ends that job's stop. */
+   *  only by name. Back in front of its terminal or gone ends that job's stop. Every reader retries a missed `fg`
+   *  read, so a resumed agent's hold cannot outlast it. */
   async isSuspended(ptyId: string): Promise<boolean> {
+    await Promise.all(
+      this.stoppedJobs(ptyId)
+        .filter((job) => !job.process && job.soleAtCommand)
+        .map((job) => this.clearIfAgentInFront(ptyId, job))
+    )
     await Promise.all(
       this.stoppedJobs(ptyId).map(async (stopped) => {
         if (!stopped.process) {
