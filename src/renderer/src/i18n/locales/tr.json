@@ -24074,6 +24074,7 @@
         "permissionNextMessage": "{{mode}} sonraki mesajınızdan itibaren geçerli olur. Şimdi uygulamak için bu yanıtı durdurun.",
         "permissionOwnNextMessage": "{{agent}} ayarları sonraki mesajınızdan itibaren geçerli olur. Şimdi uygulamak için bu yanıtı durdurun.",
         "codexModelRerouted": "Codex model değiştirdi: {{from}} → {{to}}.",
+        "handOffToAnotherAgent": "Başka bir ajana devret…",
         "modelRequiresCliVersion": "{{model}}, {{cli}} {{minVersion}} veya daha yeni bir sürüm gerektirir.",
         "modelRequiresNewerCli": "{{model}}, daha yeni bir {{cli}} sürümü gerektirir.",
         "cliUpdatedSendAgain": "{{cli}} güncellendi. Yeniden gönderin.",
