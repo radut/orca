@@ -10,6 +10,7 @@ import type {
 } from './orcad-release-source'
 import type { OrcadUpdatePolicyFetch } from './orcad-release-age-policy'
 import { orcadPolicyErrorStatus, resolveOrcadPolicyCheckStatus } from './orcad-update-team-policy'
+import { isUnpublishedBuildVersion } from '../../updater/releases/updater-fallback'
 
 export type OrcadReleaseCheckAnswer = { status: UpdateStatus; release: OrcadReleaseTarget | null }
 
@@ -34,6 +35,10 @@ export async function answerOrcadReleaseCheck(options: {
     const pinRefused = targetTag ? await refusedByPolicy(targetTag) : null
     if (pinRefused) {
       return without(pinRefused)
+    }
+    // Public releases never publish a build stamped with build metadata: only an exact pick replaces it.
+    if (!targetTag && isUnpublishedBuildVersion(currentVersion)) {
+      return without({ state: 'not-available', userInitiated: true })
     }
     const resolved = await options.resolveRelease({ arch, targetTag, signal })
     signal.throwIfAborted()

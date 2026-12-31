@@ -278,6 +278,20 @@ describe('version pins', () => {
   })
 })
 
+it('never offers a public release to a server stamped with build metadata, but installs an exact pick', async () => {
+  const server = await makeServer({ getAppVersion: () => '1.4.300+own.1' })
+
+  server.updater.check('runtime')
+  await vi.waitFor(() => expect(server.state()).not.toBe('checking'))
+  expect(server.updater.getSnapshot('runtime').status).toEqual({
+    state: 'not-available',
+    userInitiated: true
+  })
+
+  server.updater.check('runtime', CHECK_PIN)
+  await vi.waitFor(() => expect(server.state()).toBe('available'))
+})
+
 describe('checking again after a download', () => {
   const release = (version: string, expectedSha256: string) => ({
     tag: `v${version}`,
