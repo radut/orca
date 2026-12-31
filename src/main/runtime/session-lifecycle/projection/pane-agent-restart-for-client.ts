@@ -47,7 +47,10 @@ export const HOST_RESTART_REFUSALS: Record<AgentPaneRestartRefusal, PaneAgentRes
  *  holds the pane: a serve host has none, and a desktop restarts only panes it has mounted. */
 export class PaneAgentRestartForClient {
   constructor(
-    private readonly deps: Pick<PaneRestartsDeps, 'records' | 'agents' | 'sessions'>,
+    private readonly deps: Pick<
+      PaneRestartsDeps,
+      'records' | 'agents' | 'sessions' | 'chatAgentWatchdog'
+    >,
     private readonly restartInPlace: PaneRestarts['restartAgentPaneInPlace']
   ) {}
 
@@ -65,6 +68,9 @@ export class PaneAgentRestartForClient {
     }
     let providerSession: AgentProviderSessionMetadata | null = null
     if (request.mode === 'resume') {
+      if (this.isPaneAgentSuspended(pty.ptyId)) {
+        return { ok: false, reason: 'suspended' }
+      }
       providerSession = isResumableTuiAgent(agent)
         ? this.paneAgentRestartSession(pty, agent, request)
         : null
@@ -73,8 +79,7 @@ export class PaneAgentRestartForClient {
       }
     }
     // A fresh terminal (after an Orca restart) holds no recipe: the saved one keeps the model and flags.
-    const launchConfig =
-      request.mode === 'resume' && !pty.launchConfig ? request.launchConfig : undefined
+    const launchConfig = pty.launchConfig ? undefined : request.launchConfig
     const result = await this.restartInPlace(pty.ptyId, {
       agent,
       providerSession,
@@ -82,6 +87,11 @@ export class PaneAgentRestartForClient {
       ...(launchConfig ? { launchConfig } : {})
     })
     return result.ok ? { ok: true } : { ok: false, reason: HOST_RESTART_REFUSALS[result.reason] }
+  }
+
+  /** A Ctrl+Z'd agent still holds its session until `fg`: a Resume would run it twice. */
+  private isPaneAgentSuspended(ptyId: string): boolean {
+    return this.deps.chatAgentWatchdog().isPaneAgentSuspended(ptyId)
   }
 
   /** The named conversation, keeping the transcript path the pane's own rows recorded for it. */
