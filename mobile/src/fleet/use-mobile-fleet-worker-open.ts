@@ -25,7 +25,7 @@ export function useMobileFleetWorkerOpen(
   const router = useRouteHandoff()
   const clients = useOptionalRpcClientContext()
   return useCallback(
-    (host: FleetHost, worker: FleetHostWorker) => {
+    (host: Pick<FleetHost, 'environmentId'>, worker: FleetHostWorker) => {
       const executionHost =
         host.environmentId === LOCAL_EXECUTION_HOST_ID
           ? null
