@@ -1,4 +1,4 @@
-import { createHash, randomBytes, timingSafeEqual } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import type { CredentialGatewayAgent } from './credential-gateway-routes'
 
 export type CredentialGatewayGitScope = {
@@ -51,8 +51,6 @@ export type CredentialGatewayLaunch = {
 }
 
 const TOKEN_PREFIX = 'ocg_'
-// Tokens issued before the rename to credential gateway, accepted until they expire.
-const LEGACY_TOKEN_PREFIX = 'orl_'
 
 function pushRepoOf(launches: [string, CredentialGatewayLaunch][], grantId: string): string | null {
   return launches.find(([, launch]) => launch.grantId === grantId)?.[1].git?.push ?? null
@@ -123,22 +121,22 @@ export class CredentialGatewayLaunchTokens {
     return token
   }
 
-  /** The launch a presented token belongs to; null for anything else, compared in constant time. */
+  /** The launch a presented token belongs to; null for anything else. Keyed by SHA-256, so the
+   *  lookup reveals nothing about stored tokens. */
   resolve(token: string | null, now: number = Date.now()): CredentialGatewayLaunch | null {
-    if (!token?.startsWith(TOKEN_PREFIX) && !token?.startsWith(LEGACY_TOKEN_PREFIX)) {
+    if (!token?.startsWith(TOKEN_PREFIX)) {
       return null
     }
-    const presented = digest(token)
-    for (const [key, launch] of this.launches) {
-      if (timingSafeEqual(Buffer.from(key, 'hex'), presented)) {
-        if (now - launch.issuedAt > CREDENTIAL_GATEWAY_TOKEN_MAX_AGE_MS) {
-          this.drop(key)
-          return null
-        }
-        return launch
-      }
+    const key = digest(token).toString('hex')
+    const launch = this.launches.get(key)
+    if (!launch) {
+      return null
     }
-    return null
+    if (now - launch.issuedAt > CREDENTIAL_GATEWAY_TOKEN_MAX_AGE_MS) {
+      this.drop(key)
+      return null
+    }
+    return launch
   }
 
   /** Drops the one token, e.g. when the grant carrying it could not be delivered. */
@@ -218,11 +216,20 @@ export class CredentialGatewayLaunchTokens {
     return moved
   }
 
-  /** Moves the one launch behind `token` to another account. */
-  rebind(token: string, toAccountId: string | null): boolean {
+  /** Moves the one launch behind `token` to another account, only while it still stands on the
+   *  account and scope `seen` had: a newer selection or switch made meanwhile is kept. */
+  rebindIfUnchanged(
+    token: string,
+    seen: Pick<CredentialGatewayLaunch, 'accountId' | 'mayUseAccounts'>,
+    toAccountId: string | null
+  ): boolean {
     const key = digest(token).toString('hex')
     const launch = this.launches.get(key)
-    if (!launch) {
+    if (
+      !launch ||
+      launch.accountId !== seen.accountId ||
+      JSON.stringify(launch.mayUseAccounts) !== JSON.stringify(seen.mayUseAccounts)
+    ) {
       return false
     }
     this.put(key, { ...launch, accountId: toAccountId })

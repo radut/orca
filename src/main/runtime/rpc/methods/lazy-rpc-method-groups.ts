@@ -30,7 +30,7 @@ const SERVICE_GROUPS = [
     return [...AI_VAULT_METHODS, ...AI_VAULT_FORK_TRANSFER_METHODS]
   }),
   group(
-    ['credentialGateway.', 'relayClient.'],
+    ['credentialGateway.'],
     async () =>
       (await import('./credential-gateway/credential-gateway-methods')).GATEWAY_CLIENT_METHODS
   ),
