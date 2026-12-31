@@ -228,10 +228,6 @@ export function useTerminalPaneChatState({
         : undefined,
     [chatLeafId, managerRef]
   )
-  const readNativeChatTerminalScreen = useCallback(
-    (): string | null => findNativeChatPane()?.serializeAddon.serialize({ scrollback: 0 }) ?? null,
-    [findNativeChatPane]
-  )
   const readNativeChatTerminalDraft = useCallback<ReadTerminalDraft>(
     (options) => {
       const pane = findNativeChatPane()
@@ -271,7 +267,6 @@ export function useTerminalPaneChatState({
       handleToggleNativeChat,
       applyNativeChatLeafRoute,
       switchNativeChatToTerminal,
-      readNativeChatTerminalScreen,
       readNativeChatTerminalDraft
     }
   }
