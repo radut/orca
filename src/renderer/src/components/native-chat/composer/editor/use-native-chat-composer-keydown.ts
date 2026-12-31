@@ -28,6 +28,7 @@ import {
   stepNativeChatPromptRecall,
   type NativeChatComposerRecall
 } from '../../drafts/native-chat-sent-prompt-history'
+import type { NativeChatSessionOptionKeys } from '../../session/options/controls/use-native-chat-session-option-shortcuts'
 
 export type UseNativeChatComposerKeyDownArgs = {
   inputRef?: RefObject<NativeChatComposerInput | null>
@@ -63,6 +64,8 @@ export type UseNativeChatComposerKeyDownArgs = {
   setActiveSuggestion: Dispatch<SetStateAction<number>>
   setDraft: Dispatch<SetStateAction<string>>
   setCaret: Dispatch<SetStateAction<number>>
+  /** The permission-mode and effort chords. */
+  sessionOptionKeys?: NativeChatSessionOptionKeys
 }
 
 export function useNativeChatComposerKeyDown({
@@ -89,7 +92,8 @@ export function useNativeChatComposerKeyDown({
   chordHold,
   setActiveSuggestion,
   setDraft,
-  setCaret
+  setCaret,
+  sessionOptionKeys
 }: UseNativeChatComposerKeyDownArgs): KeyboardEventHandler<HTMLElement> {
   const sendShortcut = useAppStoreKey('settings', nativeChatSendShortcut)
   // Read through a ref: the transcript changes on every streamed frame.
@@ -114,7 +118,11 @@ export function useNativeChatComposerKeyDown({
       // Where Enter adds a line, the send chords skip an open list and line edits; plain Enter still picks.
       const isSendChord = enterAddsLine && (enter === 'send' || enter === 'alternate')
       const skipsPicker = isSendChord || (enter === 'newline' && event.altKey)
-      if (!skipsPicker && mentionKey?.(event, activeSuggestion)) {
+      // Before the picker's arrows: the effort chords are modified arrows.
+      if (
+        sessionOptionKeys?.effort(event) ||
+        (!skipsPicker && mentionKey?.(event, activeSuggestion))
+      ) {
         return
       }
 
@@ -205,6 +213,10 @@ export function useNativeChatComposerKeyDown({
         event.preventDefault()
         return
       }
+      // After list nesting, which keeps Shift+Tab inside a list item.
+      if (autocomplete.mode === 'none' && sessionOptionKeys?.mode(event)) {
+        return
+      }
       if (enter === 'steer-head') {
         event.preventDefault()
         // A held chord would otherwise steer each card that becomes the head.
@@ -293,7 +305,8 @@ export function useNativeChatComposerKeyDown({
       chordHold,
       setActiveSuggestion,
       setCaret,
-      setDraft
+      setDraft,
+      sessionOptionKeys
     ]
   )
 }
