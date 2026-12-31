@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import {
   dropNativeChatTurnHeldOptionPicks,
   type NativeChatTurnHeldOptionSurface
-} from '../../../../../../src/shared/native-chat/input/session-options/native-chat-turn-held-option-surface'
+} from '#shared/native-chat/input/session-options/native-chat-turn-held-option-surface'
 
 /** Holds picks while the agent works; another chat or agent drops picks still waiting for this one's turn. */
 export function useMobileTurnHeldOptionPicks(
