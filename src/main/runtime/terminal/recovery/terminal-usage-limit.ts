@@ -229,28 +229,7 @@ export class TerminalUsageLimit {
             entry.dispatchId !== undefined
               ? entry.dispatchId
               : this.deps.paneMover().paneRestartDispatchId?.(change.paneKey)
-          const generation = this.generations.get(adapter.provider)
-          const deliveries = this.pendingOnwardByPane
-          return handleTerminalLimit(
-            {
-              deps: this.deps,
-              inFlightMap: this.inFlightSwitchByProvider,
-              pendingOnwardByPane: deliveries,
-              limitReached: this.limitReached,
-              current: () =>
-                this.outcomeByPane.get(change.paneKey) === next &&
-                !next.superseded &&
-                deliveries === this.pendingOnwardByPane &&
-                this.generations.get(adapter.provider) === generation
-            },
-            eligibleRow,
-            adapter,
-            failure,
-            onward,
-            isRestored,
-            next,
-            warmRetry
-          )
+          return this.handle(eligibleRow, adapter, failure, onward, isRestored, next, warmRetry)
         },
         true
       )
@@ -285,14 +264,15 @@ export class TerminalUsageLimit {
     )
   }
 
-  /** One switch attempt for the pane outside `observe` (a due resume); current while it owns the pane. */
+  /** One switch attempt for the pane, from `observe` or a due resume; current while it owns the pane. */
   protected handle(
     row: AgentStatusIpcPayload,
     adapter: AutomaticSwitchAdapter,
     limit: AutomaticSwitchTerminalLimit,
     pending: outcomes.ActiveTerminalOnward | null,
     isRestored: boolean,
-    entry: outcomes.TerminalOutcomeEntry
+    entry: outcomes.TerminalOutcomeEntry,
+    retryWarm?: (entry: outcomes.TerminalOutcomeEntry) => void
   ): Promise<TerminalLimitSwitchOutcome> {
     const generation = this.generations.get(adapter.provider)
     const deliveries = this.pendingOnwardByPane
@@ -313,7 +293,8 @@ export class TerminalUsageLimit {
       limit,
       pending,
       isRestored,
-      entry
+      entry,
+      retryWarm
     )
   }
 }
