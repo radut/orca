@@ -114,6 +114,7 @@ export async function routeRemoteOwnedCall(
   )
   if (request.method === 'orchestration.workerStop' && subject.dispatchId) {
     // Checked before it is owed; every send of an owed stop goes under one key, as the Run's debt.
+    forwardedCaller(runtime, ctx, request.method, subject, undefined)
     return {
       handled: true,
       result: await stopRemoteWorker(runtime, subject.link, subject.dispatchId, forward)

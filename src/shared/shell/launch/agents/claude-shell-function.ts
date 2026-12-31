@@ -151,21 +151,22 @@ set -e __orca_claude_type
  * `Remove-Item` (on .NET 9+, setting `$null` writes `""` instead of deleting the env var).
  * Skips npm's `claude.ps1` (blocked by Restricted/AllSigned execution policy) and `claude.cmd`
  * on multi-line prompts (which cmd.exe cuts at the first newline) for the target they wrap.
+ * Tight assignments: the bootstrap carrying this has ~12 chars to spare in -EncodedCommand.
  */
 export function getPowerShellClaudeShellFunction(): string {
   return `if (($env:ORCA_CLAUDE_PROFILE_POINTER -or $env:${CLAUDE_HOOK_PLUGIN_DIR_ENV} -or $env:${ORCA_IMAGE_PROTOCOL_ENV} -ceq '${ORCA_IMAGE_PROTOCOL_VALUE}') -and
     (Get-Command claude -ea 0 | Select-Object -First 1 | Where-Object CommandType -in Application, ExternalScript)) {
 function Global:claude {
-    $ns = @('CLAUDE_CONFIG_DIR', 'ORCA_CLAUDE_INJECTED_CONFIG_DIR', 'CLAUDE_CODE_FORCE_TERMINAL_IMAGES', 'CLAUDE_CODE_PLUGIN_DIRS', 'CLAUDE_CODE_OAUTH_TOKEN')
-    $sv = @{}
+    $ns=@('CLAUDE_CONFIG_DIR', 'ORCA_CLAUDE_INJECTED_CONFIG_DIR', 'CLAUDE_CODE_FORCE_TERMINAL_IMAGES', 'CLAUDE_CODE_PLUGIN_DIRS', 'CLAUDE_CODE_OAUTH_TOKEN')
+    $sv=@{}
     foreach ($n in $ns) { $sv[$n] = [Environment]::GetEnvironmentVariable($n) }
     try {
         if ($env:${ORCA_IMAGE_PROTOCOL_ENV} -ceq '${ORCA_IMAGE_PROTOCOL_VALUE}' -and !(Test-Path Env:CLAUDE_CODE_FORCE_TERMINAL_IMAGES)) {
             $env:CLAUDE_CODE_FORCE_TERMINAL_IMAGES = '1'
         }
-        $pt = $env:ORCA_CLAUDE_PROFILE_POINTER
-        $u = $env:ORCA_CLAUDE_USER_CONFIG_DIR
-        $ow = ("$u" -replace '/', '\\').TrimEnd('\\')
+        $pt=$env:ORCA_CLAUDE_PROFILE_POINTER
+        $u=$env:ORCA_CLAUDE_USER_CONFIG_DIR
+        $ow=("$u" -replace '/', '\\').TrimEnd('\\')
         # Reads only without an override; a pin's missing pointer throws. Terse: the bootstrap fills -EncodedCommand.
         if (!$pt -or (
             $env:CLAUDE_CONFIG_DIR -and $env:CLAUDE_CONFIG_DIR -ne $env:ORCA_CLAUDE_INJECTED_CONFIG_DIR -and
@@ -183,10 +184,10 @@ function Global:claude {
             $env:CLAUDE_CONFIG_DIR = $ac
             $env:ORCA_CLAUDE_INJECTED_CONFIG_DIR = $ac
         }
-        $pl = $env:${CLAUDE_HOOK_PLUGIN_DIR_ENV}
-        $cf = ($env:CLAUDE_CONFIG_DIR, "$(($env:USERPROFILE, $HOME -match '.')[0])/.claude" -match '.')[0]
-        $sp = [IO.Path]::PathSeparator
-        $ps = @("$env:CLAUDE_CODE_PLUGIN_DIRS".Split($sp) -match '.')
+        $pl=$env:${CLAUDE_HOOK_PLUGIN_DIR_ENV}
+        $cf=($env:CLAUDE_CONFIG_DIR, "$(($env:USERPROFILE, $HOME -match '.')[0])/.claude" -match '.')[0]
+        $sp=[IO.Path]::PathSeparator
+        $ps=@("$env:CLAUDE_CODE_PLUGIN_DIRS".Split($sp) -match '.')
         if ($pl -and $cf -ne $env:ORCA_CLAUDE_INJECTED_CONFIG_DIR -and $ps -notcontains $pl -and
             [IO.File]::Exists("$pl/hooks/hooks.json") -and
             !(Select-String -Quiet '${CLAUDE_MANAGED_HOOK_COMMAND_PATTERN}' -LiteralPath "$cf/settings.json" -ea 0)) {
