@@ -1,6 +1,6 @@
 import { Fragment, useContext, useMemo } from 'react'
 import { Text } from 'react-native'
-import { outputWebLinkSegments } from '../../../../../src/shared/text/output-web-link-segments'
+import { outputWebLinkSegments } from '../../../../../src/shared/terminal/links/output-web-link-segments'
 import { themedStyleSheet, useThemedStyles } from '../../../theme/themed-styles'
 import { MarkdownLinkHandlerContext } from './markdown-link-handler'
 

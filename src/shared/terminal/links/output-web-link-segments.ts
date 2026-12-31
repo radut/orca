@@ -1,4 +1,4 @@
-import { extractTerminalHttpLinks } from '../terminal/links/terminal-http-url-extraction'
+import { extractTerminalHttpLinks } from './terminal-http-url-extraction'
 
 /** Command output split into plain text and web links; `url` is what opens, `text` what shows,
  *  `start` its offset in the shown text (a stable key). */

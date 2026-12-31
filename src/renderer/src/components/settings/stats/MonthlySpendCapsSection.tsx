@@ -7,10 +7,7 @@ import {
   type MonthlySpendCapProvider,
   type MonthlySpendCaps
 } from '#shared/agent-usage/display/monthly-spend-cap'
-import {
-  NumberField,
-  SettingsSubsectionHeader
-} from '../settings/form-controls/SettingsFormControls'
+import { NumberField, SettingsSubsectionHeader } from '../form-controls/SettingsFormControls'
 
 /** Optional per-provider monthly caps on estimated API-key spend; Orca warns and never blocks. */
 export function MonthlySpendCapsSection(): React.JSX.Element {

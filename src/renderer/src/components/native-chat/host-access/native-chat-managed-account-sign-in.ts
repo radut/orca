@@ -1,6 +1,6 @@
 import { useCallback, useMemo } from 'react'
-import { signInToClaudeAccount } from '@/lib/provider-accounts/claude-account-sign-in'
-import { signInToCodexAccount } from '@/lib/provider-accounts/codex-account-sign-in'
+import { signInToClaudeAccount } from '@/runtime/provider-accounts/sign-in/claude-account-sign-in'
+import { signInToCodexAccount } from '@/runtime/provider-accounts/sign-in/codex-account-sign-in'
 import { useNativeChatViewState } from '../pane/ownership/native-chat-view-memory'
 import {
   beginClaudeAccountSignIn,

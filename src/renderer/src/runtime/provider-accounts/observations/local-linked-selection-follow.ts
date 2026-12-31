@@ -7,7 +7,7 @@ import type {
 } from '#shared/agent-accounts/managed-account-types'
 import { subscribeRuntimeRpc } from '../../rpc/subscriptions/runtime-rpc-subscribe'
 import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
-import { refreshAgentLoginSlots } from '@/components/settings/accounts/login-slots/agent-login-slots-client'
+import { refreshAgentLoginSlots } from '@/runtime/provider-accounts/login-slots/agent-login-slots-client'
 
 type Lists = {
   claude: ClaudeRateLimitAccountsState

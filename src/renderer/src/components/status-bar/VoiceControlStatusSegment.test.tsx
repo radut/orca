@@ -3,8 +3,11 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import type { ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { VOICE_CONTROL_ACTION_EVENT, type VoiceControlAction } from './voice-control-events'
-import { publishVoiceControlState, resetVoiceControl } from './voice-control-store'
+import {
+  VOICE_CONTROL_ACTION_EVENT,
+  type VoiceControlAction
+} from '../voice-control/voice-control-events'
+import { publishVoiceControlState, resetVoiceControl } from '../voice-control/voice-control-store'
 
 vi.mock('@/i18n/i18n', () => ({
   translate: (_key: string, fallback: string) => fallback

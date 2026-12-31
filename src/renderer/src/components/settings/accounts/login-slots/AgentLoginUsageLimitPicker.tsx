@@ -12,7 +12,7 @@ import {
   DropdownMenuLabel,
   DropdownMenuTrigger
 } from '../../../ui/dropdown-menu'
-import { changeAgentLoginSlots } from './agent-login-slots-client'
+import { changeAgentLoginSlots } from '../../../../runtime/provider-accounts/login-slots/agent-login-slots-client'
 import { agentLoginLabel, agentLoginUsageSummary } from './agent-login-slot-words'
 import { errorMessage } from '#shared/errors/error-message'
 
