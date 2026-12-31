@@ -1,5 +1,5 @@
 import { composeWorktreeId } from '#shared/worktree/id'
-import { pickAgentAccountPins } from '../../../../shared/agent-accounts/agent-account-pin'
+import { pickAgentAccountPins } from '#shared/agent-accounts/agent-account-pin'
 import type { LocalGitExecOptions } from '../../../git/refs/resolution/repo-default-base-ref'
 import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import type { GitWorktreeInfo, GitPushTarget, Worktree } from '#shared/worktree/types'
