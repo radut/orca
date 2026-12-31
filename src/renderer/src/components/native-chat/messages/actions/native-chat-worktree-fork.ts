@@ -139,6 +139,13 @@ export async function createNativeChatForkWorktree(input: {
     )
     return null
   }
+  // The fork's tab can't open before its worktree exists, so this toast shows the step until then.
+  const progress = toast.loading(
+    translate(
+      'components.native-chat.fork.worktree.creating',
+      'Creating the worktree for the fork…'
+    )
+  )
   let created: Awaited<ReturnType<typeof createForkWorktree>>
   try {
     created = await createForkWorktree({
@@ -159,11 +166,12 @@ export async function createNativeChatForkWorktree(input: {
         'components.native-chat.fork.worktree.createFailed',
         'Couldn’t create the worktree'
       ),
-      { description: error instanceof Error ? error.message : undefined }
+      { id: progress, description: error instanceof Error ? error.message : undefined }
     )
     return null
   }
   if (!created) {
+    toast.dismiss(progress)
     return null
   }
   const forked = created.worktree
@@ -172,6 +180,7 @@ export async function createNativeChatForkWorktree(input: {
       name: forked.displayName
     }),
     {
+      id: progress,
       description: `${forked.path}${forked.branch ? ` · ${shortBranch(forked.branch)}` : ''}`
     }
   )
@@ -202,11 +211,13 @@ export async function runNativeChatWorktreeFork(input: {
   if (subagent && question === null) {
     return false
   }
+  const shownAtClick = useAppStore.getState().activeWorktreeId
   const createdId = await createNativeChatForkWorktree(input)
   if (createdId === null) {
     return false
   }
-  if (!subagent) {
+  // Moves to the new worktree only if you're still where you forked from; its toast says when it's ready.
+  if (!subagent && useAppStore.getState().activeWorktreeId === shownAtClick) {
     activateAndRevealWorktree(createdId, { sidebarRevealBehavior: 'auto' })
   }
   const draft = subagent ? undefined : input.draft
