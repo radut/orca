@@ -344,11 +344,13 @@ export function NewWorkspaceComposerBody(props: ComposerBodyProps): React.JSX.El
     !page.composerProps?.noProject?.selected &&
     cardProps.projectOptions.find((option) => option.id === cardProps.selectedProjectId)?.kind ===
       'project-group'
-  const primaryActionLabel = isFolderWorkspaceTarget
-    ? getFolderWorkspacePrimaryActionLabel(t)
-    : cardProps.selectedRepoIsGit
-      ? t('auto.components.NewWorkspaceComposerModal.createWorktree', 'Create worktree')
-      : t('auto.components.NewWorkspaceComposerModal.createWorkspace', 'Create workspace')
+  const primaryActionLabel = cardProps.existingWorkspace
+    ? t('auto.components.NewWorkspaceComposerModal.startInWorkspace', 'Start in workspace')
+    : isFolderWorkspaceTarget
+      ? getFolderWorkspacePrimaryActionLabel(t)
+      : cardProps.selectedRepoIsGit
+        ? t('auto.components.NewWorkspaceComposerModal.createWorktree', 'Create worktree')
+        : t('auto.components.NewWorkspaceComposerModal.createWorkspace', 'Create workspace')
 
   // Let Radix own Escape for the topmost layer. This dialog auto-focuses input, so page-style blur-first handling swallowed its first Escape.
   const nestedDialogOpen = agentSettingsOpen || addingProject || addProject.nestedDialogCount > 0
