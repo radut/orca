@@ -1,6 +1,6 @@
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import type { Repo } from '#shared/repository/repo-types'
 import type { DaemonProvider } from '../daemon/providers/lifecycle/daemon-provider-routing'
 import type * as DaemonProviderState from '../daemon/providers/lifecycle/daemon-provider-state'
@@ -21,6 +21,11 @@ import { hydrateLocalPtyRegistryAtBoot } from './hydrate-local-pty-registry'
 import { listRegisteredPtys, unregisterPty } from './pty-registry'
 
 let undoMove: () => void
+
+// Files sharing this worker may leave adopted panes in the module registry.
+beforeEach(() => {
+  listRegisteredPtys().forEach((pty) => unregisterPty(pty.ptyId))
+})
 
 afterEach(() => {
   undoMove()
