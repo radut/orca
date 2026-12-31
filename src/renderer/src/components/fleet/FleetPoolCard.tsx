@@ -1,7 +1,10 @@
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { formatMib } from '../../../../shared/orchestration/hosts/host-resources-contract'
-import type { PoolMember } from '../../../../shared/orchestration/hosts/host-pool-contract'
+import {
+  fleetPoolMemberView,
+  type FleetPoolMemberView
+} from '../../../../shared/orchestration/fleet-dashboard/fleet-pool-members'
 import type {
   FleetHost,
   FleetPool
@@ -13,26 +16,7 @@ import {
 import { FleetMeter } from './FleetMeter'
 import type { FleetActions } from './use-fleet-actions'
 
-type MemberView = 'running' | 'warm' | 'starting' | 'suspended' | 'removing' | 'failed'
-
-function memberView(member: PoolMember, host: FleetHost | undefined): MemberView {
-  switch (member.state) {
-    case 'ready':
-      return (host?.load ?? 0) > 0 ? 'running' : 'warm'
-    case 'creating':
-    case 'resuming':
-      return 'starting'
-    case 'suspending':
-    case 'suspended':
-      return 'suspended'
-    case 'destroying':
-      return 'removing'
-    case 'failed':
-      return 'failed'
-  }
-}
-
-function memberLabel(t: FleetTranslate, view: MemberView): string {
+function memberLabel(t: FleetTranslate, view: FleetPoolMemberView): string {
   switch (view) {
     case 'running':
       return t('fleet.member.running', 'running')
@@ -176,7 +160,7 @@ export function FleetPoolCard({
           return (
             <li key={member.instanceId} className="flex flex-wrap gap-x-2">
               <span className="font-mono">{member.instanceId}</span>
-              <span>{memberLabel(t, memberView(member, host))}</span>
+              <span>{memberLabel(t, fleetPoolMemberView(member, host))}</span>
               <span className="text-muted-foreground">
                 {[
                   member.sizeClass ?? na,
