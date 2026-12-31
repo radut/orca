@@ -11,8 +11,11 @@ import {
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { AutomationService } from '../automation-service'
 
-type RunSessionRuntime = Pick<OrcaRuntimeService, 'parts'> & {
-  parts: { agents: Pick<OrcaRuntimeService['parts']['agents'], 'getAgentStatusRowsForPane'> }
+type RunSessionRuntime = {
+  parts: {
+    agents: Pick<OrcaRuntimeService['parts']['agents'], 'getAgentStatusRowsForPane'>
+    records: Pick<OrcaRuntimeService['parts']['records'], 'terminalRunFacts'>
+  }
 }
 
 /** What the run's agent is doing now, and whether a person has typed into its terminal. */
