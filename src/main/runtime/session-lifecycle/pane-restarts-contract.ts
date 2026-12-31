@@ -1,4 +1,5 @@
 import type { LayoutApplyReply } from '#shared/workspace-layout/workspace-layout-command-types'
+import type { ChatAgentWatch } from './chat-agent-watchdog/chat-agent-watchdog-contract'
 import type { AgentResume } from '../agent-session/lifecycle/agent-resume-contract'
 import type { PaneAgents } from '../agent-session/status/pane-agents-contract'
 import type { RuntimeHost } from '../construction/runtime-host-contract'
@@ -73,6 +74,7 @@ export type PaneRestartsDeps = {
   resume: AgentResume
   mobileTerminals: MobileTerminals
 
+  chatAgentWatchdog: Late<ChatAgentWatch, 'isPaneAgentSuspended'>
   recovery: Late<
     WorkerRecovery,
     'capturePaneRestartWorker' | 'holdWorkerAcrossRestart' | 'terminalWorkerRestartResume'
