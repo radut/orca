@@ -10,7 +10,7 @@ import { normalizeGitRemoteUrl } from '#shared/git/remotes/git-remote-identity'
 import type { Repo } from '#shared/repository/repo-types'
 import { decodeURIComponentOrOriginal } from '#shared/text/lenient-uri-decoding'
 import { withoutWin32Namespace } from '../../../../filesystem/win32-namespaced-project-path'
-import { cloneUrlFromForgePage } from '../../../../git/repositories/cloning/repo-clone-path'
+import { cloneUrlFromPastedText } from '../../../../git/repositories/cloning/repo-clone-path'
 import { findGitRepoRootOfTypedFolder } from '../../../../git/repositories/discovery/enclosing-git-repo'
 import { resolveLocalWorkspaceRuntime } from '../../../../workspaces/execution-host/local-project-runtime-resolution'
 import { getWorktreeCreationLayout } from '../../../../workspaces/paths/worktree-logic'
@@ -90,7 +90,7 @@ async function newProjectPlaces(
   }
   // It is saved under its own remote's project first, then linked to the named one.
   const own = clone
-    ? projectOfRemote(cloneUrlFromForgePage(cloneUrl.trim()))
+    ? projectOfRemote(cloneUrlFromPastedText(cloneUrl.trim()))
     : projectOfOrigin(root)
   const joins = [await own, ...(projectId ? [projectId] : [])]
   const links = clone ? [] : await worktreeLinks(root)

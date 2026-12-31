@@ -48,6 +48,148 @@ export function cloneUrlFromForgePage(url: string): string {
   return page?.[1] ?? url
 }
 
+// Git clone flags that never change which repository is fetched; the value says whether one follows.
+const DROPPABLE_GIT_CLONE_FLAGS = new Map<string, boolean>([
+  ['--depth', true],
+  ['--filter', true],
+  ['--jobs', true],
+  ['-j', true],
+  ['--shallow-since', true],
+  ['--shallow-exclude', true],
+  ['--recurse-submodules', false],
+  ['--recursive', false],
+  ['--shallow-submodules', false],
+  ['--no-shallow-submodules', false],
+  ['--remote-submodules', false],
+  ['--single-branch', false],
+  ['--no-single-branch', false],
+  ['--no-tags', false],
+  ['--quiet', false],
+  ['-q', false],
+  ['--verbose', false],
+  ['-v', false],
+  ['--progress', false]
+])
+
+const GH_SEGMENT = /^[\w.-]+$/
+const GH_HOST = /^[a-z\d.-]+(?::\d+)?$/i
+
+function refusePastedClone(reason: string): never {
+  throw new Error(`${reason} Paste only the repository address, or remove it from the command.`)
+}
+
+/** Splits on whitespace and strips quotes; backslashes stay literal so Windows paths survive. */
+function splitPastedCommand(text: string): string[] {
+  const tokens: string[] = []
+  for (const match of text.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)) {
+    const token = match[1] ?? match[2] ?? match[3]
+    if (/["']/.test(token)) {
+      refusePastedClone('The pasted clone command has unbalanced quotes.')
+    }
+    tokens.push(token)
+  }
+  return tokens
+}
+
+/** Consumes git clone flags from tokens[i], returning the next index, or refuses a flag that matters. */
+function skipDroppableGitFlag(tokens: string[], i: number): number {
+  const token = tokens[i]
+  const eq = token.indexOf('=')
+  const name = token.startsWith('--') && eq > 0 ? token.slice(0, eq) : token
+  const takesValue = DROPPABLE_GIT_CLONE_FLAGS.get(name)
+  if (takesValue === undefined || (eq > 0 && !takesValue && name !== '--recurse-submodules')) {
+    refusePastedClone(`The pasted clone command uses "${name}", which changes what is cloned.`)
+  }
+  if (takesValue && eq === -1) {
+    if (i + 1 >= tokens.length) {
+      refusePastedClone(`The pasted clone command gives "${name}" no value.`)
+    }
+    return i + 2
+  }
+  return i + 1
+}
+
+function collectGitCloneOperands(tokens: string[], start: number, flagsAllowed: boolean): string[] {
+  const operands: string[] = []
+  let onlyOperands = !flagsAllowed
+  for (let i = start; i < tokens.length;) {
+    const token = tokens[i]
+    if (!onlyOperands && token === '--') {
+      onlyOperands = true
+      i++
+    } else if (!onlyOperands && token.startsWith('-')) {
+      i = skipDroppableGitFlag(tokens, i)
+    } else {
+      operands.push(token)
+      i++
+    }
+  }
+  return operands
+}
+
+function githubCloneUrl(repo: string): string {
+  if (repo.includes('://') || /^[^@/\s]+@[^:/\s]+:/.test(repo)) {
+    return repo
+  }
+  const parts = repo.split('/')
+  const [host, owner, name] = parts.length === 3 ? parts : ['github.com', ...parts]
+  if (parts.length < 2 || parts.length > 3 || !GH_HOST.test(host)) {
+    refusePastedClone(`The pasted gh command names "${repo}" without an owner.`)
+  }
+  if (!GH_SEGMENT.test(owner) || !GH_SEGMENT.test(name)) {
+    refusePastedClone(`The pasted gh command names an invalid repository "${repo}".`)
+  }
+  return `https://${host}/${owner}/${name.replace(/\.git$/i, '')}.git`
+}
+
+/** The clone source in a pasted `git clone` or `gh repo clone` command; other text is unchanged.
+ *  Refuses rather than drops anything that would change which repository or checkout results. */
+export function cloneSourceFromPastedCommand(text: string): string {
+  const command = text.trim().replace(/^\$\s+/, '')
+  const isGit = /^git\s+clone(?:\s|$)/.test(command)
+  const isGh = /^gh\s+repo\s+clone(?:\s|$)/.test(command)
+  if (!isGit && !isGh) {
+    return text
+  }
+  const operator = /&&|\|\||[;&|`<>\n\r]|\$/.exec(command)
+  if (operator) {
+    refusePastedClone(`The pasted clone command contains the shell operator "${operator[0]}".`)
+  }
+  const tokens = splitPastedCommand(command)
+  let operands: string[]
+  if (isGit) {
+    operands = collectGitCloneOperands(tokens, 2, true)
+  } else {
+    const separator = tokens.indexOf('--', 3)
+    const ghArgs = tokens.slice(3, separator === -1 ? undefined : separator)
+    const ghFlag = ghArgs.find((token) => token.startsWith('-'))
+    if (ghFlag) {
+      refusePastedClone(`The pasted gh command uses "${ghFlag}", which changes what is cloned.`)
+    }
+    // Everything after gh's `--` goes to git clone, where only droppable flags may appear.
+    if (separator !== -1 && collectGitCloneOperands(tokens, separator + 1, true).length > 0) {
+      refusePastedClone('The pasted gh command passes extra arguments to git.')
+    }
+    operands = ghArgs
+  }
+  if (operands.length === 0) {
+    refusePastedClone('The pasted clone command names no repository.')
+  }
+  if (operands.length > 2) {
+    refusePastedClone('The pasted clone command names more than one repository.')
+  }
+  const source = operands[0]
+  if (source.startsWith('-')) {
+    refusePastedClone(`The pasted clone command's repository "${source}" looks like an option.`)
+  }
+  return isGh ? githubCloneUrl(source) : source
+}
+
+/** The repository address for pasted text: a clone command's source, then any forge page reduced. */
+export function cloneUrlFromPastedText(text: string): string {
+  return cloneUrlFromForgePage(cloneSourceFromPastedCommand(text))
+}
+
 /** Path part of a clone source: scp-style host prefixes removed, URL schemes kept. */
 function cloneSourcePath(url: string): { path: string; windows: boolean } {
   if (/^[A-Za-z]:[\\/]/.test(url) || url.startsWith('\\\\')) {
