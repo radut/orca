@@ -1,3 +1,4 @@
+import type { ChatMoveCut } from '#shared/native-chat/chat-move-reason'
 import * as usageLimit from '../recovery/structured-agent-session-host-background'
 import { readState as readUsageLimitState } from '../recovery/structured-agent-session-usage-limit-read'
 import { createStructuredAgentSessionConversationReads } from './structured-agent-session-conversation-reads'
@@ -32,11 +33,7 @@ import { rewindCheckpointsAsMovedChat } from '../../checkpoints/rewind-checkpoin
 import { startingSessionIds as startingIds } from './structured-agent-session-starting-ids'
 import { createStructuredAgentSessionRewindCheckpoints as createCheckpoints } from '../../checkpoints/rewind-checkpoint-host'
 
-import {
-  stopForMove,
-  continueAfterMove,
-  type ChatMoveCut
-} from './structured-agent-session-chat-move'
+import { stopForMove, continueAfterMove } from './structured-agent-session-chat-move'
 import { moveAccount, type AccountMove } from './structured-agent-session-manual-account-move'
 import { firstStartFellBackToAsk } from '../startup/structured-agent-session-refused-auto-fallback'
 

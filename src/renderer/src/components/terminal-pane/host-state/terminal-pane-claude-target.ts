@@ -9,7 +9,7 @@ import { resolveTerminalPaneOwnerContext } from './terminal-pane-owner-context'
 import { ipcOrRuntimeTargetForHostId } from '@/runtime/rpc/targets/runtime-client-target'
 import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 
-export type PaneClaudeTarget = { runtime: 'host' } | { runtime: 'wsl'; wslDistro: string }
+type PaneClaudeTarget = { runtime: 'host' } | { runtime: 'wsl'; wslDistro: string }
 
 function findTerminalTab(tabId: string) {
   return Object.values(useAppStore.getState().unifiedTabsByWorktree)

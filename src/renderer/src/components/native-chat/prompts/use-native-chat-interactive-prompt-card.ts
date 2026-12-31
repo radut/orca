@@ -20,7 +20,7 @@ import type {
 import type { NativeChatTerminalScreen } from '../native-chat-view-types'
 import type { NativeChatInteractiveSend } from '../session/terminal/send/use-native-chat-interactive-send'
 
-export function useNativeChatInteractivePromptCard({
+function useNativeChatInteractivePromptCard({
   paneKey,
   messages,
   transcriptSettled,
@@ -116,10 +116,10 @@ export function useScreenChoiceGuardedSend(
     }
     return {
       ...send,
-      sendRawVerified: (raw, requireStartupDialog) =>
+      sendChoice: (raw, requireStartupDialog) =>
         terminalScreen &&
         parseTerminalChoicePrompt(terminalScreen.read())?.screenMenu === screenMenu
-          ? send.sendRawVerified(raw, requireStartupDialog)
+          ? send.sendChoice(raw, requireStartupDialog)
           : Promise.resolve(false)
     }
   }, [send, screenMenu, terminalScreen])

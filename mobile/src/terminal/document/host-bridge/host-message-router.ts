@@ -2,6 +2,7 @@ import { suspendSurfaceTouchGestures } from '../surface-input/surface-interactio
 import type { TerminalDocumentScope } from '../document-scope'
 import { applyFitScale } from '../viewport/fit-scale'
 import { notify } from './host-notify'
+import { fitPan, panToNewestRows } from '../viewport/desktop-grid-pan'
 import { emitKeyboardAvoidanceMetrics } from '../viewport/keyboard-avoidance-metrics'
 import { emitModesIfChanged } from '../engine/mode-mirroring'
 import { reflow } from '../viewport/reflow'
@@ -41,6 +42,7 @@ export type TerminalHostMessage = {
   kittyKeyboardFlags?: unknown
   data?: string
   onParsed?: () => void
+  onShown?: () => void
   ackId?: number
   frame?: { width: number; height: number } | null
   chrome?: unknown
@@ -91,6 +93,7 @@ export function handleMsg(scope: TerminalDocumentScope, msg: TerminalHostMessage
   } else if (msg.type === 'init') {
     holdHostFrame(scope, msg)
     applyTerminalHostSettings(scope, msg.scrollbackRows, msg.wordSeparator)
+    scope.onInitShown = msg.onShown
     init(
       scope,
       msg.cols!,
@@ -114,7 +117,8 @@ export function handleMsg(scope: TerminalDocumentScope, msg: TerminalHostMessage
     ) {
       scope.userScale = 1
       scope.panX = 0
-      scope.panY = 0
+      scope.panMoved = false
+      fitPan(scope)
       applyTextScale(scope, msg.fontScale)
     }
   } else if (msg.type === 'set-font-style') {
@@ -136,16 +140,19 @@ export function handleMsg(scope: TerminalDocumentScope, msg: TerminalHostMessage
       })
     }
   } else if (msg.type === 'scroll-to-bottom') {
-    scope.pendingReplayScrollAnchorRows = 0
+    scope.pendingReplayScrollAnchor = null
     suspendSurfaceTouchGestures(scope)
     scope.committedTerm?.scrollToBottom()
     if (scope.term !== scope.committedTerm) {
       scope.term?.scrollToBottom()
     }
+    if (scope.term) {
+      panToNewestRows(scope)
+    }
   } else if (msg.type === 'clear') {
     setDocumentPredictiveInitReplaying(scope, false)
     resetDocumentPredictiveEcho(scope)
-    scope.pendingReplayScrollAnchorRows = null
+    scope.pendingReplayScrollAnchor = null
     const updates = scope.linkReplay?.pending
     scope.terminalGeneration++
     resetWriteQueue(scope)

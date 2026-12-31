@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { useNavigation, useRouter } from 'expo-router'
 import { loadHostCatalog } from '../../host-catalog/host-store'
 import { useOpenHostStackRoute } from '../../navigation/use-open-host-stack-route'
@@ -12,14 +12,12 @@ import {
   type BridgeAppFacts
 } from '../bridge/app-page/bridge-app-page'
 import type { BridgeNativeVerb } from '../bridge/native-capabilities/bridge-native-verbs'
+import { notePageTap } from '../routing/note-page-tap'
 import {
   BRIDGE_CHAT_ACT_VERB,
   readBridgeChatAct
 } from '../bridge/native-capabilities/bridge-chat-act-verb'
 import { serveAppAct } from './serve-app-act'
-
-// How far from the edge a swipe back may start while something on the page is dragged sideways.
-const EDGE_SWIPE = 32
 
 // Answered per computer (serve-computer-verb.ts), or only on a computer's own page.
 const COMPUTER_VERBS = [
@@ -67,18 +65,16 @@ export function useAppPageVerbs(args: {
       liveSession.current = null
     }
   }, [sessionId])
-  // A page that starts over has not asked for this yet.
-  useEffect(
-    () => navigation.setOptions({ gestureResponseDistance: undefined }),
-    [navigation, sessionId]
-  )
   return (verb, verbParams) => {
     if (verb === BRIDGE_APP_VERB) {
       return serveAppAct(verbParams, {
         connections,
         queryClient,
         rereadComputers: args.rereadComputers,
-        openPairing: (code) => router.push({ pathname: '/pair-confirm', params: { code } }),
+        openPairing: (code) => {
+          notePageTap()
+          router.push({ pathname: '/pair-confirm', params: { code } })
+        },
         isPaired: (hostId) => args.readFacts().computers?.some(({ id }) => id === hostId) === true,
         isRemovable: (hostId) =>
           args.readFacts().computers?.find(({ id }) => id === hostId)?.removable === true,
@@ -99,10 +95,6 @@ export function useAppPageVerbs(args: {
         },
         isWaiting: args.isWaiting,
         keepLaunchPicture: args.keepLaunchPicture,
-        backFromEdgeOnly: (on) =>
-          navigation.setOptions({
-            gestureResponseDistance: on ? { end: EDGE_SWIPE } : undefined
-          }),
         filled: args.filled,
         openComputerScreen: (hostId, target, inHostDocument) =>
           (inHostDocument ? openInHostDocument : openHostStackRoute)(hostId, target)

@@ -11,6 +11,7 @@ import {
   orcaStopCauseOfRow,
   type NativeChatOrcaStopCut
 } from '../../../shared/native-chat/transcript/continuation/native-chat-orca-stop-cut'
+import { journalSqlReportCheck } from './status/journal-sql-wake-turn'
 import { isJournalSqlSkippedRequestRow } from './request-failures/journal-request-boundary-row'
 import { journalDomainSendingInputs } from './input-order/journal-domain-input-populations'
 import type { JournalSqlStatusContext } from './status/journal-sql-status-context'
@@ -42,7 +43,8 @@ export function latestRequestBoundary(
   state: JournalSqlStatusContext,
   floor: number,
   budget?: JournalCutRowBudget,
-  switchingFrom?: string
+  switchingFrom?: string,
+  includeReports = false
 ):
   | { kind: 'user'; candidate: JournalStatusItem }
   | {
@@ -82,6 +84,9 @@ export function latestRequestBoundary(
   })
   const maxRows = budget?.remaining
   let refusedContinue: AgentJournalSubmission | null | undefined
+  const skipReports = includeReports
+    ? () => false
+    : journalSqlReportCheck(state.scope, floor, switching, budget)
   const hit = scanJournalRequestBoundary(
     state
       .select({ kind: 'turns', root: true, floor, ...(maxRows !== undefined ? { maxRows } : {}) })
@@ -92,7 +97,7 @@ export function latestRequestBoundary(
     budget,
     ({ item }) =>
       switching?.has(item.itemId) ||
-      isJournalSqlSkippedRequestRow(state, item, commands, (send) => {
+      isJournalSqlSkippedRequestRow(state, item, commands, skipReports, (send) => {
         if (refusedContinue === undefined) {
           refusedContinue = isNativeChatUsageLimitContinue(item.body, true) ? send : null
         }
@@ -183,7 +188,7 @@ function usageLimitCutForTurn(
   }
 }
 
-export type LatestRequestBoundary = ReturnType<typeof latestRequestBoundary>
+type LatestRequestBoundary = ReturnType<typeof latestRequestBoundary>
 
 export function usageLimitCutForBoundary(
   state: JournalSqlStatusContext,
@@ -336,8 +341,8 @@ export function readJournalSqlOrcaStopCut(
   state: JournalSqlStatusContext,
   floor = 0
 ): NativeChatOrcaStopCut | null {
-  const latest = latestCutTurn(state, floor)
-  if (latest.kind !== 'found' || latest.verdict !== 'interruption') {
+  const latest = latestRequestBoundary(state, floor, undefined, undefined, true)
+  if (latest.kind !== 'turn' || latest.verdict !== 'interruption') {
     return null
   }
   for (const { item } of state.select({

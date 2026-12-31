@@ -4,7 +4,9 @@ import {
   getWorkspaceStatusWarning,
   resolveWorkspaceStatusInput
 } from '../../../../../shared/workspace/status/workspace-status-warning'
+import { ownsHostReadMarks } from '../../../../bots/team-share/teammate-rules'
 import { defineMethod } from '../../core'
+import { readWorkspaceAgents } from './agent-activity-methods'
 import { assertHostAccountPinUpdates } from '../../../../providers/accounts/workspace-account-pin'
 
 export const WORKTREE_SET_METHOD = defineMethod({
@@ -14,6 +16,7 @@ export const WORKTREE_SET_METHOD = defineMethod({
   callers: { phone: 'execution-host', teammate: { class: 'scoped', hostWindow: 'none' } },
   params: WorktreeSet,
   handler: async (params, { runtime, callerScope, pairedDeviceId }) => {
+    const readAt = Date.now()
     assertHostAccountPinUpdates(params)
     const acknowledgement =
       params.acknowledgeAttention === true && params.isUnread === false
@@ -123,6 +126,12 @@ export const WORKTREE_SET_METHOD = defineMethod({
       })
     if (acknowledgement) {
       runtime.parts.events.acknowledgeOwnerAttention(acknowledgement, callerScope)
+      if (ownsHostReadMarks(callerScope)) {
+        await readWorkspaceAgents({ runtime, callerScope }, worktree, readAt).catch(
+          (error: unknown) =>
+            console.warn('[notifications] Could not read the agents of a workspace', error)
+        )
+      }
     }
     const warning = getWorkspaceStatusWarning(workspaceStatus, readStatuses)
     return { worktree, ...(warning ? { warnings: [warning] } : {}) }

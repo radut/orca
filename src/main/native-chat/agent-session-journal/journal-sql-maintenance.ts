@@ -137,7 +137,7 @@ export type JournalSqlMaintenance =
   | { kind: 'connector-replies-acknowledge'; acknowledgement: JournalConnectorAcknowledgement }
   | { kind: 'card-state-write'; write: JournalCardStateWrite }
 
-export type JournalSqlProjectionState = JournalDomainImportState
+type JournalSqlProjectionState = JournalDomainImportState
 
 export type JournalSqlMaintenanceResult =
   | ({ kind: 'legacy-retirement-state' } & JournalLegacyRetirementState)

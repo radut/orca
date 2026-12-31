@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react'
-import { prepareQueuedMessageEditText } from '../../../../../../shared/native-chat/input/queued-messages/queued-message-edit-command'
+import { prepareQueuedMessageEditText } from '#shared/native-chat/input/queued-messages/queued-message-edit-command'
 import { useNativeChatPickedAgentCommands } from './use-native-chat-picked-agent-commands'
 import { useNativeChatComposerCatalog } from './use-native-chat-composer-catalog'
 import {
@@ -14,9 +14,9 @@ import type { NativeChatStructuredComposerTransport } from '../submit/native-cha
 import { useNativeChatSideChatCommand } from './use-native-chat-side-chat-command'
 import { useNativeChatMentionNameMatches } from '../../native-chat-composer-room'
 import type { NativeChatComposerRoom } from '../native-chat-composer-types'
+import type { NativeChatPickerItem } from '#shared/native-chat/input/composer/native-chat-picker-items'
+import { isNativeChatSideChatCommand } from '#shared/native-chat/input/commands/native-chat-side-chat-command'
 import type { NativeChatComposerFieldProps } from '../../native-chat-composer-field-props'
-import type { NativeChatPickerItem } from '../../../../../../shared/native-chat/input/composer/native-chat-picker-items'
-import { isNativeChatSideChatCommand } from '../../../../../../shared/native-chat/input/commands/native-chat-side-chat-command'
 import { nativeChatSecretFromCommand } from '#shared/native-chat/input/commands/native-chat-secret-reference'
 import { useNativeChatSecretRows } from './use-native-chat-secret-rows'
 

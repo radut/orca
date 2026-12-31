@@ -1,4 +1,6 @@
 import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import { AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS } from '#shared/agent-accounts/automatic-switch-providers'
+import { isAutomaticSwitchingOn } from '#shared/settings/automatic-account-switching'
 import { useTranslate } from '@/i18n/use-translate'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import type { SettingsHostScope } from '../../../runtime/hosts/selection/settings-host-scope'
@@ -25,7 +27,11 @@ export function NativeChatUsageLimitSettings({
   const entries = getChatBehaviorEntriesByKey()
   // Only force-on locally; older remote hosts may still treat switching and auto-continue separately.
   const automaticSwitchingOn =
-    hostScope.target.kind === 'local' && settings.automaticAccountSwitching === true
+    hostScope.target.kind === 'local' &&
+    // A provider that doesn't switch follows this choice, so it stays editable.
+    AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS.every((provider) =>
+      isAutomaticSwitchingOn(settings, provider)
+    )
   return (
     <>
       {hostContinuesUsageLimits ? (

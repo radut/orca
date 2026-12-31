@@ -12,7 +12,7 @@ import { restartCutOfMarker } from '../../../../native-chat/agent-session-wire/r
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { BackgroundWaitCustody } from './background-wait-custody'
 import type { StructuredAgentSessionRestartCut } from '../../../../native-chat/agent-session-wire/recovery/structured-agent-session-restart-resume-contract'
-import { PrioritySemaphore } from '../../../../../shared/concurrency/priority-semaphore'
+import { PrioritySemaphore } from '#shared/concurrency/priority-semaphore'
 import {
   reportSavedInterruption,
   type RestartWorkerChats,

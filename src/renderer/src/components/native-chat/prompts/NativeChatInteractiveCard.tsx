@@ -1,11 +1,22 @@
 import { nativeChatAskDismissKey } from '../../../../../shared/native-chat/input/questions/native-chat-ask-dismiss-key'
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
+import { isRuntimeRequestUnsent } from '@/runtime/rpc/calls/runtime-rpc-result'
+import { agentSessionWriteNoticeText } from '@/lib/agent-session/failure-text/agent-session-write-notice-text'
 import type { InteractivePromptCard } from '../../../../../shared/native-chat/input/native-chat-interactive-prompt'
 import { NativeChatQuestionCard } from './NativeChatQuestionCard'
 import { NativeChatTerminalQuestionCard } from './NativeChatTerminalQuestionCard'
 import { NativeChatApprovalCard } from './NativeChatApprovalCard'
 import type { NativeChatInteractiveSend } from '../session/terminal/send/use-native-chat-interactive-send'
 import { NativeChatPaneViewMemoryContext } from '../pane/ownership/native-chat-pane-view-memory'
+
+function sayUndelivered(delivered: false | 'unknown'): void {
+  if (delivered === 'unknown') {
+    toast.warning(agentSessionWriteNoticeText(['outcomeUnknown']))
+  } else {
+    toast.error(agentSessionWriteNoticeText(['notDoneAnswer']))
+  }
+}
 
 type NativeChatInteractiveCardProps = {
   card: NonNullable<InteractivePromptCard>
@@ -46,7 +57,7 @@ function NativeChatInteractiveCardBody({
   shouldFocus = false,
   answerInputRef
 }: NativeChatInteractiveCardProps): React.JSX.Element {
-  const { sendAnswer, sendRawVerified, cancelPending, cancelAsk } = send
+  const { sendAnswer, sendChoice, cancelPending, cancelAsk } = send
   // Keep paced multi-step answers visible until delivery settles; block duplicate submissions meanwhile.
   const submittingRef = useRef(false)
   const [submitting, setSubmitting] = useState(false)
@@ -99,8 +110,10 @@ function NativeChatInteractiveCardBody({
               return
             }
             settle()
-            if (delivered) {
+            if (delivered === true) {
               onDismiss()
+            } else {
+              sayUndelivered(delivered)
             }
           })
           if (result.settleAfterMs <= 0) {
@@ -121,6 +134,8 @@ function NativeChatInteractiveCardBody({
           if (cancellingRef.current) {
             return
           }
+          // Part of an answer still on its way may have arrived, whatever becomes of the Escape.
+          const answering = submittingRef.current
           settle()
           const attempt = ++attemptRef.current
           cancellingRef.current = true
@@ -128,14 +143,16 @@ function NativeChatInteractiveCardBody({
           submittingRef.current = true
           setSubmitting(true)
           void cancelAsk()
-            .catch(() => false)
+            .catch((error: unknown) => (isRuntimeRequestUnsent(error) ? false : 'unknown'))
             .then((delivered) => {
               if (!activeRef.current || attempt !== attemptRef.current) {
                 return
               }
               settle()
-              if (delivered) {
+              if (delivered === true) {
                 onDismiss()
+              } else {
+                sayUndelivered(answering ? 'unknown' : delivered)
               }
             })
         }}
@@ -149,19 +166,22 @@ function NativeChatInteractiveCardBody({
     submittingRef.current = true
     const attempt = ++attemptRef.current
     setSubmitting(true)
-    void sendRawVerified(raw, card.approval.startupDialog)
-      .catch(() => false)
+    void sendChoice(raw, card.approval.startupDialog)
+      .catch(() => 'unknown' as const)
       .then((delivered) => {
         if (!activeRef.current || attempt !== attemptRef.current) {
           return
         }
         // The dialog stays up until its status settles; keep the lock so no message types into it.
-        if (delivered && card.approval.startupDialog) {
+        if (delivered === true && card.approval.startupDialog) {
           return
         }
         settle()
-        if (delivered) {
+        if (delivered === true) {
           onDismiss()
+        } else if (delivered === 'unknown' || !card.approval.startupDialog) {
+          // A startup dialog refuses a choice aimed at a screen that has already changed.
+          sayUndelivered(delivered)
         }
       })
   }

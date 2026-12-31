@@ -7,11 +7,11 @@ import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useMobileCopyFeedback } from '../../platform/clipboard/use-mobile-copy-feedback'
 import { openExternalLink } from '../../platform/external-links/external-link'
 import { triggerError } from '../../platform/haptics/haptics'
+import type { RuntimeMobileSessionBrowserClientHost } from '#shared/remote-runtime/session-graph/runtime-mobile-session-tab-contracts'
 import { radii, spacing, type } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
-import type { RuntimeMobileSessionBrowserClientHost } from '../../../../src/shared/remote-runtime/session-graph/runtime-mobile-session-tab-contracts'
 import type { MobileCreateBrowser } from '../../session/mobile-browser-create-types'
 import { phoneOpenableBrowserUrl } from '../link-open/phone-openable-browser-url'
 import { isBlankBrowserUrl } from './browser-url'
@@ -29,6 +29,7 @@ export function MobileBrowserClientHostState({
   canLoadHere,
   createBrowser,
   bottomInset,
+  connected,
   onToast
 }: {
   clientHost: RuntimeMobileSessionBrowserClientHost
@@ -41,6 +42,7 @@ export function MobileBrowserClientHostState({
   canLoadHere: boolean
   createBrowser?: MobileCreateBrowser
   bottomInset: number
+  connected: boolean
   onToast: (message: string, durationMs?: number) => void
 }) {
   const t = useMobileTranslation()
@@ -68,6 +70,8 @@ export function MobileBrowserClientHostState({
         browserPageId={screenshotPageId}
         device={device}
         bottomInset={bottomInset}
+        connected={connected}
+        onToast={onToast}
         onBack={() => setViewingScreenshot(false)}
       />
     )

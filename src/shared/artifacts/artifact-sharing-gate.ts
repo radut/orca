@@ -51,7 +51,7 @@ export class ArtifactSharingBlockedByManagedPolicyError extends Error {
   }
 }
 
-class ArtifactSharingDisabledError extends Error {
+export class ArtifactSharingDisabledError extends Error {
   readonly code = ARTIFACT_SHARING_DISABLED_CODE
   readonly data: { nextSteps: string[] }
 

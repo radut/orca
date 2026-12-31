@@ -6,7 +6,7 @@ import {
 } from '#shared/github/projects/project-roadmap-timeline'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 
-export type RoadmapTickLabel = { label: string; sublabel: string | null }
+type RoadmapTickLabel = { label: string; sublabel: string | null }
 
 const TICK_MONTH: Intl.DateTimeFormatOptions = { month: 'short', timeZone: 'UTC' }
 const SPAN_DAY: Intl.DateTimeFormatOptions = {

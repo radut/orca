@@ -2,7 +2,7 @@ import {
   findCredentialAssignmentSpans,
   isShortPasswordName
 } from './credential-assignment-redaction'
-import { findEnvironmentLines } from './environment-line-redaction'
+import { findEnvironmentLines, type EnvironmentLine } from './environment-line-redaction'
 import { findServerPathSpans } from './server-path-redaction'
 import {
   findKnownSecretSpans,
@@ -18,6 +18,16 @@ export const STANDALONE_BEARER =
 // Strip both user:pass@ and token@ while retaining host/path diagnostics.
 // After user: a raw delimiter still belongs to the password; before it, it ends the authority.
 export const URL_USERINFO = /(https?:\/\/)([^\s/?#"<>]+|[^\s/@:?#"<>]*:[^\s/@]+)@/gi
+// Other schemes keep a bare user (ssh://git@host); only user:password@ goes; the user may hold @.
+// The password may mix @ with # or ?. It goes past the first # or ? to a later @ only when no :
+// or = sits between the @ before that mark and the later @, so a key=value stays whole for the
+// rules that run after this one.
+// Digits are a port only before a character that ends an address in text (redis://c:6379,a@b.c);
+// 12.x or 2024!x is a password. An image tag before @sha256:<hex> stays; @sha256:5432 is a host.
+// The user is a [redacted:x] marker or has no bracket, so no IPv6 host is one; file:// has a drive.
+// A marker holds no /, which keeps a failed scan from running into the rest of the text.
+export const URL_PASSWORD =
+  /(\b(?!file:)[a-z][a-z0-9+.-]{1,31}:\/\/)(?:\[redacted[\w:-]*\]|[^\s/:?#"<>[\]]*):(?!\d{1,5}[,;'`)\]}|&?#\\])(?:(?:[^\s/?#"<>]*@)?[^\s/?#"<>@:=]*[?#][^\s/:="<>]*|[^\s/?#"<>]*|[^\s/@"<>]+)@(?!sha\d+:(?!\d{1,5}(?:[^0-9a-f]|$)))/gi
 
 // Classic 20+-char GitLab PATs (including trailing -/_) and GitLab 17.5+ routable PATs (.01.<crc>).
 const GITLAB_PAT_RE =
@@ -124,12 +134,18 @@ export function redactProviderAndKnownSecrets(
     const start = match.index + match[1]!.length
     spans.push({ start, end: start + match[2]!.length, mask: '[redacted]' })
   }
+  for (const match of input.matchAll(URL_PASSWORD)) {
+    const start = match.index + match[1]!.length
+    spans.push({ start, end: match.index + match[0].length - 1, mask: '[redacted]' })
+  }
   if (assignments) {
-    spans.push(...findCredentialAssignmentSpans(input))
+    const credentials = findCredentialAssignmentSpans(input)
+    spans.push(...credentials)
     // A remembered label such as DB_PASS would otherwise hide its value from the later short-password pass.
     spans.push(...findCredentialAssignmentSpans(input, isShortPasswordName))
     for (const line of findEnvironmentLines(input)) {
-      spans.push({ start: line.valueStart, end: line.end, mask: '[redacted:env-value]' })
+      const end = quotedCredentialEnd(input, line, credentials) ?? line.end
+      spans.push({ start: line.valueStart, end, mask: '[redacted:env-value]' })
     }
   }
   for (const match of input.matchAll(STANDALONE_BEARER)) {
@@ -143,6 +159,26 @@ export function redactProviderAndKnownSecrets(
     spans.push(...findServerPathSpans(input))
   }
   return replaceMergedSpans(input, spans)
+}
+
+// The log fields that may follow a closed credential quote, as the environment pass keeps them.
+const LOG_FIELDS_TO_LINE_END = /(?:[ \t]+[a-z][\w-]*=[\w.-]+)+[ \t]*$/my
+
+/** Where a quoted credential value ends when log fields follow it on its line, so they stay. */
+function quotedCredentialEnd(
+  input: string,
+  line: EnvironmentLine,
+  credentials: readonly RedactionSpan[]
+): number | undefined {
+  if (!/^\\?["']/.test(input.slice(line.valueStart, line.valueStart + 2))) {
+    return undefined
+  }
+  const field = credentials.find(({ start }) => start === line.valueStart)
+  if (!field || field.end >= line.end) {
+    return undefined
+  }
+  LOG_FIELDS_TO_LINE_END.lastIndex = field.end
+  return LOG_FIELDS_TO_LINE_END.test(input) ? field.end : undefined
 }
 
 /** Masks remembered values a later pass's rewrite rebuilt from a mask and the text beside it. */

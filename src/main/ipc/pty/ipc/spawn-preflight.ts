@@ -1,5 +1,6 @@
 import { withLaunchAccountPin } from '../../../providers/accounts/workspace-account-pin'
 import { withClaudeProfileTerminalEnv } from '../../../claude-accounts/profiles/routing/claude-profile-installed-router'
+import { customCliNamesClaudeFolder } from '../../../claude-accounts/runtime-auth/pane-launch-account'
 import { claudeLaunchAccountPin } from '#shared/agent-accounts/launch-account-pin'
 import { mintPtySessionId } from '../../../daemon/sessions/pty-session-id'
 import { LocalPtyProvider } from '../../../providers/local-pty/local-pty-provider'
@@ -12,8 +13,8 @@ import { getProvider } from '../../../providers/pty/registry'
 import { resolvePtySpawnStartupTarget } from '../../../pty/host-env/spawn-startup-target'
 import type { PtyIpcSpawnState } from './spawn-state'
 import { localPtySpawnCwd } from '../../../pty/host-env/spawn-cwd'
+import { getConnectionExecutionHostId } from '#shared/execution-host/execution-host'
 import { applyRepoDefaultFolderCwd } from '../../../pty/host-env/repo-default-folder-cwd'
-import { getConnectionExecutionHostId } from '../../../../shared/execution-host/execution-host'
 
 export async function preparePtyIpcSpawnPreflight(ctx: PtyIpcSpawnState): Promise<void> {
   const args = ctx.args
@@ -136,9 +137,12 @@ export async function preparePtyIpcSpawnPreflight(ctx: PtyIpcSpawnState): Promis
   ctx.spawnTiming.mark('preflight')
   // A launch pinned to its own account must not take the host's selected one.
   const claudePinned = claudeLaunchAccountPin(args.env) !== null
-  args.env = withClaudeProfileTerminalEnv(args.env, ctx.codexSelectionTarget)
+  const namesClaudeFolder = customCliNamesClaudeFolder(args.env, ctx.codexSelectionTarget)
+  if (!namesClaudeFolder) {
+    args.env = withClaudeProfileTerminalEnv(args.env, ctx.codexSelectionTarget)
+  }
   ctx.claudeAuth =
-    ctx.isClaudeLaunch && !claudePinned && ctx.deps.prepareClaudeAuth
+    ctx.isClaudeLaunch && !namesClaudeFolder && !claudePinned && ctx.deps.prepareClaudeAuth
       ? await ctx.deps.prepareClaudeAuth(ctx.codexSelectionTarget)
       : null
   ctx.spawnTiming.mark('auth')

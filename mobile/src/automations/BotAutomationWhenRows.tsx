@@ -1,8 +1,8 @@
 // An agent's automation's When: the desktop's cadence menu as rows, with "Only on events" and
 // "When something happens…", which drafts the change in the agent's chat.
 import { useState } from 'react'
-import { describeAutomationSchedule } from '../../../src/shared/automations/scheduling/automation-schedules'
-import { buildAutomationCronSchedule } from '../../../src/shared/automations/scheduling/automation-schedule-occurrences'
+import { describeAutomationSchedule } from '#shared/automations/scheduling/automation-schedules'
+import { buildAutomationCronSchedule } from '#shared/automations/scheduling/automation-schedule-occurrences'
 import { ListGroup } from '../components/list/ListGroup'
 import type { PickerOption } from '../components/sheets/PickerModal'
 import { DrillRow } from '../host-screen/workspace-options/workspace-option-rows'
@@ -10,7 +10,7 @@ import { intlLocaleFor, uiDateTimeFormat } from '../i18n/ui-intl-locale'
 import { useMobileTranslation, useMobileUiLocale } from '../i18n/use-mobile-translation'
 import type { BotAutomationDraft } from './bot-automation-edit-draft'
 import type { PresentAutomationSheet } from './AutomationSheets'
-import { CLOCK_TIME } from '../../../src/shared/i18n/regional-date-time-format'
+import { CLOCK_TIME } from '#shared/i18n/regional-date-time-format'
 
 /** A row naming its choice; tapping it opens the choices in a sheet. */
 export function PickerRow<Value extends string>(props: {

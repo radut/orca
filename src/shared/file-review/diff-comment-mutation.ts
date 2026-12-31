@@ -101,7 +101,12 @@ function mergeNoteFields(
   sent: DiffComment
 ): DiffComment {
   const merged: DiffComment = { ...current }
+  // A write that keeps the wording must not mark sent a note another client reworded.
+  const rewordedElsewhere = after.body === before.body && current.body !== before.body
   for (const key of new Set([...noteFields(before), ...noteFields(after)])) {
+    if (rewordedElsewhere && key === 'sentAt') {
+      continue
+    }
     if (JSON.stringify(before[key]) !== JSON.stringify(after[key])) {
       copyField(merged, after, key)
     }

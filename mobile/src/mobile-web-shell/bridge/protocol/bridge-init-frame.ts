@@ -22,10 +22,11 @@ import {
   type BridgeSafeAreaInsets
 } from '../page-geometry/bridge-safe-area-insets'
 import type { BridgeFoldDivision } from '../page-geometry/bridge-fold-division'
+import type { BridgeKeyboardMove } from '../page-geometry/bridge-keyboard-inset'
 import type { BridgeTerminalKeyRail } from '../native-capabilities/bridge-terminal-key'
 import type { HostStatusReply } from '../../../transport/hosts/host-status-reply-schema'
 import { isCompleteShellHostStatus } from '../../../transport/connection/proven-host-status'
-import { currentOsDateTimeRegion } from '../../../../../src/shared/i18n/regional-date-time-format'
+import { currentOsDateTimeRegion } from '#shared/i18n/regional-date-time-format'
 
 // Grant the intersection of implemented capabilities and route declarations, plus protocol fault. Use the same resolved list for init and enforcement; new names need no version bump.
 export const BRIDGE_NATIVE_GRANTS: readonly string[] = [
@@ -48,12 +49,15 @@ export function createBridgeInitFrame(args: {
   pageRoutes: readonly string[]
   safeAreaInsets?: BridgeSafeAreaInsets
   keyboardInset?: number
+  keyboardMotionMs?: number
+  keyboardMove?: BridgeKeyboardMove
   /** The fold splitting the page, in its px; null or absent when none does. */
   pageGeometry?: BridgePageGeometry
   foldDivision?: BridgeFoldDivision | null
   /** The keys the shell's rail shows beside the page; omitted while none does. */
   terminalKeyRail?: BridgeTerminalKeyRail
   colorScheme?: BridgeColorScheme
+  fontScale?: number
   uiLocale?: BridgeUiLocale
   // Omit absent manifest pairs so older routing behavior remains available.
   pageRouteGrants?: readonly { pathname: string; grants: readonly string[] }[]
@@ -93,6 +97,8 @@ export function createBridgeInitFrame(args: {
     ...(args.keyboardInset === undefined || args.keyboardInset === 0
       ? {}
       : { keyboardInset: args.keyboardInset }),
+    ...(args.keyboardMotionMs === undefined ? {} : { keyboardMotionMs: args.keyboardMotionMs }),
+    ...(args.keyboardMove === undefined ? {} : { keyboardMove: args.keyboardMove }),
     ...(args.pageGeometry === undefined || samePageGeometry(args.pageGeometry, EMPTY_PAGE_GEOMETRY)
       ? {}
       : {
@@ -110,6 +116,7 @@ export function createBridgeInitFrame(args: {
       : { terminalKeyRail: [...args.terminalKeyRail] }),
     // Omit dark: it is what pages assume when an older shell sends nothing.
     ...(args.colorScheme === 'light' ? { colorScheme: 'light' as const } : {}),
+    ...(args.fontScale === undefined || args.fontScale === 1 ? {} : { fontScale: args.fontScale }),
     // Sent even for English: an absent field lets the page fall back to the WebView's language.
     ...(args.uiLocale === undefined ? {} : { uiLocale: args.uiLocale }),
     ...dateTimeRegionField(),

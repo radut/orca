@@ -3,7 +3,6 @@ import {
   switchDestinationBlock,
   type SwitchDestinationAccount
 } from '#shared/agent-accounts/switch-destination'
-import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
 
 export const translateAutomaticSwitchText = (
@@ -58,7 +57,7 @@ export function otherHostAccountsSkipReason(
 
 export function automaticAccountSwitchReasonText(
   reason: AutomaticAccountSwitchSkipReason,
-  { provider, label: agent }: { provider: AgentSessionRecord['provider']; label: string },
+  agent: string,
   profiles?: { from: string; to: string }
 ): string {
   switch (reason) {
@@ -69,16 +68,9 @@ export function automaticAccountSwitchReasonText(
         { from: profiles?.from ?? agent, to: profiles?.to ?? agent }
       )
     case 'no-other-account':
-      if (provider === 'codex') {
-        return translate(
-          'accounts.automaticSwitchReason.noOtherCodexAccount',
-          "{{agent}} is out of usage, and there's no other saved {{agent}} account to switch to. Automatic switching only moves to accounts saved in Orca, not System default.",
-          { agent }
-        )
-      }
       return translate(
         'accounts.automaticSwitchReason.noOtherAccount',
-        "{{agent}} is out of usage. You only have one {{agent}} account saved, so there's nothing to switch to.",
+        "{{agent}} is out of usage. Orca couldn't find another saved {{agent}} account to switch to.",
         { agent }
       )
     case 'all-cooling-down':

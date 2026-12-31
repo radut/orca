@@ -14,7 +14,7 @@ import {
   structuredAgentSessionStartAwaitsRestart
 } from './structured-agent-session-launch'
 
-import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
+import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
 import { trackStructuredLaunchPromptOutcome } from './structured-agent-session-launch-prompt-outcome'
 import { structuredAgentSessionLaunchHasRetainedInput } from './structured-agent-session-launch-input'
 import { structuredAgentSessionSendOut } from '@/lib/agent-session/messaging/structured-agent-session-pending-sends'

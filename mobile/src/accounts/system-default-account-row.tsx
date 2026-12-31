@@ -7,6 +7,7 @@ import type { getSystemDefaultProviderUsage } from './usage/usage-selectors'
 
 /** The agent's own login, before it is converted; afterwards the selected account's row is it. */
 export function SystemDefaultAccountRow({
+  title,
   usage,
   now,
   accessory,
@@ -15,6 +16,7 @@ export function SystemDefaultAccountRow({
   place,
   onPress
 }: {
+  title: string
   usage: ReturnType<typeof getSystemDefaultProviderUsage>
   now: number
   accessory?: ReactNode
@@ -32,7 +34,7 @@ export function SystemDefaultAccountRow({
   return (
     // A blocked row drops its press instead of dimming, so the picked one keeps full contrast.
     <ListRow
-      title={t('accounts.screen.default', 'System default')}
+      title={title}
       subtitle={[t('accounts.screen.agentLogin', "Use the agent's own login"), place]
         .filter(Boolean)
         .join(' · ')}

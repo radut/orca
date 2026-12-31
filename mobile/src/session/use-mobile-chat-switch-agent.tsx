@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
-import { isTuiAgent } from '../../../src/shared/agent-launch/catalog/tui-agent-config'
-import { buildAgentSessionContinuationPrompt } from '../../../src/shared/agent-session/conversation-context/agent-session-continuation'
-import { buildAgentSessionHandoffContext } from '../../../src/shared/native-chat/transcript/agent-session-handoff-context'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
+import { buildAgentSessionContinuationPrompt } from '#shared/agent-session/conversation-context/agent-session-continuation'
+import { buildAgentSessionHandoffContext } from '#shared/native-chat/transcript/agent-session-handoff-context'
 import { AgentHistoryHandoffDrawer } from '../agent-history/AgentHistoryHandoffSheet'
 import { useHostUpdateToast } from '../host-update-notice/HostUpdateNotice'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
@@ -92,6 +92,11 @@ export function useMobileChatSwitchAgent(controller: SwitchAgentController): {
       const { client: hostClient, hostCapabilities: capabilities } = c.connection
       if (!hostClient) {
         toast(t('agentHistory.panel.waitingForHost', 'Waiting for host...'))
+        return
+      }
+      // A custom chat agent can't take a launch prompt here, as in the history hand-off.
+      if (!isTuiAgent(option.agent)) {
+        toast(t('agentHistory.handoff.launchFailed', 'Could not start a new thread.'))
         return
       }
       triggerSelection()

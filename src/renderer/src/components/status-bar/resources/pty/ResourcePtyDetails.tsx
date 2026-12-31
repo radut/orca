@@ -7,7 +7,7 @@ import type { ResourcePtyRow } from './resource-pty-view-model'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import { DATE_TIME_NUMERIC } from '#shared/i18n/regional-date-time-format'
 
-export function resourcePtyBindingLabel(
+function resourcePtyBindingLabel(
   binding: ResourcePtyRow['binding'],
   t: Translate = translate
 ): string {

@@ -53,7 +53,7 @@ function nativeChatSessionAttachmentNotReadyNotice(
       )
 }
 
-export function nativeChatForkCommand(
+function nativeChatForkCommand(
   { fork, sideChat }: NativeChatPaneForks,
   isWorking: boolean,
   agent: AgentType

@@ -5,7 +5,7 @@ import {
   WORKSPACE_NAME_SEARCH_PAIRS,
   withNameSearchTypos,
   type NameSearchQuery
-} from '../../../../src/shared/palette-match/name-search-match'
+} from '#shared/palette-match/name-search-match'
 import {
   createFolderParentListing,
   NO_HIDDEN_PROJECTS,
@@ -19,8 +19,8 @@ import {
   type WorkspaceRowFactReader
 } from '../../../../src/shared/workspace-view/workspace-row-filters'
 import type { FilterState, WorkspaceListItem, Worktree } from './workspace-list-types'
-import type { WorkspaceStatusDefinition } from '../../../../src/shared/worktree/types'
-import { DEFAULT_WORKSPACE_STATUSES } from '../../../../src/shared/workspace/status/workspace-status-defaults'
+import type { WorkspaceStatusDefinition } from '#shared/worktree/types'
+import { DEFAULT_WORKSPACE_STATUSES } from '#shared/workspace/status/workspace-status-defaults'
 import { resolveWorktreeHostId } from '../row-presentation/worktree-host-context-labels'
 import { withFilteredOutAncestors } from './workspace-lineage-ancestors'
 import { getWorktreeRowIdentity } from '../row-presentation/worktree-host-row-identity'

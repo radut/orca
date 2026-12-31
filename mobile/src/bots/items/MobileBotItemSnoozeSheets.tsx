@@ -2,16 +2,12 @@
 // (In 1 hour, Later today, Tomorrow, Monday) with Pick a time… (a day, then an hour) and Unsnooze
 // while snoozed.
 import { AlarmClock, AlarmClockOff, CalendarDays } from 'lucide-react-native'
-import {
-  isBotItemSnoozed,
-  isOpenBotItemStatus,
-  type BotItem
-} from '../../../../src/shared/bots/items/bot-items'
+import { isBotItemSnoozed, isOpenBotItemStatus, type BotItem } from '#shared/bots/items/bot-items'
 import {
   botItemSnoozePresetName,
   botItemSnoozePresets,
   botItemSnoozePresetUntil
-} from '../../../../src/shared/bots/items/bot-item-snooze'
+} from '#shared/bots/items/bot-item-snooze'
 import { ActionSheetModal, type ActionSheetAction } from '../../components/sheets/ActionSheetModal'
 import { PickerListDrawer } from '../../components/sheets/PickerListDrawer'
 import { intlLocaleFor, uiDateTimeFormat } from '../../i18n/ui-intl-locale'
@@ -19,7 +15,7 @@ import { useMobileTranslation, useMobileUiLocale } from '../../i18n/use-mobile-t
 import type { Translate } from '../../i18n/mobile-i18n'
 import { formatPhoneSnoozeTime } from './bot-item-snooze-time'
 import { useNow } from '../../hooks/use-now'
-import { CLOCK_TIME } from '../../../../src/shared/i18n/regional-date-time-format'
+import { CLOCK_TIME } from '#shared/i18n/regional-date-time-format'
 
 export type BotItemSnoozeSheet =
   | { kind: 'snooze'; items: readonly BotItem[] }

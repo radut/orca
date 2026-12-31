@@ -1,5 +1,5 @@
 // The phone's one way to say when a usage limit lifts, for agent rows, Home and chat.
-import type { UsageLimitStop } from '../../../../src/shared/bots/core/bot-usage-limit-stop'
+import type { UsageLimitStop } from '#shared/bots/core/bot-usage-limit-stop'
 import type { Translate } from '../../i18n/mobile-i18n'
 import { uiDateTimeFormat } from '../../i18n/ui-intl-locale'
 import {
@@ -7,7 +7,7 @@ import {
   SHORT_MONTH_DAY,
   SHORT_WEEKDAY_TIME,
   type RegionalDateTimeFormat
-} from '../../../../src/shared/i18n/regional-date-time-format'
+} from '#shared/i18n/regional-date-time-format'
 
 const WEEK_MS = 6 * 24 * 60 * 60_000
 

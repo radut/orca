@@ -44,6 +44,7 @@ import type {
   RuntimeHostDisplayLabelOverrides
 } from '#shared/rpc-contract/client-ui/client-settings-rpc-results'
 import { projectClientReadableSettings } from './client-readable-settings'
+import { acceptWorkspaceDirectory } from '../../../persistence/applying-settings/workspace-directory-installation'
 import { projectRuntimeClientSettingsUpdateReply } from './runtime-client-settings-update-reply'
 import { projectSourceControlLaunchRecipes } from './runtime-client-source-control-ai-projection'
 import * as hookReconcile from './runtime-client-settings-hook-reconcile'
@@ -116,7 +117,8 @@ export class RuntimeClientSettingsController {
     }
   }
 
-  async update(updates: RuntimeClientSettingsUpdate) {
+  async update(requestedUpdates: RuntimeClientSettingsUpdate) {
+    const updates = { ...requestedUpdates }
     if (!this.store?.getSettings || !this.store.updateSettings) {
       throw new Error('runtime_unavailable')
     }
@@ -131,6 +133,12 @@ export class RuntimeClientSettingsController {
         throw new SharingUnavailableOnHostError('artifacts')
       }
       assertArtifactSharingSwitchEditable()
+    }
+    if (
+      updates.workspaceDir !== undefined &&
+      !(await acceptWorkspaceDirectory(updates.workspaceDir, this.store.getSettings().workspaceDir))
+    ) {
+      delete updates.workspaceDir
     }
     assertWindowMaterial(updates.windowMaterial)
     const heldProof = hookReconcile.pendingBirthProof()

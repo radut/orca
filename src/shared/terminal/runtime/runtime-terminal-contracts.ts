@@ -53,7 +53,7 @@ export type RuntimeTerminalAttention = {
   lastInputAt: number | null
 }
 
-export type RuntimeTerminalVisualTerminalNode = {
+type RuntimeTerminalVisualTerminalNode = {
   type: 'terminal'
   handle: string
   tabId: string
@@ -134,14 +134,14 @@ export type RuntimeTerminalOrphanAdoptionClaim = {
   leafId: string
 }
 
-export type RuntimeTerminalOrphanTopologyTab = {
+type RuntimeTerminalOrphanTopologyTab = {
   tabId: string
   root: TerminalPaneLayoutNode
   activeLeafId: string
   expandedLeafId: string | null
 }
 
-export type RuntimeTerminalOrphanTopologyGroup = {
+type RuntimeTerminalOrphanTopologyGroup = {
   id: string
   activeTabId: string
   tabOrder: string[]
@@ -195,7 +195,7 @@ export type RuntimeWorktreeTerminalCloseResult = {
   ptyStopReason?: string
 }
 
-export type RuntimeTerminalInteractiveWaitSource = 'hook' | 'prompt-text' | 'title'
+type RuntimeTerminalInteractiveWaitSource = 'hook' | 'prompt-text' | 'title'
 
 export type RuntimeTerminalInteractiveWait = {
   source: RuntimeTerminalInteractiveWaitSource

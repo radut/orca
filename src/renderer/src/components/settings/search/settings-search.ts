@@ -1,5 +1,5 @@
 import type { ProjectSettingsSubpage } from '../repository/project/ProjectSettingsHub'
-import { isClipboardTextByteLengthOverLimit } from '../../../../../shared/clipboard/clipboard-text'
+import { isClipboardTextByteLengthOverLimit } from '#shared/clipboard/clipboard-text'
 import {
   matchesCompactTitle,
   matchesCrossFieldWords,
@@ -18,6 +18,8 @@ export type SettingsSearchEntry = {
   keywords?: string[]
   cmdJKeywords?: string[]
   targetSectionId?: string
+  /** Scroll target for settings search only; unlike targetSectionId it adds no Cmd-J row. */
+  settingsSearchTargetId?: string
   switchSetting?: SettingsSearchSwitch
 }
 
@@ -46,7 +48,7 @@ type SettingsSearchRankCandidate<T> = {
   score: number
 }
 
-export type RankedSettingsSearchItem<T> = {
+type RankedSettingsSearchItem<T> = {
   item: T
   score: number
 }
@@ -258,7 +260,7 @@ function scoreSettingsSearchEntry(
     : SETTINGS_SEARCH_NO_MATCH_SCORE
 }
 
-export type SettingsSearchScoreOptions = {
+type SettingsSearchScoreOptions = {
   /** Rank the first entry as the pane title; off for a single setting's entry. */
   firstEntryIsPane?: boolean
 }

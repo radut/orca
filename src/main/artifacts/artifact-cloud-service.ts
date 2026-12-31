@@ -8,12 +8,12 @@ import type {
   ArtifactPublishedLink,
   ArtifactPublishResult,
   ArtifactWriteRequest
-} from '../../shared/artifacts/artifacts'
+} from '#shared/artifacts/artifacts'
 import {
   ArtifactSharingBlockedByManagedPolicyError,
   ArtifactSharingBlockedByTeamError,
   assertArtifactSharingAllowed
-} from '../../shared/artifacts/artifact-sharing-gate'
+} from '#shared/artifacts/artifact-sharing-gate'
 import { isManagedFeatureSwitchOn } from '../orca-profiles/managed-policy/managed-policy-state'
 import { ensureActiveOrcaProfile } from '../orca-profiles/profile-index-store'
 import { getOrcaCloudAuthConfig } from '../orca-profiles/cloud-auth/profile-cloud-auth-config'
@@ -32,7 +32,7 @@ import { artifactRequest, artifactWriteBody } from './artifact-cloud-request'
 import { ArtifactPublisher } from './artifact-publisher'
 import { OrcaCloudRequestError } from '../orca-profiles/cloud-auth/profile-cloud-client'
 import { isTeamFeatureBlocked } from '../orca-profiles/cloud-auth/active-team-capabilities'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/orca-profiles/orca-cloud-team-policy'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '#shared/orca-profiles/orca-cloud-team-policy'
 
 import {
   type ArtifactAuthContext,

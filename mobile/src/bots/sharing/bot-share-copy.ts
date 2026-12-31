@@ -1,17 +1,12 @@
 // The desktop's share words on the phone: refusals, flag labels and the safety check's summary.
-import {
-  BOT_SHARE_ERRORS,
-  type BotShareErrorCode
-} from '../../../../src/shared/bots/sharing/bot-share-errors'
-import type { BotShareFlag } from '../../../../src/shared/bots/sharing/bot-package'
-import type { BotShareFlagSpot } from '../../../../src/shared/bots/sharing/bot-share-flag-spots'
+import { BOT_SHARE_ERRORS, type BotShareErrorCode } from '#shared/bots/sharing/bot-share-errors'
+import type { BotShareFlag } from '#shared/bots/sharing/bot-package'
+import type { BotShareFlagSpot } from '#shared/bots/sharing/bot-share-flag-spots'
 import { translate, type Translate } from '../../i18n/mobile-i18n'
+import { missingMethodText } from '../../transport/rpc/mobile-method-unavailable'
 import { uiDateTimeFormat } from '../../i18n/ui-intl-locale'
 import { botShareErrorCode } from './bot-share-operations'
-import {
-  SHORT_MONTH_DAY,
-  SHORT_MONTH_DAY_TIME
-} from '../../../../src/shared/i18n/regional-date-time-format'
+import { SHORT_MONTH_DAY, SHORT_MONTH_DAY_TIME } from '#shared/i18n/regional-date-time-format'
 
 function copyFor(code: BotShareErrorCode): string {
   switch (code) {
@@ -83,6 +78,10 @@ export function botShareErrorMessage(cause: unknown): string {
   }
   if (cause instanceof Error && cause.message === 'bot_name_taken') {
     return translate('bots.settings.nameTaken', 'Another bot already has that name.')
+  }
+  const missing = missingMethodText(cause, translate)
+  if (missing) {
+    return missing
   }
   // Unlike the desktop, the phone has no log to read: the computer's own reason is shown.
   return cause instanceof Error && cause.message

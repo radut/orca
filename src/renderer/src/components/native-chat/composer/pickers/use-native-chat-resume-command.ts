@@ -1,13 +1,13 @@
 import { useCallback, useContext, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
-import { NATIVE_CHAT_RESUME_COMMAND } from '../../../../../../shared/native-chat/input/commands/native-chat-orca-commands'
-import type { AgentType } from '../../../../../../shared/agent-status/contracts/agent-status-types'
-import { isAiVaultAgent } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
+import { NATIVE_CHAT_RESUME_COMMAND } from '#shared/native-chat/input/commands/native-chat-orca-commands'
+import type { AgentType } from '#shared/agent-status/contracts/agent-status-types'
+import { isAiVaultAgent } from '#shared/ai-vault/contracts/ai-vault-types'
 import { selectAiVaultPanelWorkspace } from '@/components/right-sidebar/ai-vault/scope/ai-vault-panel-workspace'
 import { openAgentSessionHistoryModal } from '@/components/right-sidebar/ai-vault/panel/agent-session-history-modal'
 import { usePreloadAgentSessionHistoryDialog } from '@/components/right-sidebar/ai-vault/session-list/agent-session-history-dialog-preload'
-import type { NativeChatPickerItem } from '../../../../../../shared/native-chat/input/composer/native-chat-picker-items'
+import type { NativeChatPickerItem } from '#shared/native-chat/input/composer/native-chat-picker-items'
 import type { NativeChatPickerState } from '@/components/native-chat/composer/pickers/use-native-chat-picker-state'
 import { findNativeChatTabOwnerWorktreeId } from '@/lib/agent-session/tab-identity/native-chat-tab-owner'
 import {
@@ -27,7 +27,7 @@ const EXPORT_DRAFT_MATCH = /^\s*\/export(?:\s|$)/i
 const RELOAD_DRAFT = /^\/reload\s*$/i
 
 /** Parse optional /resume search text using host command syntax; null for other drafts. */
-export function parseNativeChatResumeDraft(draft: string): string | null {
+function parseNativeChatResumeDraft(draft: string): string | null {
   const firstToken = draft.split(/\s/, 1)[0] ?? ''
   if (firstToken.toLowerCase() !== `/${NATIVE_CHAT_RESUME_COMMAND}`) {
     return null

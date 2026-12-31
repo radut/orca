@@ -1,9 +1,10 @@
-import { useState } from 'react'
-import { ActivityIndicator, Keyboard, Pressable } from 'react-native'
+import { useRef, useState, type RefObject } from 'react'
+import { ActivityIndicator, Keyboard, Pressable, type TextInputInstance } from 'react-native'
 import { Plus } from 'lucide-react-native'
 import { useThemedStyles } from '../../../../theme/themed-styles'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
+import { useKeyboardPersistingTaps } from '../../../../platform/keyboard/keyboard-persisting-taps'
 import { mobileNativeChatAttachActions } from './mobile-native-chat-attach-actions'
 import { MobileNativeChatAddContextSheet } from './MobileNativeChatAddContextSheet'
 import {
@@ -29,6 +30,7 @@ export function MobileNativeChatComposerAttachButton({
   structured,
   isAttaching,
   disabled,
+  field,
   menu,
   plan,
   onGoal
@@ -38,6 +40,8 @@ export function MobileNativeChatComposerAttachButton({
   structured: boolean
   isAttaching: boolean
   disabled: boolean
+  /** The field the add-to-message sheet gives the focus back to, if that had it. */
+  field?: { focused: boolean; ref: RefObject<TextInputInstance | null> }
   /** A chat's workspace-context rows; without it the sheet offers only what onAttach* can add. */
   menu?: MobileNativeChatAddSheet
   plan?: MobileNativeChatPlanSwitch
@@ -49,6 +53,9 @@ export function MobileNativeChatComposerAttachButton({
   const t = useMobileTranslation()
   const picker = useMediaPicker()
   const [attachOpen, setAttachOpen] = useState(false)
+  // The tap itself must not take the focus: what had it is read as the button is pressed.
+  const keepsFocus = useKeyboardPersistingTaps('always')
+  const hadFocus = useRef(false)
   if (!onAttachImages && !onAttachFiles && !(structured && menu)) {
     return null
   }
@@ -93,12 +100,15 @@ export function MobileNativeChatComposerAttachButton({
       }
     : () => setAttachOpen(true)
   const attachPress = () => {
+    hadFocus.current = field?.focused === true
     Keyboard.dismiss()
     open()
   }
   return (
     <>
       <Pressable
+        ref={keepsFocus}
+        accessibilityRole="button"
         accessibilityLabel={t('chat.composer.addToMessage', 'Add to message')}
         style={({ pressed }) => [inputStyles.controlButton, pressed && inputStyles.pressed]}
         onPress={attachPress}
@@ -114,6 +124,11 @@ export function MobileNativeChatComposerAttachButton({
       <MobileNativeChatAddContextSheet
         visible={attachOpen}
         onClose={() => setAttachOpen(false)}
+        onDismissed={() => {
+          if (hadFocus.current) {
+            field?.ref.current?.focus()
+          }
+        }}
         onPhotos={onAttachImages && (() => onAttachImages('library'))}
         onCamera={onAttachImages && (() => onAttachImages('camera'))}
         library={library}

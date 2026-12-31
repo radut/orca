@@ -17,8 +17,8 @@ import {
   type ChatHeartbeat,
   type ChatHeartbeatList,
   type ChatHeartbeatSetInput
-} from '../../../../src/shared/native-chat/chat-heartbeat/chat-heartbeat-contract'
-import { errorMessage } from '../../../../src/shared/errors/error-message'
+} from '#shared/native-chat/chat-heartbeat/chat-heartbeat-contract'
+import { errorMessage } from '#shared/errors/error-message'
 
 /** A chat by its session ID, or a terminal by its handle: the host names the agent in it. */
 export type MobileChatHeartbeatTarget = { chat: string; title: string }

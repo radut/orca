@@ -1,22 +1,17 @@
+import { installDesktopServerLayouts } from './desktop-server-layouts'
 import { bindAgentLoginNotices } from '../../runtime/agent-logins/agent-login-slot-registry'
 import {
   desktopWorkspaceSleepPlatform,
   installDesktopWorkspaceVmWaker
 } from '../../runtime/construction/desktop-workspace-services'
-import { forgetServersExcept } from '../../runtime/workspace-layout/remote-server-removed-servers'
 import { wireFleetPieces } from '../../fleet/fleet-integration-wiring'
-import {
-  setAfterRuntimeEnvironmentRemoval,
-  setForgetRemovedRuntimeEnvironments,
-  setBeforeRuntimeEnvironmentRemoval
-} from '../../runtime/environments/catalog/runtime-environment-removal-hooks'
 import { wireRecipeWorkspaceRemoval } from '../../ephemeral-vm/recipe-workspace-removal-wiring'
 import { wireGitHubIssueLinkTitleFill } from '../../github/workspace-links/github-issue-link-title-wiring'
 import {
   applySessionSearchSettingsChange,
   installChildSessionSearchService
 } from '../../ai-vault-search/session-search-enablement'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { sessionSearchScopeCatalogFromStore } from '../../ai-vault-search/scope/session-search-store-scope-catalog'
 import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-data-path'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
@@ -33,18 +28,13 @@ import {
   daemonOwnsFreshPersistentPtys,
   canRecoverPersistentLocalPtys
 } from '../../daemon/providers/lifecycle/daemon-provider-state'
-import { resolveTuiAgentLaunchEnv } from '../../../shared/agent-launch/choices/tui-agent-launch-defaults'
+import { resolveTuiAgentLaunchEnv } from '#shared/agent-launch/choices/tui-agent-launch-defaults'
 import { createOrchestrationEnvironmentTransport } from '../../runtime/environments/requests/orchestration-environment-transport'
-import { createRemoteServerLayoutTransport } from '../../runtime/environments/workspace-layout/remote-server-layout-transport'
+import { mayHoldGatewayCredentials } from '../../runtime/orchestration/db/hosts/host-gateway-cert-store'
 import { trackRuntimeEnvironmentVerifiedTransitions } from '../../runtime/environments/status/runtime-environment-verified-transitions'
 import { onRuntimeEnvironmentStatusPublished } from '../../runtime/environments/status/runtime-environment-status-owner'
 import { lazyHostPoolRecipes } from '../../runtime/environments/pools/lazy-host-pool-recipes'
 import { installHostPoolRecipes } from '../../runtime/orchestration/hosts/pools/host-pool-recipe-port'
-import { installOrcadMigrationSettledServerDrafts } from '../../persistence/migrating-orcad-catalog/retained-source/orcad-migration-source-retention'
-import { mayHoldGatewayCredentials } from '../../runtime/orchestration/db/hosts/host-gateway-cert-store'
-import { readStayingHandOver } from '../../persistence/moving-wsl-projects/desktop-state/wsl-move-staying-hand-over'
-import { readKeptWslMoveUnsavedEdits } from '../../persistence/moving-wsl-projects/desktop-state/wsl-move-unsaved-edits'
-import { isWslMoveWindowWriteHeld } from '../../persistence/moving-wsl-projects/quiescence/wsl-move-window-write-hold'
 import { installWslOrcadAccountShim } from '../wsl-startup/wsl-orcad-account-env-wiring'
 import { codexStructuredLaunchHomeResolvers } from '../agent-accounts/codex-launch-preparation'
 import { recordObservedAgentStatusPaneIdentity } from '../../runtime/terminal/identity/agent-status-observed-pane-identity'
@@ -188,23 +178,13 @@ export function initializeMainProcessRuntime(
   deps.registerCleanup(
     bindSharedRuntimeAgentHooks(runtime, agentHookServer, observedPaneIdentities)
   )
-  // Main owns paired-server upstream layout streams.
-  const { remoteServerLayouts } = runtime.parts.layout
-  remoteServerLayouts.partitions.initialize(getProfileUserDataPath(), {
-    getLiveWindowKeys: () => fullAppWindows().map((entry) => entry.windowKey),
-    readStoredSession: (hostId) => store.getWorkspaceSession(hostId),
-    listSavedSessionHostIds: () => store.getWorkspaceSessionHostIds(),
-    flushStoredSessions: () =>
-      store.flushPendingOrThrowAsync({ drainToStableGeneration: false, trackedOnly: true }),
-    onHandBackToStore: (hostId, session) => {
-      store.parts.sessions.handBackDowngradedRuntimeSession(hostId, session)
-    },
-    readMovedDrafts: (id) => {
-      const staying = readStayingHandOver(userDataPath, id)
-      return staying ? staying.release : readKeptWslMoveUnsavedEdits(store, userDataPath, id)
-    },
-    isMoveReloadPending: isWslMoveWindowWriteHeld,
-    onFreezeChanged: (environmentId, frozen) => {
+  installDesktopServerLayouts(
+    runtime,
+    store,
+    userDataPath,
+    deps.registerCleanup,
+    () => fullAppWindows().map((entry) => entry.windowKey),
+    (environmentId, frozen) => {
       for (const entry of fullAppWindows()) {
         if (!entry.window.isDestroyed() && !entry.window.webContents.isDestroyed()) {
           entry.window.webContents.send('session:pure-client-frozen-changed', {
@@ -213,24 +193,25 @@ export function initializeMainProcessRuntime(
           })
         }
       }
+    },
+    async (environmentId) => {
+      // An unjoined host's gateway tokens die with it; with none ever issued there is nothing to load.
+      if (
+        mayHoldGatewayCredentials(runtime.parts.orchestration.getOrchestrationDb(), environmentId)
+      ) {
+        const { revokeGatewayLaunchesOfEnvironment } =
+          await import('../../runtime/orchestration/hosts/credential-gateway/credential-gateway-runtime')
+        revokeGatewayLaunchesOfEnvironment(runtime, environmentId)
+      }
     }
-  })
-  installOrcadMigrationSettledServerDrafts(remoteServerLayouts.partitions.overlay)
-  deps.registerCleanup(() => installOrcadMigrationSettledServerDrafts(null))
-  const detachWindowWatch = onAppWindowsChanged((event) => {
-    if (event.type === 'unregistered' && event.entry.trust === 'full') {
-      remoteServerLayouts.onWindowClosed(event.entry.windowKey)
-    }
-  })
-  const detachRemoteLayouts = remoteServerLayouts.attachTransport(
-    createRemoteServerLayoutTransport(() => userDataPath)
   )
-  deps.registerCleanup(() => {
-    detachWindowWatch()
-    detachRemoteLayouts()
-    remoteServerLayouts.dispose()
-  })
-
+  deps.registerCleanup(
+    onAppWindowsChanged((event) => {
+      if (event.type === 'unregistered' && event.entry.trust === 'full') {
+        runtime.parts.layout.remoteServerLayouts.onWindowClosed(event.entry.windowKey)
+      }
+    })
+  )
   attachSharedRuntimeHostPorts(runtime, {
     desktopHost: deps.desktopHost
   })
@@ -243,25 +224,6 @@ export function initializeMainProcessRuntime(
       ),
     (agent) => runtime.parts.records.hasRunningAccountTerminal(agent)
   )
-  const pairedServerAskRemoval = () =>
-    import('../../runtime/orchestration/federation/paired-server-asks/paired-server-ask-removal')
-  // Best effort while the credential still exists: what is owed goes back and the server hears it.
-  setBeforeRuntimeEnvironmentRemoval(async (environmentId) => {
-    // An unjoined host's gateway tokens die with it; with none ever issued there is nothing to load.
-    if (
-      mayHoldGatewayCredentials(runtime.parts.orchestration.getOrchestrationDb(), environmentId)
-    ) {
-      const { revokeGatewayLaunchesOfEnvironment } =
-        await import('../../runtime/orchestration/hosts/credential-gateway/credential-gateway-runtime')
-      revokeGatewayLaunchesOfEnvironment(runtime, environmentId)
-    }
-    return (await pairedServerAskRemoval()).settlePairedServerAsksOnRemoval(runtime, environmentId)
-  })
-  setForgetRemovedRuntimeEnvironments((isKept) => forgetServersExcept(remoteServerLayouts, isKept))
-  setAfterRuntimeEnvironmentRemoval(async (environmentId) => {
-    remoteServerLayouts.forgetEnvironment(environmentId, { removeLastSeen: true })
-    ;(await pairedServerAskRemoval()).settleRemovedPairedServerAsks(runtime, environmentId)
-  })
   wireFleetPieces(runtime, deps.registerCleanup)
   return runtime
 }

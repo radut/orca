@@ -2,17 +2,17 @@ import {
   hostAcceptsSettingWrite,
   readHostOwnedSetting,
   type HostOwnedSettings
-} from '../../../src/shared/settings/host-owned-settings'
+} from '#shared/settings/host-owned-settings'
 import {
   HOST_CHAT_PREFERENCE_SWITCH_KEYS,
   type HostChatPreferences,
   type HostChatPreferenceSwitchKey
-} from '../../../src/shared/settings/host-chat-preferences'
+} from '#shared/settings/host-chat-preferences'
 import {
   isAgentChatPermissionMode,
   type AgentChatPermissionMode
-} from '../../../src/shared/agent-launch/permissions/agent-chat-permission-mode'
-import { resolveNativeChatAppearanceSettings } from '../../../src/shared/native-chat/settings/native-chat-appearance-settings'
+} from '#shared/agent-launch/permissions/agent-chat-permission-mode'
+import { resolveNativeChatAppearanceSettings } from '#shared/native-chat/settings/native-chat-appearance-settings'
 import { settingsField } from './mobile-settings-projection'
 
 export type HostChatSwitchKey =

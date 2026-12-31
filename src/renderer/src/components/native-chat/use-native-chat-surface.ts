@@ -38,7 +38,7 @@ import {
   exportNativeChatMarkdown
 } from './pane/actions/native-chat-markdown-export'
 
-export type NativeChatSurfaceTranscript = Pick<NativeChatMessageListHandle, 'revealFindMatch'> &
+type NativeChatSurfaceTranscript = Pick<NativeChatMessageListHandle, 'revealFindMatch'> &
   Partial<
     Pick<NativeChatMessageListHandle, 'messageCopyText' | 'messageReplyBot' | 'revealFindRow'>
   >

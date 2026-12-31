@@ -30,6 +30,8 @@ export const UI_STATE_DISPOSITIONS = {
     'Temporary delivery policy on the originating host.'
   ),
   threadRecords: notApplicableDisposition(38, 'Threads belong to the host that ran them.'),
+  threadRecordsFloor: notApplicableDisposition(38, 'Threads belong to the host that ran them.'),
+  mobileAnnouncementsSeen: notApplicableDisposition(38, 'Names no workspace.'),
   notificationsMutedByTabId: moveDisposition(38, { note: 'Tab ids are kept.' }),
   filterRepoIds: moveDisposition(38),
   agentsFilterRepoIds: moveDisposition(38),
@@ -90,7 +92,7 @@ export const UI_STATE_DISPOSITIONS = {
   )
 } as const satisfies Partial<Record<keyof PersistedUIState, WslMoveFieldDisposition>>
 
-export const UI_STATE_GLOBAL_FIELDS = [
+const UI_STATE_GLOBAL_FIELDS = [
   'activeView',
   'sidebarWidth',
   'sidebarOpen',

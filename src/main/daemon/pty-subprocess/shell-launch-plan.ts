@@ -206,7 +206,11 @@ export function createPtyShellLaunchPlan(
     delete env.ORCA_SHELL_FEATURES
     // Only this launch may hand the wrapper a command; an inherited one would run in an unrelated pane.
     delete env[POSIX_SHELL_STARTUP_COMMAND_ENV]
-    const userShellArgs = !opts.command && !opts.launchAgent ? opts.terminalShellArgs : undefined
+    // Why: custom args belong to the chosen shell; a fallback shell may reject them (e.g. bash's `--rcfile` in zsh).
+    const userShellArgs =
+      !opts.command && !opts.launchAgent && shellPath === preferredShellPath
+        ? opts.terminalShellArgs
+        : undefined
     const shellLaunch = getShellLaunchConfig(
       shellPath,
       selectShellStartupFeatures({

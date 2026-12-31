@@ -4,7 +4,7 @@ import type { NativeChatUsageLimitAutoContinueState } from './native-chat-usage-
 /** unknown: no time to wait for. waiting: before Continue applies. ready: Continue applies now. */
 export type UsageLimitPhase = 'unknown' | 'waiting' | 'ready'
 
-export type UsageLimitRowWordsInput = {
+type UsageLimitRowWordsInput = {
   phase: UsageLimitPhase
   /** The provider's own reset has passed. Continue can apply sooner (an account switch), when
    *  the account may still be spent, so only this claims the agent has usage again. */
@@ -42,7 +42,7 @@ export type UsageLimitRowWordsInput = {
   spendLimit?: boolean
 }
 
-export type UsageLimitRowWords = {
+type UsageLimitRowWords = {
   title: string
   /** The wait's time only; none once Continue applies. */
   subline: string | null

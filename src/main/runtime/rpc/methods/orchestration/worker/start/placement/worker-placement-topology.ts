@@ -124,9 +124,10 @@ export async function createExistingWorktreeWorkerTerminal(args: {
     ...(args.startupPrompt ? { startupPrompt: args.startupPrompt } : {}),
     ...(args.onStartupPromptCarry ? { onStartupPromptCarry: args.onStartupPromptCarry } : {}),
     ...(args.launchPreferences ? { launchPreferences: args.launchPreferences } : {}),
-    ...(args.accountEnv ? { accountEnv: { ...args.accountEnv } } : {}),
+    ...(args.accountEnv || args.agentEnv
+      ? { accountEnv: { ...args.accountEnv, ...args.agentEnv } }
+      : {}),
     ...(args.attachedRole ? { attachedRole: args.attachedRole } : {}),
-    ...(args.agentEnv ? { accountEnv: args.agentEnv } : {}),
     title: args.title,
     // Worker creation is background work and must not pull the sidebar away.
     surfaceOwner: false

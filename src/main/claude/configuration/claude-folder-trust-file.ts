@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { chmod, lstat, readFile, realpath, rm, stat, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
-import '../../filesystem/atomic-file-publication'
 import { renameFileWithWindowsRetryAsync } from '#shared/file-write/windows-retry-file-operations'
 import { runSerializedForClaudeConfig, underClaudeConfigLock } from './claude-global-config-lock'
 import { createClaudeGlobalConfig } from './claude-global-config-creation'

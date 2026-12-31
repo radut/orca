@@ -1,5 +1,5 @@
+import type { CodexAccountSelectionTarget } from '#shared/agent-accounts/codex/codex-selection-lane'
 import { usesLinkedLogin } from '../../../agent-login-route/agent-login-selection-route'
-import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
 import {
   getOrcaManagedCodexHomePath,
   getSystemCodexHomePath,

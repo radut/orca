@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto'
+import type { Stats } from 'node:fs'
 import type { WebContents } from 'electron'
 import type { Store } from '../persistence/loading-store/store'
 import type { LocalFileAccess } from '#shared/file-access/local-file-access'
 import { MEDIA_PREVIEW_SCHEME } from '#shared/file-preview/media-preview-scheme'
+import { PREVIEW_RANGE_VERSION_CHANGED_MESSAGE } from '#shared/file-preview/preview-range-read-limit'
 import { isDocumentPreview, type FilePreview } from '#shared/file-preview/file-preview-kind'
 import type { RemoteFilePreviewAddress } from '#shared/file-preview/remote-file-preview-address'
 import { abortWhenRendererGone } from '../ipc/renderer-requests/renderer-lifetime-abort'
@@ -19,8 +21,8 @@ export type LocalPreviewTarget = {
   connectionId?: string
   access?: LocalFileAccess
 }
-export type RemotePreviewTarget = { remote: RemoteFilePreviewAddress }
-export type PreviewTarget = LocalPreviewTarget | RemotePreviewTarget
+type RemotePreviewTarget = { remote: RemoteFilePreviewAddress }
+type PreviewTarget = LocalPreviewTarget | RemotePreviewTarget
 export type PreviewGrant = {
   target: PreviewTarget
   store: Store
@@ -36,7 +38,7 @@ export type PreviewGrant = {
   renewal?: Promise<RemoteFilePreviewAddress>
 }
 /** A remote file's version together with the address that saw it. */
-export type RemotePreviewVersion = {
+type RemotePreviewVersion = {
   remote: RemoteFilePreviewAddress
   snapshot: RemotePreviewFileSnapshot
 }
@@ -143,9 +145,13 @@ export function revokeRemoteFilePreviewGrants(environmentId: string): void {
   }
 }
 
-export function remotePreviewVersion(grant: PreviewGrant): Promise<RemotePreviewVersion> {
+/** `fresh` skips the reused stat, for a caller that pins its later reads to this version. */
+export function remotePreviewVersion(
+  grant: PreviewGrant,
+  fresh = false
+): Promise<RemotePreviewVersion> {
   const now = Date.now()
-  if (!grant.stat || now - grant.stat.at > REMOTE_STAT_REUSE_MS) {
+  if (fresh || !grant.stat || now - grant.stat.at > REMOTE_STAT_REUSE_MS) {
     // Not tied to one request's abort: other ranges in the burst may be waiting on it.
     const signal = new AbortController().signal
     const version = callRemotePreview(grant, async (remote) => ({
@@ -229,9 +235,7 @@ async function callRemotePreview<T>(
   }
 }
 
-export type RemotePreviewReader = <T>(
-  call: (remote: RemoteFilePreviewAddress) => Promise<T>
-) => Promise<T>
+type RemotePreviewReader = <T>(call: (remote: RemoteFilePreviewAddress) => Promise<T>) => Promise<T>
 
 /**
  * Host calls for one response that serves `served`: they stay on the grant that saw that version
@@ -255,12 +259,22 @@ export function remotePreviewReader(
       const renewed = await renewedRemoteTarget(grant, lapsed)
       const renewedSnapshot = await statRemotePreviewFile(renewed, new AbortController().signal)
       if (!sameFileVersion(renewedSnapshot, served.snapshot)) {
-        throw new Error('The file changed on its host while it was being read.')
+        throw new Error(PREVIEW_RANGE_VERSION_CHANGED_MESSAGE)
       }
       remote = renewed
       return call(renewed)
     }
   }
+}
+
+export function localPreviewVersionKey(
+  stats: Pick<Stats, 'dev' | 'ino' | 'size' | 'mtimeMs' | 'ctimeMs'>
+): string {
+  return `${stats.dev}:${stats.ino}:${stats.size}:${stats.mtimeMs}:${stats.ctimeMs}`
+}
+
+export function remotePreviewVersionKey({ size, mtime, ctime }: RemotePreviewFileSnapshot): string {
+  return `${size}:${mtime}:${ctime ?? ''}`
 }
 
 function sameFileVersion(a: RemotePreviewFileSnapshot, b: RemotePreviewFileSnapshot): boolean {

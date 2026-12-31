@@ -48,7 +48,7 @@ export function workspaceStatusOptions(
   return [...options.values()]
 }
 
-export function dashboardWorkspaceStatusLabel(
+function dashboardWorkspaceStatusLabel(
   card: Pick<DashboardCard, 'workspaceStatusId' | 'workspaceStatusLabel'>,
   t: Translate = translate
 ): string {

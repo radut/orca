@@ -29,6 +29,7 @@ import { WslMoveDialogHost } from '../components/wsl-move/WslMoveDialog'
 import { WslMoveTypingLockDialog } from '../components/wsl-move/WslMoveTypingLockDialog'
 import { AppDialogHosts } from './root-surfaces/AppDialogHosts'
 import { OrcaYamlTrustDialogHost } from '../components/sidebar/workspace-creation/hook-trust/OrcaYamlTrustDialogHost'
+import { HookQuestionOverComposer } from '../components/sidebar/workspace-creation/hook-trust/HookQuestionOverComposer'
 import { MacosUpdateRequirementHost } from '../components/macos-update-requirement/MacosUpdateRequirementHost'
 import { shouldRenderPetOverlay } from '../components/pet/pet-overlay-visibility'
 import {
@@ -340,6 +341,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
           </ModalBoundary>
         ) : null}
         <OrcaYamlTrustDialogHost />
+        <HookQuestionOverComposer />
       </Suspense>
       {hasSshCredentialRequest ? (
         <Suspense fallback={null}>

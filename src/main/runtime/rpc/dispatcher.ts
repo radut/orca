@@ -2,6 +2,7 @@ import { MOBILE_TASK_FILE_METHODS } from './server/runtime-rpc-mobile-method-rou
 import { afterRequestWrites } from '../../persistence/request-write-scope'
 import {
   isStreamingMethod,
+  type RpcContext,
   type RpcEnvelopeMeta,
   type RpcMethod,
   type RpcRequest,
@@ -21,6 +22,7 @@ import { recordRuntimeFeatureInteraction } from './dispatch/runtime-feature-inte
 import type { RpcCallerScope } from './callers/rpc-caller-scope'
 import { runWithActiveRpcCaller } from './callers/active-call'
 import { activeRpcDesktopBridgeRequester } from '../desktop-browser-bridge/desktop-browser-bridge-requester'
+import { dispatchInAgentTab } from './dispatch/agent-tab-dispatch'
 import { admitRpcRequest } from './dispatch/rpc-request-admission-prologue'
 import { resolveOrcadFeatureRequirement, rpcMethodFeatureWait } from './startup/orcad-readiness'
 import { LazyRpcMethodLoader } from './lazy-rpc-method-group'
@@ -205,11 +207,22 @@ export class RpcDispatcher {
   }
 
   private async invokeUnary(
-    { request, method, params, caller }: AdmittedUnaryCall,
+    call: AdmittedUnaryCall,
     options: RpcDispatchStreamingOptions | undefined
   ): Promise<unknown> {
     const { runtime, pinnedCallerScope: scope } = this
+    const { request, params, caller } = call
     const context = guardedRpcCallContext(runtime, request, options, scope, caller, params)
+    return dispatchInAgentTab(runtime, request, params, context, (routedParams) =>
+      this.invokeRouted({ ...call, params: routedParams }, context)
+    )
+  }
+
+  private async invokeRouted(
+    { request, method, params, caller }: AdmittedUnaryCall,
+    context: RpcContext
+  ): Promise<unknown> {
+    const { runtime } = this
     const { browserRpcRouting } = runtime.parts.browser
     const clientHostedBrowser = await browserRpcRouting.routeToClientPages(
       request.method,

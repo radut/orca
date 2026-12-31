@@ -27,9 +27,9 @@ import type { RegionalDateTimeFormat } from '#shared/i18n/regional-date-time-for
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
 import { getWindowOwnershipSnapshot } from '@/lib/workspace/ownership/window-ownership-client'
 import { requestBrowserFocus } from '@/lib/browser/navigation/browser-focus'
-import type { BrowserPageDocLocation } from '../../../../../shared/browser/workspaces/browser-workspace-types'
-import { startOfLocalDay } from '../../../../../shared/automations/scheduling/automation-cron-occurrence'
-import { formatKeybinding } from '../../../../../shared/keybindings/formatting'
+import type { BrowserPageDocLocation } from '#shared/browser/workspaces/browser-workspace-types'
+import { startOfLocalDay } from '#shared/automations/scheduling/automation-cron-occurrence'
+import { formatKeybinding } from '#shared/keybindings/formatting'
 import type { RemovedBrowserHistory } from '#shared/workspace-session/browser-history-edit'
 import {
   listBrowserHistoryRecents,

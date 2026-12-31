@@ -6,12 +6,12 @@ import { BrowserError } from '../../../../browser/browser-error'
 import { forgetHandoffPage } from '../../../../browser/cookies/handoff/browser-handoff-page-access'
 import { defineLayoutWriteMethod } from '../../layout-write-method'
 import { selectsInList } from '../../../../bots/team-share/teammate-rules'
+import { TabClose } from '#shared/rpc-contract/browser/browser-params'
 import { loadClientPageOnHost } from '../../../browser/client-pages/client-page-load-on-host'
-import { TabClose } from '../../../../../shared/rpc-contract/browser/browser-params'
 import {
   BrowserOpenUrlParams,
   BrowserTabCreateParams
-} from '../../../../../shared/rpc-contract/browser/browser-tab-create-params'
+} from '#shared/rpc-contract/browser/browser-tab-create-params'
 
 function directPhoneHomePage(context: RpcContext): string | undefined {
   const { caller, callerScope, pairedDeviceId } = context

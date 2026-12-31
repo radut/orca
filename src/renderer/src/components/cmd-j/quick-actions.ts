@@ -33,7 +33,7 @@ import { getNativeChatSplitQuickActions } from './native-chat-split-quick-action
 import { getEditorReloadQuickAction } from './editor-reload-quick-action'
 import { getAgentQuickActions, getFlowsQuickActions } from './agent-wall-quick-action'
 
-export type CmdJQuickActionRunResult =
+type CmdJQuickActionRunResult =
   | { status: 'ok' }
   | {
       status: 'unavailable'

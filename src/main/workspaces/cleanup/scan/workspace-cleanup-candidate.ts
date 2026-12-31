@@ -235,7 +235,7 @@ export function buildWorkspaceCleanupCandidateFromError(
   }
 }
 
-export function buildWorkspaceCleanupLocalContext(
+function buildWorkspaceCleanupLocalContext(
   worktree: Pick<Worktree, 'diffComments'>
 ): WorkspaceCleanupCandidate['localContext'] {
   return {
@@ -254,7 +254,7 @@ export function isWorkspaceInactiveForCleanup(
   return isWorkspaceOldForCleanup(workspace, scannedAt)
 }
 
-export function getWorkspaceCleanupInactivityReasonsForWorkspace(
+function getWorkspaceCleanupInactivityReasonsForWorkspace(
   workspace: Pick<Worktree, 'isArchived' | 'lastActivityAt'>,
   scannedAt: number
 ): WorkspaceCleanupReason[] {

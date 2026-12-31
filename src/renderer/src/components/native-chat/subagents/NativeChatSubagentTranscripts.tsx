@@ -6,12 +6,12 @@ import type { NativeChatStructuredComposerTransport } from '../composer/submit/n
 import { NativeChatFollowUpSendContext } from '../messages/follow-up/native-chat-follow-up-send'
 import { NativeChatCardsProvider } from '../media/cards/native-chat-cards-context'
 import { NativeChatWaitingAgentMailRowsContext } from '../queue/NativeChatWaitingAgentMailActions'
-import { slackPeopleOf } from '../../../../../shared/connectors/slack-mention-tokens'
+import { slackPeopleOf } from '#shared/connectors/slack-mention-tokens'
 import { useCallback, useContext, useEffect, useId, useMemo, useRef, useState } from 'react'
 import {
   projectionBesideStreamedText,
   rowsBesideStreamedText
-} from '../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
+} from '#shared/agent-session/view/structured-agent-session-streamed-text-rows'
 import { NativeChatMessageList } from '../NativeChatMessageList'
 import { NativeChatHostClockOffsetContext } from '../conversation/turns/native-chat-host-clock-context'
 import { NativeChatSideChatForkPointContext } from '../messages/actions/native-chat-fork-context'
@@ -35,7 +35,7 @@ import {
   NativeChatWorkflowAgentTranscript,
   type NativeChatWorkflowAgentSource
 } from './NativeChatWorkflowAgentTranscript'
-import { workflowAgentIdOfView } from '../../../../../shared/native-chat/transcript/subagents/native-chat-workflow-agent-view'
+import { workflowAgentIdOfView } from '#shared/native-chat/transcript/subagents/native-chat-workflow-agent-view'
 import { NativeChatInSubagentSheet } from './native-chat-subagent-sheet-context'
 import { NativeChatSubagentSheetHost } from './NativeChatSubagentSheetLayer'
 

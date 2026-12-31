@@ -1,7 +1,7 @@
 import type { SupportedUiLocale } from '../../../../src/shared/i18n/ui-locale'
 import type { Translate } from '../../i18n/mobile-i18n'
 import { intlLocaleFor, uiDateTimeFormat } from '../../i18n/ui-intl-locale'
-import { CLOCK_TIME, SHORT_MONTH_DAY } from '../../../../src/shared/i18n/regional-date-time-format'
+import { CLOCK_TIME, SHORT_MONTH_DAY } from '#shared/i18n/regional-date-time-format'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 

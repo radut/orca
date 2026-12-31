@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 import { Text, View } from 'react-native'
 import {
   ChevronDown,
-  ChevronUp,
   Minus,
   Pencil,
   Plus,
@@ -11,14 +10,14 @@ import {
   Sparkles,
   type LucideIcon
 } from 'lucide-react-native'
-import type { BotMemoryHistoryView } from '../../../../src/shared/bots/soul-memory/bot-memory-history'
+import type { BotMemoryHistoryView } from '#shared/bots/soul-memory/bot-memory-history'
 import {
   botMemoryHistoryAuthor,
   botMemoryHistoryKind,
   botMemoryHistoryLine,
   botMemoryHistorySummary,
   type BotMemoryHistoryKind
-} from '../../../../src/shared/bots/soul-memory/bot-memory-history-copy'
+} from '#shared/bots/soul-memory/bot-memory-history-copy'
 import {
   LIST_LEADING_INSET,
   LIST_ROW_PADDING,
@@ -37,7 +36,8 @@ import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { MobileBotTextButton } from '../core/MobileBotTextButton'
 import { botMemoryHistory, botMemoryUndo } from './bot-memory-operations'
 import type { MemoryActions } from './MobileBotMemory'
-import { CLOCK_TIME, SHORT_MONTH_DAY } from '../../../../src/shared/i18n/regional-date-time-format'
+import { DisclosureChevron } from '../../components/list/DisclosureChevron'
+import { CLOCK_TIME, SHORT_MONTH_DAY } from '#shared/i18n/regional-date-time-format'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 
@@ -79,7 +79,6 @@ function HistoryRow(props: {
   const { row } = props
   const Icon = ICONS[botMemoryHistoryKind(row)]
   const time = uiDateTimeFormat(CLOCK_TIME, intlLocale).format(row.at)
-  const Chevron = props.open ? ChevronUp : ChevronDown
   // The desktop's tidy-up line explains Undo; on a phone row the name is enough.
   const author =
     row.by.kind === 'tidy-up' && row.undoable
@@ -97,7 +96,11 @@ function HistoryRow(props: {
         wrapTitle
         subtitle={`${author} · ${time}`}
         subtitleLines={2}
-        accessory={<Chevron size={16} color={colors.textMuted} strokeWidth={2.2} />}
+        accessory={
+          <DisclosureChevron expanded={props.open} collapsedDeg={0} expandedDeg={180}>
+            <ChevronDown size={16} color={colors.textMuted} strokeWidth={2.2} />
+          </DisclosureChevron>
+        }
         onPress={props.onToggle}
       />
       {props.open ? (

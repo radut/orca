@@ -8,7 +8,7 @@ import type { OrcaManagedFeatureSwitch } from './orca-managed-policy'
 export type { RequiredPluginRule, OrcaCloudTeamPolicy } from './orca-cloud-team-policy-schema'
 
 export const ORCA_CLOUD_TEAM_SETTINGS = 'team_settings'
-export const ORCA_CLOUD_DESKTOP_REPORTING = 'desktop.deviceReporting'
+const ORCA_CLOUD_DESKTOP_REPORTING = 'desktop.deviceReporting'
 
 export const ORCA_CLOUD_TEAM_POLICY_FLAGS = {
   mobileRelay: 'relay.use',

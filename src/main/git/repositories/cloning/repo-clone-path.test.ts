@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { cloneSourceFromPastedCommand, cloneUrlFromPastedText } from './repo-clone-path'
+import { cloneSourceFromPastedCommand, cloneUrlFromPaste } from './repo-clone-path'
 
 // Pasted text reaches git's argv, so anything that would change what is cloned must refuse.
 describe('cloneSourceFromPastedCommand', () => {
@@ -64,9 +64,9 @@ describe('cloneSourceFromPastedCommand', () => {
   })
 })
 
-describe('cloneUrlFromPastedText', () => {
-  it('reduces a forge page named in a pasted command', () => {
-    expect(cloneUrlFromPastedText('git clone https://github.com/o/r/tree/main')).toBe(
+describe('cloneUrlFromPaste', () => {
+  it('reduces a forge page named in a pasted command', async () => {
+    expect(await cloneUrlFromPaste('git clone https://github.com/o/r/tree/main', '.')).toBe(
       'https://github.com/o/r'
     )
   })

@@ -120,6 +120,11 @@ export function diffCommentOwnerKey(owner: DiffCommentOwner): string {
   )
 }
 
+/** Where a note's card keeps the text typed into its edit box; the text outlives the card. */
+export function diffCommentEditKey(owner: DiffCommentOwner | null, commentId: string): string {
+  return `note-edit:${owner ? diffCommentOwnerKey(owner) : ''}:${commentId}`
+}
+
 /** The host serving the captured copy, so a lookup by workspace id does not fall back to the active selection's host. */
 export function diffCommentOwnerHostId(owner: DiffCommentOwner): ExecutionHostId {
   if (owner.kind === 'folder') {

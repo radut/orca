@@ -1,11 +1,10 @@
-import type { TuiAgent } from '../../../../../src/shared/agent-launch/catalog/tui-agent'
 import {
   structuredAgentSessionCreateParams,
   type StructuredAgentSessionCreateParams,
   type StructuredAgentSessionForkSource,
   type StructuredAgentSessionResumeSource
-} from '../../../../../src/shared/agent-session/lifecycle/operations/structured-agent-session-create'
-import { createOrcaSessionId } from '../../../../../src/shared/agent-session/identity/orca-session-address'
+} from '#shared/agent-session/lifecycle/operations/structured-agent-session-create'
+import { createOrcaSessionId } from '#shared/agent-session/identity/orca-session-address'
 import { randomV4Uuid } from '../../../platform/random-v4-uuid'
 
 /** A chat starts fresh, forks a native chat, or resumes a provider conversation. */
@@ -16,7 +15,7 @@ export type CreateSource = {
 
 /** The create request: a new session id, its source and placement, and the chat's first prompt when given. */
 export function createParamsFor(
-  agent: TuiAgent,
+  agent: string,
   worktree: string,
   source: CreateSource,
   tabPlacement: StructuredAgentSessionCreateParams['tabPlacement'],

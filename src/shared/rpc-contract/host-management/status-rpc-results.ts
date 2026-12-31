@@ -18,7 +18,7 @@ type HostLiveness = Pick<RuntimeStatus, 'runtimeId' | 'deviceScope'> &
   Pick<HostStatusReply, 'hostIncarnation'>
 
 /** Answers only `probe: true`; a host that predates probes sends its whole status. */
-export type HostLivenessReply = HostLiveness &
+type HostLivenessReply = HostLiveness &
   Partial<Record<Exclude<keyof HostStatusReply, keyof HostLiveness>, undefined>>
 
 /** Answers only `resources: true`: the status bar's host usage. */

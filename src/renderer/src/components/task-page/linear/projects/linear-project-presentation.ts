@@ -1,10 +1,7 @@
 import { getIntlLocale, translate } from '@/i18n/i18n'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import type { Translate } from '@/i18n/use-translate'
-import type {
-  LinearProjectDetail,
-  LinearProjectSummary
-} from '../../../../../../shared/linear/project-types'
+import type { LinearProjectDetail, LinearProjectSummary } from '#shared/linear/project-types'
 import { DATE_NUMERIC } from '#shared/i18n/regional-date-time-format'
 
 export type LinearProjectPresentation = (LinearProjectDetail | LinearProjectSummary) & {

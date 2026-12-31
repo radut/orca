@@ -3,7 +3,7 @@ import type { SettingLeftOutOfUpdateReply } from '#shared/rpc-contract/client-ui
 import type { RuntimeClientSettings } from '#shared/rpc-contract/client-ui/client-settings-rpc-results'
 import type { RuntimeClientSettingsUpdate } from './runtime-client-settings-shape'
 
-export type HostTerminalThemeSettingKey =
+type HostTerminalThemeSettingKey =
   | 'terminalThemeDark'
   | 'terminalThemeLight'
   | 'terminalUseSeparateLightTheme'
@@ -16,7 +16,7 @@ const HOST_TERMINAL_THEME_SETTING_KEYS: readonly HostTerminalThemeSettingKey[] =
 
 /** Paired web tabs merge generic settings.update replies into local settings. Only echo bots, themes, and chat naming when edited.
  *  Settings marked `leftOutOfUpdateReply` are read-only for paired clients, so web tabs keep their own. */
-export type RuntimeClientSettingsUpdateReply = Omit<
+type RuntimeClientSettingsUpdateReply = Omit<
   RuntimeClientSettings,
   | HostTerminalThemeSettingKey
   | 'botsEnabled'

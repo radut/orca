@@ -4,7 +4,6 @@ import type { RuntimeTerminalCreate } from '../../../../../../../../shared/termi
  * Structured create refusals fail start through the worker error contract instead of silently downgrading. */
 import { applyWorkerAutoReview } from '../../../../../../orchestration/worker-accounts/worker-review-policy-host'
 
-import type { AgentLaunchPreferences } from '../../../../../../../../shared/agent-session/lifecycle/operations/agent-session-host-authority'
 import type { TuiAgent } from '../../../../../../../../shared/agent-launch/catalog/tui-agent'
 import type { CoordinatorChatPermission } from '../worker-chat-permission'
 import { executeAgentLaunch } from '../../../../../../../agent-launch/agent-launch-executor'
@@ -29,7 +28,8 @@ import { adoptMovedCodexThread } from '../moved-codex-thread-provider'
 import {
   joinWorkerStartWarnings,
   structuredWorkerLaunchReceipt,
-  type OrchestrationWorkerLaunchReceipt
+  type OrchestrationWorkerLaunchReceipt,
+  type ResolvedWorkerLaunch
 } from '../launch/worker-launch-preferences'
 import { appliedSavedArguments } from '../launch/worker-saved-arguments'
 import { requireAgent, requirePlacement } from './worker-placement-guards'
@@ -77,12 +77,7 @@ type WorkerAgentPlacementArgs = {
   mode: WorkerStartModeReceipt
   parentPermission: CoordinatorChatPermission | undefined
   agent: TuiAgent | undefined
-  launch: {
-    preferences: AgentLaunchPreferences | undefined
-    receipt: OrchestrationWorkerLaunchReceipt
-    /** This worker's own account env; never part of a receipt, since it can hold a token. */
-    accountEnv?: Record<string, string>
-  }
+  launch: ResolvedWorkerLaunch
   effects: WorkerEffect[]
   /** Attributes a throw to the step that was running, the way the caller's own stages do. */
   onStage: (stage: string) => void
@@ -207,7 +202,10 @@ async function launchWorkerAgent(
         target: existing
           ? { kind: 'existing', worktree: existing.id }
           : { kind: 'create-worktree', create: {} },
-        ...(args.launch.preferences ? { sessionOptions: args.launch.preferences } : {}),
+        // The executor refuses options a terminal cannot take; our factory drops inherited ones.
+        ...(args.launch.preferences && !args.launch.terminalRefusal
+          ? { sessionOptions: args.launch.preferences }
+          : {}),
         launchSource: 'orchestration'
       },
       decidedMode: args.mode,

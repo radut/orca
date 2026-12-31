@@ -3,15 +3,15 @@ import { defineRpcOperation, runRpcOperation } from '../../transport/rpc/rpc-ope
 import { rpcResultVariant } from '../../transport/rpc/rpc-operation-result-reader'
 import type { UnvalidatedRpcRequestPort } from '../../transport/rpc/unvalidated-rpc-request-port'
 import { decodeAccountsSnapshot } from '../../accounts/accounts-snapshot'
-import { getCodexAccountDisplayLabel } from '../../../../src/shared/agent-accounts/codex-account-display-label'
+import { getCodexAccountDisplayLabel } from '#shared/agent-accounts/codex-account-display-label'
 import {
   agentAccountPinField,
   pickAgentAccountPins,
   type AgentAccountPinAgent,
   type AgentAccountPins
-} from '../../../../src/shared/agent-accounts/agent-account-pin'
-import { parseWslUncPath } from '../../../../src/shared/file-access/wsl-paths'
-import { folderIdOfSelector } from '../../../../src/shared/workspace/identity/workspace-scope'
+} from '#shared/agent-accounts/agent-account-pin'
+import { parseWslUncPath } from '#shared/file-access/wsl-paths'
+import { folderIdOfSelector } from '#shared/workspace/identity/workspace-scope'
 
 const pinsSchema = z.looseObject({
   claudeAccountId: z.string().optional().catch(undefined),

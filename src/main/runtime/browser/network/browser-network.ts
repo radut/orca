@@ -7,7 +7,7 @@ import type {
   BrowserInterceptEnableResult,
   BrowserViewportResetResult,
   BrowserViewportResult
-} from '../../../../shared/browser/runtime/runtime-browser-contracts'
+} from '#shared/browser/runtime/runtime-browser-contracts'
 import type {
   BrowserCookieDeleteResult,
   BrowserCookieGetResult,

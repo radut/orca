@@ -1,18 +1,22 @@
-import { memo, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState, useContext } from 'react'
 import { recomputeOn } from '../../../hooks/recompute-on'
-import { StyleSheet, View } from 'react-native'
+import { StyleSheet } from 'react-native'
 import {
   buildNativeChatVisualDocument,
   nativeChatVisualThemeMessage,
   newNativeChatVisualChannel,
   readNativeChatVisualFrameMessage
 } from '../../../../../src/shared/native-chat/visuals/native-chat-visual-shell'
-import { createNativeChatVisualActionGate } from '../../../../../src/shared/native-chat/visuals/native-chat-visual-prompt'
-import { createNativeChatVisualHeightGovernor } from '../../../../../src/shared/native-chat/visuals/native-chat-visual-height-governor'
+import { createNativeChatVisualActionGate } from '#shared/native-chat/visuals/native-chat-visual-prompt'
+import { createNativeChatVisualHeightGovernor } from '#shared/native-chat/visuals/native-chat-visual-height-governor'
 import { openExternalLink } from '../../../platform/external-links/external-link'
 import { MobileNativeChatFollowUpSendContext } from '../transcript/follow-up/mobile-native-chat-follow-up-send'
+import { MotionView } from '../../../components/motion/css-transition'
+import { MOTION_ROLES } from '../../../components/motion/motion-roles'
+import { useMotionState } from '../../../components/motion/page-motion'
+import { EASE_OUT } from '../../../components/motion/sheet-motion-values'
 import {
-  MOBILE_NATIVE_CHAT_VISUAL_INITIAL_HEIGHT,
+  MOBILE_NATIVE_CHAT_VISUAL_INLINE_HEIGHT,
   type MobileNativeChatVisualHostMode
 } from './mobile-native-chat-visual-host-document'
 import { mobileNativeChatVisualTheme } from './mobile-native-chat-visual-theme'
@@ -23,7 +27,7 @@ import {
 import { useMobileNativeChatVisualFrameGrant } from './use-mobile-native-chat-visual-frame-grant'
 import { useMobileColorScheme } from '../../../theme/use-mobile-color-scheme'
 
-export type MobileNativeChatVisualFrameProps = {
+type MobileNativeChatVisualFrameProps = {
   html: string
   hasLocalImages: boolean
   title: string
@@ -31,8 +35,7 @@ export type MobileNativeChatVisualFrameProps = {
   onFailed: () => void
 }
 
-// A sealed frame runs no script, so it can't report its height: it keeps this one and scrolls inside.
-const SEALED_INLINE_HEIGHT = 320
+const FADE = { duration: MOTION_ROLES.contentSwap.crossfadeMs, curve: EASE_OUT } as const
 
 export const MobileNativeChatVisualFrame = memo(function MobileNativeChatVisualFrame({
   html,
@@ -42,34 +45,48 @@ export const MobileNativeChatVisualFrame = memo(function MobileNativeChatVisualF
 }: MobileNativeChatVisualFrameProps) {
   const scripted = useMobileNativeChatVisualFrameGrant()
   const allowExternalOrigins = hasLocalImages === false
-  const [fitted, setFitted] = useState(MOBILE_NATIVE_CHAT_VISUAL_INITIAL_HEIGHT)
-  const inlineHeight = scripted ? fitted : SEALED_INLINE_HEIGHT
+  const [loaded, setLoaded] = useState(false)
+  const onLoad = useCallback(() => setLoaded(true), [])
+  // A sealed frame loads only once its remote images have, and its text must not wait for them.
+  const arrival = useMotionState({ opacity: loaded || !scripted ? 1 : 0 }, FADE)
+  // Held at the full inline height while it loads; a sealed frame runs no script, so it keeps it and scrolls.
+  const [fitted, setFitted] = useState(MOBILE_NATIVE_CHAT_VISUAL_INLINE_HEIGHT)
+  const inlineHeight = scripted ? fitted : MOBILE_NATIVE_CHAT_VISUAL_INLINE_HEIGHT
   return (
-    <View style={mode === 'inline' ? { width: '100%', height: inlineHeight } : styles.fullscreen}>
+    <MotionView
+      ref={arrival.ref}
+      style={[
+        mode === 'inline' ? { width: '100%', height: inlineHeight } : styles.fullscreen,
+        arrival.style
+      ]}
+    >
       {scripted ? (
         <ScriptedVisualFrame
-          html={html}
-          allowExternalOrigins={allowExternalOrigins}
-          title={title}
+          {...{ html, allowExternalOrigins, title, onLoad }}
           onHeight={mode === 'inline' ? setFitted : undefined}
         />
       ) : (
-        <SealedVisualFrame html={html} allowExternalOrigins={allowExternalOrigins} title={title} />
+        <SealedVisualFrame {...{ html, allowExternalOrigins, title }} />
       )}
-    </View>
+    </MotionView>
   )
 })
+
+type VisualFrameProps = {
+  html: string
+  allowExternalOrigins: boolean
+  title: string
+}
 
 // The shell's frame document has its own opaque origin and policy, so author scripts never run under the page's.
 function ScriptedVisualFrame({
   html,
   allowExternalOrigins,
   title,
+  onLoad,
   onHeight
-}: {
-  html: string
-  allowExternalOrigins: boolean
-  title: string
+}: VisualFrameProps & {
+  onLoad: () => void
   /** Inline frames fit the visual's reported height; fullscreen ones fill the screen. */
   onHeight?: (height: number) => void
 }) {
@@ -193,21 +210,14 @@ function ScriptedVisualFrame({
           mobileNativeChatVisualDocumentMessage(document, title),
           '*'
         )
+        onLoad()
       }}
     />
   )
 }
 
 // srcdoc inherits the shell CSP, so older shells keep visuals static and sandboxed with an opaque origin.
-function SealedVisualFrame({
-  html,
-  allowExternalOrigins,
-  title
-}: {
-  html: string
-  allowExternalOrigins: boolean
-  title: string
-}) {
+function SealedVisualFrame({ html, allowExternalOrigins, title }: VisualFrameProps) {
   const colorScheme = useMobileColorScheme()
   const document = useMemo(
     () =>

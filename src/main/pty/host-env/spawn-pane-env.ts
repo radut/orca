@@ -12,7 +12,7 @@ import {
   programResumeTokenForPane
 } from '../../agent-hooks/server/program-status/program-resume-records'
 
-export type PtySpawnPane = {
+type PtySpawnPane = {
   paneKey: string
   tabId: string | undefined
   worktreeId: string | undefined

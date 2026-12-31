@@ -6,6 +6,7 @@ const isMobileBrowserAppActive = (): boolean => AppState.currentState === 'activ
 import { getResponsiveLayoutMetrics } from '../layout/responsive-layout-metrics'
 import type { MobileBrowserTab } from '../session/tabs/mobile-session-tabs'
 import { translate } from '../i18n/mobile-i18n'
+import type { ConnectionState } from '../transport/connection/connection-state'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import type { BrowserScreencastFrameMetadata } from './screencast/browser-screencast-protocol'
 import {
@@ -52,10 +53,15 @@ import { useRouteRelaysCapability } from '../worktree/execution-hosts/workspace-
 import {
   BROWSER_MOBILE_STOP_RUNTIME_CAPABILITY,
   BROWSER_PAGE_PROMPTS_RUNTIME_CAPABILITY
-} from '../../../src/shared/browser/runtime/browser-runtime-capabilities'
+} from '#shared/browser/runtime/browser-runtime-capabilities'
 
 type MobileBrowserPaneProps = {
   client: RpcClient | null
+  connState: ConnectionState
+  /** connState with short drops hidden, for what the controls show. */
+  presentedConnState: ConnectionState
+  /** The computer the page runs on, when it is known. */
+  hostName: string | null
   worktreeId: string
   tab: MobileBrowserTab
   screencastSupported: boolean | null
@@ -76,6 +82,9 @@ const DEFAULT_ZOOM: BrowserZoomState = { scale: 1, offsetX: 0, offsetY: 0 }
 
 export function MobileBrowserPane({
   client,
+  connState,
+  presentedConnState,
+  hostName,
   worktreeId,
   tab,
   screencastSupported,
@@ -200,6 +209,7 @@ export function MobileBrowserPane({
     frameLayers,
     pageParams,
     reconnectStream,
+    refusesInput,
     renderedFrameSource,
     sendBrowserRequest,
     streamStopped
@@ -214,9 +224,12 @@ export function MobileBrowserPane({
     busyRef,
     cacheKey,
     client,
+    connected: connState === 'connected',
     frameMetadata,
     frameMetadataRef,
     foregroundVisit,
+    hostName,
+    onToast,
     initialFrameUri: cachedInitialFrame?.uri ?? null,
     lastStreamCacheKeyRef,
     lastZoomResetUrlRef,
@@ -259,7 +272,10 @@ export function MobileBrowserPane({
     async (url: string): Promise<boolean> => {
       const { settled, confirmed } = await navigateHost(url)
       if (settled?.url !== undefined) {
-        setAddressValue(displayBrowserUrl(settled.url))
+        // The user may already be editing the next address when the host replies.
+        if (!addressFocusedRef.current) {
+          setAddressValue(displayBrowserUrl(settled.url))
+        }
         lastZoomResetUrlRef.current = settled.url
         resetBrowserZoomState()
       }
@@ -282,18 +298,21 @@ export function MobileBrowserPane({
     onResumed
   })
 
-  const navigateToAddress = useCallback(async (): Promise<boolean> => {
-    const url = normalizeBrowserUrl(addressValue)
-    if (!url) {
-      setError(translate('browser.pane.invalidUrl', 'Enter a valid URL.'))
-      return false
-    }
-    // The user's own address replaces the page the drawn tab handed over.
-    if (resumeHandoff) {
-      onResumed?.(resumeHandoff)
-    }
-    return navigateTo(url)
-  }, [addressValue, navigateTo, onResumed, resumeHandoff])
+  const navigateToAddress = useCallback(
+    async (address: string): Promise<boolean> => {
+      const url = normalizeBrowserUrl(address)
+      if (!url) {
+        setError(translate('browser.pane.invalidUrl', 'Enter a valid URL.'))
+        return false
+      }
+      // The user's own address replaces the page the drawn tab handed over.
+      if (resumeHandoff) {
+        onResumed?.(resumeHandoff)
+      }
+      return navigateTo(url)
+    },
+    [navigateTo, onResumed, resumeHandoff]
+  )
 
   const { setViewportSurfaceNode, cancelGesture, pageInput, sendDialogCommand } =
     useMobileBrowserInteractions({
@@ -305,6 +324,7 @@ export function MobileBrowserPane({
       layoutRef,
       onToast,
       pageParams,
+      refusesInput,
       sendBrowserRequest,
       setDialog,
       setError,
@@ -316,7 +336,11 @@ export function MobileBrowserPane({
     cancelGestureRef.current = cancelGesture
   }, [cancelGesture])
 
-  const controlsDisabled = !client || !tab.browserPageId || screencastSupported !== true
+  const controlsDisabled =
+    !client ||
+    presentedConnState !== 'connected' ||
+    !tab.browserPageId ||
+    screencastSupported !== true
   // Waits for anything still being typed, so it lands on the page it was typed into.
   const runPageCommand = useCallback(
     (send: BrowserPageCommandSend) => {
@@ -414,6 +438,7 @@ export function MobileBrowserPane({
       browserViewMode={browserViewMode}
       busy={busy}
       certificateTrustSupported={hostSupport.certificateTrust}
+      connected={connState === 'connected'}
       controlsDisabled={controlsDisabled}
       dialog={dialog}
       pagePrompt={pagePrompts.prompt}
@@ -437,8 +462,9 @@ export function MobileBrowserPane({
       selectBrowserViewMode={selectBrowserViewMode}
       sendDialogCommand={sendDialogCommand}
       pageInput={pageInput}
-      navigateToAddress={async () => {
-        await pageInput.queue([{ run: navigateToAddress }])
+      navigateToAddress={(address) => {
+        // The submit event includes the final edit even before React renders it.
+        void pageInput.queue([{ run: () => navigateToAddress(address) }])
       }}
       onToast={onToast}
       setAddressFocused={setAddressFocused}

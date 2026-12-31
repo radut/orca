@@ -10,17 +10,17 @@ import {
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { structuredChatTabById } from '@/lib/agent-session/tab-identity/structured-chat-tab-index'
 import { useStructuredChatTabNaming } from '@/runtime/native-chat/naming/structured-conversation-name'
-import { structuredChatDisplayName } from '../../../../../shared/agent-session/view/structured-chat-row-name'
+import { structuredChatDisplayName } from '#shared/agent-session/view/structured-chat-row-name'
 import { AgentSessionContinuationDialog } from '@/components/agent-session-continuation/AgentSessionContinuationDialog'
-import { buildAgentSessionContinuationPrompt } from '../../../../../shared/agent-session/conversation-context/agent-session-continuation'
-import type { AgentSessionContinuationRequest } from '../../../../../shared/agent-session/conversation-context/agent-session-continuation'
+import { buildAgentSessionContinuationPrompt } from '#shared/agent-session/conversation-context/agent-session-continuation'
+import type { AgentSessionContinuationRequest } from '#shared/agent-session/conversation-context/agent-session-continuation'
 import { ClaudeSwitcherMenu } from '@/components/status-bar/accounts/ClaudeSwitcherMenu'
 import { AntigravityChatSwitcherMenu } from '@/components/status-bar/accounts/AntigravityChatSwitcherMenu'
 import { ProviderAccountChatButton } from '@/components/status-bar/accounts/ProviderAccountChatButton'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
+import { isWslUncPath } from '#shared/file-access/wsl-paths'
 import { useAgentLoginSlots } from '@/runtime/provider-accounts/login-slots/agent-login-slots-client'
 import { AgentLoginUsageLimitPicker } from '@/components/settings/accounts/login-slots/AgentLoginUsageLimitPicker'
-import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
-import { isWslUncPath } from '../../../../../shared/file-access/wsl-paths'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import { executionHostIdForStructuredTarget } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { NativeChatOrcaStopContext } from '@/components/native-chat/messages/notices/native-chat-orca-stop-context'
@@ -30,11 +30,11 @@ import {
   showNativeChatHandOff
 } from '@/components/native-chat/pane/actions/native-chat-hand-off-workspace'
 import { resolveNativeChatSessionContext } from '@/components/native-chat/pane/routing/native-chat-session-context'
-import type { AgentSessionOptionsResult } from '../../../../../shared/agent-session/options/protocol/agent-session-options-result'
-import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
-import type { SessionOptionDescriptor } from '../../../../../shared/native-chat/input/native-chat-session-options'
-import { selectedNativeChatChoice } from '../../../../../shared/native-chat/input/session-options/native-chat-session-option-labels'
-import { usageLimitModelFamily } from '../../../../../shared/agent-session/failures/agent-session-usage-limit'
+import type { AgentSessionOptionsResult } from '#shared/agent-session/options/protocol/agent-session-options-result'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
+import type { SessionOptionDescriptor } from '#shared/native-chat/input/native-chat-session-options'
+import { selectedNativeChatChoice } from '#shared/native-chat/input/session-options/native-chat-session-option-labels'
+import { usageLimitModelFamily } from '#shared/agent-session/failures/agent-session-usage-limit'
 import type { NativeChatStructuredViewProps } from '@/components/native-chat/native-chat-view-types'
 import type { NativeChatFileLinkContext } from '@/components/native-chat/links/actions/native-chat-file-link-context'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
@@ -336,6 +336,7 @@ export function NativeChatUsageLimitActionsProvider({
       account,
       canAutoSwitch,
       showAutoSwitchLabel: pane.agent === 'codex',
+      agent: pane.agent,
       disabled,
       preparing: handOffPreparing,
       ...(snoozeThread ? { snoozeThread } : {}),

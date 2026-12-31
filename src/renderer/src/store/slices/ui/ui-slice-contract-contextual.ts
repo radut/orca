@@ -23,7 +23,7 @@ import type { GlobalSettings } from '../../../../../shared/settings/global-setti
 import type { UISliceCore } from './ui-slice-contract-core'
 import type { UISlicePreferences } from './ui-slice-contract-preferences'
 
-export type AppRailPreferences = Partial<
+type AppRailPreferences = Partial<
   Pick<
     GlobalSettings,
     | 'appRailAutoHide'
@@ -122,6 +122,10 @@ export type UISliceContextual = {
     | 'workspace-status-picker'
     | 'agent-cli-update-failed'
   modalData: Record<string, unknown>
+  /** An orca.yaml question shown over the New workspace dialog, so what was typed there stays. Only opening another dialog declines it. */
+  hookQuestionOverComposer: Record<string, unknown> | null
+  askHookQuestion: (question: Record<string, unknown>) => void
+  closeHookQuestion: () => void
   openModal: (modal: UISliceContextual['activeModal'], data?: Record<string, unknown>) => void
   closeModal: () => void
   /** Unified sidebar only; always empty while it is off. */

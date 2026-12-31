@@ -1,11 +1,11 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import type { BotGroup } from '../../../src/shared/bots/groups/bot-group'
-import type { ExecutionHostId } from '../../../src/shared/execution-host/execution-host'
+import type { BotGroup } from '#shared/bots/groups/bot-group'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import { ConfirmModal } from '../components/sheets/ConfirmModal'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { groupDelete } from './bot-group-operations'
-import { botFailureMessage } from './core/bot-failure-message'
+import { botErrorText, botFailureMessage } from './core/bot-failure-message'
 import { isHostNotConnectedError } from '../query/host-query-errors'
 import { RpcRefusedError } from '../transport/rpc/rpc-refused-error'
 import { isRpcDeliveryUnknown } from '../transport/rpc/rpc-delivery-ambiguity'
@@ -81,7 +81,7 @@ export function MobileBotGroupDeleteConfirm({
               botFailureMessage(error) ??
                 (wasNeverSent(error)
                   ? t('bots.items.write.offline', '{{host}} is offline.', { host: hostName })
-                  : String(error))
+                  : botErrorText(error))
             )
           )
       }}

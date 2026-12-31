@@ -2,17 +2,17 @@ import { memo, useCallback, useContext, useLayoutEffect, useMemo, useRef } from 
 import { MobileNativeChatUnsentNoticeUpdate } from './MobileNativeChatUnsentNoticeUpdate'
 import { Text, View } from 'react-native'
 import { MobileNativeChatLongPressContent as Content } from '../message-content/MobileNativeChatLongPressContent'
-import { splitNativeChatBlocks } from '../../../../../../src/shared/native-chat/tools/native-chat-tool-fold'
-import { nativeChatToolRunViewedImages } from '../../../../../../src/shared/native-chat/tools/native-chat-tool-viewed-images'
-import { selectActiveToolCall } from '../../../../../../src/shared/native-chat/tools/native-chat-tool-activity'
-import * as Chat from '../../../../../../src/shared/native-chat/native-chat-types'
-import { withoutSubagentGroupTwins } from '../../../../../../src/shared/native-chat/transcript/subagents/native-chat-subagent-summary'
-import { isNativeChatThought } from '../../../../../../src/shared/native-chat/transcript/row-content/native-chat-narration'
-import { deriveNativeChatRowContent } from '../../../../../../src/shared/native-chat/transcript/row-content/native-chat-row-content'
+import { splitNativeChatBlocks } from '#shared/native-chat/tools/native-chat-tool-fold'
+import { nativeChatToolRunViewedImages } from '#shared/native-chat/tools/native-chat-tool-viewed-images'
+import { selectActiveToolCall } from '#shared/native-chat/tools/native-chat-tool-activity'
+import * as Chat from '#shared/native-chat/native-chat-types'
+import { withoutSubagentGroupTwins } from '#shared/native-chat/transcript/subagents/native-chat-subagent-summary'
+import { isNativeChatThought } from '#shared/native-chat/transcript/row-content/native-chat-narration'
+import { deriveNativeChatRowContent } from '#shared/native-chat/transcript/row-content/native-chat-row-content'
 import { MobileNativeChatReasoningRow } from '../message-content/MobileNativeChatReasoningRow'
 import { useMobileNativeChatRunAsides } from '../use-mobile-native-chat-run-asides'
 import { mobileNativeChatRowId } from '../viewport/mobile-native-chat-reading-place'
-import { nativeChatWorkRunEntries } from '../../../../../../src/shared/native-chat/transcript/folding/native-chat-work-run'
+import { nativeChatWorkRunEntries } from '#shared/native-chat/transcript/folding/native-chat-work-run'
 import { MobileNativeChatTurnStatus } from './MobileNativeChatTurnStatus'
 import { MobileNativeChatSystemLead } from './MobileNativeChatSystemLead'
 import { mobileNativeChatBotCardRow } from '../bot-cards/mobile-native-chat-bot-card-row'
@@ -28,10 +28,10 @@ import { MobileNativeChatResolutionReceipt } from './MobileNativeChatResolutionR
 import {
   nativeChatAskRunBlocks,
   nativeChatAskRunSubject
-} from '../../../../../../src/shared/native-chat/input/questions/native-chat-ask-row'
+} from '#shared/native-chat/input/questions/native-chat-ask-row'
 import { MobileNativeChatSubagentGroup } from './MobileNativeChatSubagentGroup'
 import { MobileNativeChatBackgroundTaskRun } from './MobileNativeChatBackgroundTaskRun'
-import { withoutBackgroundTaskRows } from '../../../../../../src/shared/native-chat/input/task-lists/native-chat-background-task-row'
+import { withoutBackgroundTaskRows } from '#shared/native-chat/input/task-lists/native-chat-background-task-row'
 import { ToolRun } from '../tool-results/MobileNativeChatToolRun'
 import {
   mobileNativeChatRowIsBarOnly,
@@ -50,7 +50,7 @@ import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { MobileNativeChatAnswerProse } from '../message-content/MobileNativeChatAnswerProse'
 import { Prose, userProseText } from '../message-content/MobileNativeChatProse'
 import { mobileNativeChatViewedImages } from './mobile-native-chat-viewed-images'
-import { nativeChatMessageWithPromptOrigin } from '../../../../../../src/shared/agent-session/prompt-origin/orca-prompt-origin'
+import { nativeChatMessageWithPromptOrigin } from '#shared/agent-session/prompt-origin/orca-prompt-origin'
 import * as Marks from './MobileNativeChatUserMessageMarks'
 import { useThemedStyles } from '../../../../theme/themed-styles'
 import { slackMirrorPostMarked } from '../../slack-mirror/MobileSlackMirrorPost'
@@ -69,7 +69,6 @@ function MobileNativeChatMessageImpl({
   turnStatus,
   turnStatusAbove = false,
   turnStatusWithin = false,
-  turnStatusLive = false,
   turnStatusGap = 0,
   turnSummary,
   beforeActions,
@@ -84,6 +83,7 @@ function MobileNativeChatMessageImpl({
   workRun,
   joinsWorkRun = false,
   foldedAway = false,
+  keptOpen,
   openReasoning,
   structuredActivityUi = false,
   reasoningIsLive = false,
@@ -184,7 +184,6 @@ function MobileNativeChatMessageImpl({
         expanded={turnExpanded ?? false}
         fontScale={fontScale}
         onToggleExpanded={turnKey && onToggleTurn ? () => onToggleTurn(turnKey) : undefined}
-        live={turnStatusLive}
         summary={turnSummary}
       />
     </View>
@@ -385,7 +384,7 @@ function MobileNativeChatMessageImpl({
               {askRow}
               {showToolRun ? (
                 <ToolRun
-                  flat={turnExpanded === true && activeTurnIsWorking !== true}
+                  flat={turnExpanded === true && !keptOpen && activeTurnIsWorking !== true}
                   blocks={tools}
                   disclosureId={runOwner ?? rowId}
                   asides={asides}

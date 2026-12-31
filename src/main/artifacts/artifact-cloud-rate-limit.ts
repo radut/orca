@@ -10,7 +10,7 @@ import {
 
 const MAX_SERVER_MESSAGE_LENGTH = 300
 
-export type ArtifactRateLimitDetails = {
+type ArtifactRateLimitDetails = {
   retryAfterSeconds: number | null
   resetAt: string | null
   scope: 'account' | 'network' | null
@@ -19,7 +19,7 @@ export type ArtifactRateLimitDetails = {
 }
 
 /** A 429 from the artifact API; `message` is written for people, `data` for programs. */
-export class ArtifactCloudRateLimitError extends OrcaCloudRequestError {
+class ArtifactCloudRateLimitError extends OrcaCloudRequestError {
   readonly code = ARTIFACT_RATE_LIMITED_CODE
   readonly data: ArtifactRateLimitDetails
 
@@ -32,7 +32,7 @@ export class ArtifactCloudRateLimitError extends OrcaCloudRequestError {
 }
 
 /** Retry-After is delay-seconds or an HTTP-date (RFC 9110 §10.2.3). */
-export function parseRetryAfterSeconds(header: string | null, now = Date.now()): number | null {
+function parseRetryAfterSeconds(header: string | null, now = Date.now()): number | null {
   const value = header?.trim()
   if (!value) {
     return null
@@ -87,7 +87,7 @@ function withSentenceEnd(text: string): string {
   return /[.!?\u2026]$/.test(text) ? text : `${text}.`
 }
 
-export type ArtifactRateLimitResponse = {
+type ArtifactRateLimitResponse = {
   error: ArtifactCloudRateLimitError
   /** Seconds the server asked us to wait; null when it gave no usable hint. */
   retryAfterSeconds: number | null

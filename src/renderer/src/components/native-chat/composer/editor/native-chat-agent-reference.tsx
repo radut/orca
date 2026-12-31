@@ -15,7 +15,7 @@ import {
   isAgentReferenceKind,
   printableAgentLabel,
   type OrchestrationAgentReference
-} from '../../../../../../shared/orchestration/mailbox/orchestration-agent-reference'
+} from '#shared/orchestration/mailbox/orchestration-agent-reference'
 import { closeHistory } from '@tiptap/pm/history'
 
 function AgentReferencePill({ node, selected }: NodeViewProps): React.JSX.Element {

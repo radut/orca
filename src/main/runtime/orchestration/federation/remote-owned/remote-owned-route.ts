@@ -9,14 +9,14 @@ import {
   assertListedRunExists,
   emptyWorkerListPage
 } from '../../../rpc/methods/orchestration/worker/worker-list-method'
-import { ORCHESTRATION_FLEET_PAGE_MAX } from '../../../../../shared/orchestration/fleet/orchestration-fleet-projection'
-import { WorkerStartParams } from '../../../../../shared/rpc-contract/orchestration/orchestration-worker-start-params'
-import { isOrchestrationMutation } from '../../../../../shared/orchestration/orchestration-rpc-contract'
+import { ORCHESTRATION_FLEET_PAGE_MAX } from '#shared/orchestration/fleet/orchestration-fleet-projection'
+import { WorkerStartParams } from '#shared/rpc-contract/orchestration/orchestration-worker-start-params'
+import { isOrchestrationMutation } from '#shared/orchestration/orchestration-rpc-contract'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { runLifecycleWriteTransaction } from '../../db/lifecycle-write-transaction-runner'
 import {
   getRemoteDispatch,
-  recordRemoteAskAnswered
+  recordRemoteAskMail
 } from '../../db/remote-owned/remote-dispatch-records'
 import { isPersonCaller } from '../../../rpc/methods/orchestration/access/worker-approval-access'
 import { adoptRemoteAttempt } from '../../db/remote-owned/remote-placements'
@@ -144,18 +144,23 @@ export async function routeRemoteOwnedCall(
     }
   }
   const person = request.method === 'orchestration.approvalAnswer' && isPersonCaller(ctx)
+  // As the access check settled the caller: a restart-resumed worker by its terminal now.
+  const sent = scoped && typeof scoped === 'object' ? { ...scoped } : values
   const res = await forwardWorkerMail(
     runtime,
     ctx,
     request.method,
     subject,
-    // As the access check settled the caller: a restart-resumed worker by its terminal now.
-    scoped && typeof scoped === 'object' ? { ...scoped } : values,
+    sent,
     (method, params) => forwardToLink(runtime, subject, method, access, params, forward, person)
   )
-  if (request.method === 'orchestration.reply' && subject.questionId) {
-    // The answer never runs this Orca's reply, so its question's ending is recorded here.
-    recordRemoteAskAnswered(db, subject.questionId)
+  // Neither a reply nor a send runs this Orca's own method, so what it does to a question is recorded here.
+  const isReply = request.method === 'orchestration.reply'
+  const isMail = request.method === 'orchestration.send' && sent.type !== 'question'
+  const about = isReply ? subject.questionId : isMail ? stringField(sent, 'threadId') : undefined
+  if (about) {
+    const mail = { dispatchId: subject.dispatchId, from: stringField(sent, 'from') }
+    recordRemoteAskMail(db, about, isReply ? undefined : mail)
   }
   const forQuestion =
     request.method === 'orchestration.send' ? stringField(values, 'forQuestion') : undefined

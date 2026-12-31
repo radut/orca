@@ -8,8 +8,8 @@ import {
   type Dispatch,
   type SetStateAction
 } from 'react'
-import type { AgentSessionRewindSurface } from '../../../../../../src/shared/agent-session/lifecycle/rewind/agent-session-rewind-request'
-import type { NativeChatMessage } from '../../../../../../src/shared/native-chat/native-chat-types'
+import type { AgentSessionRewindSurface } from '#shared/agent-session/lifecycle/rewind/agent-session-rewind-request'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import { triggerMediumImpact } from '../../../../platform/haptics/haptics'
 import { useStopReadAloudWithChat } from '../../../../platform/read-aloud/read-aloud-turn'
 import { MobileImageViewer } from '../../../../files/media/presentation/MobileImageViewer'
@@ -184,6 +184,7 @@ function TranscriptImageViewer({
       // A row the list dropped mid-read will never deliver its image.
       failed={current.failed || (!place && !current.uri)}
       occurrence={image}
+      thumbnail={() => current.thumbnail?.() ?? images.node(current)}
       onLoad={() => images.recover(current)}
       onError={() => images.fail(current)}
       actions={MobileImageViewerActions}

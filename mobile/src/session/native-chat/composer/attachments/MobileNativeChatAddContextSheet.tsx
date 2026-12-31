@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { View } from 'react-native'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { spacing } from '../../../../theme/mobile-theme'
@@ -27,6 +27,7 @@ export function MobileNativeChatAddContextSheet({
   onRecentPhotos,
   library,
   onAfterClose,
+  onDismissed,
   actions,
   children
 }: {
@@ -39,6 +40,8 @@ export function MobileNativeChatAddContextSheet({
   library: RecentPhotoLibrary | null
   /** Runs after the sheet slid away and any chosen action ran. */
   onAfterClose?: () => void
+  /** It leaves with nothing picked. */
+  onDismissed?: () => void
   actions: ActionSheetAction[]
   /** Rows below the actions; each one runs its action through closeThen once the sheet slid away. */
   children?: (closeThen: (action: () => void) => void) => ReactNode
@@ -47,7 +50,13 @@ export function MobileNativeChatAddContextSheet({
   const t = useMobileTranslation()
   const recent = useMobileRecentPhotos(onRecentPhotos ? library : null, visible)
   const [selected, setSelected] = useState(NO_SELECTION)
-  const { closeThen, drawerProps } = useBottomDrawerFollowUp(onClose)
+  const followUp = useBottomDrawerFollowUp(onClose)
+  const { drawerProps } = followUp
+  const picked = useRef(false)
+  const closeThen = (action: () => void) => {
+    picked.current = true
+    followUp.closeThen(action)
+  }
   // Native pickers cannot present over the sheet, so each one waits for it to slide away.
   const later = (action: (() => void) | undefined) => (action ? () => closeThen(action) : undefined)
 
@@ -68,7 +77,13 @@ export function MobileNativeChatAddContextSheet({
     <BottomDrawer
       visible={visible}
       onClose={drawerProps.onClose}
+      onLeave={() => {
+        if (!picked.current) {
+          onDismissed?.()
+        }
+      }}
       onAfterClose={() => {
+        picked.current = false
         setSelected(NO_SELECTION)
         drawerProps.onAfterClose()
         onAfterClose?.()

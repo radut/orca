@@ -3,7 +3,7 @@ import { ActivityIndicator, Image, Pressable, Text, View } from 'react-native'
 import { ChevronLeft, RotateCw } from 'lucide-react-native'
 import { useMobileTranslation, useMobileUiLocale } from '../../i18n/use-mobile-translation'
 import { intlLocaleFor, uiDateTimeFormat } from '../../i18n/ui-intl-locale'
-import { CLOCK_TIME } from '../../../../src/shared/i18n/regional-date-time-format'
+import { CLOCK_TIME } from '#shared/i18n/regional-date-time-format'
 import { MobileStateView } from '../../components/feedback/MobileStateView'
 import { feedback, spacing, type } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
@@ -21,6 +21,8 @@ export function MobileBrowserClientPageScreenshot({
   browserPageId,
   device,
   bottomInset,
+  connected,
+  onToast,
   onBack
 }: {
   client: RpcClient | null
@@ -28,6 +30,8 @@ export function MobileBrowserClientPageScreenshot({
   browserPageId: string
   device: string | null
   bottomInset: number
+  connected: boolean
+  onToast: (message: string) => void
   onBack: () => void
 }) {
   const t = useMobileTranslation()
@@ -41,6 +45,8 @@ export function MobileBrowserClientPageScreenshot({
   const { sendBrowserRequest } = useMobileBrowserRequest({
     busyRef,
     client,
+    connected,
+    onToast,
     pageId: browserPageId,
     setBusy,
     setError,

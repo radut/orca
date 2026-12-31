@@ -1,6 +1,8 @@
 import { useSyncExternalStore, type RefObject } from 'react'
-import { readNativeChatQuotableSelection } from '../../../../../../src/shared/native-chat/input/quotes/native-chat-quote-selection'
-import { clampRangeTo } from '../../../../../../src/shared/native-chat/input/quotes/selection-edge-walker'
+import {
+  nativeChatRangeText,
+  readNativeChatQuotableSelection
+} from '../../../../../../src/shared/native-chat/input/quotes/native-chat-quote-selection'
 
 // Showing or hiding the tab resizes the transcript, which would move the text under a finger still
 // choosing words; so that waits until no pointer is held and the selection has been still a moment.
@@ -92,10 +94,15 @@ export function useMobileNativeChatSelectionQuote(): string | null {
   return useSyncExternalStore(subscribe, () => quote)
 }
 
-/** What is selected inside `body`'s plain text. It reads only that text: a dragged handle fires this
- *  constantly, and the quotable reader above scans the whole page. */
-export function useMobileNativeChatSelectedTextIn(body: RefObject<unknown>): string | null {
-  return useSyncExternalStore(subscribeToSelection, () => selectedTextIn(body.current))
+/** Whether anything inside `body` is selected: only that, since a dragged handle fires this constantly. */
+export function useMobileNativeChatHasSelectionIn(body: RefObject<unknown>): boolean {
+  return useSyncExternalStore(subscribeToSelection, () => selectedRangeIn(body.current) !== null)
+}
+
+/** What is selected inside `body`, as a quote of a drawn reply reads. */
+export function readMobileNativeChatSelectionIn(body: unknown): string {
+  const range = selectedRangeIn(body)
+  return range && body instanceof Element ? nativeChatRangeText(range, body) : ''
 }
 
 function subscribeToSelection(onChange: () => void): () => void {
@@ -103,12 +110,11 @@ function subscribeToSelection(onChange: () => void): () => void {
   return () => document.removeEventListener('selectionchange', onChange)
 }
 
-function selectedTextIn(body: unknown): string | null {
+function selectedRangeIn(body: unknown): Range | null {
   const selection = document.getSelection()
   if (!(body instanceof Element) || !selection || selection.rangeCount === 0) {
     return null
   }
   const range = selection.getRangeAt(0)
-  // Handles can run past the text; only what is inside it was meant.
-  return range.intersectsNode(body) ? clampRangeTo(range, body).toString().trim() || null : null
+  return !range.collapsed && range.intersectsNode(body) ? range : null
 }

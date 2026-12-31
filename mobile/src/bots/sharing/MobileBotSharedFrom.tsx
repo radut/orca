@@ -1,9 +1,7 @@
 // Settings' View original, for an agent made from a copy link: whose copy it is and when, and the original it was
 // made from, read-only while the link still serves it. The desktop's BotSharedFromLine.
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { View } from 'react-native'
+import { useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { reviewFlagSpots } from '../../../../src/shared/bots/sharing/bot-share-review-files'
-import { LoadingSpinner } from '../../components/feedback/LoadingSpinner'
 import { ListRow } from '../../components/list/ListGroup'
 import { SheetHeader } from '../../components/nav-bar/SheetHeader'
 import { intlLocaleFor, uiDateTimeFormat } from '../../i18n/ui-intl-locale'
@@ -17,6 +15,7 @@ import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { PhoneBot } from '../core/host-bots-operations'
 import { pairedHostIdOfBotsKey } from '../core/host-bots-read'
 import { useMobileTeamSharingOffered } from '../shared-agents/use-shared-agent-views'
+import { BotHostConnectedContext } from '../panel/bot-host-connected'
 import type { SettingsFeature, SettingsRootPage } from '../settings/MobileBotSettingsRoot'
 import { botShareErrorMessage } from './bot-share-copy'
 import { reviewPhoneBotShare, type PhoneShareReview } from './bot-share-receive-operations'
@@ -26,9 +25,10 @@ import {
   type ReviewPage
 } from './MobileBotShareReview'
 import { MobileBotShareReviewPage } from './MobileBotShareReviewPages'
-import { SHORT_MONTH_DAY } from '../../../../src/shared/i18n/regional-date-time-format'
+import { SHORT_MONTH_DAY } from '#shared/i18n/regional-date-time-format'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { PushLevels } from '../../components/bottom-drawer/BottomDrawer'
+import { WaitSpinner } from '../../components/feedback/WaitSpinner'
 
 type SharedFrom = NonNullable<PhoneBot['sharedFrom']>
 
@@ -108,11 +108,12 @@ function OriginalPage(props: {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const { client, online } = props
+  const connected = useContext(BotHostConnectedContext)
   const { shareId, versionId } = props.from
   const [read, setRead] = useState<Read>({ kind: 'loading' })
   const [nav, setNav] = useState<ReviewPage[]>([])
   useEffect(() => {
-    if (!client || !online) {
+    if (!client || !connected) {
       return
     }
     let live = true
@@ -128,7 +129,7 @@ function OriginalPage(props: {
     return () => {
       live = false
     }
-  }, [client, online, shareId, versionId])
+  }, [client, connected, shareId, versionId])
   useBackClaim(() => {
     if (nav.length > 0) {
       setNav((current) => current.slice(0, -1))
@@ -148,9 +149,7 @@ function OriginalPage(props: {
           <SheetHeader title={t('bots.share.receive.sharedBot', 'Shared bot')} onBack={back} />
           {props.banner}
           {!online ? null : read.kind === 'loading' ? (
-            <View style={styles.loading}>
-              <LoadingSpinner size={20} color={colors.textMuted} />
-            </View>
+            <WaitSpinner color={colors.textMuted} style={styles.loading} />
           ) : (
             <SettingsNote>
               {read.kind === 'failed'

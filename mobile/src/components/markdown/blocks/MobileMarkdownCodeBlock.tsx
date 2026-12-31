@@ -1,7 +1,7 @@
 import { Ellipsis, Play, TextWrap } from 'lucide-react-native'
 import { memo, useContext, useId, useMemo } from 'react'
 import { Pressable, Text, View } from 'react-native'
-import { NATIVE_CHAT_CODE_DATASET } from '../../../../../src/shared/native-chat/input/quotes/native-chat-quote-selection'
+import { NATIVE_CHAT_CODE_DATASET } from '#shared/native-chat/input/quotes/native-chat-quote-selection'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import { highlightMobileCode } from '../../../files/session-documents/mobile-file-syntax'
 import {
@@ -24,7 +24,7 @@ import {
   codeBlockTerminalScript,
   unlabeledCodeBlockShellScript,
   type CodeBlockScript
-} from '../../../../../src/shared/code-block-terminal-script'
+} from '#shared/code-block-terminal-script'
 import {
   MobileCodeBlockRunContext,
   startMobileCodeBlockRun,

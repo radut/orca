@@ -1,4 +1,3 @@
-import type { ChatMoveFile, ChatMoveAnswer, ChatMoveIdentity } from '../chat-move/chat-move-params'
 import type { AgentSessionTurnUndoResult } from '../../agent-session/lifecycle/turn-undo/agent-session-turn-undo'
 import type { AgentSessionResurrection } from '../../agent-session/lifecycle/agent-session-resurrection'
 import type {
@@ -85,28 +84,12 @@ export type AgentSessionRevealReply =
   | { ok: false; refusal: { code?: string; message?: string; details?: unknown } }
 
 /** `failed`: acted-on offers whose agent did not carry on; an older host omits it. */
-export type AgentSessionRestartOffersReply = {
+type AgentSessionRestartOffersReply = {
   sessions: AgentSessionRestartOffer[]
   failed?: AgentSessionRestartFailure[]
 }
 
 export type AgentSessionRpcResults = {
-  'chatMove.lock': { state: 'locked' | 'moved' }
-  'chatMove.finish': { state: 'moved' | 'released' }
-  'chatMove.decision': ChatMoveIdentity & { answer: ChatMoveAnswer }
-  'chatMove.cancel': ChatMoveIdentity & { answer: ChatMoveAnswer }
-  'chatMove.create': ChatMoveIdentity & { answer: ChatMoveAnswer }
-  'chatMove.pack': {
-    proof?: string
-    file: ChatMoveFile
-    epoch: string
-    sequence: number
-    cleared: boolean
-    installationId: string
-  }
-  'chatMove.readChunk': { data: string }
-  'chatMove.stageChunk': { size: number }
-  'chatMove.discard': Record<string, never>
   'agentSession.accountUsage': AgentSessionAccountUsage
   'agentSession.acknowledgeAttention': { acknowledged: boolean }
   'agentSession.addDirectory': AgentSessionAddDirectoryResult

@@ -8,18 +8,18 @@ import {
 } from '../../../../platform/text-selection/inline-text-selection'
 import { MobileNativeChatMarkdown } from './MobileNativeChatMarkdown'
 import { MobileMarkdownRemoteImageGate } from '../../../../components/markdown/blocks/MobileMarkdownRemoteImageGate'
-import { classifyRemoteChatImageUrl } from '../../../../../../src/shared/native-chat/media/remote-chat-image-url'
-import { parseOrcaUiActionMessage } from '../../../../../../src/shared/native-chat/cards/orca-ui-action-message'
+import { classifyRemoteChatImageUrl } from '#shared/native-chat/media/remote-chat-image-url'
+import { parseOrcaUiActionMessage } from '#shared/native-chat/cards/orca-ui-action-message'
 import {
   isImageRefBlock,
   isTextBlock,
   type NativeChatBlock,
   type NativeChatMessage
-} from '../../../../../../src/shared/native-chat/native-chat-types'
-import { isAgentSessionHostStatusPresentation } from '../../../../../../src/shared/agent-session/view/agent-session-host-status-rows'
-import { withoutPendingCodexAutomationCard } from '../../../../../../src/shared/agent-session/view/messages/codex-automation-cards'
-import { withoutPendingNativeChatVisualDirectiveTail } from '../../../../../../src/shared/native-chat/visuals/native-chat-visual-directive'
-import { stripNativeChatAttachmentTokens } from '../../../../../../src/shared/native-chat/attachments/native-chat-text-attachment-references'
+} from '#shared/native-chat/native-chat-types'
+import { isAgentSessionHostStatusPresentation } from '#shared/agent-session/view/agent-session-host-status-rows'
+import { withoutPendingCodexAutomationCard } from '#shared/agent-session/view/messages/codex-automation-cards'
+import { withoutPendingNativeChatVisualDirectiveTail } from '#shared/native-chat/visuals/native-chat-visual-directive'
+import { stripNativeChatAttachmentTokens } from '#shared/native-chat/attachments/native-chat-text-attachment-references'
 import { MobileNativeChatMarkdownRowKeyContext } from '../viewport/mobile-native-chat-disclosure-store'
 import { ImageAttachment } from './MobileNativeChatImageAttachment'
 import { MobileSettledReplyCodeBlockRunScope } from '../../../../components/markdown/blocks/mobile-code-block-run'

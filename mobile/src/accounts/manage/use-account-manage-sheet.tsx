@@ -2,9 +2,9 @@
 import { useState, type ReactNode } from 'react'
 import type { AccessibilityActionEvent, AccessibilityActionInfo } from 'react-native'
 import { ArrowDown, ArrowUp, LogIn, Pencil, Trash2 } from 'lucide-react-native'
-import type { OrderedAccountProvider } from '../../../../src/shared/agent-accounts/provider-account-order'
-import { getManagedAccountPrimaryLabel } from '../../../../src/shared/agent-accounts/managed-account-display-names'
-import { MOBILE_ACCOUNT_REMOVE_RUNTIME_CAPABILITY } from '../../../../src/shared/remote-runtime/protocol/account-runtime-capabilities'
+import type { OrderedAccountProvider } from '#shared/agent-accounts/provider-account-order'
+import { getManagedAccountPrimaryLabel } from '#shared/agent-accounts/managed-account-display-names'
+import { MOBILE_ACCOUNT_REMOVE_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/account-runtime-capabilities'
 import { ActionSheetModal, type ActionSheetAction } from '../../components/sheets/ActionSheetModal'
 import { ConfirmModal } from '../../components/sheets/ConfirmModal'
 import { TextInputModal } from '../../components/sheets/TextInputModal'
@@ -18,7 +18,7 @@ import {
   renameManagedAccount,
   saveProviderAccountOrder
 } from './account-manage-operations'
-import { errorMessage } from '../../../../src/shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 type AccountManageRowProps = {
   onLongPress?: () => void

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { NativeChatMessage } from '../../../../../src/shared/native-chat/native-chat-types'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import { MobileNativeChatMedia } from '../cards/mobile-native-chat-cards-context'
 import type { MobileNativeChatVisualSource } from './mobile-native-chat-visual-read'
 import {

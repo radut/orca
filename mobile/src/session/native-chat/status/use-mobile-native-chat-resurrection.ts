@@ -2,8 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore
 import {
   agentSessionDownRowId,
   type AgentSessionResurrection
-} from '../../../../../src/shared/agent-session/lifecycle/agent-session-resurrection'
-import type { AgentJournalRenderItem } from '../../../../../src/shared/agent-session/journal/agent-session-journal-types'
+} from '#shared/agent-session/lifecycle/agent-session-resurrection'
+import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import type { MobileStructuredAgentSessionArgs } from '../agent-session/mobile-structured-agent-session-contract'
 import { mobileStructuredSessionStatusFeed } from '../agent-session/mobile-structured-session-status-feed'
 import { callAgentSession } from '../agent-session/mobile-structured-agent-session-rpc'

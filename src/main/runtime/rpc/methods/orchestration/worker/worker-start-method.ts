@@ -31,6 +31,7 @@ import { resolveDispatchCreator } from '../runs/dispatch-creator'
 import { checkedWorkerOrigin, withCheckedWorkerOrigin } from '../../bots/items/worker-origin'
 import { decideStartMode } from './start/worker-chat-lineage'
 import { withKeepOpenDefault } from './start/worker-keep-open-default'
+import { withBotWorkerLaunchDefaults } from './start/worker-bot-launch-defaults'
 import {
   refuseAccountGrantFromNonPeer,
   refuseAccountOnOlderServer,
@@ -338,7 +339,7 @@ export async function prepareWorkerStart(
     }
   }
   return {
-    params,
+    params: followUp ? params : withBotWorkerLaunchDefaults(runtime, orchestrationCaller, params),
     followUp,
     coordinator,
     bindRun,

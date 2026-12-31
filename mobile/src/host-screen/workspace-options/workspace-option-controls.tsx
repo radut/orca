@@ -8,10 +8,7 @@ import type {
 } from '../../../../src/shared/workspace-view/workspace-view-options'
 import type { WorktreeCardProperty } from '../../../../src/shared/ui-chrome/ui-chrome-types'
 import { hostScreenStylesSheet } from '../host-screen-styles'
-import {
-  filterByNameSearch,
-  prepareNameSearchQuery
-} from '../../../../src/shared/palette-match/name-search-match'
+import { filterByNameSearch, prepareNameSearchQuery } from '#shared/palette-match/name-search-match'
 import { withoutPhoneHiddenProperties } from './phone-card-property-choices'
 import type { WorkspaceOptionsModel } from './workspace-options-model'
 import {
@@ -35,7 +32,7 @@ export type WorkspaceOptionProps = {
 }
 
 // Inline options render on the main sheet, framed inside the card when requested; others show a value and open a page.
-export type WorkspaceOptionControl =
+type WorkspaceOptionControl =
   | { kind: 'inline'; framed: boolean; Row: ComponentType<WorkspaceOptionProps> }
   | {
       kind: 'page'

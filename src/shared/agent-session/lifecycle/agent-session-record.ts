@@ -1,3 +1,4 @@
+import { ChatMoveCut } from '../../native-chat/chat-move-reason'
 import { isAgentSessionId } from '../identity/agent-session-id'
 import { isOptionalUsageLimitContinueCancel } from './stopping/agent-session-usage-limit-continue'
 import type { AgentSessionDeathEvidence } from './leases/agent-session-death-evidence'
@@ -175,6 +176,7 @@ export type AgentSessionRecord = AgentSessionProviderSwitchFields & {
   /** The chat this one was forked from; the marker after its inherited history derives from it. */
   /** The chat on another computer this one continues; rows up to `through` came along. */
   movedFrom?: {
+    cut?: ChatMoveCut
     installationId: string
     sessionId: string
     label: string
@@ -309,6 +311,7 @@ function isMovedFrom(value: unknown): boolean {
     isAgentSessionId(value.sessionId) &&
     isBoundedString(value.installationId, MAX_ID_LENGTH) &&
     isBoundedString(value.label, MAX_ID_LENGTH) &&
+    (value.cut === undefined || ChatMoveCut.safeParse(value.cut).success) &&
     (value.through === undefined ||
       (isRecord(value.through) &&
         isBoundedString(value.through.epoch, MAX_ID_LENGTH) &&

@@ -5,6 +5,8 @@ export type UsageLimitActions = {
   handOff?: () => void
   canAutoSwitch?: boolean
   showAutoSwitchLabel?: boolean
+  /** The chat's agent, whose own automatic switching choice the row follows. */
+  agent?: string
   disabled: boolean
   /** Snoozes the chat's thread; absent while the thread list offers no snooze for it. */
   snoozeThread?: (until: number) => void

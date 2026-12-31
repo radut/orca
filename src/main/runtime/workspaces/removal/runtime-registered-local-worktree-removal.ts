@@ -314,5 +314,6 @@ export type RuntimeLocalWorktreeRemovalFinishArgs = Pick<
 > & {
   target: Pick<RuntimeWorktreeRemovalTarget, 'id' | 'instanceId'>
   discardSubmoduleWork?: boolean
+  beforeCompanionDelete?: (path: string) => Promise<void>
   keepCompanionChanges?: boolean
 }

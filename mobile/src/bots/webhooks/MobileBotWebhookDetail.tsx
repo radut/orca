@@ -31,7 +31,8 @@ import type { PhoneWebhook, PhoneWebhookCall } from './mobile-webhook-operations
 import { usePhoneWebhookCalls } from './use-phone-webhooks'
 import { copyPhoneWebhookUrl } from './mobile-webhook-url-copy'
 import { visibleWithOverflow } from '../../../../src/shared/list-overflow'
-import { CLOCK_TIME } from '../../../../src/shared/i18n/regional-date-time-format'
+import { failToast } from '../../components/feedback/fail-toast'
+import { CLOCK_TIME } from '#shared/i18n/regional-date-time-format'
 
 const URL_KEY_MASK = '••••••••'
 // Closed lists show this many; Show all reveals the rest the host returned.
@@ -96,11 +97,14 @@ export function MobileBotWebhookDetail(props: DetailProps) {
         () => scope === keyScope.current
       )
       if (copied.kind === 'refused') {
-        props.showToast(webhookErrorMessage(copied.code, props.botName, t, hostUpdate.message))
+        failToast(
+          props.showToast,
+          webhookErrorMessage(copied.code, props.botName, t, hostUpdate.message)
+        )
       }
       return copied.kind === 'copied' && scope === keyScope.current
     } catch {
-      props.showToast(t('bots.webhooks.copyFailed', 'Couldn’t copy. Try again.'))
+      failToast(props.showToast, t('bots.webhooks.copyFailed', 'Couldn’t copy. Try again.'))
       return false
     } finally {
       setCopying(false)
