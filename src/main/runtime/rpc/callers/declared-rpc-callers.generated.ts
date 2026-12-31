@@ -1684,6 +1684,8 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'workspaceSpace.cancel': CALLERS_0,
   'workspaceSpace.getAnalysisPage': CALLERS_0,
   'workspaceSpace.getCachedAnalysis': CALLERS_0,
+  'workspaceSpace.reclaimApply': CALLERS_0,
+  'workspaceSpace.reclaimScan': CALLERS_0,
   'worktree.activate': {
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'callerNavigation' }
