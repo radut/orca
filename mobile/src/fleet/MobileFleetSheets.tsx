@@ -1,6 +1,7 @@
 import {
   ArrowRightLeft,
   Cpu,
+  Gauge,
   LogOut,
   MemoryStick,
   PauseCircle,
@@ -22,6 +23,7 @@ import type {
   FleetHostWorker
 } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import type { BudgetField, MobileFleetActions } from './use-mobile-fleet-actions'
+import type { FleetUsageHost } from './use-mobile-fleet-host-memory'
 
 const MIB_PER_GIB = 1024
 
@@ -38,11 +40,14 @@ function readLimit(text: string, scale = 1): number | null | undefined {
 export function MobileFleetSheets({
   actions,
   hosts,
-  onOpenWorker
+  onOpenWorker,
+  onOpenUsage
 }: {
   actions: MobileFleetActions
   hosts: FleetHost[]
   onOpenWorker: (host: FleetHost, worker: FleetHostWorker) => void
+  /** Opens a host's usage by workspace; null when the coordinator cannot report it. */
+  onOpenUsage: ((host: FleetUsageHost) => void) | null
 }) {
   const t = useMobileTranslation()
   const { sheet, close, setSheet } = actions
@@ -80,6 +85,17 @@ export function MobileFleetSheets({
         actions={
           hostSheet
             ? [
+                ...(onOpenUsage
+                  ? [
+                      {
+                        label: t('fleet.action.usage', 'Usage by workspace'),
+                        icon: Gauge,
+                        closeBeforePress: true,
+                        onPress: () =>
+                          onOpenUsage({ id: hostSheet.environmentId, name: hostSheet.name })
+                      }
+                    ]
+                  : []),
                 {
                   label: away
                     ? t('fleet.action.markBack', 'Mark back')

@@ -1228,6 +1228,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'orchestration.fleetEvents': CALLERS_1,
   'orchestration.fleetHostAway': CALLERS_1,
   'orchestration.fleetHostDrain': CALLERS_1,
+  'orchestration.fleetHostMemory': CALLERS_1,
   'orchestration.fleetHostStopWorker': CALLERS_1,
   'orchestration.fleetHostUndrain': CALLERS_1,
   'orchestration.fleetHostUseAsWorker': CALLERS_1,
