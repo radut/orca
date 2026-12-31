@@ -20,7 +20,7 @@ type WindowsInteractiveChildStdio = [
 ]
 
 /** Opens the real Windows console input device instead of Electron's inherited stdin. */
-function openWindowsConsoleInput(
+export function openWindowsConsoleInput(
   deps: OpenWindowsConsoleInputDeps = {}
 ): WindowsConsoleInput | 'inherit' {
   const platform = deps.platform ?? process.platform
