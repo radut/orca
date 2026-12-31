@@ -721,6 +721,8 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'claudePlugins.list': CALLERS_0,
   'claudePlugins.listAvailable': CALLERS_0,
   'claudePlugins.run': CALLERS_0,
+  'claudeSettings.editUser': CALLERS_0,
+  'claudeSettings.readUser': CALLERS_0,
   'clientWrite.answer': CALLERS_1,
   'clipboard.abortImageUpload': CALLERS_21,
   'clipboard.appendImageUploadChunk': CALLERS_21,

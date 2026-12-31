@@ -525,6 +525,7 @@ import {
   ChatMoveReadParams,
   ChatMoveStageParams
 } from './chat-move/chat-move-params'
+import { ClaudeUserSettingsEditParams } from './claude-settings/claude-user-settings-params'
 import {
   ClaimLegacyJournalRetirementParams,
   ClientEventsSubscribeParams,
@@ -2142,6 +2143,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'claudePlugins.list': null,
   'claudePlugins.listAvailable': null,
   'claudePlugins.run': ClaudePluginsRunParams,
+  'claudeSettings.editUser': ClaudeUserSettingsEditParams,
+  'claudeSettings.readUser': null,
   'clientWrite.answer': ClientWriteAnswer,
   'clipboard.abortImageUpload': AbortImageUpload,
   'clipboard.appendImageUploadChunk': AppendImageUploadChunk,
