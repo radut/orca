@@ -13,6 +13,7 @@ import type {
   ManagedDataAccountProvider,
   ManagedDataAccountsState
 } from '../../../../shared/agent-accounts/managed-account-types'
+import type { CodexRemovalExpected } from '../../../codex-accounts/account-management/codex-removal-identity'
 import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
 import type { RateLimitService } from '../../../rate-limits/service/rate-limit-service'
 import type {
@@ -318,8 +319,8 @@ export class RuntimeAccountController {
       : { codex: await codexAccounts.signInWithDeviceCode(channel, accountId) }
   }
 
-  removeCodex(accountId: string, expectedEmail?: string): Promise<CodexRateLimitAccountsState> {
-    return this.requireServices().codexAccounts.removeAccount(accountId, expectedEmail)
+  removeCodex(accountId: string, ...expected: CodexRemovalExpected) {
+    return this.requireServices().codexAccounts.removeAccount(accountId, ...expected)
   }
 
   renameAccount(

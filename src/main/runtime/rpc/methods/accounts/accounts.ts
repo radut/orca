@@ -278,7 +278,8 @@ const ACCOUNT_METHOD_DEFINITIONS = [
     handler: async (params, context): Promise<RpcResultByMethod['accounts.removeCodex']> =>
       context.runtime.parts.host.accounts.removeCodex(
         params.accountId,
-        removalExpectedEmail(params, context)
+        removalExpectedEmail(params, context),
+        params.expectedWorkspaceAccountId
       )
   }),
   ...ACCOUNT_RENAME_METHODS,
