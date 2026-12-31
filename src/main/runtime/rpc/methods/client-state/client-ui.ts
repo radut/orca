@@ -23,7 +23,7 @@ import { changeOriginOf } from '../../callers/rpc-change-origin'
 import { botsBlockedByTeam } from '../../../../bots/access/bot-team-policy'
 import { withoutSendCheckedEffortPicks } from '../../../../native-chat/agent-session-wire/options/send-checked-effort-picks'
 import { isHostOwnPhone } from '../../callers/host-own-phone'
-import { omitChatNamingForNonDesktopCaller } from '../../../client/settings/runtime-client-settings-shape'
+import { omitChatNamingForNonDesktopCaller } from '../../../client/settings/runtime-client-settings-update-reply'
 import {
   NativeChatSessionOptionsMutation,
   PRBotAuthorOverrideUpdate,

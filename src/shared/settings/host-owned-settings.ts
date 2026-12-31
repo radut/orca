@@ -12,6 +12,7 @@ import {
   finiteTimestamp,
   mergeAutomaticAccountSwitchHandledCuts
 } from './automatic-switch-walk-cuts'
+import { HOST_CHAT_PREFERENCE_KEYS } from './host-chat-preferences'
 export * from './automatic-switch-walk-cuts'
 import {
   ProviderAccountOrderSchema,
@@ -259,7 +260,8 @@ export type ReportedHostOwnedSettings = Omit<HostOwnedSettings, WithholdableHost
   Partial<Pick<HostOwnedSettings, WithholdableHostOwnedSettingKey>> & {
     // COMPAT: older desktop clients read/clear this key to opt out of automaticAccountSwitching on an upgraded host.
     experimentalAccountSwitching?: boolean
-    hostSettingWrites: HostWriteKey[]
+    /** Also lists this computer's own preferences a paired client may edit (keyof GlobalSettings). */
+    hostSettingWrites: (HostWriteKey | keyof GlobalSettings)[]
   }
 
 /** These limit what agents and the CLI may do, so only a person at a paired Orca desktop app may change them. */
@@ -354,6 +356,8 @@ export function projectHostOwnedSettings(
     hostSettingWrites: [
       ...reported,
       ...HOST_OWNED_INTEGRATIONS,
+      // This computer's own chat preferences (host-chat-preferences.ts), which it reports beside these.
+      ...HOST_CHAT_PREFERENCE_KEYS,
       ...(automaticAccountSwitching ? (['experimentalAccountSwitching'] as const) : [])
     ]
   }
