@@ -30,7 +30,7 @@ import { resolveRowProgramStatus } from '@/lib/program-status/agent-row-presenta
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { RowDoneButton } from '../../threads/unified/RowDoneButton'
 import { useAgentRowMenuTrigger } from '../../workspace-actions/context-menu/agent-row-menu-target'
-import { useWorkerRowRunsOn } from '@/components/host-run-location/WorkerHostChip'
+import { useWorkerRowRunsOn } from '@/components/sidebar/workspace-card/activity/WorkerHostChip'
 import { TerminalLimitResumeBadge } from './TerminalLimitResumeBadge'
 
 function getCompactAgentPrimary(
