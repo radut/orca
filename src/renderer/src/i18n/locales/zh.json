@@ -2737,6 +2737,49 @@
       "newChatsStartIn": "新对话启动位置",
       "newChatsStartInDescription": "“上次工作区”会打开你上次所在的位置。“新工作区”始终使用独立副本启动。",
       "lastWorkspace": "上次工作区"
+    },
+    "voiceControl": {
+      "enable": "启用完整语音控制",
+      "enableDescription": "按 {{shortcut}} 开始或停止。打开麦克风，与智能体免提对话。",
+      "coordinatorVoice": "协调者语音",
+      "coordinatorVoiceDescription": "协调者说话时使用的语音。",
+      "speechSpeed": "语速",
+      "speechSpeedDescription": "协调器说话的速度。适用于新会话。",
+      "speechSpeedNormal": "1倍速",
+      "speechSpeedFaster": "1.25倍速",
+      "speechSpeedFastest": "1.5倍速",
+      "agentUpdates": "智能体更新",
+      "agentUpdatesDescription": "会话的语音在第一条回复播放后就会被锁定，因此不同的智能体无法使用不同的声音。请选择协调员在转达更新时是否说出报告的智能体名称。",
+      "agentUpdatesNameAgent": "说出报告的智能体名称",
+      "agentUpdatesWithoutNames": "转达更新时不说出智能体名称",
+      "maxSessionLength": "会话最长时长",
+      "maxSessionLengthDescription": "达到此限制时，语音控制会自动挂断。选择“无限制”则不设上限。",
+      "maxSessionUnlimited": "无限制",
+      "suspendWhenQuiet": "安静时暂停",
+      "suspendWhenQuietDescription": "在设定分钟内没有语音或工具活动后结束会话。实时音频按连接分钟计费，因此安静的会话会挂断而不是空转。",
+      "suspendWhenQuietOff": "关闭",
+      "durationTwoMinutes": "2 分钟",
+      "durationFiveMinutes": "5 分钟",
+      "durationFifteenMinutes": "15 分钟",
+      "durationThirtyMinutes": "30 分钟",
+      "durationOneHour": "1 小时",
+      "durationTwoHours": "2 小时",
+      "streamOnlyWhenSpeaking": "仅在我说话时传输",
+      "streamOnlyWhenSpeakingDescription": "本设备上的语音检测器只在你说话时才向云端打开麦克风——静默保留在本地，不计入费用。",
+      "customInstructions": "自定义指令",
+      "customInstructionsDescription": "为控制补充人设与风格说明，会附加在内置规则之后。对新会话生效。",
+      "customInstructionsPlaceholder": "示例：让每个回答只有一句话。",
+      "billingNote": "实时音频按会话时长以分钟计费。",
+      "search": {
+        "title": "语音控制",
+        "description": "打开麦克风，即可免提与智能体交谈。",
+        "keywordVoiceControl": "语音控制",
+        "keywordControl": "控制",
+        "keywordHandsFree": "免提",
+        "keywordHandsFreeHyphenated": "免提",
+        "keywordOpenMic": "打开的麦克风",
+        "keywordRealtime": "实时"
+      }
     }
   },
   "menu": {
@@ -5869,80 +5912,21 @@
       "voice": {
         "control": {
           "AgentSpeakingChips": {
-            "2f19979ffd": "未知智能体",
-            "eb42999570": "正在工作…",
-            "d769377dd7": "正在说话"
+            "eb42999570": "正在工作…"
           },
           "VoiceControlIndicator": {
-            "2457413612": "停止中…",
-            "ba85f4e286": "OpenAI 配额已超出。",
-            "d32b4bb989": "网络过滤器正在拦截 OpenAI 流量。请禁用对 api.openai.com 的 TLS 检查。",
-            "5554f0b158": "停止语音控制",
-            "3c768d5d89": "语音控制发生意外错误。",
-            "29829ab1ed": "OpenAI API 密钥被拒绝。请在 设置 > 语音 中检查。",
-            "704c2fd2df": "关闭",
-            "6247052b75": "OpenAI 实时服务当前不可用。",
-            "8cfbdf5630": "与你的智能体对话",
-            "212c6ba9e2": "开启自由麦 — 与你的智能体对话",
-            "a566995efc": "未授予麦克风访问权限。",
-            "2cfb53f520": "连接 OpenAI 时发生网络错误。",
-            "64ad9dcc63": "打开语音设置",
-            "ac60409b1f": "音频连接失败。请检查网络或 VPN。",
-            "603efc130d": "连接中…",
-            "337ecda30e": "关闭并重置",
-            "234fd0e2fd": "正在聆听",
-            "d8993b9285": "无法读取已保存的 OpenAI 密钥。请在 设置 > 语音 中重新输入。",
-            "d5b8ea55f9": "在 设置 > 语音 中添加 OpenAI API 密钥以使用完整语音控制。",
-            "de37e25e2e": "显示转录",
-            "7423b7184a": "隐藏转录",
-            "c78204a814": "静音麦克风",
-            "d666fd4996": "取消麦克风静音"
-          },
-          "VoiceControlController": {
-            "e34835dab1": "麦克风已断开。语音控制已停止。",
-            "a9794457e5": "语音控制已因数分钟无语音而暂停。"
-          },
-          "VoiceControlStatusSegment": {
-            "5672a03f58": "语音控制正在停止。",
-            "12a1f27aee": "直播中",
-            "aa984ca8c7": "语音控制出错。点击即可停止并重置。",
-            "ad8a798db4": "停止中…",
-            "bfaf7efee4": "语音控制正在连接。点击即可停止。",
-            "bcd842b147": "语音控制正在直播，麦克风已打开。点击即可停止。",
-            "68207f4bf7": "连接中…",
-            "b5f29ae8d9": "错误"
+            "2457413612": "停止中…"
           },
           "VoiceControlTranscriptPanel": {
-            "8aeb00a62d": "语音转录",
-            "510ef08415": "你：",
-            "6ccf1cddd4": "关闭转录",
-            "e992981744": "暂无转录 — 说点什么吧。",
-            "ab8ecc45ba": "输入或粘贴消息…",
-            "a9a6d9904a": "发送消息"
+            "e992981744": "暂无转录 — 说点什么吧。"
           },
           "voice": {
             "control": {
               "tool": {
                 "activity": {
                   "label": {
-                    "3581471fab": "正在查看智能体列表…",
-                    "6d91f4c490": "正在等待 {{name}} 的回复…",
-                    "338fc6bad1": "正在 {{name}} 中启动智能体…",
-                    "4b3f0ee5f7": "已广播 — 正在等待回复…",
-                    "ddab1ccae7": "正在跳转到 {{name}}…",
-                    "62508e1fd3": "正在查看您的屏幕…",
-                    "6f1d8ef9ec": "正在读取屏幕…",
-                    "f255e4edc1": "正在点击 {{name}}…",
-                    "971bbba281": "正在 {{name}} 中输入…",
-                    "e3b08d6076": "正在读取终端…",
-                    "1453ef8e54": "正在运行命令…",
-                    "245e6b241c": "正在打开 {{name}}…"
+                    "3581471fab": "正在查看智能体列表…"
                   }
-                }
-              },
-              "transcript": {
-                "toasts": {
-                  "b4a9a7f737": "你：{{text}}"
                 }
               }
             }
@@ -11767,39 +11751,6 @@
         "UIZoomControl": {
           "c2c64b24d0": "重置"
         },
-        "VoiceControlSettingsSection": {
-          "929f8f1e88": "启用完整语音控制",
-          "f6b7ed75c2": "按 {{shortcut}} 开始或停止。打开麦克风，与智能体免提对话。",
-          "bcc40a5cfc": "协调者语音",
-          "ce44817e26": "协调者说话时使用的语音。",
-          "5c549e4dde": "智能体更新",
-          "8ec9e8d099": "会话的语音在第一条回复播放后就会被锁定，因此不同的智能体无法使用不同的声音。请选择协调员在转达更新时是否说出报告的智能体名称。",
-          "96dc2a9896": "说出报告的智能体名称",
-          "fb987e9167": "转达更新时不说出智能体名称",
-          "44af9d4285": "会话最长时长",
-          "87a0e3370b": "达到此限制时，语音控制会自动挂断。选择“无限制”则不设上限。",
-          "0e2029a54e": "无限制",
-          "f20cc19e9c": "15 分钟",
-          "5cb51b7dd9": "30 分钟",
-          "e6e8c4b5cc": "1 小时",
-          "38381e90a1": "2 小时",
-          "95d6edeaf0": "自定义指令",
-          "6103f118f5": "为控制补充人设与风格说明，会附加在内置规则之后。对新会话生效。",
-          "0173d1898d": "示例：让每个回答只有一句话。",
-          "2ab4f49ef3": "实时音频按会话时长以分钟计费。",
-          "c6b7942f95": "2 分钟",
-          "33b29f0de3": "5 分钟",
-          "f6ba2a270c": "关闭",
-          "0605aacbb4": "安静时暂停",
-          "22db9fce48": "在设定分钟内没有语音或工具活动后结束会话。实时音频按连接分钟计费，因此安静的会话会挂断而不是空转。",
-          "511efa618c": "仅在我说话时传输",
-          "59440347d8": "本设备上的语音检测器只在你说话时才向云端打开麦克风——静默保留在本地，不计入费用。",
-          "4f9b393144": "语速",
-          "13f55eb2b7": "协调器说话的速度。适用于新会话。",
-          "60021885d3": "1倍速",
-          "2620edd21a": "1.25倍速",
-          "d6e8e02d37": "1.5倍速"
-        },
         "VoicePane": {
           "68de13f72c": "删除模型失败",
           "cfde55c7b0": "下载模型失败",
@@ -13739,15 +13690,7 @@
               "gpuKeyword": "显卡",
               "cleanupDescription": "在插入前，让智能体修正标点、数字和口头更正。",
               "cleanupKeyword": "纠正词",
-              "cleanupScratchKeyword": "撤回刚才的话",
-              "37e26bbd94": "语音控制",
-              "797db8a2ad": "打开麦克风，即可免提与智能体交谈。",
-              "52216ee03b": "控制",
-              "6df24eff92": "语音控制",
-              "decb067e17": "免提",
-              "763dce1026": "免提",
-              "a493d3131e": "打开的麦克风",
-              "cbcb82fd2e": "实时"
+              "cleanupScratchKeyword": "撤回刚才的话"
             }
           }
         },
@@ -38651,6 +38594,71 @@
     "menuItem": "移至工作区…",
     "title": "将标签页移至工作区",
     "description": "选择同一主机上的工作区。"
+  },
+  "voiceControl": {
+    "speakingChips": {
+      "speaking": "正在说话",
+      "unknownAgent": "未知智能体"
+    },
+    "controller": {
+      "pausedWhenQuiet": "语音控制已因数分钟无语音而暂停。",
+      "microphoneDisconnected": "麦克风已断开。语音控制已停止。"
+    },
+    "indicator": {
+      "talkToAgents": "与你的智能体对话",
+      "openMicTalkToAgents": "开启自由麦 — 与你的智能体对话",
+      "listening": "正在聆听",
+      "connecting": "连接中…",
+      "stop": "停止语音控制",
+      "muteMicrophone": "静音麦克风",
+      "unmuteMicrophone": "取消麦克风静音",
+      "showTranscript": "显示转录",
+      "hideTranscript": "隐藏转录",
+      "dismiss": "关闭",
+      "dismissAndReset": "关闭并重置",
+      "openVoiceSettings": "打开语音设置",
+      "errorMissingApiKey": "在 设置 > 语音 中添加 OpenAI API 密钥以使用完整语音控制。",
+      "errorApiKeyRejected": "OpenAI API 密钥被拒绝。请在 设置 > 语音 中检查。",
+      "errorApiKeyUnreadable": "无法读取已保存的 OpenAI 密钥。请在 设置 > 语音 中重新输入。",
+      "errorQuotaExceeded": "OpenAI 配额已超出。",
+      "errorRealtimeUnavailable": "OpenAI 实时服务当前不可用。",
+      "errorNetwork": "连接 OpenAI 时发生网络错误。",
+      "errorAudioConnection": "音频连接失败。请检查网络或 VPN。",
+      "errorTlsInspection": "网络过滤器正在拦截 OpenAI 流量。请禁用对 api.openai.com 的 TLS 检查。",
+      "errorMicrophoneDenied": "未授予麦克风访问权限。",
+      "errorUnexpected": "语音控制发生意外错误。"
+    },
+    "statusSegment": {
+      "live": "直播中",
+      "liveTooltip": "语音控制正在直播，麦克风已打开。点击即可停止。",
+      "connecting": "连接中…",
+      "connectingTooltip": "语音控制正在连接。点击即可停止。",
+      "stopping": "停止中…",
+      "stoppingTooltip": "语音控制正在停止。",
+      "error": "错误",
+      "errorTooltip": "语音控制出错。点击即可停止并重置。"
+    },
+    "transcript": {
+      "title": "语音转录",
+      "close": "关闭转录",
+      "youLabel": "你：",
+      "messagePlaceholder": "输入或粘贴消息…",
+      "sendMessage": "发送消息",
+      "youSaidToast": "你：{{text}}"
+    },
+    "toolActivity": {
+      "runningCommand": "正在运行命令…",
+      "opening": "正在打开 {{name}}…",
+      "startingAgent": "正在 {{name}} 中启动智能体…",
+      "broadcastWaiting": "已广播 — 正在等待回复…",
+      "lookingAtScreen": "正在查看您的屏幕…",
+      "waitingForReply": "正在等待 {{name}} 的回复…",
+      "readingScreen": "正在读取屏幕…",
+      "typingInto": "正在 {{name}} 中输入…",
+      "navigatingTo": "正在跳转到 {{name}}…",
+      "readingTerminal": "正在读取终端…",
+      "clicking": "正在点击 {{name}}…"
+    }
   },
   "pullRequestSidebar": {
     "checksPassed": "{{count}} 项已通过",

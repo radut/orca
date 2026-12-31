@@ -62,11 +62,7 @@ export function claimDueTranscriptToast(
 function toastTranscriptLine(line: VoiceControlTranscriptLine): void {
   toast.message(
     line.speaker === 'user'
-      ? translate(
-          'auto.components.voice.control.voice.control.transcript.toasts.b4a9a7f737',
-          'You: {{text}}',
-          { text: line.text }
-        )
+      ? translate('voiceControl.transcript.youSaidToast', 'You: {{text}}', { text: line.text })
       : line.text
   )
 }

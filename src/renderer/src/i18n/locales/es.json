@@ -2790,6 +2790,49 @@
       "newChatsStartIn": "Los nuevos chats empiezan en",
       "newChatsStartInDescription": "Último espacio de trabajo abre donde estabas. Nuevo espacio de trabajo siempre empieza con su propia copia.",
       "lastWorkspace": "Último espacio de trabajo"
+    },
+    "voiceControl": {
+      "enable": "Activar el control de voz completo",
+      "enableDescription": "Pulsa {{shortcut}} para iniciar o detener. Habla con tus agentes con manos libres y el micrófono abierto.",
+      "coordinatorVoice": "Voz del coordinador",
+      "coordinatorVoiceDescription": "La voz con la que habla el coordinador.",
+      "speechSpeed": "Velocidad de la voz",
+      "speechSpeedDescription": "Velocidad a la que habla el coordinador. Se aplica a las sesiones nuevas.",
+      "speechSpeedNormal": "1x",
+      "speechSpeedFaster": "1.25x",
+      "speechSpeedFastest": "1.5x",
+      "agentUpdates": "Actualizaciones de agentes",
+      "agentUpdatesDescription": "La voz de una sesión se bloquea cuando suena la primera respuesta, así que los agentes no pueden sonar distintos. Elige si el coordinador nombra al agente que informa al transmitir las actualizaciones.",
+      "agentUpdatesNameAgent": "Nombrar al agente que informa",
+      "agentUpdatesWithoutNames": "Transmitir actualizaciones sin nombrar a los agentes",
+      "maxSessionLength": "Duración máxima de la sesión",
+      "maxSessionLengthDescription": "El control de voz cuelga automáticamente al llegar a este límite. Elige Ilimitado para no tener tope.",
+      "maxSessionUnlimited": "Ilimitado",
+      "suspendWhenQuiet": "Suspender cuando no se hable",
+      "suspendWhenQuietDescription": "Termina la sesión tras estos minutos sin voz ni actividad de herramientas. El audio en tiempo real se factura por minuto conectado, así que una sesión en silencio cuelga en lugar de quedar inactiva.",
+      "suspendWhenQuietOff": "Desactivado",
+      "durationTwoMinutes": "2 minutos",
+      "durationFiveMinutes": "5 minutos",
+      "durationFifteenMinutes": "15 minutos",
+      "durationThirtyMinutes": "30 minutos",
+      "durationOneHour": "1 hora",
+      "durationTwoHours": "2 horas",
+      "streamOnlyWhenSpeaking": "Transmitir solo cuando hablo",
+      "streamOnlyWhenSpeakingDescription": "Un detector de voz en este dispositivo abre el micrófono a la nube solo mientras hablas: los silencios se quedan en local y fuera de la factura.",
+      "customInstructions": "Instrucciones personalizadas",
+      "customInstructionsDescription": "Notas de persona y estilo para el control, añadidas después de sus reglas integradas. Se aplica a las sesiones nuevas.",
+      "customInstructionsPlaceholder": "Ejemplo: que cada respuesta sea de una sola frase.",
+      "billingNote": "El audio en tiempo real se factura por minuto de sesión.",
+      "search": {
+        "title": "Control de voz",
+        "description": "Habla con tus agentes en manos libres con el micrófono abierto.",
+        "keywordVoiceControl": "control de voz",
+        "keywordControl": "control",
+        "keywordHandsFree": "manos libres",
+        "keywordHandsFreeHyphenated": "manos libres",
+        "keywordOpenMic": "micrófono abierto",
+        "keywordRealtime": "tiempo real"
+      }
     }
   },
   "menu": {
@@ -5969,80 +6012,21 @@
       "voice": {
         "control": {
           "AgentSpeakingChips": {
-            "2f19979ffd": "Agente desconocido",
-            "eb42999570": "Trabajando…",
-            "d769377dd7": "Hablando"
+            "eb42999570": "Trabajando…"
           },
           "VoiceControlIndicator": {
-            "2457413612": "Deteniendo…",
-            "ba85f4e286": "Cuota de OpenAI superada.",
-            "d32b4bb989": "Un filtro de red está interceptando el tráfico de OpenAI. Desactiva la inspección TLS para api.openai.com.",
-            "5554f0b158": "Detener el control de voz",
-            "3c768d5d89": "El control de voz tuvo un error inesperado.",
-            "29829ab1ed": "La clave de API de OpenAI fue rechazada. Revísala en Configuración > Voz.",
-            "704c2fd2df": "Descartar",
-            "6247052b75": "OpenAI realtime no está disponible ahora mismo.",
-            "8cfbdf5630": "Habla con tus agentes",
-            "212c6ba9e2": "Micrófono abierto: habla con tus agentes",
-            "a566995efc": "No se concedió acceso al micrófono.",
-            "2cfb53f520": "Error de red al conectar con OpenAI.",
-            "64ad9dcc63": "Abrir la configuración de Voz",
-            "ac60409b1f": "La conexión de audio falló. Revisa tu red o VPN.",
-            "603efc130d": "Conectando…",
-            "337ecda30e": "Descartar y restablecer",
-            "234fd0e2fd": "Escuchando",
-            "d8993b9285": "No se pudo leer la clave de OpenAI guardada. Introdúcela de nuevo en Configuración > Voz.",
-            "d5b8ea55f9": "Añade una clave de API de OpenAI en Configuración > Voz para usar el control de voz completo.",
-            "de37e25e2e": "Mostrar transcripción",
-            "7423b7184a": "Ocultar transcripción",
-            "c78204a814": "Silenciar micrófono",
-            "d666fd4996": "Activar micrófono"
-          },
-          "VoiceControlController": {
-            "e34835dab1": "Micrófono desconectado. El control de voz se detuvo.",
-            "a9794457e5": "Control de voz en pausa tras unos minutos de silencio."
-          },
-          "VoiceControlStatusSegment": {
-            "5672a03f58": "El control de voz se está deteniendo.",
-            "12a1f27aee": "En vivo",
-            "aa984ca8c7": "Error del control de voz. Haz clic para detenerlo y restablecerlo.",
-            "ad8a798db4": "Deteniendo…",
-            "bfaf7efee4": "El control de voz se está conectando. Haz clic para detenerlo.",
-            "bcd842b147": "El control de voz está en vivo con el micrófono abierto. Haz clic para detenerlo.",
-            "68207f4bf7": "Conectando…",
-            "b5f29ae8d9": "Fallo"
+            "2457413612": "Deteniendo…"
           },
           "VoiceControlTranscriptPanel": {
-            "8aeb00a62d": "Transcripción de voz",
-            "510ef08415": "Tú:",
-            "6ccf1cddd4": "Cerrar transcripción",
-            "e992981744": "Aún no hay transcripción — di algo.",
-            "ab8ecc45ba": "Escribe o pega un mensaje…",
-            "a9a6d9904a": "Enviar mensaje"
+            "e992981744": "Aún no hay transcripción — di algo."
           },
           "voice": {
             "control": {
               "tool": {
                 "activity": {
                   "label": {
-                    "3581471fab": "Consultando la lista de agentes…",
-                    "6d91f4c490": "Esperando la respuesta de {{name}}…",
-                    "338fc6bad1": "Iniciando un agente en {{name}}…",
-                    "4b3f0ee5f7": "Difusión enviada — esperando respuestas…",
-                    "ddab1ccae7": "Navegando a {{name}}…",
-                    "62508e1fd3": "Mirando tu pantalla…",
-                    "6f1d8ef9ec": "Leyendo la pantalla…",
-                    "f255e4edc1": "Haciendo clic en {{name}}…",
-                    "971bbba281": "Escribiendo en {{name}}…",
-                    "e3b08d6076": "Leyendo la terminal…",
-                    "1453ef8e54": "Ejecutando un comando…",
-                    "245e6b241c": "Abriendo {{name}}…"
+                    "3581471fab": "Consultando la lista de agentes…"
                   }
-                }
-              },
-              "transcript": {
-                "toasts": {
-                  "b4a9a7f737": "Tú: {{text}}"
                 }
               }
             }
@@ -11997,39 +11981,6 @@
         "UIZoomControl": {
           "c2c64b24d0": "Restablecer"
         },
-        "VoiceControlSettingsSection": {
-          "929f8f1e88": "Activar el control de voz completo",
-          "f6b7ed75c2": "Pulsa {{shortcut}} para iniciar o detener. Habla con tus agentes con manos libres y el micrófono abierto.",
-          "bcc40a5cfc": "Voz del coordinador",
-          "ce44817e26": "La voz con la que habla el coordinador.",
-          "5c549e4dde": "Actualizaciones de agentes",
-          "8ec9e8d099": "La voz de una sesión se bloquea cuando suena la primera respuesta, así que los agentes no pueden sonar distintos. Elige si el coordinador nombra al agente que informa al transmitir las actualizaciones.",
-          "96dc2a9896": "Nombrar al agente que informa",
-          "fb987e9167": "Transmitir actualizaciones sin nombrar a los agentes",
-          "44af9d4285": "Duración máxima de la sesión",
-          "87a0e3370b": "El control de voz cuelga automáticamente al llegar a este límite. Elige Ilimitado para no tener tope.",
-          "0e2029a54e": "Ilimitado",
-          "f20cc19e9c": "15 minutos",
-          "5cb51b7dd9": "30 minutos",
-          "e6e8c4b5cc": "1 hora",
-          "38381e90a1": "2 horas",
-          "95d6edeaf0": "Instrucciones personalizadas",
-          "6103f118f5": "Notas de persona y estilo para el control, añadidas después de sus reglas integradas. Se aplica a las sesiones nuevas.",
-          "0173d1898d": "Ejemplo: que cada respuesta sea de una sola frase.",
-          "2ab4f49ef3": "El audio en tiempo real se factura por minuto de sesión.",
-          "c6b7942f95": "2 minutos",
-          "33b29f0de3": "5 minutos",
-          "f6ba2a270c": "Desactivado",
-          "0605aacbb4": "Suspender cuando no se hable",
-          "22db9fce48": "Termina la sesión tras estos minutos sin voz ni actividad de herramientas. El audio en tiempo real se factura por minuto conectado, así que una sesión en silencio cuelga en lugar de quedar inactiva.",
-          "511efa618c": "Transmitir solo cuando hablo",
-          "59440347d8": "Un detector de voz en este dispositivo abre el micrófono a la nube solo mientras hablas: los silencios se quedan en local y fuera de la factura.",
-          "4f9b393144": "Velocidad de la voz",
-          "13f55eb2b7": "Velocidad a la que habla el coordinador. Se aplica a las sesiones nuevas.",
-          "60021885d3": "1x",
-          "2620edd21a": "1.25x",
-          "d6e8e02d37": "1.5x"
-        },
         "VoicePane": {
           "68de13f72c": "No se pudo eliminar el modelo.",
           "cfde55c7b0": "No se pudo descargar el modelo.",
@@ -13969,15 +13920,7 @@
               "gpuKeyword": "tarjeta gráfica",
               "cleanupDescription": "Permite que tu agente corrija puntuación, números y rectificaciones al hablar antes de insertar el texto.",
               "cleanupKeyword": "palabra de corrección",
-              "cleanupScratchKeyword": "borra eso",
-              "37e26bbd94": "Control de voz",
-              "797db8a2ad": "Habla con tus agentes en manos libres con el micrófono abierto.",
-              "52216ee03b": "control",
-              "6df24eff92": "control de voz",
-              "decb067e17": "manos libres",
-              "763dce1026": "manos libres",
-              "a493d3131e": "micrófono abierto",
-              "cbcb82fd2e": "tiempo real"
+              "cleanupScratchKeyword": "borra eso"
             }
           }
         },
@@ -39339,6 +39282,71 @@
     "menuItem": "Mover a espacio de trabajo…",
     "title": "Mover pestaña a espacio de trabajo",
     "description": "Elige un espacio de trabajo del mismo host."
+  },
+  "voiceControl": {
+    "speakingChips": {
+      "speaking": "Hablando",
+      "unknownAgent": "Agente desconocido"
+    },
+    "controller": {
+      "pausedWhenQuiet": "Control de voz en pausa tras unos minutos de silencio.",
+      "microphoneDisconnected": "Micrófono desconectado. El control de voz se detuvo."
+    },
+    "indicator": {
+      "talkToAgents": "Habla con tus agentes",
+      "openMicTalkToAgents": "Micrófono abierto: habla con tus agentes",
+      "listening": "Escuchando",
+      "connecting": "Conectando…",
+      "stop": "Detener el control de voz",
+      "muteMicrophone": "Silenciar micrófono",
+      "unmuteMicrophone": "Activar micrófono",
+      "showTranscript": "Mostrar transcripción",
+      "hideTranscript": "Ocultar transcripción",
+      "dismiss": "Descartar",
+      "dismissAndReset": "Descartar y restablecer",
+      "openVoiceSettings": "Abrir la configuración de Voz",
+      "errorMissingApiKey": "Añade una clave de API de OpenAI en Configuración > Voz para usar el control de voz completo.",
+      "errorApiKeyRejected": "La clave de API de OpenAI fue rechazada. Revísala en Configuración > Voz.",
+      "errorApiKeyUnreadable": "No se pudo leer la clave de OpenAI guardada. Introdúcela de nuevo en Configuración > Voz.",
+      "errorQuotaExceeded": "Cuota de OpenAI superada.",
+      "errorRealtimeUnavailable": "OpenAI realtime no está disponible ahora mismo.",
+      "errorNetwork": "Error de red al conectar con OpenAI.",
+      "errorAudioConnection": "La conexión de audio falló. Revisa tu red o VPN.",
+      "errorTlsInspection": "Un filtro de red está interceptando el tráfico de OpenAI. Desactiva la inspección TLS para api.openai.com.",
+      "errorMicrophoneDenied": "No se concedió acceso al micrófono.",
+      "errorUnexpected": "El control de voz tuvo un error inesperado."
+    },
+    "statusSegment": {
+      "live": "En vivo",
+      "liveTooltip": "El control de voz está en vivo con el micrófono abierto. Haz clic para detenerlo.",
+      "connecting": "Conectando…",
+      "connectingTooltip": "El control de voz se está conectando. Haz clic para detenerlo.",
+      "stopping": "Deteniendo…",
+      "stoppingTooltip": "El control de voz se está deteniendo.",
+      "error": "Fallo",
+      "errorTooltip": "Error del control de voz. Haz clic para detenerlo y restablecerlo."
+    },
+    "transcript": {
+      "title": "Transcripción de voz",
+      "close": "Cerrar transcripción",
+      "youLabel": "Tú:",
+      "messagePlaceholder": "Escribe o pega un mensaje…",
+      "sendMessage": "Enviar mensaje",
+      "youSaidToast": "Tú: {{text}}"
+    },
+    "toolActivity": {
+      "runningCommand": "Ejecutando un comando…",
+      "opening": "Abriendo {{name}}…",
+      "startingAgent": "Iniciando un agente en {{name}}…",
+      "broadcastWaiting": "Difusión enviada — esperando respuestas…",
+      "lookingAtScreen": "Mirando tu pantalla…",
+      "waitingForReply": "Esperando la respuesta de {{name}}…",
+      "readingScreen": "Leyendo la pantalla…",
+      "typingInto": "Escribiendo en {{name}}…",
+      "navigatingTo": "Navegando a {{name}}…",
+      "readingTerminal": "Leyendo la terminal…",
+      "clicking": "Haciendo clic en {{name}}…"
+    }
   },
   "pullRequestSidebar": {
     "checksPassed": "Aprobados: {{count}}",

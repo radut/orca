@@ -32,10 +32,10 @@ function AgentSpeakingChip({ paneKey, chip, outputLevel }: AgentSpeakingChipProp
   const name =
     chip.spokenName ??
     (agentType && agentType !== 'unknown' ? formatAgentTypeLabel(agentType) : null) ??
-    t('auto.components.voice.control.AgentSpeakingChips.2f19979ffd', 'Unknown agent')
+    t('voiceControl.speakingChips.unknownAgent', 'Unknown agent')
   const speaking = chip.activity === 'speaking'
   const stateLabel = speaking
-    ? t('auto.components.voice.control.AgentSpeakingChips.d769377dd7', 'Speaking')
+    ? t('voiceControl.speakingChips.speaking', 'Speaking')
     : t('auto.components.voice.control.AgentSpeakingChips.eb42999570', 'Working…')
 
   return (

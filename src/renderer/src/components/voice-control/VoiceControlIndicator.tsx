@@ -25,53 +25,47 @@ function errorCopy(kind: VoiceControlErrorKind | null): string {
   switch (kind) {
     case 'tls-intercept':
       return translate(
-        'auto.components.voice.control.VoiceControlIndicator.d32b4bb989',
+        'voiceControl.indicator.errorTlsInspection',
         'A network filter is intercepting OpenAI traffic. Disable TLS inspection for api.openai.com.'
       )
     case 'network':
-      return translate(
-        'auto.components.voice.control.VoiceControlIndicator.2cfb53f520',
-        'Network error reaching OpenAI.'
-      )
+      return translate('voiceControl.indicator.errorNetwork', 'Network error reaching OpenAI.')
     case 'auth':
       return translate(
-        'auto.components.voice.control.VoiceControlIndicator.29829ab1ed',
+        'voiceControl.indicator.errorApiKeyRejected',
         'OpenAI API key was rejected. Check it in Settings > Voice.'
       )
     case 'quota':
-      return translate(
-        'auto.components.voice.control.VoiceControlIndicator.ba85f4e286',
-        'OpenAI quota exceeded.'
-      )
+      return translate('voiceControl.indicator.errorQuotaExceeded', 'OpenAI quota exceeded.')
     case 'unavailable':
       return translate(
-        'auto.components.voice.control.VoiceControlIndicator.6247052b75',
+        'voiceControl.indicator.errorRealtimeUnavailable',
         'OpenAI realtime is unavailable right now.'
       )
     case 'mic-denied':
       return translate(
-        'auto.components.voice.control.VoiceControlIndicator.a566995efc',
+        'voiceControl.indicator.errorMicrophoneDenied',
         'Microphone access not granted.'
       )
     case 'key-missing':
       return translate(
-        'auto.components.voice.control.VoiceControlIndicator.d5b8ea55f9',
+        'voiceControl.indicator.errorMissingApiKey',
         'Add an OpenAI API key in Settings > Voice to use full voice control.'
       )
     case 'key-unreadable':
       return translate(
-        'auto.components.voice.control.VoiceControlIndicator.d8993b9285',
+        'voiceControl.indicator.errorApiKeyUnreadable',
         'The stored OpenAI key could not be read. Re-enter it in Settings > Voice.'
       )
     case 'ice-failed':
       return translate(
-        'auto.components.voice.control.VoiceControlIndicator.ac60409b1f',
+        'voiceControl.indicator.errorAudioConnection',
         'The audio connection failed. Check your network or VPN.'
       )
     case 'unknown':
     case null:
       return translate(
-        'auto.components.voice.control.VoiceControlIndicator.3c768d5d89',
+        'voiceControl.indicator.errorUnexpected',
         'Voice control hit an unexpected error.'
       )
   }
@@ -89,30 +83,23 @@ export function VoiceControlIndicator() {
   const { openSettingsPage, openSettingsTarget, setSettingsSearchQuery } = appStoreActions
   const shortcut = useShortcutKeyDetails('voice.control')
 
-  const stopLabel = t(
-    'auto.components.voice.control.VoiceControlIndicator.5554f0b158',
-    'Stop voice control'
-  )
-  const startLabel = t(
-    'auto.components.voice.control.VoiceControlIndicator.8cfbdf5630',
-    'Talk to your agents'
-  )
+  const stopLabel = t('voiceControl.indicator.stop', 'Stop voice control')
+  const startLabel = t('voiceControl.indicator.talkToAgents', 'Talk to your agents')
   const transcriptToggleLabel = transcriptPanelOpen
-    ? t('auto.components.voice.control.VoiceControlIndicator.7423b7184a', 'Hide transcript')
-    : t('auto.components.voice.control.VoiceControlIndicator.de37e25e2e', 'Show transcript')
+    ? t('voiceControl.indicator.hideTranscript', 'Hide transcript')
+    : t('voiceControl.indicator.showTranscript', 'Show transcript')
   const muteLabel = micMuted
-    ? t('auto.components.voice.control.VoiceControlIndicator.d666fd4996', 'Unmute microphone')
-    : t('auto.components.voice.control.VoiceControlIndicator.c78204a814', 'Mute microphone')
+    ? t('voiceControl.indicator.unmuteMicrophone', 'Unmute microphone')
+    : t('voiceControl.indicator.muteMicrophone', 'Mute microphone')
 
   const isError = state === 'error'
   const label =
     state === 'minting' || state === 'awaiting-sdp'
-      ? t('auto.components.voice.control.VoiceControlIndicator.603efc130d', 'Connecting…')
+      ? t('voiceControl.indicator.connecting', 'Connecting…')
       : state === 'stopping'
         ? t('auto.components.voice.control.VoiceControlIndicator.2457413612', 'Stopping…')
         : state === 'live'
-          ? (toolActivity ??
-            t('auto.components.voice.control.VoiceControlIndicator.234fd0e2fd', 'Listening'))
+          ? (toolActivity ?? t('voiceControl.indicator.listening', 'Listening'))
           : null
 
   return (
@@ -144,10 +131,7 @@ export function VoiceControlIndicator() {
             </TooltipTrigger>
             <TooltipContent side="top" sideOffset={6}>
               <span className="flex items-center gap-1.5">
-                {t(
-                  'auto.components.voice.control.VoiceControlIndicator.212c6ba9e2',
-                  'Open mic — talk to your agents'
-                )}
+                {t('voiceControl.indicator.openMicTalkToAgents', 'Open mic — talk to your agents')}
                 {shortcut.keys.length > 0 ? (
                   <ShortcutKeyCombo keys={shortcut.keys} doubleTap={shortcut.doubleTap} />
                 ) : null}
@@ -175,10 +159,7 @@ export function VoiceControlIndicator() {
                   dispatchVoiceControlAction('stop')
                 }}
               >
-                {t(
-                  'auto.components.voice.control.VoiceControlIndicator.64ad9dcc63',
-                  'Open Voice settings'
-                )}
+                {t('voiceControl.indicator.openVoiceSettings', 'Open Voice settings')}
               </Button>
             )}
             <Tooltip>
@@ -187,10 +168,7 @@ export function VoiceControlIndicator() {
                   type="button"
                   variant="ghost"
                   size="icon-xs"
-                  aria-label={t(
-                    'auto.components.voice.control.VoiceControlIndicator.704c2fd2df',
-                    'Dismiss'
-                  )}
+                  aria-label={t('voiceControl.indicator.dismiss', 'Dismiss')}
                   className="shrink-0"
                   onClick={() => dispatchVoiceControlAction('stop')}
                 >
@@ -198,10 +176,7 @@ export function VoiceControlIndicator() {
                 </Button>
               </TooltipTrigger>
               <TooltipContent side="top" sideOffset={6}>
-                {t(
-                  'auto.components.voice.control.VoiceControlIndicator.337ecda30e',
-                  'Dismiss and reset'
-                )}
+                {t('voiceControl.indicator.dismissAndReset', 'Dismiss and reset')}
               </TooltipContent>
             </Tooltip>
           </>
