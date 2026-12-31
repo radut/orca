@@ -35,7 +35,9 @@ export const TERMINAL_RESTART_AGENT_METHODS = [
           return params.history ? { chatAgent: before, history: null } : { chatAgent: before }
         }
       }
-      if (params.cancelRestart) {
+      // A restart with history that finds none is never sent, so it leaves the automatic resumes running.
+      const history = params.history ? await watchdog.chatAgentSavedHistory(params) : undefined
+      if (params.cancelRestart && history !== null) {
         if (params.terminal) {
           await watchdog.cancelChatAgentAutoRestart(params.terminal, params.sessionId)
         } else if (params.paneKey) {
@@ -43,12 +45,7 @@ export const TERMINAL_RESTART_AGENT_METHODS = [
         }
       }
       const chatAgent = await stateNow()
-      return params.history
-        ? {
-            chatAgent,
-            history: await watchdog.chatAgentSavedHistory(params)
-          }
-        : { chatAgent }
+      return history === undefined ? { chatAgent } : { chatAgent, history }
     }
   }),
   defineMethod({
