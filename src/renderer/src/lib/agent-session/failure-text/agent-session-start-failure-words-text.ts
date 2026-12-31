@@ -11,6 +11,12 @@ export const START_FAILURE_PIECES = {
   wslDriveOffline: (values) => wslBridgeOfflineRefusalText('drive', values, translate),
   wslDriveWorkspaceOffline: (values) =>
     wslBridgeOfflineRefusalText('driveProject', values, translate),
+  pinnedAccountUnavailable: (values) =>
+    translate(
+      'components.native-chat.failureWords.pinnedAccountUnavailable',
+      COPY.pinnedAccountUnavailable,
+      values
+    ),
   autoPermissionUnavailable: (values) =>
     translate(
       'components.native-chat.failureWords.autoPermissionUnavailable',
