@@ -71,13 +71,27 @@ export function aiReviewNoteKind(note: ReviewNote): AiReviewNoteKind {
       : 'uncommitted'
 }
 
-function overlaps(a: DiffComment, b: DiffComment): boolean {
+type LineRange = Pick<DiffComment, 'filePath' | 'startLine' | 'lineNumber'>
+
+function overlaps(a: LineRange, b: LineRange): boolean {
   if (a.filePath !== b.filePath || a.lineNumber === 0 || b.lineNumber === 0) {
     return false
   }
   const aStart = a.startLine ?? a.lineNumber
   const bStart = b.startLine ?? b.lineNumber
   return aStart <= b.lineNumber && bStart <= a.lineNumber
+}
+
+/** Joined findings count too, so the order reviewers finish in does not decide what combines. */
+function overlapsNote(existing: ReviewNote, note: DiffComment): boolean {
+  return (
+    overlaps(existing, note) ||
+    (existing.aiReview.also ?? []).some(
+      ({ startLine, lineNumber }) =>
+        lineNumber !== undefined &&
+        overlaps({ filePath: existing.filePath, startLine, lineNumber }, note)
+    )
+  )
 }
 
 function strictest(severities: AiReviewSeverity[]): AiReviewSeverity {
@@ -220,7 +234,7 @@ export function applyReviewerFindings(
         isOpenReviewNote(existing) &&
         existing.aiReview.reviewerId !== reviewerId &&
         aiReviewNoteKind(existing) === aiReviewNoteKind(note) &&
-        overlaps(existing, note)
+        overlapsNote(existing, note)
     )
     const target = index === -1 ? undefined : result[index]
     if (
