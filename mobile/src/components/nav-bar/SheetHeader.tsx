@@ -64,7 +64,7 @@ type SheetHeaderProps = {
   leadingButton?: ReactNode
   /** "Done" or the sheet's commit, in bold. */
   trailing?: SheetTextAction
-  /** A close button instead of a text action, for sheets that only show things. */
+  /** A close button instead of a text action, for sheets that only show things; it moves to the leading side beside a trailing action. */
   onClose?: () => void
   /** Up to two NavBarButtons instead of a trailing text action, for a sheet whose actions are icons. */
   trailingButtons?: ReactNode
@@ -94,7 +94,6 @@ export function SheetHeader({
   belowTitle
 }: SheetHeaderProps) {
   const styles = useThemedStyles(stylesSheet)
-  const t = useMobileTranslation()
   useSheetPageTop(typeof title === 'string' ? title : (titleAccessibilityLabel ?? ''))
   const bar = useContext(SheetPageBarContext)
   const back = leading?.symbol === 'back' || leading?.takesBack ? leading : onBack
@@ -169,6 +168,9 @@ export function SheetHeader({
                 (leadingButton ?? null)
               )}
             </NavBarButtonGroup>
+            {onClose && trailing && !leading && !onBack && leadingButton === undefined ? (
+              <CloseButton onClose={onClose} />
+            ) : null}
           </View>
           {!stacked ? (
             // Without onTitlePress it is disabled and takes no touches, as a View. With it, screen readers hear
@@ -225,11 +227,7 @@ export function SheetHeader({
               ) : trailingButtons ? (
                 trailingButtons
               ) : onClose ? (
-                <NavBarButton
-                  icon={X}
-                  accessibilityLabel={t('components.sheetHeader.close', 'Close')}
-                  onPress={onClose}
-                />
+                <CloseButton onClose={onClose} />
               ) : null}
             </NavBarButtonGroup>
           </View>
@@ -243,6 +241,17 @@ export function SheetHeader({
         ) : null}
       </View>
     </NavBarButtonOnSheetContext>
+  )
+}
+
+function CloseButton({ onClose }: { onClose: () => void }) {
+  const t = useMobileTranslation()
+  return (
+    <NavBarButton
+      icon={X}
+      accessibilityLabel={t('components.sheetHeader.close', 'Close')}
+      onPress={onClose}
+    />
   )
 }
 

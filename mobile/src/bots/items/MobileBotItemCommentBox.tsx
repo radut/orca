@@ -374,7 +374,7 @@ export function MobileBotItemCommentBox({
             >
               {attachTo ? (
                 <MobileNativeChatComposerAttachButton
-                  onAttachImage={() => void photos.attach()}
+                  onAttachImages={() => void photos.attach()}
                   onAttachFiles={undefined}
                   structured={false}
                   isAttaching={false}
