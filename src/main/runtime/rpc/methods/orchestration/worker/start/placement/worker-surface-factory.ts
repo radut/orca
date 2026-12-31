@@ -13,6 +13,7 @@ import {
   settleWorkerLaunchPreferencesForMode,
   type ResolvedWorkerLaunch
 } from '../launch/worker-launch-preferences'
+import { attachedRoleOf } from './worker-placement-guards'
 import {
   createExistingWorktreeWorkerTerminal,
   createStructuredWorkerSessionForWorktree,
@@ -29,7 +30,7 @@ type WorkerSurfaceFactoryArgs = {
   dispatchId: string
   terminalTitle: string
   parentPermission?: CoordinatorChatPermission
-  params: Pick<WorkerStartInput, 'modelFromBotChat' | 'effortFromBotChat'>
+  params: WorkerStartInput
   /** The mode preflight chose; a terminal's launch is already settled for its host. */
   mode: AgentLaunchModeReceipt
   launch: ResolvedWorkerLaunch
@@ -103,7 +104,9 @@ export function workerSurfaceFactory(
         runtime: args.runtime,
         worktreeId,
         agent,
+        ...attachedRoleOf(args.params),
         ...(args.launch.preferences ? { launchPreferences: args.launch.preferences } : {}),
+        ...(args.launch.accountEnv ? { accountEnv: args.launch.accountEnv } : {}),
         ...(startupPrompt ? { startupPrompt } : {}),
         ...(onStartupPromptCarry ? { onStartupPromptCarry } : {}),
         title: args.terminalTitle,

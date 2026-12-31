@@ -43,6 +43,8 @@ export type OrchestrationEnvironmentSendOptions = {
   readyOnly?: boolean
   /** A phone's request: a phone decides for itself how old a server may be. */
   relayed?: true
+  /** Connect if needed, but as background work: no foreground status refresh, no WSL start. */
+  background?: boolean
 }
 
 export type OrchestrationEnvironmentTransport = {

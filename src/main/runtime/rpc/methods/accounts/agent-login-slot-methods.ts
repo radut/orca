@@ -1,5 +1,6 @@
 import { defineMethod } from '../../core'
 import type { OrcadFeature } from '../../startup/orcad-readiness'
+import { WORKER_LOGIN_METHODS } from './worker-login-methods'
 import {
   AgentLoginAddParams,
   AgentLoginAutoSwitchParams,
@@ -117,7 +118,9 @@ const AGENT_LOGIN_SLOT_METHOD_DEFINITIONS = [
     callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: AgentLoginSlotParams,
     handler: async ({ agent }) => afterChange((service) => removeCustomAgentLogin(service, agent))
-  })
+  }),
+  // Worker logins ride here so accounts.ts stays under max-lines.
+  ...WORKER_LOGIN_METHODS
 ]
 
 // Gated like the rest of the account methods, which these sat beside.

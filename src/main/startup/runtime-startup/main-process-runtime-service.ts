@@ -4,6 +4,7 @@ import {
   desktopWorkspaceSleepPlatform,
   installDesktopWorkspaceVmWaker
 } from '../../runtime/construction/desktop-workspace-services'
+import { wireFleetPieces } from './fleet-integration-wiring'
 import { wireRecipeWorkspaceRemoval } from '../../ephemeral-vm/recipe-workspace-removal-wiring'
 import { wireGitHubIssueLinkTitleFill } from '../../github/workspace-links/github-issue-link-title-wiring'
 import {
@@ -31,6 +32,8 @@ import { resolveTuiAgentLaunchEnv } from '#shared/agent-launch/choices/tui-agent
 import { createOrchestrationEnvironmentTransport } from '../../runtime/environments/requests/orchestration-environment-transport'
 import { trackRuntimeEnvironmentVerifiedTransitions } from '../../runtime/environments/status/runtime-environment-verified-transitions'
 import { onRuntimeEnvironmentStatusPublished } from '../../runtime/environments/status/runtime-environment-status-owner'
+import { lazyHostPoolRecipes } from '../../runtime/environments/pools/lazy-host-pool-recipes'
+import { installHostPoolRecipes } from '../../runtime/orchestration/hosts/pools/host-pool-recipe-port'
 import { installWslOrcadAccountShim } from '../wsl-startup/wsl-orcad-account-env-wiring'
 import { codexStructuredLaunchHomeResolvers } from '../agent-accounts/codex-launch-preparation'
 import { recordObservedAgentStatusPaneIdentity } from '../../runtime/terminal/identity/agent-status-observed-pane-identity'
@@ -66,6 +69,14 @@ export function initializeMainProcessRuntime(
   const { store, stats, userDataPath } = deps
   // Desktop and headless serve alike: whichever runs the profile's cleanup reports through here.
   installLegacyJournalRetirementReporting()
+  // Worker pools run their environment recipes and pair servers through this host's catalog.
+  installHostPoolRecipes(
+    lazyHostPoolRecipes(async (environmentId) => {
+      const { invalidateRuntimeEnvironmentTransport } =
+        await import('../../runtime/environments/saved-runtime-environments')
+      await invalidateRuntimeEnvironmentTransport(environmentId)
+    })
+  )
   // Process-scope subscription covers desktop, headless serve and fleet status.
   const { runtime, observedPaneIdentities } = createSharedOrcaRuntime({
     store,
@@ -202,6 +213,12 @@ export function initializeMainProcessRuntime(
       ),
     (agent) => runtime.parts.records.hasRunningAccountTerminal(agent)
   )
+  wireFleetPieces(runtime)
+  // Off unless ORCA_MODEL_RELAY_LISTEN names where workers' model traffic comes in.
+  void import('../../model-relay/model-relay-runtime')
+    .then(({ startModelRelayFromEnvironment }) => startModelRelayFromEnvironment(runtime))
+    .then((stop) => stop && deps.registerCleanup(() => void stop()))
+    .catch(() => console.warn('[model-relay] could not start'))
   return runtime
 }
 

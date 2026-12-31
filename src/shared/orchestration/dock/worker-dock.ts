@@ -59,7 +59,9 @@ export const WorkerDockEntry = lazyZodSchema(() =>
     stoppable: z.boolean(),
     ownerActionsAvailable: z.boolean().default(true),
     /** Where a live worker reports its status, so a client can follow it there. Absent from older hosts. */
-    paneKey: z.string().optional()
+    paneKey: z.string().optional(),
+    /** The host placement chose for it and why (arch §8.9); absent when nothing placed it. */
+    placement: z.object({ host: z.string(), why: z.string() }).optional()
   })
 )
 export type WorkerDockEntry = z.infer<typeof WorkerDockEntry>

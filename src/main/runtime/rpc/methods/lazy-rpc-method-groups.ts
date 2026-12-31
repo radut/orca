@@ -46,6 +46,11 @@ const SERVICE_GROUPS = [
     ])
     return [...AI_VAULT_METHODS, ...AI_VAULT_FORK_TRANSFER_METHODS]
   }),
+  group(
+    ['relayClient.'],
+    async () =>
+      (await import('./bots/items/relay-client/relay-client-methods')).RELAY_CLIENT_METHODS
+  ),
   group(['preflight.'], async () => (await import('./preflight/preflight')).PREFLIGHT_METHODS),
   group(
     ['workspacePorts.'],
