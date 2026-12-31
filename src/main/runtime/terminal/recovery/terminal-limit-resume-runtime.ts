@@ -14,8 +14,6 @@ import { terminalLimitResumeNotice } from './terminal-limit-resume-notice'
 import type { TerminalLimitResumeDeps } from './terminal-limit-resume-plan'
 import { TerminalLimitResumes, type TerminalLimitResumeFire } from './terminal-limit-resumes'
 
-export type ResumeLimitedTerminal = (entry: TerminalLimitResume) => Promise<TerminalLimitResumeFire>
-
 type Settings = ReturnType<RuntimeStore['getSettings']>
 
 export type TerminalLimitResumeRuntimePorts = {
