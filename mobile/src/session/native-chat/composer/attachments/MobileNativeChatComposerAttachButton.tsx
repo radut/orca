@@ -65,7 +65,7 @@ export function MobileNativeChatComposerAttachButton({
       if (onAttachImages) {
         onAttachImages({ recentPhotos: choice.images, release: choice.release })
       } else {
-        choice.release()
+        choice.release([])
       }
     } else if (choice.choice === 'camera' || choice.choice === 'photos') {
       onAttachImages?.(choice.choice === 'camera' ? 'camera' : 'library')
@@ -133,9 +133,7 @@ export function MobileNativeChatComposerAttachButton({
         onCamera={onAttachImages && (() => onAttachImages('camera'))}
         library={library}
         onRecentPhotos={
-          onAttachImages && library
-            ? (ids) => onAttachImages({ recentPhotos: library.pick(ids), release: () => {} })
-            : undefined
+          onAttachImages && library ? (ids) => onAttachImages(library.pick(ids)) : undefined
         }
         actions={mobileNativeChatAttachActions({
           onFiles: onAttachFiles && (() => onAttachFiles('files')),
