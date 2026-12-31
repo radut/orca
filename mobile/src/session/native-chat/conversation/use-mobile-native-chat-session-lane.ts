@@ -70,6 +70,7 @@ export function useMobileNativeChatSessionLane({
     | 'nativeChatPromptSuggestion'
     | 'nativeChatRewindUnavailable'
     | 'nativeChatPickedTargetSelection'
+    | 'nativeChatSendWithOutcome'
   >
 } {
   const appendComposerText: MobileComposerWriter = Object.assign(
@@ -175,7 +176,8 @@ export function useMobileNativeChatSessionLane({
       nativeChatRewindUnavailable: structured ? structuredSession.rewindUnavailable : null,
       nativeChatPickedTargetSelection: structured
         ? structuredSession.harnessSwitch.pickedTargetSelection
-        : undefined
+        : undefined,
+      nativeChatSendWithOutcome: structured ? structuredSession.sendWithOutcome : null
     }
   }
 }

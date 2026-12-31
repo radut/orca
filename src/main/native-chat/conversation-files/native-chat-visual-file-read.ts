@@ -6,6 +6,7 @@ import { lstat, open, realpath, type FileHandle } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import {
   NATIVE_CHAT_VISUAL_MAX_BYTES,
+  isNativeChatCardFileName,
   isNativeChatVisualPageFileName,
   isNativeChatVisualImageFileName
 } from '#shared/native-chat/visuals/native-chat-visual-directive'
@@ -161,7 +162,7 @@ async function readContained(
   knownRevision: string | undefined
 ): Promise<AgentSessionReadVisualResult> {
   const isImage = !isNativeChatVisualPageFileName(file)
-  if (isImage && !isNativeChatVisualImageFileName(file)) {
+  if (isImage && !isNativeChatVisualImageFileName(file) && !isNativeChatCardFileName(file)) {
     refuse('outside_folder')
   }
   const folderReal = await canonicalFolder(folder)

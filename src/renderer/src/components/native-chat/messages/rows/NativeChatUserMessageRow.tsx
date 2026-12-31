@@ -1,4 +1,5 @@
 import { useContext } from 'react'
+import { parseOrcaUiActionMessage } from '../../../../../../shared/native-chat/cards/orca-ui-action-message'
 import { NativeChatSetupButton } from '../../host-access/NativeChatSetupButton'
 import { NativeChatTranscriptSignInNotice } from '../../host-access/NativeChatSignInRow'
 import { NativeChatUserBubble } from './NativeChatUserBubble'
@@ -174,8 +175,12 @@ export function NativeChatUserMessageRow({
     !from && !message.asker && withoutSentImagePromptMarkers(message) !== message.blocks
       ? deriveNativeChatRowContent(message.blocks).markdown
       : markdown
-  const replyQuote = from || message.asker ? null : nativeChatReplyQuoteOf(original)
-  const shownMarkdown = replyQuote?.rest ?? original
+  // A card click's message shows its line; the action after it is for the agent.
+  const cardLine = (text: string) =>
+    (from || message.asker ? null : parseOrcaUiActionMessage(text)?.line) ?? text
+  const ownWords = cardLine(original)
+  const replyQuote = from || message.asker ? null : nativeChatReplyQuoteOf(ownWords)
+  const shownMarkdown = replyQuote?.rest ?? ownWords
   const rewindAction = rewind && !sending ? { itemId: message.id, surface: rewind } : undefined
   const showsMeta =
     !from &&
@@ -284,7 +289,7 @@ export function NativeChatUserMessageRow({
       ) : null}
       {showsMeta ? (
         <UserMessageMeta
-          markdown={markdown}
+          markdown={cardLine(markdown)}
           messageId={message.id}
           timestamp={message.timestamp}
           replyable={replyable}
