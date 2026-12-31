@@ -151,15 +151,15 @@ set -e __orca_claude_type
  * `Remove-Item` (on .NET 9+, setting `$null` writes `""` instead of deleting the env var).
  * Skips npm's `claude.ps1` (blocked by Restricted/AllSigned execution policy) and `claude.cmd`
  * on multi-line prompts (which cmd.exe cuts at the first newline) for the target they wrap.
- * Tight assignments: the bootstrap carrying this has ~12 chars to spare in -EncodedCommand.
+ * Tight braces and assignments: the bootstrap carrying this has ~35 chars to spare in -EncodedCommand.
  */
 export function getPowerShellClaudeShellFunction(): string {
   return `if (($env:ORCA_CLAUDE_PROFILE_POINTER -or $env:${CLAUDE_HOOK_PLUGIN_DIR_ENV} -or $env:${ORCA_IMAGE_PROTOCOL_ENV} -ceq '${ORCA_IMAGE_PROTOCOL_VALUE}') -and
     (Get-Command claude -ea 0 | Select-Object -First 1 | Where-Object CommandType -in Application, ExternalScript)) {
 function Global:claude {
-    $ns=@('CLAUDE_CONFIG_DIR', 'ORCA_CLAUDE_INJECTED_CONFIG_DIR', 'CLAUDE_CODE_FORCE_TERMINAL_IMAGES', 'CLAUDE_CODE_PLUGIN_DIRS', 'CLAUDE_CODE_OAUTH_TOKEN')
+    $ns=@('CLAUDE_CONFIG_DIR','ORCA_CLAUDE_INJECTED_CONFIG_DIR','CLAUDE_CODE_FORCE_TERMINAL_IMAGES','CLAUDE_CODE_PLUGIN_DIRS','CLAUDE_CODE_OAUTH_TOKEN')
     $sv=@{}
-    foreach ($n in $ns) { $sv[$n] = [Environment]::GetEnvironmentVariable($n) }
+    foreach ($n in $ns) {$sv[$n]=[Environment]::GetEnvironmentVariable($n)}
     try {
         if ($env:${ORCA_IMAGE_PROTOCOL_ENV} -ceq '${ORCA_IMAGE_PROTOCOL_VALUE}' -and !(Test-Path Env:CLAUDE_CODE_FORCE_TERMINAL_IMAGES)) {
             $env:CLAUDE_CODE_FORCE_TERMINAL_IMAGES = '1'
@@ -171,15 +171,15 @@ function Global:claude {
         if (!$pt -or (
             $env:CLAUDE_CONFIG_DIR -and $env:CLAUDE_CONFIG_DIR -ne $env:ORCA_CLAUDE_INJECTED_CONFIG_DIR -and
             (!$ow -or ("$env:CLAUDE_CONFIG_DIR" -replace '/', '\\').TrimEnd('\\') -ne $ow))) {
-        } elseif (!($ac = if ([IO.File]::Exists($pt) -or $pt -match 'pinned-[^\\\\/]*$') {[IO.File]::ReadAllText($pt).TrimEnd()})) {
+        } elseif (!($ac=if ([IO.File]::Exists($pt) -or $pt -match 'pinned-[^\\\\/]*$') {[IO.File]::ReadAllText($pt).TrimEnd()})) {
             Remove-Item Env:ORCA_CLAUDE_INJECTED_CONFIG_DIR -ea 0
-            if ($env:CLAUDE_CONFIG_DIR -and $u) { $env:CLAUDE_CONFIG_DIR = $u }
-            else { Remove-Item Env:CLAUDE_CONFIG_DIR -ea 0 }
+            if ($env:CLAUDE_CONFIG_DIR -and $u) {$env:CLAUDE_CONFIG_DIR=$u}
+            else {Remove-Item Env:CLAUDE_CONFIG_DIR -ea 0}
         } elseif (![IO.Path]::IsPathRooted($ac)) {
             $global:__ox = $global:LASTEXITCODE = 1
             return
         } else {
-            if (![IO.Directory]::Exists($ac)) { $null = New-Item -ItemType Directory -Path $ac -Force -ea 0 }
+            if (![IO.Directory]::Exists($ac)) {$null=New-Item -ItemType Directory -Path $ac -Force -ea 0}
             Remove-Item Env:CLAUDE_CODE_OAUTH_TOKEN -ea 0
             $env:CLAUDE_CONFIG_DIR = $ac
             $env:ORCA_CLAUDE_INJECTED_CONFIG_DIR = $ac
@@ -199,9 +199,9 @@ function Global:claude {
         if ($p1 -or ($e -match '\\.(bat|cmd)$' -and $args -match '[\\r\\n]')) {
             $d = [IO.Path]::GetDirectoryName($e)
             $k = "$d/node_modules/@anthropic-ai/claude-code"
-            if ([IO.File]::Exists("$k/bin/claude.exe")) { $e = "$k/bin/claude.exe" }
+            if ([IO.File]::Exists("$k/bin/claude.exe")) {$e="$k/bin/claude.exe"}
             elseif ([IO.File]::Exists("$k/cli.js")) {
-                $e = if ([IO.File]::Exists("$d/node.exe")) { "$d/node.exe" } else { 'node.exe' }
+                $e = if ([IO.File]::Exists("$d/node.exe")) {"$d/node.exe"} else {'node.exe'}
                 $f = @("$k/cli.js")
             } elseif (!$p1) {
                 $e = "$d/claude.ps1"
@@ -210,9 +210,9 @@ function Global:claude {
         }
         $v = @(__OrcaEscapeNativeArgs $e $args)
         $global:LASTEXITCODE = 1
-        if ($MyInvocation.ExpectingInput) { $input | & $e @f @v } else { & $e @f @v }
+        if ($MyInvocation.ExpectingInput) {$input | & $e @f @v} else {& $e @f @v}
         $global:__ox = $global:LASTEXITCODE = $LASTEXITCODE
-    } catch { $global:__ox = $global:LASTEXITCODE = 1; Write-Error $_ -ea Continue }
+    } catch {$global:__ox=$global:LASTEXITCODE=1; Write-Error $_ -ea Continue}
     finally {
         foreach ($n in $ns) {
             if ($null -eq $sv[$n]) { Remove-Item -LiteralPath "Env:$n" -ea 0 }
