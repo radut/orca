@@ -80,6 +80,14 @@ async function writeReviewerFindings(
     })
   )
   await enqueueNoteWrite(ctx.target.worktreeId, async () => {
+    // A checkout made again at the same path is another workspace; this run reviewed the old one.
+    // Without an id at the start there is nothing to compare: the first metadata write assigns one.
+    if (
+      ctx.target.instanceId !== undefined &&
+      ctx.host.readInstanceId(ctx.target.worktreeId) !== ctx.target.instanceId
+    ) {
+      throw new Error('The workspace was replaced while the review ran.')
+    }
     const base: DiffComment[] = ctx.host.readNotes(ctx.target.worktreeId) ?? []
     const next = applyReviewerFindings(base, reviewerId, notes, scope)
     await ctx.host.writeNotes(ctx.target.selector, next, base)
