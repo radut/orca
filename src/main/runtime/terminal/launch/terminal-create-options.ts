@@ -1,7 +1,7 @@
 import type { TerminalHoldReason } from '#shared/telemetry/schemas/telemetry-automatic-account-switch-event-schemas'
 import type { WorktreeStartupFollowup } from '../../workspaces/startup/runtime-worktree-agent-startup'
 import type { WorktreeStartupLaunch } from '#shared/worktree/creation/launch-types'
-import type { AttachedLaunchRole } from '../../../../shared/agent-launch/permissions/attached-role-agent-args'
+import type { AttachedLaunchRole } from '#shared/agent-launch/permissions/attached-role-agent-args'
 import type { TeammateTabListKey } from '../../../bots/team-share/teammate-rules'
 import type {
   AgentProviderSessionMetadata,
