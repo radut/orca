@@ -64,6 +64,10 @@ import {
   MobileWebBundlePackStreamParamsSchema
 } from '../mobile-web-bundle/bundle-rpc-contract'
 import { MobileWebBundleLocaleCatalogParamsSchema } from '../mobile-web-bundle/locale-catalog-contract'
+import {
+  ChatHeartbeatListParams,
+  ChatHeartbeatSetParams
+} from '../native-chat/chat-heartbeat/chat-heartbeat-contract'
 import { OrcadMigrationBlobChunkRequestSchema } from '../orcad-migration/orcad-migration-blob-transfer'
 import { OrcadMigrationSnapshotChunkRequestSchema } from '../orcad-migration/orcad-migration-scrollback'
 import {
@@ -2109,6 +2113,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'browser.viewport': Viewport,
   'browser.wait': Wait,
   'browser.zoom': PageZoom,
+  'chatHeartbeat.list': ChatHeartbeatListParams,
+  'chatHeartbeat.set': ChatHeartbeatSetParams,
   'chatMove.cancel': ChatMoveIdentity,
   'chatMove.check': ChatMoveCheckParams,
   'chatMove.create': ChatMoveCreateParams,
