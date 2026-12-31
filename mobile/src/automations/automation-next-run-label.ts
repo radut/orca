@@ -2,7 +2,9 @@ import type { Translate } from '../i18n/mobile-i18n'
 import { hasAutomationSchedule } from '#shared/automation-event-triggers'
 import { waitRunsAt } from '#shared/automation-once'
 import type { MobileAutomation } from './automation-reply-schema'
+import { uiDateTimeFormat } from '../i18n/ui-intl-locale'
 import { automationDate } from './automation-run-presentation'
+import { CLOCK_TIME } from '../../../src/shared/i18n/regional-date-time-format'
 
 type NextRunFields = Pick<MobileAutomation, 'enabled' | 'nextRunAt' | 'dtstart'> &
   Parameters<typeof waitRunsAt>[0]
@@ -44,9 +46,7 @@ export function automationNextRunShortLabel(
     return undefined
   }
   const at = new Date(dueAt)
-  const time = new Intl.DateTimeFormat(intlLocale, { hour: 'numeric', minute: '2-digit' }).format(
-    at
-  )
+  const time = uiDateTimeFormat(CLOCK_TIME, intlLocale).format(at)
   const days = localDay(dueAt) - localDay(now)
   if (days === 0) {
     return t('automations.mobile.nextRunToday', 'Next run today at {{time}}', { time })
