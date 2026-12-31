@@ -35,7 +35,8 @@ import {
 import { getTightestUsageSection, getUsageHeadlineSection } from './usage-headline-sections'
 import { formatBareUsagePercentage } from './usage-percentage-label'
 import { getEarlierReadingLabel } from '../../../../../shared/agent-usage/status-copy/earlier-reading-copy'
-import { formatUsageChipReading } from './usage-chip-title'
+import { formatMonthlySpendCapLine, formatUsageChipReading } from './usage-chip-title'
+import { monthlySpendCapFor } from '#shared/agent-usage/display/monthly-spend-cap'
 import { UsageReadingTooltip } from './UsageReadingTooltip'
 import { ApiSpendChip } from './ApiSpendChip'
 import { formatBalanceOnlyLabel, formatCompactExtraUsage } from './format-compact-extra-usage'
@@ -232,8 +233,15 @@ export function ClippedRowProviderSegment({
   const intlLocale = useIntlLocale()
   const [ref, onScreen] = useSectionOnScreen('viewport')
   const { p, display, mode } = props
+  const cap = useAppStoreKey('settings', (settings) =>
+    monthlySpendCapFor(settings?.monthlySpendCapsUsd, p.provider)
+  )
   const read = (): string =>
-    [formatUsageChipReading(p, display, t, intlLocale, { groups: mode === 'verbose' }), hostLabel]
+    [
+      formatUsageChipReading(p, display, t, intlLocale, { groups: mode === 'verbose' }),
+      p.apiSpend && cap ? formatMonthlySpendCapLine(p.apiSpend, cap, t, intlLocale) : null,
+      hostLabel
+    ]
       .filter(Boolean)
       .join('\n')
   const line = (

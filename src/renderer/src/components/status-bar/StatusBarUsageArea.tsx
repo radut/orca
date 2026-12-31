@@ -31,6 +31,7 @@ import {
 import { useUsageRowWidths } from './composition/use-usage-row-widths'
 import { formatUsageChipReading } from './usage/usage-chip-title'
 import { UsageReadingSurface } from './usage/UsageReadingTooltip'
+import { useMonthlySpendCapWarnings } from './usage/use-monthly-spend-cap-warnings'
 import { UsageUnitLabel, usageChipShowsPercentage } from './usage/usage-unit-label'
 import { sortUsageRosterProviders } from './usage/usage-headline-sections'
 import { useResetExpiryClock } from './usage/useResetCountdownClock'
@@ -156,6 +157,7 @@ function UsageArea({ view, menu }: UsageAreaProps): React.JSX.Element {
     () => sortUsageRosterProviders(readings.map((p) => usageAfterReset(p, now))),
     [readings, now]
   )
+  useMonthlySpendCapWarnings(rosterProviders)
   const levelMode = (level: number) =>
     USAGE_ROW_LEVELS[level]?.tightestOnly ? 'compact' : statusBarUsageMode
   const chipFacts: UsageChipFacts[] = rosterProviders.map((p) => ({
