@@ -41,6 +41,8 @@ export type NotificationSettings = {
   notifyHiddenWorkspaces: boolean
   /** macOS Dock unread-workspace count. Local only. */
   dockUnreadBadge: boolean
+  /** Alert once when a chat's reported context use reaches this percent; null is off. Local only. */
+  contextWindowAlertPercent: number | null
 }
 
 /** A client-configured notification source, not authority for executing work. */
@@ -65,7 +67,11 @@ export function getEffectiveNotificationSoundId(
 /** Main asks the trusted renderer to play a sound it muted a banner for. */
 export { NOTIFICATION_PLAY_SOUND_REQUESTED_CHANNEL } from './notification-channels'
 
-export type NotificationEventSource = 'agent-task-complete' | 'terminal-bell' | 'test'
+export type NotificationEventSource =
+  | 'agent-task-complete'
+  | 'terminal-bell'
+  | 'context-window'
+  | 'test'
 
 export type StructuredNotificationRead = StructuredAttentionRead & {
   paneKey: string
@@ -155,6 +161,9 @@ export type NotificationDispatchRequest = {
   mobileDeliveredByHost?: boolean
   /** A prompt the user has on screen: with suppressWhenFocused off it still alerts until answered. */
   viewedPrompt?: true
+  /** `context-window` only: the share of the window in use, and whether the chat offers /compact. */
+  contextPercentage?: number
+  contextCompact?: true
 }
 
 export type NotificationDispatchResult = {

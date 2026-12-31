@@ -17,4 +17,6 @@ export type JournalStatusState = ReturnType<typeof projectStructuredAgentSession
   lastAssistantItemId?: string
   /** Set by the host: the latest request ended in a way its host keeps quiet. */
   quiet?: true
+  /** Settled only: the share of the context window in use, absent when the agent reports none. */
+  contextPercentage?: number
 }
