@@ -16,6 +16,7 @@ import {
   startFlowStepWorker,
   stepStartCommitted
 } from './flow-step-start'
+import { errorMessage } from '../../shared/errors/error-message'
 
 const STOPPED_RESULT = 'Stopped by the person running the flow.'
 
@@ -181,7 +182,7 @@ export class FlowRunner {
       taskId = findStepTask(this.runtime, record, step.name, receipt)
     } catch (caught) {
       taskId = findStepTask(this.runtime, record, step.name)
-      error = taskId ? undefined : caught instanceof Error ? caught.message : String(caught)
+      error = taskId ? undefined : errorMessage(caught)
     }
     const stored = this.store.updateRun(record.id, (run) => {
       const latest = run.attempts[stepId]?.at(-1)

@@ -28,6 +28,7 @@ import type {
   ArchiveHookOverride,
   ArchiveHookSkipped
 } from '../../worktree/removal/archive-hook-removal-gate'
+import type { ExistingCheckoutSuggestion } from '../../project/host-setup/existing-checkout-suggestions'
 
 export type ProjectSecretsReadinessResponse = {
   ready: boolean
@@ -70,6 +71,7 @@ export type ProjectRpcResults = {
   'projectHostSetup.clone': { result: ProjectHostSetupResult }
   'projectHostSetup.create': { result: ProjectHostSetupCreateResult }
   'projectHostSetup.delete': { result: ProjectHostSetupDeleteResult }
+  'projectHostSetup.findExistingCheckouts': { suggestions: ExistingCheckoutSuggestion[] }
   'projectHostSetup.list': { setups: ProjectHostSetup[] }
   'projectHostSetup.setupExistingFolder': { result: ProjectHostSetupResult }
   'projectHostSetup.update': { result: ProjectHostSetupUpdateResult }

@@ -13,6 +13,7 @@ import {
   type VibeKanbanWorkspace,
   type VibeKanbanWorkspaceRepo
 } from '../../../shared/vibe-kanban-import/vibe-kanban-snapshot'
+import { errorMessage } from '../../../shared/errors/error-message'
 
 class VibeKanbanDatabaseError extends Error {
   constructor(
@@ -166,10 +167,7 @@ function withVibeKanbanDatabase<T>(databasePath: string, read: (db: SyncDatabase
     db = new SyncDatabase(databasePath, { readonly: true, fileMustExist: true })
     db.pragma('query_only = ON')
   } catch (error) {
-    throw new VibeKanbanDatabaseError(
-      'unreadable',
-      error instanceof Error ? error.message : String(error)
-    )
+    throw new VibeKanbanDatabaseError('unreadable', errorMessage(error))
   }
   try {
     if (!REQUIRED_TABLES.every((table) => tableExists(db, table))) {
@@ -254,6 +252,6 @@ export function readVibeKanbanSnapshot(
   } catch (error) {
     return error instanceof VibeKanbanDatabaseError
       ? { status: error.code, message: error.message }
-      : { status: 'unreadable', message: error instanceof Error ? error.message : String(error) }
+      : { status: 'unreadable', message: errorMessage(error) }
   }
 }
