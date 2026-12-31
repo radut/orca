@@ -9,6 +9,8 @@ export function sanitizeCustomAgentSettingsUpdates(
   if ('customAcpAgents' in updates) {
     sanitizedUpdates.customAcpAgents = normalizeCustomAcpAgents(updates.customAcpAgents)
   }
+  // Settings load alone parks old rows here, so no writer can bring the old shape back.
+  delete sanitizedUpdates.legacyCustomAcpAgents
   if ('customCliAgents' in updates) {
     sanitizedUpdates.customCliAgents = normalizeCustomCliAgents(updates.customCliAgents)
   }
