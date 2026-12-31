@@ -9,11 +9,11 @@ import { botGroupRouteHref } from '../bots/bot-group-room-host'
 import {
   LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId
-} from '../../../src/shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import type {
   FleetHost,
   FleetHostWorker
-} from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+} from '#shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 
 /** Opens a fleet worker on the phone: the coordinator finds it by its Dispatch (its chat, or its
  *  terminal reopened), and a worker on a paired server opens through that server. */

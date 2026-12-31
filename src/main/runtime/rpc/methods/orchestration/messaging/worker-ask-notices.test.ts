@@ -485,8 +485,8 @@ it.each(['running', 'completed'] as const)(
         chatHandingOver: () => false,
         terminal: () => null,
         terminalHandingOver: () => false,
-        botDeleted: () => false,
-        shellOpen: () => false
+        shellOpen: () => false,
+        botDeleted: () => false
       },
       notices: async (taker) => workerAskNotices(runtime, taker),
       sessionParty: (sessionId) => `session:${sessionId}`,
