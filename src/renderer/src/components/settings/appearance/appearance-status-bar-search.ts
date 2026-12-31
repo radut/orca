@@ -4,6 +4,7 @@ import { searchKeywords } from '../search/settings-search-keywords'
 import { getPlanUsageStatusBarToggles } from './appearance-status-bar-plan-usage-search'
 import { getTokenUsageStatusBarToggles } from './appearance-status-bar-token-usage-search'
 import type { StatusBarToggleEntry } from './status-bar-toggle-entry'
+import { getHostUsageStatusBarToggleSearchEntry } from './appearance-status-bar-host-usage-toggle-search'
 
 export const getStatusBarToggles = createLocalizedCatalog((): readonly StatusBarToggleEntry[] => [
   ...getTokenUsageStatusBarToggles(),
@@ -85,5 +86,6 @@ export const getStatusBarToggles = createLocalizedCatalog((): readonly StatusBar
       'settings.appearance.statusBar.gitBlameToggleDescription',
       'See who last changed the current line and when. Click to open the commit.'
     )
-  }
+  },
+  getHostUsageStatusBarToggleSearchEntry()
 ])
