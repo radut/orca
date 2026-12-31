@@ -161,6 +161,8 @@ export const designDoc = paletteCase('design doc')
 export const exactTabTitle = paletteCase('roadmap')
 export const fullPathPaste = paletteCase('/work/centralized-notification/src/app.ts')
 export const empty = paletteCase('')
+export const settingSwitches = paletteCase('confirm before')
+export const settingRows = paletteCase('font size')
 
 const secondRepo: Repo = {
   id: 'repo-2',

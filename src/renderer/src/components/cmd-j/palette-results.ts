@@ -4,6 +4,10 @@ import type {
   SettingsNavIcon,
   SettingsNavSection
 } from '@/components/settings/navigation/settings-navigation-types'
+import type { SettingsSearchEntry } from '@/components/settings/search/settings-search'
+import type { SettingsSearchSwitch } from '@/components/settings/search/settings-search-switch'
+import { getSettingsTitleTargetId } from '@/components/settings/section-layout/settings-target-highlight'
+import { isBotsSettingsSection } from '@/components/settings/bots/bot-settings-section-ids'
 import type { CmdJQuickAction } from './quick-actions'
 import { isClipboardTextByteLengthOverLimit } from '../../../../shared/clipboard/clipboard-text'
 import {
@@ -29,6 +33,7 @@ export type CmdJSettingsResult = {
   icon: SettingsNavIcon
   sectionId: string
   targetSectionId?: string
+  switchSetting?: SettingsSearchSwitch
   order: number
   configKeywords: string[]
   /** Keywords of a page's settings that have no row of their own. */
@@ -111,6 +116,22 @@ function settingsWord(t: Translate = translate): string {
   return t('auto.components.WorktreeJumpPalette.settingsBadge', 'Settings').toLowerCase()
 }
 
+// Un-anchored rows are found by title once their pane opens; project sub-pages, MCP and bot panes open elsewhere.
+function settingsEntryTargetId(
+  section: SettingsNavSection,
+  entry: SettingsSearchEntry
+): string | undefined {
+  if (entry.targetSectionId) {
+    return entry.targetSectionId
+  }
+  const opensByTitle =
+    !section.id.startsWith('repo-') &&
+    section.id !== 'mcp-servers' &&
+    !isBotsSettingsSection(section.id) &&
+    !entry.projectSubPage
+  return opensByTitle ? getSettingsTitleTargetId(entry.title) : undefined
+}
+
 function keywordParts(
   section: SettingsNavSection,
   sectionTitles: ReadonlySet<string>,
@@ -118,7 +139,9 @@ function keywordParts(
 ): string[] {
   const baseId = section.id.startsWith('repo-') ? 'repo' : section.id
   const idWords = baseId.replace(/-/g, ' ')
-  const paneLevelEntries = section.searchEntries.filter((entry) => !entry.targetSectionId)
+  const paneLevelEntries = section.searchEntries.filter(
+    (entry) => !settingsEntryTargetId(section, entry)
+  )
   const localized = settingsWord(t)
   // Keep English aliases too; catalog titles may remain English and users can still type English queries.
   const suffixed = [`${section.title} settings`, `${idWords} settings`]
@@ -171,22 +194,30 @@ export function buildCmdJSettingsResults(
       ),
       entryKeywords: uniqueNormalizedCmdJPaletteKeywords(
         section.searchEntries
-          .filter((entry) => !entry.targetSectionId)
+          .filter((entry) => !settingsEntryTargetId(section, entry))
           .flatMap((entry) => entry.cmdJKeywords ?? entry.keywords ?? []),
         normalizedKeywords
       )
     }
-    const targetedResults = section.searchEntries
-      .filter((entry) => entry.targetSectionId)
-      .map((entry, entryIndex) => ({
-        id: `settings:${section.id}:${entry.targetSectionId}`,
-        kind: 'settings' as const,
+    const seenTargets = new Set<string>()
+    const targetedResults: CmdJSettingsResult[] = []
+    section.searchEntries.forEach((entry, entryIndex) => {
+      const targetSectionId = settingsEntryTargetId(section, entry)
+      if (!targetSectionId || seenTargets.has(targetSectionId)) {
+        return
+      }
+      seenTargets.add(targetSectionId)
+      targetedResults.push({
+        id: `settings:${section.id}:${targetSectionId}`,
+        kind: 'settings',
         title: entry.title,
         description: entry.description ?? section.description,
         icon: section.icon,
         sectionId: section.id,
-        targetSectionId: entry.targetSectionId,
-        order: order + (entryIndex + 1) / 100,
+        targetSectionId,
+        switchSetting: entry.switchSetting,
+        // Stays below the next pane however many rows a pane has.
+        order: order + (entryIndex + 1) / (section.searchEntries.length + 1),
         configKeywords: uniqueNormalizedCmdJPaletteKeywords(
           [
             ...targetEntryKeywordParts(entry.title, t),
@@ -194,7 +225,8 @@ export function buildCmdJSettingsResults(
           ],
           normalizedKeywords
         )
-      }))
+      })
+    })
 
     return [paneResult, ...targetedResults]
   })
