@@ -11,7 +11,7 @@ import {
 } from '@/components/ui/dialog'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import type { UnifiedSessionRow } from '../workspace-attribution/resource-usage-merge-types'
+import type { ResourceKillConfirm } from '../session-actions/resource-session-kill-confirmation'
 
 export function renderResourceUsageKillDialog(
   {
@@ -20,8 +20,8 @@ export function renderResourceUsageKillDialog(
     killing,
     runKillConfirmed
   }: {
-    killConfirm: UnifiedSessionRow | null
-    setKillConfirm: Dispatch<SetStateAction<UnifiedSessionRow | null>>
+    killConfirm: ResourceKillConfirm | null
+    setKillConfirm: Dispatch<SetStateAction<ResourceKillConfirm | null>>
     killing: boolean
     runKillConfirmed: () => Promise<void>
   },
@@ -57,30 +57,44 @@ export function renderResourceUsageKillDialog(
       >
         <DialogHeader>
           <DialogTitle className="text-sm">
-            {t(
-              'auto.components.status.bar.ResourceUsageStatusSegment.e9a5d3c2b1f0',
-              'Kill {{value0}}?',
-              {
-                value0:
-                  killConfirm?.label ??
-                  t(
-                    'auto.components.status.bar.ResourceUsageStatusSegment.138b99bd80',
-                    'this session'
-                  )
-              }
-            )}
+            {killConfirm && !killConfirm.single
+              ? t('resourceManager.killAllTitle', 'Kill all terminals in {{name}}?', {
+                  name: killConfirm.label
+                })
+              : t(
+                  'auto.components.status.bar.ResourceUsageStatusSegment.e9a5d3c2b1f0',
+                  'Kill {{value0}}?',
+                  {
+                    value0:
+                      killConfirm?.label ??
+                      t(
+                        'auto.components.status.bar.ResourceUsageStatusSegment.138b99bd80',
+                        'this session'
+                      )
+                  }
+                )}
           </DialogTitle>
           <DialogDescription className="text-xs">
-            {killConfirm?.teammateName
+            {killConfirm && !killConfirm.single
               ? t(
-                  'resourceManager.killTeammateTerminal',
-                  "Force-quits {{name}}'s terminal. Any unsaved work in the pane is lost. This can't be undone.",
-                  { name: killConfirm.teammateName }
+                  'resourceManager.killAllTerminals',
+                  "Force-quits {{count}} terminals. Any unsaved work in their panes is lost. This can't be undone.",
+                  {
+                    count: killConfirm.sessions.length,
+                    defaultValue_one:
+                      "Force-quits 1 terminal. Any unsaved work in its pane is lost. This can't be undone."
+                  }
                 )
-              : t(
-                  'auto.components.status.bar.ResourceUsageStatusSegment.67c4ecda49',
-                  "Force-quits this terminal. Any unsaved work in the pane is lost. This can't be undone."
-                )}
+              : killConfirm?.teammateName
+                ? t(
+                    'resourceManager.killTeammateTerminal',
+                    "Force-quits {{name}}'s terminal. Any unsaved work in the pane is lost. This can't be undone.",
+                    { name: killConfirm.teammateName }
+                  )
+                : t(
+                    'auto.components.status.bar.ResourceUsageStatusSegment.67c4ecda49',
+                    "Force-quits this terminal. Any unsaved work in the pane is lost. This can't be undone."
+                  )}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter>
@@ -91,10 +105,14 @@ export function renderResourceUsageKillDialog(
             {killing ? <LoaderCircle className="size-4 animate-spin" /> : null}
             {killing
               ? t('auto.components.status.bar.ResourceUsageStatusSegment.41ae4fa725', 'Killing…')
-              : t(
-                  'auto.components.status.bar.ResourceUsageStatusSegment.b10695d6ce',
-                  'Kill session'
-                )}
+              : killConfirm && !killConfirm.single
+                ? t('resourceManager.killAllConfirm', 'Kill {{count}}', {
+                    count: killConfirm.sessions.length
+                  })
+                : t(
+                    'auto.components.status.bar.ResourceUsageStatusSegment.b10695d6ce',
+                    'Kill session'
+                  )}
           </Button>
         </DialogFooter>
       </DialogContent>
