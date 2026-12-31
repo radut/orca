@@ -3,7 +3,7 @@ import {
   formatOrcaSessionAddress,
   isOrcaSessionId,
   type OrcaSessionId
-} from '../../shared/agent-session/identity/orca-session-address'
+} from '#shared/agent-session/identity/orca-session-address'
 import type { OrchestrationSessionCaller } from '../runtime/orchestration/addressing/orchestration-caller-identity'
 
 /** Orca itself coordinates a flow run: one made-up session per run owns its Run, so the run's

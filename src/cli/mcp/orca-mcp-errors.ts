@@ -2,7 +2,7 @@
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import { readableCliErrorMessage } from '../output/cli-error-explanations'
 import { RuntimeClientError, RuntimeRpcFailureError } from '../runtime/connection/types'
-import { errorMessage } from '../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 const NEXT_STEP: Readonly<Record<string, string>> = {
   runtime_unavailable:

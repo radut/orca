@@ -15,12 +15,12 @@ import {
 } from './host-usage-active-host'
 import { hostRamGib } from '#shared/orchestration/hosts/host-usage-numbers'
 import type { HostResources } from '#shared/orchestration/hosts/host-resources-contract'
-import { hostResourceLevels } from '../../../../../shared/orchestration/fleet-dashboard/fleet-host-resource-history-contract'
+import { hostResourceLevels } from '#shared/orchestration/fleet-dashboard/fleet-host-resource-history-contract'
 import {
   hostResourceMetrics,
   type HostMetric,
   type HostMetricId
-} from '../../../../../shared/orchestration/fleet-dashboard/fleet-host-metrics'
+} from '#shared/orchestration/fleet-dashboard/fleet-host-metrics'
 import type { Translate } from '@/i18n/use-translate'
 import { HostMetricBar } from '../../fleet/FleetHostMetricBars'
 import { revealFleetHost } from './reveal-fleet-host'

@@ -1,4 +1,4 @@
-import { escapeTerminalControlCharacters } from '../../shared/terminal/output/terminal-control-character-escape'
+import { escapeTerminalControlCharacters } from '#shared/terminal/output/terminal-control-character-escape'
 
 const COMBINING_MARK_RE = /\p{Mark}/u
 // Bidi controls reorder what follows them on screen, so a prompt could show text it does not hold.

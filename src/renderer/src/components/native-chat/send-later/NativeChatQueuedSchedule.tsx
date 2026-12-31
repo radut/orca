@@ -4,10 +4,10 @@ import { useTranslate, type Translate } from '@/i18n/use-translate'
 import {
   readScheduledSendHold,
   type ScheduledSendHold
-} from '../../../../../shared/agent-session/requests/agent-session-scheduled-send'
-import type { QueuedMessageCard } from '../../../../../shared/agent-session/view/structured-agent-session-queued-cards'
+} from '#shared/agent-session/requests/agent-session-scheduled-send'
+import type { QueuedMessageCard } from '#shared/agent-session/view/structured-agent-session-queued-cards'
 import { QueuedMessageRowTool } from '../queue/NativeChatQueuedMessageRowTools'
-import { readMemoryHold } from '../../../../../shared/agent-session/requests/agent-session-memory-hold'
+import { readMemoryHold } from '#shared/agent-session/requests/agent-session-memory-hold'
 import { formatNativeChatSendLaterTime } from './native-chat-send-later-time'
 
 /** The time a card is set to send at, which the host carries in its hold reason. */

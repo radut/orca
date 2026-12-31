@@ -1,11 +1,11 @@
 import { expect, it, vi } from 'vitest'
 import { subscribeWebSocket } from './websocket-transport'
-import { pairedRuntimeConnectionFromOffer } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
-import type { RemoteRuntimeTransportSubscriptionCallbacks } from '../../../shared/remote-runtime/requests/remote-runtime-subscription-contract'
+import { pairedRuntimeConnectionFromOffer } from '#shared/remote-runtime/pairing/paired-runtime-connection'
+import type { RemoteRuntimeTransportSubscriptionCallbacks } from '#shared/remote-runtime/requests/remote-runtime-subscription-contract'
 
 let hostCallbacks: RemoteRuntimeTransportSubscriptionCallbacks<unknown> | null = null
 const close = vi.fn()
-vi.mock('../../../shared/remote-runtime/requests/remote-runtime-subscription-transport', () => ({
+vi.mock('#shared/remote-runtime/requests/remote-runtime-subscription-transport', () => ({
   subscribeRemoteRuntimeTransport: async (
     _connection: unknown,
     _method: string,

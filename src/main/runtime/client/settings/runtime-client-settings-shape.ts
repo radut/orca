@@ -15,8 +15,8 @@ import {
 } from '../../../../shared/settings/host-chat-naming-settings'
 import type { RuntimeClientSettings } from '#shared/rpc-contract/client-ui/client-settings-rpc-results'
 import type { SettingsUpdate } from '../../../../shared/rpc-contract/client-ui/client-settings-params'
-import { mergeNativeChatAppearanceUpdate } from '../../../../shared/settings/host-chat-preferences'
-import { hostTerminalPreferencePatch } from '../../../../shared/settings/host-terminal-preferences'
+import { mergeNativeChatAppearanceUpdate } from '#shared/settings/host-chat-preferences'
+import { hostTerminalPreferencePatch } from '#shared/settings/host-terminal-preferences'
 
 /** Which Orca cloud services this host registered; hosts that predate them register none. */
 export type RuntimeSharingServicePresence = {

@@ -5,7 +5,7 @@ import {
   agentSessionResurrectionDelayMs,
   type AgentSessionResurrection,
   type AgentSessionResurrectionReason
-} from '../../../../shared/agent-session/lifecycle/agent-session-resurrection'
+} from '#shared/agent-session/lifecycle/agent-session-resurrection'
 
 export type StructuredAgentSessionResurrectionTry = {
   ok: boolean

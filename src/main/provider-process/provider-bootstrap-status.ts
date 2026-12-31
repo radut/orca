@@ -1,6 +1,6 @@
 import { once, type EventEmitter } from 'node:events'
 import type { Readable } from 'node:stream'
-import { withTimeout } from '../../shared/concurrency/promise-timeout-fallback'
+import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
 
 const EXIT_USAGE = 64
 

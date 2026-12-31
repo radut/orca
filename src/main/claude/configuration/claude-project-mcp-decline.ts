@@ -9,7 +9,7 @@ import { claudeGlobalConfigFile } from '../../mcp-servers/agent-configs/agent-mc
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
 import { claudeTrustKeysForHostPathAsync } from './claude-folder-trust-file-async'
 import { isWslUncPath } from '#shared/file-access/wsl-paths'
-import { isRecord } from '../../../shared/validation/record'
+import { isRecord } from '#shared/validation/record'
 
 type JsonObject = Record<string, unknown>
 

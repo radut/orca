@@ -1,6 +1,6 @@
 import { toast } from 'sonner'
 import { agentSessionSendBodyFingerprint } from '../../../../../shared/agent-session/requests/structured-agent-session-send-mutation'
-import { scheduledSendHoldReason } from '../../../../../shared/agent-session/requests/agent-session-scheduled-send'
+import { scheduledSendHoldReason } from '#shared/agent-session/requests/agent-session-scheduled-send'
 import type { AgentJournalSubmission } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentSessionQueuedMessage } from '../../../../../shared/agent-session/requests/agent-session-queued-message-wire'
 import { handedOffQueuedMessageIds } from '../../../../../shared/agent-session/view/structured-agent-session-draft-hand-off'

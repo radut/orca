@@ -7,7 +7,7 @@ import {
   getRepoExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
-import { hasWorktreeAtRiskLocalFiles } from '../../../../shared/worktree/removal/at-risk-local-files'
+import { hasWorktreeAtRiskLocalFiles } from '#shared/worktree/removal/at-risk-local-files'
 import { readWorktreeAtRiskLocalFiles } from '../../../git/worktrees/removal/worktree-at-risk-local-files'
 import { loadEffectiveWorkspaceHooks } from '../../../workspace-hooks/load-effective-workspace-hooks'
 import { isFolderRepo } from '../../../../shared/repository/repo-kind'

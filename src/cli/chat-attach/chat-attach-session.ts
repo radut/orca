@@ -1,25 +1,25 @@
 import type { RuntimeClient } from '../runtime/client'
-import { isFinalAgentSessionReadRefusal } from '../../shared/agent-session/failures/structured-agent-session-read-refusal'
-import type { AgentSessionCurrentRequestsPiece } from '../../shared/agent-session/requests/agent-session-current-requests-wire'
+import { isFinalAgentSessionReadRefusal } from '#shared/agent-session/failures/structured-agent-session-read-refusal'
+import type { AgentSessionCurrentRequestsPiece } from '#shared/agent-session/requests/agent-session-current-requests-wire'
 import {
   legacyAgentSessionSelectedOptionId,
   type AgentSessionQuestionAnswer
-} from '../../shared/agent-session/requests/prompts/agent-session-question-answer'
-import { startStructuredAgentSessionLiveRead } from '../../shared/agent-session/view/live-read/structured-agent-session-live-read'
+} from '#shared/agent-session/requests/prompts/agent-session-question-answer'
+import { startStructuredAgentSessionLiveRead } from '#shared/agent-session/view/live-read/structured-agent-session-live-read'
 import {
   EMPTY_STRUCTURED_AGENT_SESSION,
   reduceStructuredAgentSession,
   type StructuredAgentSessionState
-} from '../../shared/agent-session/view/live-read/structured-agent-session-reducer'
+} from '#shared/agent-session/view/live-read/structured-agent-session-reducer'
 import {
   pendingStructuredSessionPrompts,
   type StructuredPromptItem
-} from '../../shared/agent-session/view/structured-agent-session-message-projection'
-import { projectStructuredAgentSessionStatus } from '../../shared/agent-session/view/structured-agent-session-projection'
+} from '#shared/agent-session/view/structured-agent-session-message-projection'
+import { projectStructuredAgentSessionStatus } from '#shared/agent-session/view/structured-agent-session-projection'
 import {
   runningStructuredAgentSessionTurnId,
   structuredAgentSessionHostSaysWorking
-} from '../../shared/agent-session/view/structured-agent-session-live-turn'
+} from '#shared/agent-session/view/structured-agent-session-live-turn'
 import {
   cancelChatAttachTurn,
   dispatchChatAttachSend,
@@ -34,7 +34,7 @@ import {
   selectOpenAsyncQuestion,
   type ChatAttachTarget
 } from './chat-attach-status'
-import { errorMessage } from '../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 export { resolveChatAttachTarget, type ChatAttachTarget } from './chat-attach-status'
 
 export type ChatAttachSession = ReturnType<typeof createChatAttachSession>

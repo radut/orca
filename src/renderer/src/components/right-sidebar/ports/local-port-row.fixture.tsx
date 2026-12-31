@@ -1,6 +1,6 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { LocalPortRow } from './local-port-row'
-import type { WorkspacePort } from '../../../../../shared/workspace/ports/workspace-ports'
+import type { WorkspacePort } from '#shared/workspace/ports/workspace-ports'
 
 const PORT: WorkspacePort = {
   id: 'fixture-5173',

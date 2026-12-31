@@ -12,11 +12,7 @@ import {
 } from '@/components/ui/select'
 import { useTranslate } from '@/i18n/use-translate'
 import type { AgentCatalogEntry } from '@/lib/agent-catalog/agent-catalog'
-import {
-  FLOW_MAX_STEPS,
-  flowStepIdFrom,
-  type FlowStep
-} from '../../../../shared/flows/flow-definition'
+import { FLOW_MAX_STEPS, flowStepIdFrom, type FlowStep } from '#shared/flows/flow-definition'
 
 const WAIT_KIND = '__wait__'
 

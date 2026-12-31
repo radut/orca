@@ -6,13 +6,13 @@ import { callAgentMethod } from '../agents/agent-conversations'
 import { sendTerminalInput } from '../terminals/terminal-send'
 import type { RuntimeClient } from '../runtime/client'
 import { RuntimeClientError } from '../runtime/connection/types'
-import type { AgentConversationRow } from '../../shared/agent-conversations/agent-conversation-contracts'
+import type { AgentConversationRow } from '#shared/agent-conversations/agent-conversation-contracts'
 import type {
   RuntimeTerminalListResultWithoutPreview,
   RuntimeTerminalRead,
   RuntimeTerminalShow,
   RuntimeTerminalWait
-} from '../../shared/terminal/runtime/runtime-terminal-contracts'
+} from '#shared/terminal/runtime/runtime-terminal-contracts'
 import { guarded } from './orca-mcp-errors'
 import { hostArg, json, READ, terminalArg, type OrcaMcpHosts } from './orca-mcp-tool-args'
 

@@ -1,4 +1,4 @@
-import { agentSessionResurrectionsEqual } from '../../../../shared/agent-session/lifecycle/agent-session-resurrection'
+import { agentSessionResurrectionsEqual } from '#shared/agent-session/lifecycle/agent-session-resurrection'
 import { agentProviderSessionsEqual } from '../../../../shared/agent-session/lifecycle/resume/agent-provider-session-equality'
 import type { AgentSessionStatusSummary } from '../../../../shared/agent-session/agent-session-wire'
 import { agentSessionBackgroundTasksEqual } from '../../../../shared/agent-session/background-tasks/agent-session-background-task-wire'

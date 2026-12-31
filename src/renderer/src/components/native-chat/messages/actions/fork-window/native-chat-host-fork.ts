@@ -7,7 +7,7 @@ import { toRuntimeWorktreeSelector } from '@/runtime/rpc/targets/runtime-worktre
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
 import { startStructuredAgentLaunch } from '@/lib/agent-session/launch/structured-agent-session-launch'
 import { captureStructuredLaunchSurfaceAddress } from '@/lib/agent-session/launch/structured-agent-session-launch-surface'
-import type { RpcMethodName } from '../../../../../../../shared/rpc-contract/rpc-params-catalog.generated'
+import type { RpcMethodName } from '#shared/rpc-contract/rpc-params-catalog.generated'
 import { relayChatForkTranscript } from '#shared/ai-vault/fork-transfer/chat-fork-transcript-relay'
 import {
   CHAT_FORK_TRANSFER_MAX_BYTES,

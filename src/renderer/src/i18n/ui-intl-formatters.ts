@@ -3,7 +3,7 @@ import { supportedIntlLocale } from './intl-locale-support'
 import {
   regionalDateTimeFormat,
   type RegionalDateTimeFormat
-} from '../../../shared/i18n/regional-date-time-format'
+} from '#shared/i18n/regional-date-time-format'
 
 type CachedFormatter<T> = { locale: string; formatter: T }
 type FormatterOptions = Intl.NumberFormatOptions | Intl.CollatorOptions | Intl.DisplayNamesOptions

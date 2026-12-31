@@ -12,7 +12,7 @@ import {
   SEE_SCREEN_TOOL_NAME,
   START_AGENT_TOOL_NAME,
   TYPE_INTO_TOOL_NAME
-} from '../../../../shared/voice-control-types'
+} from '#shared/voice-control-types'
 
 /**
  * The pill's one-line narration of a tool dispatch. Main sends the tool name and the

@@ -45,7 +45,7 @@ import {
   MAX_BRANCH_MAP_ENTRIES,
   NO_REVIEW_REFRESH_INTERVAL_MS
 } from './hosted-review-refresh-pacing'
-import { regionalDateTimeFormat, TIME_NUMERIC } from '../../shared/i18n/regional-date-time-format'
+import { regionalDateTimeFormat, TIME_NUMERIC } from '#shared/i18n/regional-date-time-format'
 
 /** All desktop/mobile/serve callers share this host's API quota. Pace active selection separately from the O(N) worktree list (#11532). */
 

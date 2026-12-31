@@ -1,9 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 import { RuntimeClientError } from '../../runtime/connection/types'
-import type {
-  HostJobShow,
-  HostJobState
-} from '../../../shared/orchestration/hosts/host-job-contract'
+import type { HostJobShow, HostJobState } from '#shared/orchestration/hosts/host-job-contract'
 
 vi.mock('../../output/command-result-output', () => ({ printResult: vi.fn() }))
 

@@ -1,8 +1,8 @@
-import type { VoiceUiActionResult } from '../../shared/voice-control-types'
+import type { VoiceUiActionResult } from '#shared/voice-control-types'
 import { buildSnapshot, type RefEntry } from '../browser/cdp/snapshots/snapshot-engine'
 import type { CdpCommandSender } from '../browser/cdp/debugger/cdp-command-sender'
 import { traceVoiceScreenDriver } from './voice-control-tracing'
-import { errorMessage } from '../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 function errorDetail(error: unknown): string {
   return errorMessage(error)

@@ -1,5 +1,5 @@
-import type { Repo } from '../../../../shared/repository/repo-types'
-import type { RepoUpdate } from '../../../../shared/rpc-contract/projects/repo-update'
+import type { Repo } from '#shared/repository/repo-types'
+import type { RepoUpdate } from '#shared/rpc-contract/projects/repo-update'
 import { agentSandboxUpdateDropped } from './repo-update-agent-sandbox'
 
 /** A host from before a field drops it and still answers with its row, so the update did not land. */

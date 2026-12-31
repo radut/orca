@@ -1,4 +1,4 @@
-import type { RuntimeTerminalRead } from '../../shared/terminal/runtime/runtime-terminal-contracts'
+import type { RuntimeTerminalRead } from '#shared/terminal/runtime/runtime-terminal-contracts'
 import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
 import { resolveInvokedCliCommand } from '../orchestration/recovery/runtime-compatibility'
 

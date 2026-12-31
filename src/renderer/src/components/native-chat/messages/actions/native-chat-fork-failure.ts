@@ -1,4 +1,4 @@
-import { agentSessionForkSourceFailureWords } from '../../../../../../shared/agent-session/failures/agent-session-fork-source-failure-words'
+import { agentSessionForkSourceFailureWords } from '#shared/agent-session/failures/agent-session-fork-source-failure-words'
 import { sayAgentSessionFailureTranslated } from '../../../../lib/agent-session/failure-text/agent-session-failure-words-text'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
@@ -7,7 +7,7 @@ import { structuredLaunchFailure } from '@/lib/agent-session/launch/structured-a
 import { hostPermissionRefusedText } from '@/lib/agent-session/launch/structured-agent-session-launch-permission-notice'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { StructuredAgentSessionCreateRefusalError } from '@/lib/agent-session/launch/structured-agent-session-launch-errors'
-import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 
 /** The fork's progress toast, if any, and how to start it again. */
 export type NativeChatForkFailureShown = {

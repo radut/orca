@@ -1,7 +1,7 @@
 import type {
   WorkerReviewChoice,
   WorkerReviewPolicyValue
-} from '../../../../shared/orchestration/worker-accounts/worker-review-policy'
+} from '#shared/orchestration/worker-accounts/worker-review-policy'
 import { deleteStoredGatewayLaunches } from '../hosts/credential-gateway/credential-gateway-launch-store'
 import { getCredentialGateway } from '../hosts/credential-gateway/credential-gateway-runtime'
 import type { OrcaRuntimeService } from '../../orca-runtime'

@@ -1,4 +1,4 @@
-import type { NetworkProxySettings } from '../../../shared/network/network-proxy'
+import type { NetworkProxySettings } from '#shared/network/network-proxy'
 import type { runClaudeCommandProcess } from './claude-command-process'
 
 /** The login command with the app's current HTTP proxy, read at each run. */

@@ -1,15 +1,15 @@
 import {
   sessionWorkerAgentState,
   type OrchestrationSessionWorker
-} from '../../shared/orchestration-session-workers'
-import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
+} from '#shared/orchestration-session-workers'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import type {
   FlowRunRecord,
   FlowRunState,
   FlowRunStepView,
   FlowRunView,
   FlowStepState
-} from '../../shared/flows/flow-run-types'
+} from '#shared/flows/flow-run-types'
 
 /** What a Task says about a step, read from the Run. */
 export type FlowTaskFacts = { status: string; result: string | null }

@@ -1,4 +1,4 @@
-import type { VoiceScreenSnapshot } from '../../shared/voice-control-types'
+import type { VoiceScreenSnapshot } from '#shared/voice-control-types'
 
 /**
  * Model-facing rendering of the describe_screen snapshot: one compact spoken-friendly

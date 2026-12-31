@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { TerminalLimitResume } from '../../../../shared/terminal/limit-resume/terminal-limit-resume'
+import type { TerminalLimitResume } from '#shared/terminal/limit-resume/terminal-limit-resume'
 import { TerminalLimitResumes, type TerminalLimitResumeFire } from './terminal-limit-resumes'
 
 const NOW = Date.UTC(2026, 11, 8, 18, 0, 0)

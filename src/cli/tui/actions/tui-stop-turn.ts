@@ -6,11 +6,11 @@ import type {
   AgentSessionCancelResult,
   AgentSessionHistoryPage,
   AgentSessionMutationResult
-} from '../../../shared/agent-session/agent-session-wire'
+} from '#shared/agent-session/agent-session-wire'
 import {
   createStructuredAgentSessionOperationId,
   structuredAgentSessionPayloadFingerprint
-} from '../../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
+} from '#shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 
 export async function stopChatTurn(client: RuntimeClient, sessionId: string): Promise<string> {
   // The fence comes from the chat's own latest page; current hosts no longer check it.

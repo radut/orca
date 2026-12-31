@@ -1,4 +1,4 @@
-import type { AgentJournalSubmission } from '../../../../shared/agent-session/journal/agent-session-journal-types'
+import type { AgentJournalSubmission } from '#shared/agent-session/journal/agent-session-journal-types'
 import { linkedChatAccount } from '../../../agent-logins/agent-login-chat-account'
 import { isUsageLimitChatOpen } from '../recovery/structured-agent-session-usage-limit-disposition'
 import type {

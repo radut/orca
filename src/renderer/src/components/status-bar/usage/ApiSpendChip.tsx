@@ -7,7 +7,7 @@ import { formatApiSpend } from '../../../../../shared/agent-usage/display/api-sp
 import {
   monthlySpendCapFor,
   monthlySpendCapThreshold
-} from '../../../../../shared/agent-usage/display/monthly-spend-cap'
+} from '#shared/agent-usage/display/monthly-spend-cap'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { ProviderIcon } from './provider-usage-labels'

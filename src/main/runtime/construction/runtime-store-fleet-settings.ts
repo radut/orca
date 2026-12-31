@@ -1,4 +1,4 @@
-import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 
 /** The fleet switches the runtime reads from settings. */
 export type RuntimeStoreFleetSettings = {

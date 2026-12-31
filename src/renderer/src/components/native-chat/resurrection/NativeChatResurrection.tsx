@@ -3,13 +3,13 @@ import { RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
-import type { AgentJournalRenderItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
+import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import {
   agentSessionDownRowId,
   type AgentSessionResurrection,
   type AgentSessionResurrectionReason
-} from '../../../../../shared/agent-session/lifecycle/agent-session-resurrection'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+} from '#shared/agent-session/lifecycle/agent-session-resurrection'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   NativeChatResurrectionContext,
   useNativeChatResurrectNow,

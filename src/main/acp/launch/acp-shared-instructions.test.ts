@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { SHARED_INSTRUCTIONS_CHAT_FOLDER_ONLY_AGENTS } from '../../../shared/agent-instructions/shared-instructions'
+import { SHARED_INSTRUCTIONS_CHAT_FOLDER_ONLY_AGENTS } from '#shared/agent-instructions/shared-instructions'
 import { ACP_LAUNCH_SPECS, acpLaunchSpecFor } from '../../agent-acp/acp-launch-registry'
 import {
   acpInstructionsWithOwner,

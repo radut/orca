@@ -7,7 +7,7 @@ import type {
   VoiceControlToolActivityEvent,
   VoiceScreenSnapshot,
   VoiceTranscriptEntry
-} from '../../shared/voice-control-types'
+} from '#shared/voice-control-types'
 
 export type VoiceControlApi = {
   start: () => Promise<VoiceControlStartResult>

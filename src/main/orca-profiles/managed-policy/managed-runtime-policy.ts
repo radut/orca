@@ -1,8 +1,8 @@
-import type { ManagedRuntimePolicy } from '../../../shared/orca-profiles/orca-managed-policy'
-import { chatAsksNoApprovals } from '../../../shared/agent-launch/permissions/agent-chat-permission-support'
-import { TUI_AGENT_CONFIG } from '../../../shared/agent-launch/catalog/tui-agent-config'
-import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
-import type { AgentChatPermissionMode } from '../../../shared/agent-launch/permissions/agent-chat-permission-mode'
+import type { ManagedRuntimePolicy } from '#shared/orca-profiles/orca-managed-policy'
+import { chatAsksNoApprovals } from '#shared/agent-launch/permissions/agent-chat-permission-support'
+import { TUI_AGENT_CONFIG } from '#shared/agent-launch/catalog/tui-agent-config'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import type { AgentChatPermissionMode } from '#shared/agent-launch/permissions/agent-chat-permission-mode'
 import { getManagedPolicyState } from './managed-policy-state'
 
 const ORGANIZATION_POLICY = "your organization's policy"

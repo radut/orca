@@ -4,7 +4,7 @@ import { checkNamedEnvironment } from '../../../codex-accounts/runtime-home/rout
 import type { TargetAccount } from '../../../runtime/agent-session/launch/structured-agent-account-route'
 
 import { sharedCodexServerPool } from '../../app-server/shared-servers/codex-shared-server-pool'
-import { withSharedInstructions } from '../../../../shared/agent-instructions/shared-instructions'
+import { withSharedInstructions } from '#shared/agent-instructions/shared-instructions'
 import { waitForConfirmedCodexThreadUnload } from '../../app-server/codex-thread-closings'
 import { KeptProviderRelayUnreachableError } from '../../../provider-relay/app-provider-relays'
 import { deliverHostMcpServers } from '../../../mcp-servers/session-host-mcp-delivery'

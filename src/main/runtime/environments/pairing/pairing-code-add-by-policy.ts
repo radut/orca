@@ -1,6 +1,6 @@
-import { addEnvironmentFromPairingCode as addFromPairingCode } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
+import { addEnvironmentFromPairingCode as addFromPairingCode } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import { isManagedFeatureSwitchOn } from '../../../orca-profiles/managed-policy/managed-policy-state'
-import { MANAGED_FEATURE_REFUSALS } from '../../../../shared/orca-profiles/orca-managed-feature-refusals'
+import { MANAGED_FEATURE_REFUSALS } from '#shared/orca-profiles/orca-managed-feature-refusals'
 
 /** A pasted code adds its server only while this device's managed policy allows pairing. */
 export async function addEnvironmentFromPairingCode(

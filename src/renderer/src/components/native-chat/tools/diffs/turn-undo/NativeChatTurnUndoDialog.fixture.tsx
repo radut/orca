@@ -5,8 +5,8 @@ import {
   type NativeChatTurnUndoSurface
 } from './native-chat-turn-undo-context'
 import { NativeChatTurnDiffRollup } from '../NativeChatTurnDiffRollup'
-import type { AgentSessionTurnUndoResult } from '../../../../../../../shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'
-import type { NativeChatTurnDiffFile } from '../../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
+import type { AgentSessionTurnUndoResult } from '#shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'
+import type { NativeChatTurnDiffFile } from '#shared/native-chat/tools/native-chat-turn-diffs'
 
 const surface: NativeChatTurnUndoSurface = {
   target: { kind: 'local' },

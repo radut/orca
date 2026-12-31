@@ -2,10 +2,10 @@
 import type {
   RuntimeWorktreeAgentRow,
   RuntimeWorktreePsSummary
-} from '../../../shared/worktree/catalog/runtime-worktree-contracts'
-import type { RuntimeTerminalSummaryWithoutPreview } from '../../../shared/terminal/runtime/runtime-terminal-contracts'
-import { parsePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
-import { structuredAgentSessionIdFromTabId } from '../../../shared/agent-session/view/structured-agent-session-tab-id'
+} from '#shared/worktree/catalog/runtime-worktree-contracts'
+import type { RuntimeTerminalSummaryWithoutPreview } from '#shared/terminal/runtime/runtime-terminal-contracts'
+import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
+import { structuredAgentSessionIdFromTabId } from '#shared/agent-session/view/structured-agent-session-tab-id'
 import type { TuiSnapshot, TuiProject } from '../data/tui-snapshot'
 import type { TuiStatus } from '../render/tui-theme'
 import { cleanBranch, cleanLine } from '../render/tui-text-sanitize'

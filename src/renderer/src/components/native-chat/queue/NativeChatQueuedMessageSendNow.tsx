@@ -1,7 +1,7 @@
 import { CircleStop, CornerDownRight, Send } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import { readMemoryHold } from '../../../../../shared/agent-session/requests/agent-session-memory-hold'
+import { readMemoryHold } from '#shared/agent-session/requests/agent-session-memory-hold'
 import {
   queuedMessageCardSendNowAction,
   type QueuedMessageSendNowAction

@@ -38,7 +38,7 @@ import {
 import type { NativeChatForkWindowPreset } from './fork-window/native-chat-fork-window-choices'
 import { nativeChatForkPoint, nativeChatUserForkPoint } from './native-chat-fork-point'
 import { nativeChatForkPendingShown } from './native-chat-fork-pending'
-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import { useNativeChatWorktreeForkDialog } from './use-native-chat-worktree-fork-dialog'
 import { captureStructuredLaunchSurfaceAddress } from '@/lib/agent-session/launch/structured-agent-session-launch-surface'
 import { beginNativeChatSideChatPlacement } from '@/components/native-chat/messages/actions/native-chat-side-chat-placement'

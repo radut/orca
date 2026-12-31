@@ -8,9 +8,9 @@ import userEvent from '@testing-library/user-event'
 import {
   getDefaultVoiceControlSettings,
   getDefaultVoiceSettings
-} from '../../../../../shared/orca-profiles/constants'
-import type { VoiceSettings } from '../../../../../shared/speech/speech-types'
-import { OPENAI_REALTIME_VOICES } from '../../../../../shared/voice-control-types'
+} from '#shared/orca-profiles/constants'
+import type { VoiceSettings } from '#shared/speech/speech-types'
+import { OPENAI_REALTIME_VOICES } from '#shared/voice-control-types'
 import { VoiceControlSettingsSection } from './VoiceControlSettingsSection'
 
 const { useShortcutLabelMock } = vi.hoisted(() => ({ useShortcutLabelMock: vi.fn() }))

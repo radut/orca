@@ -5,7 +5,7 @@ import type {
   LinearProjectDetail,
   LinearProjectSummary
 } from '../../../../../../shared/linear/project-types'
-import { DATE_NUMERIC } from '../../../../../../shared/i18n/regional-date-time-format'
+import { DATE_NUMERIC } from '#shared/i18n/regional-date-time-format'
 
 export type LinearProjectPresentation = (LinearProjectDetail | LinearProjectSummary) & {
   summary?: string

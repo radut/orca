@@ -14,8 +14,8 @@ import {
 import { projectOptions } from '@/components/dashboard/board/agent-dashboard-filter-options'
 import { useTranslate } from '@/i18n/use-translate'
 import { appStoreActions } from '@/store/actions'
-import type { DashboardBucket } from '../../../../shared/agent-status/presentation/dashboard-snapshot'
-import { toComposedSearchQuery } from '../../../../shared/quick-open/quick-open-path-search'
+import type { DashboardBucket } from '#shared/agent-status/presentation/dashboard-snapshot'
+import { toComposedSearchQuery } from '#shared/quick-open/quick-open-path-search'
 import { AgentWallGrid } from './AgentWallGrid'
 import { AgentWallToolbar, type AgentWallStateFilter } from './AgentWallToolbar'
 

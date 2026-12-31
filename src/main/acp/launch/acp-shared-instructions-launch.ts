@@ -1,7 +1,7 @@
 // The host owner's standing instructions ride with a chat's own, but never stop it from starting.
 import type { StructuredAgentSessionLogger } from '../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import type { NativeChatVisualsLaunch } from '../../native-chat/conversation-files/native-chat-visuals-delivery'
-import { withSharedInstructions } from '../../../shared/agent-instructions/shared-instructions'
+import { withSharedInstructions } from '#shared/agent-instructions/shared-instructions'
 import type { AcpLaunchSpec } from './acp-launch-contract'
 import type { acpLaunchInstructions } from './acp-instructions'
 import { acpInstructionsWithVisuals } from './acp-visuals-instructions'

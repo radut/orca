@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, type Dispatch, type SetStateAction } from 'react'
 import { useAppStore } from '../../../../store/index'
 import { sleepWorktreesConfirmingTwins } from '../../../sidebar/workspace-actions/sleep/sleep-worktrees-confirming-twins'
-import type { Worktree } from '../../../../../../shared/worktree/types'
+import type { Worktree } from '#shared/worktree/types'
 import type { UnifiedSessionRow } from '../workspace-attribution/resource-usage-merge-types'
 import type { ResourceKillConfirm } from './resource-session-kill-confirmation'
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isAgentStatusFresh } from '../../../../shared/agent-status/contracts/agent-status-freshness'
+import { isAgentStatusFresh } from '#shared/agent-status/contracts/agent-status-freshness'
 import { collectIdentifiedTerminalAgentSources } from './runtime-worktree-identified-agent-sources'
 
 const NOW = 1_800_000_000_000

@@ -1,5 +1,5 @@
 import type { StructuredAgentSessionStatusFeedDeps } from '../observations/structured-agent-session-status-feed-deps'
-import { START_REFUSAL_RESUMABLE } from '../../../../shared/agent-session/failures/agent-session-start-refusal-resumable'
+import { START_REFUSAL_RESUMABLE } from '#shared/agent-session/failures/agent-session-start-refusal-resumable'
 import type { StructuredAgentSessionAttachContext } from '../acquisition/structured-agent-session-attach-context'
 import { resumeStructuredQueue } from '../delivery/structured-agent-session-queued-pause'
 import { structuredAgentSessionConversationFence } from '../host/structured-agent-session-provider-child'

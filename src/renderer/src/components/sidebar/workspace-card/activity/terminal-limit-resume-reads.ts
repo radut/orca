@@ -1,8 +1,8 @@
 // A host's scheduled resumes of usage-limited terminal agents, read when a row shows a stop.
 import { useEffect, useState, useSyncExternalStore } from 'react'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { TerminalLimitResume } from '../../../../../../shared/terminal/limit-resume/terminal-limit-resume'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { TerminalLimitResume } from '#shared/terminal/limit-resume/terminal-limit-resume'
 
 type HostReads = { resumes: readonly TerminalLimitResume[]; inFlight: Promise<void> | null }
 

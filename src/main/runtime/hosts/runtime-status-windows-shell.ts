@@ -1,4 +1,4 @@
-import { resolveAvailableWindowsTerminalShell } from '../../../shared/shell/launch/windows-terminal-shell'
+import { resolveAvailableWindowsTerminalShell } from '#shared/shell/launch/windows-terminal-shell'
 import { readCachedGitBashAvailability } from '../../pty/shell-startup/git-bash'
 
 type ConfiguredWindowsShell = Parameters<typeof resolveAvailableWindowsTerminalShell>[0]

@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useWorktreeMap } from '@/store/slices/worktrees/listing/use-worktree-catalog'
 import { flowRpc, flowTargetForWorkspace, flowTargetKey } from '@/lib/flows/flow-rpc'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { FlowSummary } from '../../../../shared/flows/flow-run-types'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { FlowSummary } from '#shared/flows/flow-run-types'
 
 export type FlowRow = FlowSummary & { target: RuntimeClientTarget }
 

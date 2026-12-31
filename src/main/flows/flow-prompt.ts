@@ -1,12 +1,12 @@
 import { z } from 'zod'
-import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import {
   FLOW_MAX_STEPS,
   FlowStepsSchema,
   flowStepIdFrom,
   flowValidationMessage,
   type FlowStep
-} from '../../shared/flows/flow-definition'
+} from '#shared/flows/flow-definition'
 
 export type FlowPromptInput = { stepName: string; report: string }
 

@@ -1,12 +1,12 @@
 // Reads what the right panel shows for a terminal or chat, and keeps the visible one current.
 import type { RuntimeClient } from '../../runtime/client'
-import type { RuntimeTerminalRead } from '../../../shared/terminal/runtime/runtime-terminal-contracts'
-import type { AgentReadResult } from '../../../shared/agent-conversations/agent-conversation-contracts'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../shared/agent-session/identity/orca-session-address-prefix'
+import type { RuntimeTerminalRead } from '#shared/terminal/runtime/runtime-terminal-contracts'
+import type { AgentReadResult } from '#shared/agent-conversations/agent-conversation-contracts'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/orca-session-address-prefix'
 import type { TuiNode } from '../model/tui-tree'
 import { cleanRow } from '../render/tui-text-sanitize'
 import { chatPreviewLines, type PreviewLine } from './tui-preview-lines'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 export type TuiPreviewContent = {
   key: string
