@@ -1314,6 +1314,8 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'orchestration.workerDockResult': CALLERS_11,
   'orchestration.workerDockStop': CALLERS_10,
   'orchestration.workerDockSubscribe': CALLERS_9,
+  'orchestration.workerImageGet': CALLERS_0,
+  'orchestration.workerImageSet': CALLERS_0,
   'orchestration.workerJoinLinkCreate': CALLERS_1,
   'orchestration.workerJoinLinkList': CALLERS_1,
   'orchestration.workerJoinLinkRevoke': CALLERS_1,

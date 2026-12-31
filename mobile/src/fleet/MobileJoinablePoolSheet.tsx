@@ -1,52 +1,135 @@
 import { useState } from 'react'
-import { ScrollView } from 'react-native'
+import { ScrollView, Text, View } from 'react-native'
 import { BottomDrawer } from '../components/bottom-drawer/BottomDrawer'
 import { SheetHeader } from '../components/nav-bar/SheetHeader'
 import { TextField } from '../components/composer-input/TextField'
+import { MobileSwitch } from '../components/controls/MobileSwitch'
 import { SettingsNote } from '../settings/settings-screen-frame'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import type { JoinablePoolInput } from '../../../src/shared/orchestration/worker-join/worker-join-contract'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
+import { spacing, typography } from '../theme/mobile-theme'
+import type {
+  JoinablePoolInput,
+  WorkerImage
+} from '../../../src/shared/orchestration/worker-join/worker-join-contract'
 import {
-  EMPTY_JOINABLE_POOL_FORM,
+  joinablePoolFormDefaults,
   readJoinablePoolForm,
+  workerImageVersionMismatch,
   type JoinablePoolForm
 } from '../../../src/shared/orchestration/fleet-dashboard/joinable-pool-form'
 
-type TextKey = Exclude<keyof JoinablePoolForm, 'accepts' | 'trust'>
+type TextKey = Exclude<keyof JoinablePoolForm, 'trust' | 'persistentStorage'>
+type Field = { key: TextKey; label: string; numeric: boolean; hint?: string; placeholder?: string }
 
-/** Create joinable pool on the phone: the desktop's fields, light and heavy work, restricted trust. */
+/** Create joinable pool on the phone: the desktop's fields and recommended values, restricted trust. */
 export function MobileJoinablePoolSheet({
   visible,
   onClose,
-  onCreate
+  onCreate,
+  image
 }: {
   visible: boolean
   onClose: () => void
   onCreate: (pool: JoinablePoolInput) => Promise<boolean>
+  image: { workerImage: WorkerImage | null; coordinatorVersion: string | null }
 }) {
   const t = useMobileTranslation()
-  const [form, setForm] = useState<JoinablePoolForm>(EMPTY_JOINABLE_POOL_FORM)
+  const styles = useThemedStyles(stylesSheet)
+  const workerImage = image.workerImage
+  const [typed, setForm] = useState<JoinablePoolForm>(() => joinablePoolFormDefaults(null))
+  // null: the worker image, which may arrive after the sheet opened; a typed one overrides it.
+  const [imageEdit, setImageEdit] = useState<string | null>(null)
+  const form = { ...typed, image: imageEdit ?? workerImage?.image ?? '' }
   const [busy, setBusy] = useState(false)
   const read = readJoinablePoolForm(form)
-  const setText = (key: TextKey, value: string) =>
-    setForm((prev) => {
-      const next = { ...prev }
-      next[key] = value
-      return next
-    })
-  const fields: [TextKey, string, boolean][] = [
-    ['name', t('fleet.join.pool.name', 'Name'), false],
-    ['maxMembers', t('fleet.join.pool.maxMembers', 'Max members (seats)'), true],
-    ['memberMaxWorkers', t('fleet.join.pool.memberMaxWorkers', 'Workers per member'), true],
-    ['cpu', t('fleet.join.pool.cpu', 'CPU per member'), true],
-    ['memoryGib', t('fleet.join.pool.memory', 'RAM (GiB)'), true],
-    ['ephemeralGib', t('fleet.join.pool.ephemeral', 'Scratch (GiB)'), true],
-    ['image', t('fleet.join.pool.image', 'Image'), false],
-    ['namespace', t('fleet.join.pool.namespace', 'Namespace'), false],
-    ['storageClass', t('fleet.join.pool.storageClass', 'Storage class (optional)'), false],
-    ['storageGib', t('fleet.join.pool.storage', 'Volume (GiB)'), true],
-    ['labels', t('fleet.join.pool.labels', 'Labels'), false]
+  const mismatch = workerImageVersionMismatch(form.image, workerImage, image.coordinatorVersion)
+  const recommended = (value: string) =>
+    t('fleet.join.pool.recommended', 'Recommended: {{value}}', { value })
+  const main: Field[] = [
+    { key: 'name', label: t('fleet.join.pool.name', 'Name'), numeric: false },
+    {
+      key: 'maxMembers',
+      label: t('fleet.join.pool.pods', 'Pods'),
+      numeric: true,
+      hint: `${t('fleet.join.pool.podsHint', 'How many pods the chart runs. Each pod joins as one worker host.')} ${recommended('3')}`
+    },
+    {
+      key: 'cpu',
+      label: t('fleet.join.pool.cpuPerPod', 'CPU'),
+      numeric: true,
+      hint: recommended(t('fleet.join.pool.mediumSize', 'Medium (2 CPU, 4 GiB RAM)'))
+    },
+    { key: 'memoryGib', label: t('fleet.join.pool.memory', 'RAM (GiB)'), numeric: true },
+    {
+      key: 'image',
+      label: t('fleet.join.pool.image', 'Image'),
+      numeric: false,
+      hint: workerImage
+        ? recommended(t('fleet.join.pool.workerImage', 'this coordinator’s worker image'))
+        : t(
+            'fleet.join.pool.noWorkerImage',
+            'No worker image known here. Set one with `orca orchestration worker-image-set --image <repository@sha256:...>`, or enter repository@sha256:… (a digest, not a tag).'
+          )
+    },
+    {
+      key: 'namespace',
+      label: t('fleet.join.pool.namespace', 'Namespace'),
+      numeric: false,
+      hint: recommended(t('fleet.join.pool.namespaceDefault', 'the pool name')),
+      placeholder: form.name.trim() || undefined
+    },
+    {
+      key: 'agentsPerPod',
+      label: t('fleet.join.pool.agentsPerPod', 'Agents per pod'),
+      numeric: false,
+      hint: t(
+        'fleet.join.pool.agentsPerPodHint',
+        'Auto starts agents on a pod while its free RAM, CPU and disk cover them. A number is an upper limit.'
+      ),
+      placeholder: t('fleet.join.pool.auto', 'Auto')
+    },
+    {
+      key: 'labels',
+      label: t('fleet.join.pool.labels', 'Labels'),
+      numeric: false,
+      hint: t('fleet.join.pool.labelsHint', 'key=value, separated by commas.')
+    }
   ]
+  const storage: Field[] = form.persistentStorage
+    ? [
+        {
+          key: 'storageGib',
+          label: t('fleet.join.pool.storageSize', 'Size (GiB)'),
+          numeric: true,
+          hint: recommended('20')
+        },
+        {
+          key: 'storageClass',
+          label: t('fleet.join.pool.diskClass', 'Disk class (optional)'),
+          numeric: false,
+          hint: t('fleet.join.pool.diskClassHint', 'Empty: the cluster default.')
+        }
+      ]
+    : []
+  const renderField = (field: Field) => (
+    <View key={field.key}>
+      <TextField
+        label={field.label}
+        value={form[field.key]}
+        placeholder={field.placeholder}
+        onChangeText={(value) =>
+          field.key === 'image'
+            ? setImageEdit(value)
+            : setForm((prev) => ({ ...prev, [field.key]: value }))
+        }
+        autoCapitalize="none"
+        autoCorrect={false}
+        keyboardType={field.numeric ? 'decimal-pad' : 'default'}
+      />
+      {field.hint ? <SettingsNote>{field.hint}</SettingsNote> : null}
+    </View>
+  )
   return (
     <BottomDrawer visible={visible} onClose={onClose}>
       <SheetHeader
@@ -64,7 +147,8 @@ export function MobileJoinablePoolSheet({
             void onCreate(read.pool).then((created) => {
               setBusy(false)
               if (created) {
-                setForm(EMPTY_JOINABLE_POOL_FORM)
+                setForm(joinablePoolFormDefaults(null))
+                setImageEdit(null)
                 onClose()
               }
             })
@@ -72,24 +156,52 @@ export function MobileJoinablePoolSheet({
         }}
       />
       <ScrollView keyboardShouldPersistTaps="handled">
-        {fields.map(([key, label, numeric]) => (
-          <TextField
-            key={key}
-            label={label}
-            value={form[key]}
-            onChangeText={(value) => setText(key, value)}
-            autoCapitalize="none"
-            autoCorrect={false}
-            keyboardType={numeric ? 'decimal-pad' : 'default'}
+        {main.map(renderField)}
+        {mismatch ? (
+          <SettingsNote>
+            {t(
+              'fleet.join.pool.versionMismatch',
+              'This image has Orca {{image}}; this coordinator runs {{coordinator}}. Workers may miss newer features.',
+              mismatch
+            )}
+          </SettingsNote>
+        ) : null}
+        <View style={styles.switchRow}>
+          <Text style={styles.switchLabel}>
+            {t('fleet.join.pool.persistent', 'Persistent storage per pod')}
+          </Text>
+          <MobileSwitch
+            accessibilityLabel={t('fleet.join.pool.persistent', 'Persistent storage per pod')}
+            value={form.persistentStorage}
+            onValueChange={(persistentStorage) =>
+              setForm((prev) => ({ ...prev, persistentStorage }))
+            }
           />
-        ))}
+        </View>
         <SettingsNote>
           {t(
-            'fleet.join.pool.mobileHint',
-            'Image as repository@sha256:… (a digest). Labels as key=value, separated by commas. Download the chart archive from the desktop.'
+            'fleet.join.pool.persistentHint',
+            'Keeps each pod’s workspaces and agent state on its own volume, so a restarted pod resumes its work in place. Off: pods use temporary disk; a restarted pod starts empty and its work moves to another host.'
+          )}
+        </SettingsNote>
+        {storage.map(renderField)}
+        <SettingsNote>
+          {t(
+            'fleet.join.pool.mobileChartHint',
+            'Pods start at restricted trust. Download the chart archive from the desktop.'
           )}
         </SettingsNote>
       </ScrollView>
     </BottomDrawer>
   )
 }
+
+const stylesSheet = themedStyleSheet((colors) => ({
+  switchRow: {
+    flexDirection: 'row' as const,
+    alignItems: 'center' as const,
+    gap: spacing.md,
+    padding: spacing.lg
+  },
+  switchLabel: { flex: 1, color: colors.textPrimary, fontSize: typography.bodySize }
+}))
