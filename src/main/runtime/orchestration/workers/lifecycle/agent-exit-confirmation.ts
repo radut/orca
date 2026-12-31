@@ -129,7 +129,7 @@ export class AgentExitConfirmation {
       this.restoreStatus(ptyId, isFinishedCodex ? 'idle' : undefined)
       return
     }
-    if (keepOnSilence && typeof process !== 'string') {
+    if (keepOnSilence && (typeof process !== 'string' || process.trim().length === 0)) {
       this.restoreTitleStatus(ptyId)
     } else if (!recoverCompletedHook) {
       this.announceExit(ptyId)
