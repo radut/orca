@@ -8,6 +8,8 @@ import {
   buildBrowserPage,
   buildWorkspaceFromPage
 } from '../../store/slices/browser/pages/browser-page-records'
+import { acceptedAgentStatuses } from '@/store/slices/agent-status/status-ownership/accepted-agent-statuses'
+import type { AgentStatusEntry } from '#shared/agent-status/contracts/agent-status-types'
 
 const WORKSPACE_ID = 'tab-width-fixture'
 const TITLES = [
@@ -19,6 +21,7 @@ const TITLES = [
 const noop = (): void => {}
 function TabWidthFixture({
   count,
+  initialActiveTabId = 'tab-0',
   titles = TITLES,
   agentTabs = true,
   browserTabs,
@@ -28,13 +31,14 @@ function TabWidthFixture({
   hoveredTabInsertion
 }: {
   count: number
+  initialActiveTabId?: string
   titles?: string[]
   agentTabs?: boolean
 } & Pick<
   TabBarProps,
   'browserTabs' | 'clientHostedBrowserRows' | 'editorFiles' | 'tabBarOrder' | 'hoveredTabInsertion'
 >): React.JSX.Element {
-  const [activeTabId, setActiveTabId] = useState('tab-0')
+  const [activeTabId, setActiveTabId] = useState(initialActiveTabId)
   const tabs: TerminalTab[] = Array.from({ length: count }, (_, index) => ({
     id: `tab-${index}`,
     worktreeId: WORKSPACE_ID,
@@ -115,6 +119,46 @@ export const narrow = defineFixture({
 export const overflowing = defineFixture({
   width: 420,
   render: () => <TabWidthFixture count={12} />
+})
+
+const waitingStatus = (tabId: string, leafId: string): [string, AgentStatusEntry] => {
+  const paneKey = `${tabId}:${leafId}`
+  const at = Date.now()
+  return [
+    paneKey,
+    {
+      paneKey,
+      worktreeId: WORKSPACE_ID,
+      agentType: 'codex',
+      prompt: '',
+      state: 'waiting',
+      updatedAt: at,
+      stateStartedAt: at,
+      stateHistory: []
+    }
+  ]
+}
+
+/** Waiting tabs scrolled past both edges: one before the active tab, two after it. */
+export const overflowingWaiting = defineFixture({
+  width: 620,
+  store: {
+    agentStatusByPaneKey: acceptedAgentStatuses([
+      waitingStatus('tab-0', '00000000-0000-4000-8000-000000000001'),
+      waitingStatus('tab-10', '00000000-0000-4000-8000-000000000010'),
+      waitingStatus('tab-11', '00000000-0000-4000-8000-000000000011')
+    ])
+  },
+  render: () => <TabWidthFixture count={12} initialActiveTabId="tab-6" />
+})
+
+/** After clicking the right-hand chip: the nearest waiting tab is active and in view. */
+export const overflowingWaitingClicked = defineFixture({
+  ...overflowingWaiting,
+  interact: async (frame) => {
+    frame.querySelector<HTMLButtonElement>('[data-testid="tab-strip-waiting-chip-end"]')?.click()
+    await new Promise((resolve) => setTimeout(resolve, 300))
+  }
 })
 
 export const mixedTypes = defineFixture({

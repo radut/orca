@@ -40114,6 +40114,12 @@
     "title": "Move Tab to Workspace",
     "description": "Choose a workspace on the same host."
   },
+  "tabStrip": {
+    "waitingChip_one": "{{count}} waiting",
+    "waitingChip_other": "{{count}} waiting",
+    "waitingChipStart": "Show the waiting tab on the left",
+    "waitingChipEnd": "Show the waiting tab on the right"
+  },
   "pullRequestSidebar": {
     "checksPassed": "{{count}} passed",
     "couldNotLoadChecks": "Couldn't load checks",
