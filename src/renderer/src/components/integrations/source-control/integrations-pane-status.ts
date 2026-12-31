@@ -5,11 +5,14 @@ export type GlabStatus = GhStatus
 export type BitbucketStatus = 'checking' | 'connected' | 'not-configured' | 'not-authenticated'
 export type AzureDevOpsStatus = 'checking' | 'configured' | 'not-configured' | 'not-authenticated'
 export type GiteaStatus = 'checking' | 'configured' | 'not-configured' | 'not-authenticated'
+export type GlabHostLogins = NonNullable<NonNullable<PreflightStatus['glab']>['hosts']>
 export type PreflightRefreshProvider = 'gh' | 'glab' | 'bitbucket' | 'azureDevOps' | 'gitea'
 
 export type PreflightIntegrationStatuses = {
   ghStatus: GhStatus
   glabStatus: GlabStatus
+  /** Empty when the host predates host reporting; the card then says plain Connected. */
+  glabHosts: GlabHostLogins
   bitbucketStatus: BitbucketStatus
   bitbucketAccount: string | null
   azureDevOpsStatus: AzureDevOpsStatus
@@ -101,6 +104,7 @@ export function getPreflightIntegrationStatuses(
     return {
       ghStatus: 'checking',
       glabStatus: 'checking',
+      glabHosts: [],
       bitbucketStatus: 'checking',
       bitbucketAccount: null,
       azureDevOpsStatus: 'checking',
@@ -124,6 +128,7 @@ export function getPreflightIntegrationStatuses(
       refreshingProviders,
       glabStatusFromPreflight(preflightStatus.glab)
     ),
+    glabHosts: preflightStatus.glab?.hosts ?? [],
     bitbucketStatus: maybeChecking(
       'bitbucket',
       refreshingProviders,

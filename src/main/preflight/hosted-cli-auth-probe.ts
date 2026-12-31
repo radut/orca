@@ -13,6 +13,8 @@ import { extractExecError } from '../git/command-runner/process-capture/exec-err
 import { noteRepositoryRateLimitSpend } from '../github/api/rate-limit'
 import { DEFAULT_GITLAB_HOSTS } from '../gitlab/projects/project-ref-parser'
 import { isRejectedGlabToken } from '../gitlab/requests/glab-error-classification'
+import { parseGlabHostLogins } from '../gitlab/projects/glab-auth-status-parsing'
+import type { ProviderCliStatus } from '#shared/rpc-contract/preflight/preflight-rpc-results'
 
 export type HostedCliAuthProbeTarget = {
   wslTarget?: WslPreflightTarget | null
@@ -150,8 +152,21 @@ function glabStatusReportsSignedOut(output: string): boolean {
   return isRejectedGlabToken(output) || /no token|not logged in/i.test(output)
 }
 
+type GlabAuthentication = Pick<ProviderCliStatus, 'authenticated' | 'hosts'>
+/** What a hosted CLI auth probe answers; the object carries details beyond the verdict. */
+export type HostedCliAuthResult =
+  | boolean
+  | Pick<ProviderCliStatus, 'authenticated' | 'authRetryAt' | 'hosts'>
+
+function glabAuthentication(authenticated: boolean, output: string): GlabAuthentication {
+  const hosts = parseGlabHostLogins(output)
+  return hosts.length > 0 ? { authenticated, hosts } : { authenticated }
+}
+
 // glab versions split auth status across stdout/stderr; inspect both.
-export async function isGlabAuthenticated(probe: HostedCliAuthProbeTarget): Promise<boolean> {
+export async function isGlabAuthenticated(
+  probe: HostedCliAuthProbeTarget
+): Promise<boolean | GlabAuthentication> {
   try {
     const { stdout, stderr } = await (probe.wslTarget
       ? execCommandInWslOrThrow(probe.wslTarget, `${quotePosixShell('glab')} auth status`)
@@ -161,7 +176,10 @@ export async function isGlabAuthenticated(probe: HostedCliAuthProbeTarget): Prom
         }))
     // glab 1.36 exits 0 with every host failing (`x No token provided`, a 401): only a login counts then.
     const output = `${stdout}\n${stderr}`
-    return output.includes('Logged in') || !glabStatusReportsSignedOut(output)
+    return glabAuthentication(
+      output.includes('Logged in') || !glabStatusReportsSignedOut(output),
+      output
+    )
   } catch (error) {
     rethrowWslRefusal(error)
     if (isTimeout(error)) {
@@ -175,6 +193,6 @@ export async function isGlabAuthenticated(probe: HostedCliAuthProbeTarget): Prom
     const stdout = (error as { stdout?: string }).stdout ?? ''
     const stderr = (error as { stderr?: string }).stderr ?? ''
     const output = `${stdout}\n${stderr}`
-    return output.includes('Logged in')
+    return glabAuthentication(output.includes('Logged in'), output)
   }
 }
