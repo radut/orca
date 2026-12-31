@@ -84,33 +84,3 @@ export const AiReviewOriginSchema = lazyZodSchema(() =>
     .max(64)
     .regex(/^[a-z0-9][a-z0-9:._-]*$/i)
 )
-
-// A state a newer host adds reads as finished rather than dropping the frame.
-export const AiReviewRunStatusSchema = lazyZodSchema(() =>
-  z.object({
-    runId: z.string(),
-    worktreeId: z.string(),
-    range: z.discriminatedUnion('kind', [
-      z.object({ kind: z.literal('uncommitted') }),
-      z.object({ kind: z.literal('branch'), baseRef: z.string() }),
-      z.object({ kind: z.literal('snapshot'), treeish: z.string(), base: z.string().optional() })
-    ]),
-    state: z.enum(['running', 'done', 'interrupted']).catch('done'),
-    origin: z.string().optional(),
-    diffHash: z.string().optional(),
-    startedAt: z.number(),
-    finishedAt: z.number().optional(),
-    reviewers: z.array(
-      z.object({
-        reviewerId: z.string(),
-        label: z.string(),
-        state: z.enum(['queued', 'running', 'done', 'failed', 'canceled']).catch('done'),
-        error: z.string().optional(),
-        findingCount: z.number().optional(),
-        generalNote: z.boolean().optional(),
-        startedAt: z.number().optional(),
-        finishedAt: z.number().optional()
-      })
-    )
-  })
-)

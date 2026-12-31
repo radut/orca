@@ -13,8 +13,10 @@ import { TURN_UNPROVEN_STAGE, isFencedByStop, isStopTurnUnproven } from './worke
 import { reconcileTaskAfterDispatchInterruption } from '../dispatch-context/task-dispatch-reconciliation'
 import { markUnreadFollowUpMail } from '../dispatch-context/worker-follow-up-lineage'
 import { releaseExitedWorkerTerminalInTransaction } from '../worker-terminal/worker-terminal-release'
-import { armWorkerTerminalAutoReleaseIfEnabled } from '../worker-terminal/worker-terminal-auto-release'
-import { settleStopUnknownWorkerTerminalAutoRelease } from '../worker-terminal/worker-terminal-auto-release'
+import {
+  armWorkerTerminalAutoReleaseIfEnabled,
+  settleStopUnknownWorkerTerminalAutoRelease
+} from '../worker-terminal/worker-terminal-auto-release'
 import {
   beginLifecycleWriteTransaction,
   commitLifecycleWriteTransaction,

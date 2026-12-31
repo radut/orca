@@ -103,11 +103,6 @@ export type AiReviewFinding = {
   title: string
   body: string
 }
-
-export function isCustomReviewerId(id: string): boolean {
-  return id.startsWith(CUSTOM_REVIEWER_PREFIX) && id.length > CUSTOM_REVIEWER_PREFIX.length
-}
-
 export function aiReviewRangeLabel(range: AiReviewRange): string {
   switch (range.kind) {
     case 'branch':
