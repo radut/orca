@@ -8,6 +8,10 @@ import type { DetailCommentGroup } from '../mobile-tasks-view-state-types'
 import type { TaskItem } from '../mobile-tasks-project-workspace-types'
 import type { DetailComment } from '../mobile-tasks-provider-detail-types'
 import type { MobileTasksStyles } from '../mobile-tasks-legacy-styles'
+import { regionalDateTimeFormat } from '../../../../src/shared/i18n/regional-date-time-format'
+
+// A named month: 'en' alone would show day-first readers an ambiguous 4/7/2026.
+const COMMENT_DATE: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric' }
 
 export function taskKindLabel(item: TaskItem, t: Translate = translate): string {
   if (item.provider === 'github') {
@@ -89,12 +93,7 @@ export function commentDate(value: string | undefined): string {
   }
   const time = Date.parse(value)
   return Number.isFinite(time)
-    ? new Date(time).toLocaleDateString(getUiIntlLocale(), {
-        year: 'numeric',
-        // A named month: 'en' alone would show day-first readers an ambiguous 4/7/2026.
-        month: 'short',
-        day: 'numeric'
-      })
+    ? regionalDateTimeFormat(COMMENT_DATE, getUiIntlLocale()).format(time)
     : ''
 }
 

@@ -1,6 +1,11 @@
 import { getIntlLocale, translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { formatUsd } from '@/lib/usd-format'
+import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
+import {
+  DATE_TIME_NUMERIC,
+  SHORT_MONTH_DAY_TIME
+} from '../../../../shared/i18n/regional-date-time-format'
 
 const TOKEN_UNITS_BELOW_BILLION = [
   { divisor: 1_000, suffix: 'k' },
@@ -38,7 +43,7 @@ export function formatUpdatedAt(
     return t('auto.components.stats.usageFormatters.notScannedYet', 'Not scanned yet')
   }
   return t('auto.components.stats.usageFormatters.updatedAt', 'Updated {{time}}', {
-    time: new Date(timestamp).toLocaleString(intlLocale)
+    time: uiDateTimeFormat(DATE_TIME_NUMERIC, intlLocale).format(new Date(timestamp))
   })
 }
 
@@ -58,10 +63,5 @@ export function formatSessionTime(timestamp: string, intlLocale: string = getInt
   if (Number.isNaN(parsed.getTime())) {
     return timestamp
   }
-  return parsed.toLocaleString(intlLocale, {
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit'
-  })
+  return uiDateTimeFormat(SHORT_MONTH_DAY_TIME, intlLocale).format(parsed)
 }
