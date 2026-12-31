@@ -31,6 +31,7 @@ import {
   type MobileSessionSidebarPlacesController
 } from './MobileSessionSidebarPlaces'
 import { MobileSessionSidebarTabs } from './MobileSessionSidebarTabs'
+import { MobileSessionSidebarStatusClient } from './MobileSessionSidebarResurrection'
 import {
   useTabSummaries,
   type MobileSessionTabSummaryChannel
@@ -241,17 +242,21 @@ export function MobileSessionSidebar({
       >
         <View ref={contentRef}>
           <MobileSessionSidebarPlaces controller={controller} sidebar={sidebar} />
-          <MobileSessionSidebarTabs
-            activeSessionTabId={activeSessionTabId}
-            handleCloseSessionTab={closeTab}
-            tabs={tabs}
-            drag={drag}
-            onMoveTab={onMoveTab}
-            onPick={onPick}
-            onStopTabs={onStopTabs}
-            keepsRunningOnClose={keepsRunningOnClose}
-            onCurrentLayout={revealCurrent}
-          />
+          <MobileSessionSidebarStatusClient.Provider
+            value={connState === 'connected' ? client : null}
+          >
+            <MobileSessionSidebarTabs
+              activeSessionTabId={activeSessionTabId}
+              handleCloseSessionTab={closeTab}
+              tabs={tabs}
+              drag={drag}
+              onMoveTab={onMoveTab}
+              onPick={onPick}
+              onStopTabs={onStopTabs}
+              keepsRunningOnClose={keepsRunningOnClose}
+              onCurrentLayout={revealCurrent}
+            />
+          </MobileSessionSidebarStatusClient.Provider>
           <MobileSessionOtherWorkspaces
             hostId={hostId}
             worktreeId={worktreeId}
