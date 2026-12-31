@@ -112,16 +112,17 @@ export async function routeRemoteOwnedCall(
     access.caller && stringField(values, access.caller),
     request.orchestrationRequestId
   )
+  const checkedCaller = () => forwardedCaller(runtime, ctx, request.method, subject, undefined)
   if (request.method === 'orchestration.workerStop' && subject.dispatchId) {
     // Checked before it is owed; every send of an owed stop goes under one key, as the Run's debt.
-    forwardedCaller(runtime, ctx, request.method, subject, undefined)
+    checkedCaller()
     return {
       handled: true,
       result: await stopRemoteWorker(runtime, subject.link, subject.dispatchId, forward)
     }
   }
   if (request.method === 'orchestration.workerAbandon' && record) {
-    const caller = forwardedCaller(runtime, ctx, request.method, subject, undefined)
+    const caller = checkedCaller()
     return {
       handled: true,
       result: await abandonRemoteWorker(
