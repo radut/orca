@@ -6,11 +6,14 @@ export type HostStatusReply = RuntimeStatus & {
   hostMachine?: HostMachine
   /** Only for a person's desktop, on a host that updates agent CLIs by itself. */
   agentCliReceiptToken?: string
+  /** Changes each time the host process starts, so a fleet coordinator can tell a restart. */
+  hostIncarnation?: string
 }
 
 /** A paired socket stamps `deviceScope`; hosts from v1.4.246 to v1.4.280 leave out `graphStatus`. */
 type HostLiveness = Pick<RuntimeStatus, 'runtimeId' | 'deviceScope'> &
-  Partial<Pick<RuntimeStatus, 'graphStatus'>>
+  Partial<Pick<RuntimeStatus, 'graphStatus'>> &
+  Pick<HostStatusReply, 'hostIncarnation'>
 
 /** Answers only `probe: true`; a host that predates probes sends its whole status. */
 export type HostLivenessReply = HostLiveness &

@@ -2,6 +2,12 @@ import { isConsentDesktop } from './agent-cli-consent-desktop'
 import { SHARE_SCOPED } from '../../../../../shared/bots/sharing/bot-share-rpc-methods'
 import { defineMethod, type RpcContext } from '../../core'
 import { agentCliAutoUpdate } from '../../../construction/runtime-agent-cli-auto-update'
+import { hostIncarnationField } from '../../../hosts/runtime-status-fleet'
+import { readHostResources } from '../../../hosts/host-resources'
+import {
+  runtimeRelayPaused,
+  runtimeWakeHolds
+} from '../../../orchestration/federation/wake/runtime-host-wake-freeze'
 import { getRemoteServerUpdaterSnapshot } from '../../../hosts/management/remote-server-updater'
 import { getPublishedHostDescriptor } from '../../../hosts/platform-probe/host-descriptor'
 import { StatusGetParams } from '../../../../../shared/rpc-contract/host-management/status-params'
@@ -39,12 +45,19 @@ export const STATUS_METHODS = [
     callers: { phone: 'execution-host', teammate: MEMBER_FILTERED },
     params: StatusGetParams,
     handler: async (params, context): Promise<RpcResultByMethod['status.get']> => {
-      const { runtime, pairedDeviceId, clientKind, clientCapabilities } = context
+      const {
+        runtime,
+        pairedDeviceId,
+        clientKind,
+        clientCapabilities,
+        authenticatedCallerFingerprint
+      } = context
       // Why: a liveness probe needs only an answer; the full status is ~12 KB on every idle probe.
       if (params.probe === true) {
         return {
           runtimeId: runtime.parts.host.getRuntimeId(),
-          graphStatus: runtime.parts.window.getGraphStatus()
+          graphStatus: runtime.parts.window.getGraphStatus(),
+          ...hostIncarnationField()
         } satisfies AddedReplyField<HostStatusReply, 'runtimeId' | 'graphStatus'>
       }
       // A workspace teammate reads the host as a paired client does, all but the update offer
@@ -64,10 +77,14 @@ export const STATUS_METHODS = [
       }
       // Bound friendly-name waiting below the CLI status timeout; slow lookup falls back to hostname, never host-down.
       // Hardware shares that bound; a slow first probe omits hostMachine until a later read.
-      const [, hostMachine] = await Promise.all([
+      const [, hostMachine, , hostResources] = await Promise.all([
         runtime.parts.host.machineNameReady(),
         readHostMachineWithin(MACHINE_NAME_PUBLISH_WAIT_MS),
-        warmGitBashAvailabilityWithin(MACHINE_NAME_PUBLISH_WAIT_MS)
+        warmGitBashAvailabilityWithin(MACHINE_NAME_PUBLISH_WAIT_MS),
+        // What placement may give new work here (arch §8.9); a failed read leaves it out.
+        Promise.resolve()
+          .then(() => readHostResources(runtime.parts.host.readWorktreeRoot()))
+          .catch(() => null)
       ])
       const snapshot = await getRemoteServerUpdaterSnapshot(runtime.parts.host.getRuntimeId())
       // A cached miss can expire while other providers answer.
@@ -76,12 +93,14 @@ export const STATUS_METHODS = [
       return {
         ...runtime.parts.host.getStatus(),
         ...receiptStatus(context),
+        ...hostIncarnationField(),
         ...(hostDescriptor
           ? ({ hostDescriptor } satisfies AddedReplyField<HostStatusReply, 'hostDescriptor'>)
           : {}),
         ...(hostMachine
           ? ({ hostMachine } satisfies AddedReplyField<HostStatusReply, 'hostMachine'>)
           : {}),
+        ...(hostResources ? { hostResources } : {}),
         ...(pairedDeviceId
           ? ({ pairedDeviceId } satisfies AddedReplyField<HostStatusReply, 'pairedDeviceId'>)
           : {}),
@@ -92,6 +111,8 @@ export const STATUS_METHODS = [
               'agentSessionsHidden'
             >)
           : {}),
+        ...wakeHoldsField(runtime, authenticatedCallerFingerprint),
+        ...(runtimeRelayPaused(runtime) ? { relayPaused: true } : {}),
         appVersion: snapshot.appVersion,
         ...(teammate
           ? {}
@@ -103,3 +124,12 @@ export const STATUS_METHODS = [
     }
   })
 ]
+
+/** Work this host froze after a sleep, for its homes to answer; absent when none is held. */
+function wakeHoldsField(
+  runtime: Parameters<typeof runtimeWakeHolds>[0],
+  caller: string | undefined
+) {
+  const wakeHolds = runtimeWakeHolds(runtime, caller)
+  return wakeHolds.length > 0 ? { wakeHolds } : {}
+}

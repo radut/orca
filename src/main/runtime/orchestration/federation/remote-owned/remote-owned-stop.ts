@@ -33,6 +33,7 @@ const AcceptedStart = lazyZodSchema(() => z.object({ accepted: NamedDispatch }))
 const LatestDispatch = lazyZodSchema(() =>
   z.object({ dispatch: z.object({ id: z.string().min(1) }) })
 )
+import { revokeRelayTokensOfDispatch } from '../../worker-accounts/worker-account-limit-switch'
 
 /** A stop is owed until the server proves it; the ordinary stop answers when it can, and the pull loop resends otherwise. */
 export async function stopRemoteWorker(
@@ -50,6 +51,8 @@ export async function stopRemoteWorker(
       `Worker Dispatch ${dispatchId} was not found.`
     )
   }
+  // Its agent stops getting answers on this coordinator's accounts at once, before the server answers.
+  revokeRelayTokensOfDispatch(db, link.conversation_id, dispatchId)
   runtime.parts.orchestration.ensureOrchestrationFederationRelay(link.run_id)
   // The server knows this attempt by its stop key; the caller knows only its own request ID.
   const stopKey = forward && { key: remoteStopKey(owed.record), requestId: forward.requestId }
@@ -172,6 +175,12 @@ export async function abandonRemoteWorker(
     return answer
   }
   const server = await remoteServerName(runtime, link.environment_id)
+  // Left to run there, but no longer on this coordinator's accounts.
+  revokeRelayTokensOfDispatch(
+    runtime.parts.orchestration.getOrchestrationDb(),
+    link.conversation_id,
+    dispatchId
+  )
   return {
     dispatchId,
     state: 'abandoned',

@@ -21,6 +21,7 @@ import { UnifiedSidebarExperimentalSetting } from './UnifiedSidebarExperimentalS
 import { SharedCodexServersExperimentalSetting } from './SharedCodexServersExperimentalSetting'
 import { HostExperimentalSetting } from './HostExperimentalSetting'
 import { MacTerminalHostIdentitySetting } from './MacTerminalHostIdentitySetting'
+import { FleetExperimentalSetting } from '../../fleet/FleetExperimentalSetting'
 import { ActivityCenterExperimentalSetting } from '../../activity/settings/ActivityCenterExperimentalSetting'
 import {
   LOCAL_SETTINGS_HOST_SCOPE,
@@ -125,6 +126,7 @@ export function ExperimentalPane({
           settings={settings}
           updateSettings={updateSettings}
         />
+        <FleetExperimentalSetting settings={settings} updateSettings={updateSettings} />
       </SettingsGroup>
 
       {hiddenExperimentalUnlocked ? <HiddenExperimentalGroup /> : null}

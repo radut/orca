@@ -1,10 +1,8 @@
 import type { AgentUsageLimitsPart } from '../../runtime/agent-session/agent-usage-limits-part'
-import type { RuntimeMobileNotificationController } from '../../runtime/push/notifications/runtime-mobile-notification-controller'
-import type { TerminalRecords } from '../../runtime/terminal/records/terminal-records-contract'
 import { launchAccountFencedError } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import type { RuntimeConstructionDependencies } from '../../runtime/construction/runtime-construction-dependencies'
 import type { Store } from '../../persistence/loading-store/store'
-import type { RuntimeAccountController } from '../../runtime/agent-session/environment/runtime-account-controller'
+import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { bindAgentLoginNotices } from '../../agent-logins/agent-login-slot-registry'
 import type {
   GetSelectedCodexHomePath,
@@ -49,18 +47,8 @@ type OrcadAccountServices = {
     ) => Promise<AiVaultPrepareSessionResumeResult>
   }
   listCodexSessionHomes: () => string[]
-  attachToRuntime: (runtime: {
-    parts: {
-      host: {
-        accounts: Pick<RuntimeAccountController, 'setServices' | 'setCommitMessageAgentEnvironment'>
-      }
-      usageLimits: Pick<AgentUsageLimitsPart, 'getAutomaticSwitchRuntime'>
-      records: Pick<TerminalRecords, 'hasRunningAccountTerminal'>
-      events: {
-        mobileNotifications: Pick<RuntimeMobileNotificationController, 'dispatchOwnerNotice'>
-      }
-    }
-  }) => void
+  /** The whole runtime: the fleet wiring binds to it once accounts are set. */
+  attachToRuntime: (runtime: OrcaRuntimeService) => void
 }
 
 /** WSL accounts remain desktop-owned, including pushed CODEX_HOME and structured launch selection. */
@@ -180,6 +168,10 @@ export async function createOrcadAccountServices(args: {
           ),
         (agent) => runtime.parts.records.hasRunningAccountTerminal(agent)
       )
+      // The fleet's host, pool and worker-account pieces bind once the runtime has its accounts.
+      void import('../../startup/runtime-startup/fleet-integration-wiring')
+        .then((m) => m.wireFleetPieces(runtime))
+        .catch((error: unknown) => console.warn('[fleet] wiring failed', error))
     }
   }
 }

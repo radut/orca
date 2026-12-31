@@ -37,6 +37,10 @@ export const ORCHESTRATION_COMMAND_SCOPED_FLAG_HELP: Record<string, Record<strin
     removed: '--removed              List the Tasks, Dispatches and workers removed from this Run',
     cursor: '--cursor <cursor>      Cursor printed by the previous page of removed work'
   },
+  'orchestration worker-move': {
+    force:
+      '--force                Move now: cut the turn in progress instead of waiting for it to end'
+  },
   'orchestration worker-read': {
     cursor: '--cursor <cursor>      Opaque cursor returned by a previous worker-read page'
   },
