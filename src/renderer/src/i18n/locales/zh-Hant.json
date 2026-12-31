@@ -29336,6 +29336,7 @@
       "systemDefaultIsSaved": "「Claude CLI 登入」目前登入的是 {{value0}}，它同時也是一個已儲存的帳戶。較早版本的 Orca 可能已將那個登入資訊複製到那裡。如果它不是你自己的登入資訊，請選擇「Claude CLI 登入」並執行 claude /login。",
       "systemDefaultIsSavedDismiss": "關閉",
       "signInRequired": "請重新登入以使用此帳戶",
+      "signInAgain": "重新登入",
       "usageSignInLabel": "重新登入",
       "usageSignInMessage": "此帳戶需要你重新登入。",
       "signIn": "登入",

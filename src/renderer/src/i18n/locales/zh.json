@@ -29150,6 +29150,7 @@
       "systemDefaultIsSaved": "“Claude CLI 登录”当前登录的是 {{value0}}，它同时也是一个已保存的账户，较早版本的 Orca 可能已将那个登录信息复制到那里，如果它不是你自己的登录信息，请选择“Claude CLI 登录”并运行 claude /login",
       "systemDefaultIsSavedDismiss": "关闭",
       "signInRequired": "请重新登录以使用此账户",
+      "signInAgain": "重新登录",
       "usageSignInLabel": "重新登录",
       "usageSignInMessage": "此账户需要你重新登录",
       "signIn": "登录",

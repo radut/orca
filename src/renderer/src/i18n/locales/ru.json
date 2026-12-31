@@ -30418,6 +30418,7 @@
       "systemDefaultIsSaved": "Вход в Claude CLI выполнен как {{value0}}, и эта учётная запись также сохранена отдельно. Возможно, старая версия Orca скопировала туда этот вход. Если это не ваша учётная запись, выберите «Вход в Claude CLI» и выполните claude /login.",
       "systemDefaultIsSavedDismiss": "Скрыть",
       "signInRequired": "Войдите снова для использования этой учётной записи",
+      "signInAgain": "Войти снова",
       "usageSignInLabel": "Войти снова",
       "usageSignInMessage": "Для этой учётной записи нужен повторный вход.",
       "signIn": "Войти",

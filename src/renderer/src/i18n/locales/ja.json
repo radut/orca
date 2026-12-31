@@ -29132,6 +29132,7 @@
       "systemDefaultIsSaved": "Claude CLI ログインは {{value0}} としてサインインしており、これは保存済みのアカウントでもあります。以前のバージョンの Orca が、そのログイン情報をコピーした可能性があります。自分のログインでない場合は、「Claude CLI ログイン」を選択して claude /login を実行してください。",
       "systemDefaultIsSavedDismiss": "閉じる",
       "signInRequired": "このアカウントを使用するにはもう一度サインインしてください",
+      "signInAgain": "もう一度サインイン",
       "usageSignInLabel": "もう一度サインイン",
       "usageSignInMessage": "このアカウントは再度サインインが必要です。",
       "signIn": "サインイン",

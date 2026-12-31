@@ -29681,6 +29681,7 @@
       "systemDefaultIsSaved": "La connexion Claude CLI correspond à {{value0}}, qui est aussi un compte enregistré. Une version antérieure d'Orca a peut-être copié cette connexion à cet endroit. S'il ne s'agit pas de votre propre connexion, sélectionnez Connexion Claude CLI et exécutez claude /login.",
       "systemDefaultIsSavedDismiss": "Ignorer",
       "signInRequired": "Reconnectez-vous pour utiliser ce compte",
+      "signInAgain": "Se reconnecter",
       "usageSignInLabel": "Se reconnecter",
       "usageSignInMessage": "Ce compte nécessite une nouvelle connexion.",
       "signIn": "Se connecter",
