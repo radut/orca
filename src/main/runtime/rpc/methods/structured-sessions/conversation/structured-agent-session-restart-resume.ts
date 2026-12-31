@@ -189,7 +189,7 @@ export const STRUCTURED_AGENT_SESSION_RESTART_RESUME_METHODS = [
     name: 'agentSession.resurrect',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'execution-host', teammate: 'refused' },
+    callers: { phone: 'execution-host', teammate: MEMBER_SCOPED },
     params: ResurrectParams,
     handler: async (params, ctx) => {
       await ensureStructuredHostInstalled(ctx)
