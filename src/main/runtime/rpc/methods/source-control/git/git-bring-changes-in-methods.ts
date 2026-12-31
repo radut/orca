@@ -20,7 +20,7 @@ export const GIT_BRING_CHANGES_IN_METHODS = [
     name: 'git.bringChangesInPreview',
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none', member: true } },
+    callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none', member: false } },
     params: WorktreeSelector,
     handler: async (params, context) => {
       callerId(context)
