@@ -3,12 +3,17 @@ import { join } from 'node:path'
 import { SERVE_LAUNCHD_LABEL_PREFIX } from '../../../../shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
 import { resolveServeBindValue } from '../../commands/serve-bind-flag'
 import { getOptionalServePort } from '../../commands/serve-port-flag'
+import {
+  serveTaskDefinitionPath,
+  serveTaskName
+} from '../../../../shared/remote-runtime/serve-supervisor/serve-task-scheduler-paths'
+import { renderServeTaskXml } from './serve-task-scheduler'
 
-export type ServeServiceManager = 'launchd' | 'systemd'
+export type ServeServiceManager = 'launchd' | 'systemd' | 'taskscheduler'
 
 export type ServeServiceSpec = {
   manager: ServeServiceManager
-  /** launchd label or systemd unit name (with `.service`). */
+  /** launchd label, systemd unit name (with `.service`), or Task Scheduler task name. */
   name: string
   unitPath: string
   logPath: string | null
@@ -30,6 +35,9 @@ export type ServeServiceInput = {
   pairingAddress?: string | null
   allowPublic?: boolean
   refusePublic?: boolean
+  /** Windows only: `DOMAIN\user` the logon task runs as, and conhost.exe that hides its console. */
+  windowsUserId?: string
+  windowsConsoleHostPath?: string
 }
 
 /** Service logs must never contain a live pairing offer. */
@@ -37,11 +45,13 @@ export function serveServiceArgs(
   input: Pick<
     ServeServiceInput,
     'port' | 'bind' | 'pairingAddress' | 'allowPublic' | 'refusePublic'
-  >
+  >,
+  // Windows serve cannot supervise yet; Task Scheduler's restart-on-failure stands in.
+  supervise = true
 ): string[] {
   return [
     'serve',
-    '--supervise',
+    ...(supervise ? ['--supervise'] : []),
     '--no-pairing',
     ...(input.port ? ['--port', input.port] : []),
     ...(input.bind ? ['--bind', input.bind] : []),
@@ -58,13 +68,22 @@ function profileSuffix(input: ServeServiceInput): string {
 }
 
 export function resolveServeServiceManager(platform: NodeJS.Platform): ServeServiceManager | null {
-  return platform === 'darwin' ? 'launchd' : platform === 'linux' ? 'systemd' : null
+  return platform === 'darwin'
+    ? 'launchd'
+    : platform === 'linux'
+      ? 'systemd'
+      : platform === 'win32'
+        ? 'taskscheduler'
+        : null
 }
 
 export function renderServeService(input: ServeServiceInput): ServeServiceSpec {
   const manager = resolveServeServiceManager(input.platform)
   if (!manager) {
     throw new Error(`No service manager support on ${input.platform}`)
+  }
+  if (manager === 'taskscheduler') {
+    return renderTaskScheduler(input)
   }
   const suffix = profileSuffix(input)
   // The manager’s environment may resolve a different default profile.
@@ -88,6 +107,25 @@ export function renderServeService(input: ServeServiceInput): ServeServiceSpec {
     unitPath: join(input.systemdUnitDir, name),
     logPath: null,
     content: renderSystemdUnit(argv, env)
+  }
+}
+
+function renderTaskScheduler(input: ServeServiceInput): ServeServiceSpec {
+  if (!input.windowsUserId || !input.windowsConsoleHostPath) {
+    throw new Error('Task Scheduler needs the Windows user and conhost.exe path')
+  }
+  // Task XML cannot set environment, so the task inherits the user's logon PATH and default profile.
+  const name = serveTaskName(input.windowsUserId)
+  return {
+    manager: 'taskscheduler',
+    name,
+    unitPath: serveTaskDefinitionPath(input.homeDir, name),
+    logPath: null,
+    content: renderServeTaskXml({
+      userId: input.windowsUserId,
+      consoleHostPath: input.windowsConsoleHostPath,
+      argv: [input.command, ...serveServiceArgs(input, false)]
+    })
   }
 }
 
