@@ -68,11 +68,12 @@ export class PaneRestartCommands {
             })) ||
           pty.launchConfig ||
           null
+        const paneLaunch = { launchConfig: paneConfig, launchAgent: pty.launchAgent }
         return providerSession
           ? this.host.resolveResumeCommand(workspace, {
               ...session,
               providerSession,
-              launchConfig: paneRestartLaunchConfig(session, paneConfig)
+              launchConfig: paneRestartLaunchConfig(session, paneLaunch)
             })
           : ((store &&
               resolveRecordedFreshAntigravityRestartCommand(
@@ -85,7 +86,7 @@ export class PaneRestartCommands {
                 agent: session.agent,
                 // A chat's own Start new keeps its recorded command, arguments and env, as the window's does.
                 ...(session.keepLaunchModel
-                  ? { recordedLaunch: paneRestartLaunchConfig(session, paneConfig) }
+                  ? { recordedLaunch: paneRestartLaunchConfig(session, paneLaunch) }
                   : {})
               }))
       })
