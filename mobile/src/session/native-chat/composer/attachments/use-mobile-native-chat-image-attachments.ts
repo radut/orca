@@ -11,6 +11,7 @@ import { translate } from '../../../../i18n/mobile-i18n'
 import type { RpcClient } from '../../../../transport/rpc/rpc-client-contract'
 import type { ConnectionState } from '../../../../transport/connection/connection-state'
 import { takeMobileNativeChatDraftImage } from '../drafts/mobile-native-chat-draft-store'
+import type { MobilePickedFileSource } from '../../../../platform/media-picking/media-picker-contract'
 import type { PendingNativeChatImage } from './mobile-native-chat-image-attachment'
 import {
   MOBILE_NATIVE_CHAT_IMAGE_SETTLE_MS,
@@ -92,6 +93,8 @@ export type MobileNativeChatImageAttachments = {
   readonly isAttaching: boolean
   readonly attachImage: ReturnType<typeof useMobileNativeChatImageUpload>['attachImage']
   readonly removeAttachment: (id: string) => void
+  /** A terminal-backed chat's Files and Videos: each streams to the host and its path joins the draft. */
+  readonly attachFiles?: (from: MobilePickedFileSource) => Promise<void>
   /** Ride any pending chips along with `text`, then submit; a rejected send keeps them. */
   readonly sendNativeChat: (text: string, intent?: MobileNativeChatSendIntent) => Promise<boolean>
 }
