@@ -18,4 +18,4 @@ export type MainPaneStartSession = PaneSessionBase &
 
 export type MainPaneStartThenAttachSession = DeferredSessionReattachConnectSession &
   MainPaneStartSession &
-  Pick<ConnectPanePtySession, 'resetFreshSpawnFollowOutput'>
+  Pick<ConnectPanePtySession, 'resetFreshSpawnFollowOutput' | 'mainPaneStartRequestInFlight'>
