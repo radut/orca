@@ -163,7 +163,7 @@ export function UnifiedThreadMenu({
             </ContextMenuSubTrigger>
             <ContextMenuSubContent>
               <SnoozeMenuItems
-                paneKey={thread.paneKey}
+                thread={thread}
                 target={target}
                 Item={ContextMenuItem}
                 Separator={ContextMenuSeparator}

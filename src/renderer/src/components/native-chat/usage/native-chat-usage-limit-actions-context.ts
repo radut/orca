@@ -8,6 +8,8 @@ export type UsageLimitActions = {
   /** The chat's agent, whose own automatic switching choice the row follows. */
   agent?: string
   disabled: boolean
+  /** Snoozes the chat's thread; absent while the thread list offers no snooze for it. */
+  snoozeThread?: (until: number) => void
   /** Hand off is gathering the chat's context. */
   preparing: boolean
 }

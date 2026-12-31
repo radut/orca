@@ -45,6 +45,7 @@ import {
   isAutomaticAccountSwitchProvider,
   useLocalSwitchableAccountEvidence
 } from './native-chat-usage-limit-auto-continue-setting'
+import { useSnoozeChatThread } from '@/components/sidebar/threads/snooze/snooze-chat-thread'
 import {
   UsageLimitActionsContext,
   type UsageLimitActions
@@ -113,6 +114,7 @@ export function NativeChatUsageLimitActionsProvider({
       !isWslUncPath(directory?.worktreePath ?? ''),
     provider: switchProvider
   })
+  const snoozeThread = useSnoozeChatThread(pane.sessionId, hasUsageLimitStop)
   const hostId = executionHostIdForStructuredTarget(pane.target)
   const intentKey = JSON.stringify([
     hostId,
@@ -337,6 +339,7 @@ export function NativeChatUsageLimitActionsProvider({
       agent: pane.agent,
       disabled,
       preparing: handOffPreparing,
+      ...(snoozeThread ? { snoozeThread } : {}),
       ...(canHandOff || (loading && isTuiAgent(pane.agent))
         ? {
             handOff: () => {
@@ -353,7 +356,8 @@ export function NativeChatUsageLimitActionsProvider({
       handOffPreparing,
       loading,
       openHandOff,
-      pane.agent
+      pane.agent,
+      snoozeThread
     ]
   )
   const stopView = useMemo(
