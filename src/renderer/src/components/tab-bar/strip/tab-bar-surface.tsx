@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { TabStripScrollIndicator } from './TabStripScrollIndicator'
+import { TabStripWaitingChip } from './TabStripWaitingChip'
 import type { useTabStripOverflowNavigation } from './tab-strip-overflow-navigation'
 import type { useTabStripDragScrollHandlers } from './tab-strip-drag-scroll'
 import type { TabBarProps } from '../tab-bar-props'
@@ -119,6 +120,24 @@ export function renderTabBarSurface(
       segments,
       itemOffset
     })
+  const activateSlot = (slotId: string): void => {
+    const item = orderedItems.find((each) => each.id === slotId)
+    // Only terminal and chat tabs carry the needs-you state the chip counts.
+    if (item?.type === 'terminal') {
+      itemActions.activateTerminal(slotId)
+    } else if (item?.type === 'agent-session' || item?.type === 'room') {
+      itemActions.activateAgentSession(slotId)
+    }
+  }
+  const renderWaitingChip = (side: 'start' | 'end'): React.ReactNode =>
+    tabStripOverflowState.hasOverflow ? (
+      <TabStripWaitingChip
+        side={side}
+        stripRef={tabStripRef}
+        subscribeToStripResize={subscribeToStripResize}
+        onActivateSlot={activateSlot}
+      />
+    ) : null
 
   return (
     <div ref={surfaceRef} className="flex items-stretch h-full overflow-hidden flex-1 min-w-0">
@@ -152,6 +171,7 @@ export function renderTabBarSurface(
           </TooltipContent>
         </Tooltip>
       ) : null}
+      {renderWaitingChip('start')}
       {/* Keep drag siblings anchored; only the insertion bar moves. */}
       <WindowedTabStrip
         stripRef={tabStripRef}
@@ -198,6 +218,7 @@ export function renderTabBarSurface(
           </div>
         )}
       />
+      {renderWaitingChip('end')}
       {tabStripOverflowState.hasOverflow ? (
         <Tooltip>
           <TooltipTrigger asChild>
