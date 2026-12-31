@@ -184,6 +184,7 @@ export async function forkMobileStructuredChatIntoWorktree(input: {
     return
   }
   // An unread record must not turn an explicit "this branch" into the default base.
+  // The shell asked before this read; a branch picked there must not fall back to main unasked.
   if (base === 'current' && !branch) {
     report(mobileWorktreeForkCopy.createFailed())
     return
