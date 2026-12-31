@@ -1,4 +1,4 @@
-import { getDefaultRepoHookSettings } from './repo-hook-settings-defaults'
+import { applyHookSettingsChange } from './repo-hook-settings-defaults'
 import { resolveHookCommandSourcePolicy } from './hooks/hook-command-source-policy'
 import type { SetupScriptImportCandidate } from './setup-script-imports'
 import type { OrcaHooks, RepoHookSettings } from './orca-yaml-hook-types'
@@ -26,30 +26,14 @@ export function hasEffectiveSetupCommand(
   return Boolean(sharedSetup)
 }
 
+/** The hook settings an imported setup script leaves, as the setup prompt's import saves them. */
 export function buildImportedHookSettings(
   repo: Repo,
   candidate: SetupScriptImportCandidate,
   hasSharedHooks: boolean
 ): RepoHookSettings {
-  const defaults = getDefaultRepoHookSettings()
-  const current = repo.hookSettings
-  return {
-    ...defaults,
-    ...current,
-    setupRunPolicy: current?.setupRunPolicy ?? defaults.setupRunPolicy,
-    // Why: leave local-only implicit so clearing the imported script falls back to orca.yaml.
-    commandSourcePolicy:
-      current?.commandSourcePolicy === 'local-only'
-        ? 'local-only'
-        : hasSharedHooks
-          ? 'run-both'
-          : undefined,
-    scripts: {
-      ...defaults.scripts,
-      ...current?.scripts,
-      setup: candidate.setup,
-      devcontainerCommands: candidate.devcontainerCommands,
-      archive: candidate.archive ?? current?.scripts?.archive ?? defaults.scripts.archive
-    }
-  }
+  const { setup, archive, devcontainerCommands } = candidate
+  return applyHookSettingsChange(repo.hookSettings, {
+    importedSetup: { setup, archive, devcontainerCommands, hasSharedHooks }
+  })
 }

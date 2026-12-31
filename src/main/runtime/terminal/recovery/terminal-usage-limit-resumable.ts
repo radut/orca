@@ -1,6 +1,6 @@
 import type { AgentPaneChange } from '../../../agent-hooks/observations/agent-transition-detector'
 import type { TerminalOutcomeEntry } from './terminal-outcome-tracking'
-import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
+import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
 import { trackTerminalOutcome } from './terminal-outcome-tracking'
 import { scheduleUnmovedStopResume } from './terminal-limit-resume-plan'
 import { workspacePinnedOutcome } from './terminal-usage-limit-pinned'

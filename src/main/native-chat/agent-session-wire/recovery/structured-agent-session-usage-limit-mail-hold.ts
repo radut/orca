@@ -1,45 +1,27 @@
 import { wakeStructuredMailQueue } from '../../../runtime/orchestration/mailbox/structured-pointer/restored-mail-admission'
 import { groupWaitOver } from './structured-agent-session-usage-limit-published'
+import type { StructuredAgentSessionMutationContext } from '../operations/structured-agent-session-mutation-context'
 import { AUTO_CONTINUE_GRACE_MS } from '#shared/bots/core/bot-usage-limit-stop'
 import { NATIVE_CHAT_USAGE_LIMIT_MAX_OVERDUE_MS } from '#shared/native-chat/transcript/continuation/native-chat-usage-limit-cut'
 import { eligibleAccountSwitchCut } from './structured-agent-session-switch-eligibility'
-import type { StructuredAgentSessionMutationContext } from '../operations/structured-agent-session-mutation-context'
-import type { StructuredAgentSessionHost } from '../host/structured-agent-session-host'
-import {
-  attemptIdentity,
-  type HostUsageLimitCut
-} from './structured-agent-session-usage-limit-chain'
 import { usageLimitAttributionBindingHolds } from './structured-agent-session-usage-limit-relaunch'
-import type { UsageLimitAccountHolds } from './structured-agent-session-usage-limit-account-hold'
 import {
   usageLimitCutDisposition,
-  type UsageLimitContinueAttempt,
   isUsageLimitChatOpen,
   usageLimitAsleep,
   waitingForManualContinue
 } from './structured-agent-session-usage-limit-disposition'
+import {
+  attemptIdentity,
+  type HostUsageLimitCut
+} from './structured-agent-session-usage-limit-chain'
+import type { UsageLimitSweepDeps } from './structured-agent-session-host-background'
 
-export type UsageLimitMailHoldWake = {
-  resetsAt: number
-  /** Returns true when a chat's mail release actually activated and woke waiting mail. */
-  wake: () => Promise<boolean>
-}
-
-/** Holds a usage-limited chat's waiting mail until its reset, and wakes it then. */
-export function usageLimitMailHoldUpdater(
+export function createUsageLimitMailHold(
   context: StructuredAgentSessionMutationContext,
-  host: Pick<StructuredAgentSessionHost, 'conversation'> &
-    NonNullable<Parameters<typeof wakeStructuredMailQueue>[0]> & {
-      queued: { refresh: (id: string) => void }
-    }
-): (
-  id: string,
-  saved: HostUsageLimitCut,
-  cut: HostUsageLimitCut,
-  holds: UsageLimitAccountHolds,
-  attempts: ReadonlyMap<string, UsageLimitContinueAttempt>
-) => UsageLimitMailHoldWake | undefined {
-  const { journalDatabase: db } = context.deps
+  host: NonNullable<Parameters<typeof wakeStructuredMailQueue>[0]>
+): NonNullable<UsageLimitSweepDeps['updateMailHold']> {
+  const db = context.deps.journalDatabase
   const emptyCuts = new WeakSet<HostUsageLimitCut>()
   return (id, saved, cut, holds, attempts) => {
     const { store, usageLimitAutoContinue: auto } = context.deps
@@ -76,7 +58,7 @@ export function usageLimitMailHoldUpdater(
             context.deps,
             id,
             cut,
-            auto?.isAutomaticAccountSwitchingOn?.() === true,
+            auto?.isAutomaticAccountSwitchingOn?.(record?.provider) === true,
             () => false
           ) ||
             (auto?.earliestSwitchResetAt?.(record, now, turnEndedAt) === undefined &&
@@ -95,11 +77,11 @@ export function usageLimitMailHoldUpdater(
         (usageLimitCutDisposition({
           cut,
           turnItemId: cut.turnItemId,
-          continuable: auto?.isEnabled() !== false,
+          continuable: auto?.isEnabled(record?.provider) !== false,
           cancel: record?.usageLimitContinueCancel,
           attempt
         }) === 'ended' ||
-          (auto?.isAutomaticAccountSwitchingOn?.() !== true &&
+          (auto?.isAutomaticAccountSwitchingOn?.(record?.provider) !== true &&
             waitingForManualContinue(manualDeps, holds, id, cut))) &&
         guardsClear()
       if (!eligible) {

@@ -1,8 +1,8 @@
 import { closeSync as fsCloseSync, openSync as fsOpenSync } from 'node:fs'
 
-export const WINDOWS_CONSOLE_INPUT_DEVICE = '\\\\.\\CONIN$'
+const WINDOWS_CONSOLE_INPUT_DEVICE = '\\\\.\\CONIN$'
 
-export type WindowsConsoleInput = {
+type WindowsConsoleInput = {
   fd: number
   dispose: () => void
 }

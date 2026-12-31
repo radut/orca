@@ -1,4 +1,4 @@
-import { isCompletePRCheckOwner } from '../../../../../shared/github/checks/complete-pr-check-owner'
+import { isCompletePRCheckOwner } from '#shared/github/checks/complete-pr-check-owner'
 import { usePRCheckRefreshOwner } from '@/lib/work-items/github/use-pr-check-refresh-owner'
 import { getChecksTabSummaryPresentation } from '@/components/github-item-dialog/inspect-pull-request/checks-tab-summary'
 import React, {
@@ -27,13 +27,13 @@ import {
 import {
   getBrokenChecks,
   hasGitHubCheckHandle
-} from '../../../../../shared/source-control/checks/pr-checks-fix-prompt'
-import { sortChecksBySeverity } from '../../../../../shared/source-control/checks/pr-check-severity-order'
-import { githubRepoIdentityKey } from '../../../../../shared/github/repositories/repository-identity-key'
+} from '#shared/source-control/checks/pr-checks-fix-prompt'
+import { sortChecksBySeverity } from '#shared/source-control/checks/pr-check-severity-order'
+import { githubRepoIdentityKey } from '#shared/github/repositories/repository-identity-key'
 import {
   getTaskSourceCacheScope,
   type TaskSourceContext
-} from '../../../../../shared/work-items/task-source-context'
+} from '#shared/work-items/task-source-context'
 
 import { resolvePullRequestRepo } from '@/components/github/github-work-item-identity'
 import {
@@ -42,7 +42,7 @@ import {
 } from '@/lib/work-items/github/github-source-runtime-context'
 import { refreshPullRequestChecks } from './refresh'
 import { rerunPullRequestChecks } from './rerun'
-import { normalizeCheckRunDetailsLogTails } from '@/lib/source-control/checks/check-run-details-log-normalization'
+import { normalizeCheckRunDetails } from '@/lib/source-control/checks/check-run-details-normalization'
 import { fetchPullRequestCheckDetails, requestPullRequestCheckDetails } from './details-request'
 import { autofixPullRequest, fixBrokenPullRequestChecks, type PRFixRequest } from './fix-launch'
 import { ChecksCompactHeader, buildChecksToolbar } from './toolbar'
@@ -53,8 +53,8 @@ import { useTranslate } from '@/i18n/use-translate'
 import type {
   GitHubWorkItem,
   GitHubWorkItemDetails
-} from '../../../../../shared/github/work-items/work-item-types'
-import type { PRCheckDetail } from '../../../../../shared/github/checks/check-types'
+} from '#shared/github/work-items/work-item-types'
+import type { PRCheckDetail } from '#shared/github/checks/check-types'
 
 export function ChecksTab({
   item,
@@ -254,7 +254,11 @@ export function ChecksTab({
       fixingChecks,
       failedChecks,
       item,
+      repoPath,
+      prRepo,
+      sourceContext,
       list,
+      mountedRef,
       setFixingChecks: (fixing: boolean) => {
         setFixingChecks(fixing)
         onFixingChange?.(fixing)
@@ -271,12 +275,13 @@ export function ChecksTab({
       loadDetails: async (check) =>
         !canUseChecksRepoContext || !hasGitHubCheckHandle(check)
           ? null
-          : normalizeCheckRunDetailsLogTails(
+          : normalizeCheckRunDetails(
               await fetchPullRequestCheckDetails(
                 { runtimeHost, sourceContext, repoId, repoPath, item, prRepo },
                 check
               )
             ),
+      mountedRef,
       setPending: (pending: boolean) => {
         setFixingChecks(pending)
         onFixingChange?.(pending)

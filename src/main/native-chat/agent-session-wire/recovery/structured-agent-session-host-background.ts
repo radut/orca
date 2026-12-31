@@ -10,18 +10,16 @@ import {
   readUsageLimitCandidateSessions,
   type HostUsageLimitCut
 } from './structured-agent-session-usage-limit-chain'
+import { createUsageLimitMailHold } from './structured-agent-session-usage-limit-mail-hold'
 import type { UsageLimitAccountHolds } from './structured-agent-session-usage-limit-account-hold'
 import {
-  type UsageLimitContinueAttempt,
-  isUsageLimitChatOpen
+  isUsageLimitChatOpen,
+  type UsageLimitContinueAttempt
 } from './structured-agent-session-usage-limit-disposition'
-import {
-  usageLimitMailHoldUpdater,
-  type UsageLimitMailHoldWake
-} from './structured-agent-session-usage-limit-mail-hold'
 import type { AgentSessionStatusSummary } from '../../../../shared/agent-session/agent-session-wire'
 import { agentSessionRunLaunchFence } from '../../../../shared/agent-session/lifecycle/agent-session-run-placement'
 import { structuredAgentSessionChildHasOpenWork } from '../termination/structured-agent-session-idle-sweep'
+import type { ChildWorkFilter } from '../observations/structured-agent-session-open-child-work'
 import { retainedStructuredAgentSessionWork } from '../delivery/structured-agent-session-outgrown-retirement'
 import { usageLimitContinueHostCalls } from './structured-agent-session-usage-limit-goal-resume'
 import type { UsageLimitContinueDeps } from './structured-agent-session-usage-limit-continue-deps'
@@ -35,7 +33,11 @@ import {
   createScheduledSendRelease,
   type ScheduledSendReleaseDeps
 } from './structured-agent-session-scheduled-sends'
-export type { UsageLimitMailHoldWake } from './structured-agent-session-usage-limit-mail-hold'
+export type UsageLimitMailHoldWake = {
+  resetsAt: number
+  /** Returns true when a chat's mail release actually activated and woke waiting mail. */
+  wake: () => Promise<boolean>
+}
 
 export type UsageLimitSweepDeps = UsageLimitContinueDeps & {
   accountSwitch?: ReturnType<typeof createAccountSwitchController>
@@ -86,24 +88,26 @@ export function start(
         promoteOnReaderSuccess(): void
       }
     }
-    runtimeState: { hasDeliveryWork(id: string, scope?: 'execution'): boolean }
+    runtimeState: {
+      hasDeliveryWork(id: string, scope?: 'execution'): boolean
+      hasDirectActivity(id: string): boolean
+    }
   }
 ): StructuredAgentSessionUsageLimitContinue {
   const { journalDatabase: db } = context.deps
   const readLoaded = (id: string) => delivery.readUsageLimitCut(id, true)
   let limit: StructuredAgentSessionUsageLimitContinue | undefined
   const hasUnreconciled = () => context.deps.store.hasUnreconciledLease()
-  const agentBusy = (id: string, ignoreCommands?: boolean): boolean => {
+  const agentBusy = (id: string, filter?: ChildWorkFilter): boolean => {
     const child = context.sessions.get(id)?.child
-    // Journal activity includes commands. Account attribution checks live turns and questions.
-    const commands = ignoreCommands && context.childWorkOpen(id, 'commands')
     return (
       conversationDelivery.hasPendingWake(id) ||
-      runtimeState.hasDeliveryWork(id, commands ? 'execution' : undefined) ||
+      runtimeState.hasDeliveryWork(id, filter && 'execution') ||
       (child != null &&
         (child.phase === 'starting' ||
-          context.childWorkOpen(id, commands ? 'non-command' : undefined) ||
-          (!commands && db.isSessionActive(id))))
+          context.childWorkOpen(id, filter) ||
+          // Journal activity includes the child work that a filter lets go.
+          (filter ? runtimeState.hasDirectActivity(id) : db.isSessionActive(id))))
     )
   }
   const scheduledSends = createScheduledSendRelease({
@@ -170,8 +174,9 @@ export function start(
       delivery.reobserveTurnEnd
     ),
     agentBusy,
+    hasRunningCommands: (id) => context.childWorkOpen(id, 'commands'),
     hasLiveAgent: (id) => context.sessions.get(id)?.child != null,
-    updateMailHold: usageLimitMailHoldUpdater(context, host),
+    updateMailHold: createUsageLimitMailHold(context, host),
     unopenedRoots,
     stopRootCommits: db.onSessionCommit(unopenedRoots.committed),
     onTick: scheduledSends.tick,

@@ -19,6 +19,7 @@ import { readDeletedChats } from '../maintenance/journal-deleted-chats'
 import { readJournalCardStates } from '../card-state/journal-card-state'
 import { readJournalRetiredHeads } from '../journal-retired-heads-read'
 import {
+  hasJournalConnectorDelivery,
   hasUnsentJournalConnectorReply,
   readJournalConnectorReplies,
   readOwedJournalConnectorReplies
@@ -135,6 +136,11 @@ function read(
               }
             : undefined
         )
+      }
+    case 'connector-delivery-taken':
+      return {
+        kind: 'connector-delivery-taken',
+        taken: hasJournalConnectorDelivery(db, operation.delivery)
       }
     case 'connector-replies-owed':
       return {

@@ -1,3 +1,4 @@
+import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
 import { AGENT_STATUS_STALE_AFTER_MS } from '#shared/agent-status/contracts/agent-status-freshness'
 import { resolvePublishedPaneAgentIdentity } from '#shared/agent-status/identity/published-pane-agent-identity'
 import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
@@ -73,8 +74,22 @@ export function collectIdentifiedTerminalAgentSources<P extends IdentifiedPty>(a
       continue
     }
     const at = Math.min(pty.lastOutputAt ?? staleAt, staleAt)
+    // No hook row backs it: the status it reads from is this same identified-agent Done.
+    const status: AgentStatusIpcPayload = {
+      paneKey,
+      ...(terminalHandle ? { terminalHandle } : {}),
+      ...(tabId ? { tabId } : {}),
+      worktreeId: pty.worktreeId,
+      connectionId: pty.connectionId,
+      state: 'done',
+      agentType: agent,
+      prompt: '',
+      receivedAt: at,
+      stateStartedAt: at
+    }
     sources.push({
       paneKey,
+      status,
       ptyId: pty.ptyId,
       ...(terminalHandle ? { terminalHandle } : {}),
       tabId,

@@ -25,6 +25,10 @@ import { callStructuredAgentSession } from '@/runtime/native-chat/requests/struc
 import { executionHostIdForStructuredTarget } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { NativeChatOrcaStopContext } from '@/components/native-chat/messages/notices/native-chat-orca-stop-context'
 import type { NativeChatOrcaStopView } from '@/components/native-chat/messages/notices/native-chat-orca-stop-context'
+import {
+  nativeChatHandOffWorkspace,
+  showNativeChatHandOff
+} from '@/components/native-chat/pane/actions/native-chat-hand-off-workspace'
 import { resolveNativeChatSessionContext } from '@/components/native-chat/pane/routing/native-chat-session-context'
 import type { AgentSessionOptionsResult } from '../../../../../shared/agent-session/options/protocol/agent-session-options-result'
 import type { NativeChatMessage } from '../../../../../shared/native-chat/native-chat-types'
@@ -297,10 +301,7 @@ export function NativeChatUsageLimitActionsProvider({
         key: current.key,
         request: {
           source,
-          worktreeId: directory.worktreeId,
-          workspacePath: directory.worktreePath,
-          initialCwd: directory.worktreePath,
-          groupId: pane.groupId,
+          ...nativeChatHandOffWorkspace(directory, pane.tabId, pane.groupId),
           launchSource: 'native_chat',
           avoidSourceAgent: true,
           replacedSessionId: pane.sessionId,
@@ -321,6 +322,7 @@ export function NativeChatUsageLimitActionsProvider({
     pane.agent,
     pane.groupId,
     pane.sessionId,
+    pane.tabId,
     pane.target,
     recovery.epoch,
     chatTab,
@@ -399,6 +401,7 @@ export function NativeChatUsageLimitActionsProvider({
               setPrepared(null)
             }
           }}
+          onStarted={() => showNativeChatHandOff(request.worktreeId, directory?.worktreeId)}
         />
       ) : null}
     </UsageLimitActionsContext.Provider>

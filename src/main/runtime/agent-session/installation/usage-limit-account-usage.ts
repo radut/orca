@@ -1,3 +1,4 @@
+import { isAutomaticSwitchingOn } from '#shared/settings/automatic-account-switching'
 import { agentSessionAccountHomePath } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { realpath } from 'node:fs/promises'
 import { homedir } from 'node:os'
@@ -203,13 +204,13 @@ export function usageLimitAutoContinueSwitchDeps(
   return {
     // A converted login always resumes at reset: its chats were promised to follow the account.
     isEnabled: (provider?: string) =>
-      continuesAfterUsageLimit(settings()) ||
+      continuesAfterUsageLimit(settings(), provider) ||
       ((provider === 'claude' || provider === 'codex') && usesLinkedLogin(provider)),
     manualSwitchAt: (provider: string) =>
       isSwitchProvider(provider) ? (settings().automaticAccountSwitchFloors?.[provider] ?? 0) : 0,
     followsPickedAccount: (provider: string) => {
       const s = settings()
-      if (s.automaticAccountSwitching !== true || (provider !== 'claude' && provider !== 'codex')) {
+      if (!isAutomaticSwitchingOn(s, provider) || (provider !== 'claude' && provider !== 'codex')) {
         return false
       }
       const picked = hostSelectionId(provider, s)
@@ -222,7 +223,8 @@ export function usageLimitAutoContinueSwitchDeps(
           !switchDestinationBlock(a, readPausedAccountIds(s, provider))
       )
     },
-    isAutomaticAccountSwitchingOn: () => settings().automaticAccountSwitching === true,
+    isAutomaticAccountSwitchingOn: (provider?: string) =>
+      isAutomaticSwitchingOn(settings(), provider),
     ...createAccountRecoveryDeps(settings, rateLimits, updateSettings, recovery),
     allowSwitchForCut: (provider: string | undefined, turnEndedAt?: number) => {
       const floors = provider
@@ -241,10 +243,7 @@ export function usageLimitAutoContinueSwitchDeps(
       at?: number
     ) => {
       const [s, p] = [settings(), rec.provider]
-      if (s.automaticAccountSwitching !== true || !isSwitchProvider(p)) {
-        return undefined
-      }
-      if (at !== undefined && at <= automaticAccountSwitchAfter(s, p)) {
+      if (!isSwitchProvider(p) || (at ?? Infinity) <= automaticAccountSwitchAfter(s, p)) {
         return undefined
       }
       const [rl, m, srcId] = [rateLimits(), rec.options?.model, rec.launchedAccount?.accountId]

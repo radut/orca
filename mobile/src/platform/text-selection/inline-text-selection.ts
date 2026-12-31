@@ -2,7 +2,7 @@ import { Platform } from 'react-native'
 import { hostOs } from '../host-os'
 
 // Android double-tap selection can mistake successive scroll flicks for word selection.
-export function inlineTextSelectionAllowed(os: string): boolean {
+function inlineTextSelectionAllowed(os: string): boolean {
   return os !== 'android'
 }
 

@@ -20,6 +20,8 @@ import {
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { groupStylesSheet } from './mobile-bot-group-styles'
 import { mobileBotAvatarSource } from './host-bot-row-facts'
+import { MobileNativeChatNoticeContext } from '../session/native-chat/transcript/notices/mobile-native-chat-notice-context'
+import { mobileTuiAgentLabel } from '../agents/mobile-tui-agents'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { MobileNativeChatBotIdentityContext } from '../session/native-chat/mobile-native-chat-bot-identity'
 import { MobileNativeChatTurnStatus } from '../session/native-chat/transcript/messages/MobileNativeChatTurnStatus'
@@ -175,6 +177,10 @@ const MobileBotGroupTurnBody = memo(function MobileBotGroupTurnBody({
     () => ({ surfaceId: turn.operationId, sessionId: turn.sessionId }),
     [turn.operationId, turn.sessionId]
   )
+  const notices = useMemo(
+    () => ({ hostName: null, agentName: mobileTuiAgentLabel(turn.agent), view: 'group' as const }),
+    [turn.agent]
+  )
   const { avatar, avatarColor, avatarOutfit } = turn
   const identity = useMemo(
     () => ({
@@ -320,13 +326,15 @@ const MobileBotGroupTurnBody = memo(function MobileBotGroupTurnBody({
                   {noReplyLabel}
                 </Text>
               ) : null}
-              <MobileBotGroupTurnMessages
-                messages={shown}
-                fontScale={fontScale}
-                working={working}
-                client={client}
-                worktreeId={imageSource?.worktreeId ?? null}
-              />
+              <MobileNativeChatNoticeContext.Provider value={notices}>
+                <MobileBotGroupTurnMessages
+                  messages={shown}
+                  fontScale={fontScale}
+                  working={working}
+                  client={client}
+                  worktreeId={imageSource?.worktreeId ?? null}
+                />
+              </MobileNativeChatNoticeContext.Provider>
               {limit ? (
                 <MobileBotGroupLimitLine
                   client={client}

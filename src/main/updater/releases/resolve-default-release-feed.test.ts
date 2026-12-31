@@ -47,3 +47,10 @@ it('resolveDefaultReleaseFeed uses HEAD fast-path, dedups probes, and falls thro
   expect(await resolve()).toMatchObject(exp2)
   expect(probes('v1.7.0')).toBe(1)
 })
+it('resolveDefaultReleaseFeed never offers a public release to a build stamped with build metadata', async () => {
+  st.mockResolvedValue(READY)
+  hd('v1.6.0')
+  const own = await resolveDefaultReleaseFeed({ ...p1, ...p2, currentVersion: '1.5.0+own.1' })
+  expect(own).toEqual({ kind: 'not-available', delayedUpdate: null })
+  expect([head.mock.calls.length, feed.mock.calls.length]).toEqual([0, 0])
+})

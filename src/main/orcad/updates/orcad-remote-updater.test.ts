@@ -232,6 +232,17 @@ describe('version pins', () => {
     ).resolves.toMatchObject({ accepted: true, targetVersion: '1.4.302' })
   })
 
+  it('offers the newest release to a client that names no version, as phones do', async () => {
+    const server = await makeServer()
+    server.updater.check('runtime', { includePrerelease: false, includePerfPrerelease: false })
+    await vi.waitFor(() => expect(server.state()).not.toBe('checking'))
+
+    expect(server.updater.getSnapshot('runtime').status).toMatchObject({
+      state: 'available',
+      version: '1.4.301'
+    })
+  })
+
   it.each(['not-published', 'asset-missing'] as const)(
     'reports releaseNotReady instead of not-available when a newer tag is %s',
     async (reason) => {
@@ -265,6 +276,20 @@ describe('version pins', () => {
       userInitiated: true
     })
   })
+})
+
+it('never offers a public release to a server stamped with build metadata, but installs an exact pick', async () => {
+  const server = await makeServer({ getAppVersion: () => '1.4.300+own.1' })
+
+  server.updater.check('runtime')
+  await vi.waitFor(() => expect(server.state()).not.toBe('checking'))
+  expect(server.updater.getSnapshot('runtime').status).toEqual({
+    state: 'not-available',
+    userInitiated: true
+  })
+
+  server.updater.check('runtime', CHECK_PIN)
+  await vi.waitFor(() => expect(server.state()).toBe('available'))
 })
 
 describe('checking again after a download', () => {

@@ -133,6 +133,8 @@ export type AgentSessionQueuedMessage = {
   itemOwner?: BotItemOwner
   /** The agent this card was sent to, when its sender picked one. The pick's options stay host-only. */
   targetAgent?: StructuredAgentId
+  /** Waiting mail with no agent or model of its own. Older hosts omit this even without a pick. */
+  unpickedAgentMail?: true
 }
 
 export type AgentSessionQueuedMessageScheduleResult =

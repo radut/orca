@@ -117,6 +117,8 @@ type SharedActionContext = {
   recordFeatureInteraction: (featureId: FeatureInteractionId) => void
   /** False once the pane shows a different account owner than this action targeted. */
   isCurrentAccountOwner: () => boolean
+  /** Reads the roster again; the pane's local read is one-shot. */
+  reloadRoster?: () => void
 }
 
 type CodexActionContext = SharedActionContext & {
@@ -206,7 +208,7 @@ export function createCodexAccountActionRunner(
     })
   }
 
-  const applyFailedCodexSelect = async (
+  const applyFailedCodexSwitch = async (
     action: ProviderAccountAction,
     before: CodexRateLimitAccountsState,
     failure: unknown,
@@ -240,9 +242,10 @@ export function createCodexAccountActionRunner(
       await applyCodexResult(action, before, next, runtimes)
       showCleanupWarning(cleanupWarning)
     } catch (failure) {
-      if (action.startsWith('select:')) {
+      // Select and remove both save the selection before fallible work, so a failure can still switch lanes.
+      if (action.startsWith('select:') || action.startsWith('remove:')) {
         // Not awaited here: an unreachable host must not hold back the toast.
-        failedSelect = applyFailedCodexSelect(action, before, failure, runtimes).catch(() => {})
+        failedSelect = applyFailedCodexSwitch(action, before, failure, runtimes).catch(() => {})
       }
       const error = failure instanceof PartialAccountUpdateError ? failure.cause : failure
       // Explicit cancellation and superseding logins are user actions, not failures.
@@ -251,6 +254,10 @@ export function createCodexAccountActionRunner(
       }
       if (errors.isCodexSignInClosedEarly(error)) {
         return started.retry(error, (pane) => pane.codex(action, operation, actionRuntime))
+      }
+      // A removal can fail after the host already cleared the selection or dropped the row.
+      if (action.startsWith('remove:') && context.isCurrentAccountOwner()) {
+        context.reloadRoster?.()
       }
       toast.error(
         isRemoteAccountScope && action === 'adding'
@@ -276,8 +283,6 @@ type ClaudeActionContext = SharedActionContext & {
   claudeAccounts: ClaudeRateLimitAccountsState
   setClaudeAccounts: Dispatch<SetStateAction<ClaudeRateLimitAccountsState>>
   setClaudeAction: ActionSetter
-  /** Reads the roster again; the pane's local read is one-shot. */
-  reloadRoster?: () => void
 }
 
 export function createClaudeAccountActionRunner(

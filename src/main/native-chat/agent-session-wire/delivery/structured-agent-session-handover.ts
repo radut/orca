@@ -98,19 +98,18 @@ export async function beginSubmissionHandover(
     )
   const loadProviderHandoff = async (): Promise<void> => {
     const rec = ctx.record?.()
-    const owed = rec?.providerHandoff?.contextRequired === true && !isPromptCommand(body)
-    const loaded = owed
-      ? await loadProviderHandoffForSend(
+    const loaded = isPromptCommand(body)
+      ? null
+      : await loadProviderHandoffForSend(
           ctx.journal,
           rec,
           { sessionId: ctx.sessionId, clientMessageId, fence: ctx.fence },
           ctx.clearProviderHandoff,
           carried?.messages.map((message) => message.clientMessageId)
         )
-      : null
     providerHandoffPending = loaded?.pending === true
     providerHandoff = loaded?.handoff ?? null
-    noteChatSwitchHandover(ctx.sessionId, submission, providerHandoffPending && !providerHandoff)
+    noteChatSwitchHandover(ctx.sessionId, submission, loaded?.owed === true && !providerHandoff)
   }
   let ownsChild = stillCurrent
   let closing: UnsentSendHold['cause'] | undefined

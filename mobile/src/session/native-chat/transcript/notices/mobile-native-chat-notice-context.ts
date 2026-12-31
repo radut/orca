@@ -1,6 +1,7 @@
 import type { AgentCliUpdateAgent } from '../../../../../../src/shared/agent-launch/installation/agent-cli-update'
 import type { ChatAccountSignIn } from '../../../../accounts/sign-in/use-chat-account-sign-in'
 import { createContext } from 'react'
+import type { useOwnModelCli } from '../../input/session-options/use-mobile-model-cli-update'
 import type { MobileStructuredInterruptedContinue } from '../../composer/delivery/use-mobile-structured-interrupted-continue'
 import type { MobileNativeChatUsageLimit } from '../../status/use-mobile-native-chat-usage-limit'
 import type { MobileNativeChatResurrection } from '../../status/use-mobile-native-chat-resurrection'
@@ -9,6 +10,8 @@ import type { MobileNativeChatResurrection } from '../../status/use-mobile-nativ
 export type MobileNativeChatNoticeView = {
   hostName: string | null
   agentName?: string
+  /** A group room has no /clear, so some notices say another way out there. */
+  view?: 'chat' | 'group'
   continuation?: Pick<
     MobileStructuredInterruptedContinue,
     'continueAvailable' | 'offeredTurnItemId' | 'continueNow'
@@ -29,6 +32,10 @@ export type MobileNativeChatNoticeView = {
   toast?: (message: string) => void
   /** Rows whose failure no later successful turn resolved; absent when the transcript is unknown. */
   unresolvedFailureRows?: ReadonlySet<string>
+  /** The chat's agent has background work, so Orca keeps it even after its CLI is updated. */
+  backgroundWork?: boolean
+  /** The connection a refused model's card asks about the agent's CLI; absent where the chat has none. */
+  modelCli?: Parameters<typeof useOwnModelCli>[2]
   /** Runs an agent CLI update on this chat's host, or gates the terminal fallback on connectivity. */
   cliUpdate?:
     | {

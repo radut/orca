@@ -15,9 +15,8 @@ import {
 } from './MobileSessionHeaderMoreMenu'
 import { mobileSessionHeaderMenuScopeKey } from './mobile-header-menu-target'
 import { mobileAgentViewSwitch } from './native-chat/conversation/mobile-native-chat-toggle-action'
-import { MobileSessionTitleBlock } from './MobileSessionTitleBlock'
+import { MobileSessionTitleBlock, sessionTitleTabMark } from './MobileSessionTitleBlock'
 import { MobileHostRunChip } from '../fleet/MobileHostRunChip'
-import { MobileSessionTabMark } from './tabs/MobileSessionTabMark'
 import { MobileSessionTabsButton } from './tabs/MobileSessionTabsButton'
 import { MobileNextNeedsYouButton } from '../needs-you/MobileNextNeedsYouButton'
 import { isForkedChatTab } from './tabs/mobile-session-tab-rows'
@@ -144,7 +143,7 @@ export function MobileSessionHeader({
   const { forceReconnectHost, connState } = controller.connection
   const { worktreeName } = controller.workspace
   const { setHeaderMoreActionsTarget } = controller.sheets
-  const { canReturnToChat, itemReturn, handleBack } = controller.fileActions
+  const { canReturnToChat, handleBack } = controller.fileActions
   const { showConnectionRetry, terminalSummary, statusDot } = controller.presentation
   const { routeBot, botStatus, itemsOnPhone, openBotPanel } = controller.bot
   const { activePanel } = controller.screenLayout
@@ -221,9 +220,7 @@ export function MobileSessionHeader({
         accessibilityLabel={
           canReturnToChat
             ? t('session.header.backToChat', 'Back to chat')
-            : itemReturn.canReturnToItem
-              ? t('common.back', 'Back')
-              : t('session.header.backToWorktrees', 'Back to worktrees')
+            : t('common.back', 'Back')
         }
         icon={ChevronLeft}
         onPress={press(handleBack)}
@@ -237,7 +234,8 @@ export function MobileSessionHeader({
       ref={titleRef}
       title={active.title}
       forked={isForkedChatTab(active.tab)}
-      leading={<MobileSessionTabMark row={active} size={16} />}
+      leading={sessionTitleTabMark(active, routeBot?.avatar)}
+      swipeBotAvatar={routeBot?.avatar}
       subtitle={tabSubtitle}
       hostChip={connectionIssue || !hostId ? undefined : <MobileHostRunChip hostId={hostId} />}
       status={connectionIssue ? statusDot : null}

@@ -284,7 +284,10 @@ export class ClaudeRunningPaneMoves {
     if (isClaudePaneOnAccount(folder, claudeLaunchAccountId(host, host.activeAccountId), host)) {
       return false
     }
-    return justRestarted || this.panes.readForeground(ptyId, 'claude').then((fg) => fg === true)
+    return (
+      justRestarted ||
+      this.panes.readForeground(ptyId, 'claude', this.panes.restartRead).then((fg) => fg === true)
+    )
   }
 
   /** A switch landing during the restart leaves unknown which account its spawn read: restart again

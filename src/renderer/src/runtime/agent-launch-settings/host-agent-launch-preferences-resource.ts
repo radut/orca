@@ -4,11 +4,11 @@ import { isIdleStopRefusal } from '@/runtime/rpc/compatibility/runtime-compatibi
 import { parseRelayedWslHostEnvironmentId } from '#shared/remote-runtime/relay/relayed-wsl-host-id'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { readRuntimeHostStatusEntry } from '@/store/slices/runtime-status/views/runtime-status-owner'
-import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import {
   isRuntimeHostContactRevoked,
   lastVerifiedRuntimeStatus
-} from '../../../../shared/remote-runtime/host-status/runtime-host-status'
+} from '#shared/remote-runtime/host-status/runtime-host-status'
 import {
   getRuntimeEnvironmentRevision,
   onRuntimeEnvironmentsRetired,

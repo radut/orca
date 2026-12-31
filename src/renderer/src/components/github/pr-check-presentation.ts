@@ -5,7 +5,7 @@ import type {
   PRCheckAnnotation,
   PRCheckDetail,
   PRCheckJob
-} from '../../../../shared/github/checks/check-types'
+} from '#shared/github/checks/check-types'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import { SHORT_MONTH_DAY_TIME } from '#shared/i18n/regional-date-time-format'
 

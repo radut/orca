@@ -11,7 +11,7 @@ import {
 } from './serve-task-scheduler-paths'
 
 /** One `orca serve service install` unit; profiles other than the default carry a hash suffix. */
-export type InstalledServeServiceUnit = {
+type InstalledServeServiceUnit = {
   manager: 'launchd' | 'systemd' | 'taskscheduler'
   name: string
   unitPath: string

@@ -1,10 +1,10 @@
+import type { RuntimeMobileSessionTabsResult } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
-import type { RuntimeMobileSessionTabsResult } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import {
   refreshLocalStructuredSessionTabs,
   refreshLocalStructuredSessionWorktreeTabs
 } from '../../local-structured-session-tabs-sync/inventory-refresh'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { isSessionTabsListAllResult } from '../../web-session-tabs-sync/tracking/tracking'
 

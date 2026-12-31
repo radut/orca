@@ -80,7 +80,7 @@ export function mobileChatForkRefusalMessage(
 }
 
 /** The host's reason for refusing the fork's source, in the phone's language. */
-function chatForkSourceGuidance(reason: ChatForkSourceReason): string {
+export function chatForkSourceGuidance(reason: ChatForkSourceReason): string {
   switch (reason) {
     case 'transcript-missing':
       return translate(

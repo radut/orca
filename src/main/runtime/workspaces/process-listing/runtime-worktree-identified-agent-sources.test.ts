@@ -11,6 +11,14 @@ function admittedRow(
   return {
     paneKey,
     ...extra,
+    status: {
+      paneKey,
+      connectionId: null,
+      state: 'done' as const,
+      prompt: '',
+      receivedAt: NOW,
+      stateStartedAt: NOW
+    },
     connectionId: null,
     state: 'done' as const,
     agentType: 'claude',

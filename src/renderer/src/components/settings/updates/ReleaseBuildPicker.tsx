@@ -14,10 +14,7 @@ import { getIntlLocale } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { cn } from '@/lib/class-names'
-import {
-  parseDevBuildStamp,
-  type ReleaseBuild
-} from '../../../../../shared/updater/release-channel'
+import { parseDevBuildStamp, type ReleaseBuild } from '#shared/updater/release-channel'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 
 const BUILD_STAMP: Intl.DateTimeFormatOptions = {

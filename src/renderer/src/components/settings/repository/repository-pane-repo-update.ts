@@ -4,6 +4,7 @@ import type {
 } from '#shared/agent-accounts/agent-account-pin'
 import type { GhAccountBinding } from '../../../../../shared/github/accounts/account-binding'
 import type { Repo } from '../../../../../shared/repository/repo-types'
+import type { HookSettingsChange } from '#shared/workspace-setup/orca-yaml-hook-types'
 
 /** Repo fields the settings pane edits; `null` clears a field across the host transport. */
 export type RepositoryPaneRepoUpdate = Omit<
@@ -18,6 +19,7 @@ export type RepositoryPaneRepoUpdate = Omit<
   | 'defaultTuiAgent'
   | 'defaultFolder'
 > &
+  HookSettingsChange &
   AgentAccountPinUpdates & {
     sourceControlAi?: Repo['sourceControlAi'] | null
     externalWorktreeVisibility?: Repo['externalWorktreeVisibility'] | null

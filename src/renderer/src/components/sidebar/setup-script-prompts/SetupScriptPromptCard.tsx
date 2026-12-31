@@ -11,7 +11,6 @@ import {
   isSilentSetupScriptPromptState
 } from '@/runtime/repo-hooks/setup-script-prompt'
 import { isGitRepoKind } from '../../../../../shared/repository/repo-kind'
-import { buildImportedHookSettings } from '#shared/workspace-setup/setup-script-import-hook-settings'
 import type { SetupScriptImportCandidate } from '../../../../../shared/workspace-setup/setup-script-imports'
 import { buildSetupScriptPromptActionTelemetry } from '#shared/telemetry/setup-script-telemetry'
 import { showSavedInProjectSettingsToast } from './SetupScriptPromptToast'
@@ -212,10 +211,10 @@ function SetupScriptPromptCard(): React.JSX.Element | null {
         async () => {
           try {
             const importedRepoId = activeRepo.id
-            const nextSettings = buildImportedHookSettings(activeRepo, candidate, hasSharedHooks)
+            const { setup, archive, devcontainerCommands } = candidate
             const didUpdate = await updateRepo(
               activeRepo.id,
-              { hookSettings: nextSettings },
+              { importedSetup: { setup, archive, devcontainerCommands, hasSharedHooks } },
               { hostId: importedHostId }
             )
             if (!didUpdate) {

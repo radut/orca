@@ -3,8 +3,8 @@ import { writeTerminalOutput } from '@/lib/pane-manager/terminal-output/pane-ter
 import type {
   AgentProviderSessionMetadata,
   SleepingAgentSessionRecord
-} from '../../../../../../shared/agent-session/lifecycle/agent-session-resume'
-import { agentProviderSessionsEqual } from '../../../../../../shared/agent-session/lifecycle/resume/agent-provider-session-equality'
+} from '#shared/agent-session/lifecycle/agent-session-resume'
+import { agentProviderSessionsEqual } from '#shared/agent-session/lifecycle/resume/agent-provider-session-equality'
 import { findLiveProviderSessionPaneKey } from '@/lib/agent-session/resume/live-provider-session-pane'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
 import type { PaneSessionBase } from '../pane-session-field-groups'

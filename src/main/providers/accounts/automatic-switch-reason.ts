@@ -21,6 +21,7 @@ export type AccountSwitchSettings = ReturnType<RuntimeStore['getSettings']> &
   Pick<
     AutomaticAccountSwitchSettings,
     | 'automaticAccountSwitching'
+    | 'automaticAccountSwitchingByProvider'
     | 'accountCooldowns'
     | 'accountFallbackCooldowns'
     | 'automaticAccountSwitchHandledCuts'
@@ -45,7 +46,6 @@ export function sameAutomaticSwitchSettings(
     return true
   }
   const shared =
-    latest.automaticAccountSwitching === before.automaticAccountSwitching &&
     automaticAccountSwitchAfter(latest, provider) ===
       automaticAccountSwitchAfter(before, provider) &&
     latest.accountCooldowns?.[provider] === before.accountCooldowns?.[provider] &&

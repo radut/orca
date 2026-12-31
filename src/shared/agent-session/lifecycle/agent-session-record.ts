@@ -49,6 +49,7 @@ import {
   isAgentSessionOptions,
   type AgentSessionProviderSwitchFields
 } from './provider-switch/agent-session-provider-switch'
+import type { AgentJournalCursor } from '#shared/agent-session/journal/agent-session-journal-identity'
 import { isRecord } from '../../validation/record'
 import { isAgentSessionAddedDirectories } from '../options/protocol/agent-session-add-directory'
 import { isNonNegativeSafeInteger } from '../../validation/non-negative-safe-integer'
@@ -172,6 +173,13 @@ export type AgentSessionRecord = AgentSessionProviderSwitchFields & {
   /** Absolute folders the user added with `/add-dir`; every later start of this chat passes them. */
   addedDirectories?: string[]
   /** The chat this one was forked from; the marker after its inherited history derives from it. */
+  /** The chat on another computer this one continues; rows up to `through` came along. */
+  movedFrom?: {
+    installationId: string
+    sessionId: string
+    label: string
+    through?: AgentJournalCursor
+  }
   forkedFrom?: AgentSessionForkedFrom
   /** Key of the host-owned instructions this provider context was confirmed to hold; absent: unknown. */
   instructionsKey?: string
@@ -295,6 +303,19 @@ function isPersistedAgentSessionObservationLease(
 }
 
 /** Stored identity is independent of registrations; availability is checked only at start. */
+function isMovedFrom(value: unknown): boolean {
+  return (
+    isRecord(value) &&
+    isAgentSessionId(value.sessionId) &&
+    isBoundedString(value.installationId, MAX_ID_LENGTH) &&
+    isBoundedString(value.label, MAX_ID_LENGTH) &&
+    (value.through === undefined ||
+      (isRecord(value.through) &&
+        isBoundedString(value.through.epoch, MAX_ID_LENGTH) &&
+        isNonNegativeSafeInteger(value.through.sequence)))
+  )
+}
+
 export function isPersistedAgentSessionObservationRecord(
   value: unknown
 ): value is PersistedAgentSessionObservationRecord {
@@ -320,6 +341,7 @@ export function isPersistedAgentSessionObservationRecord(
       isAgentSessionProviderContextBoundary(record.providerContextBoundary)) &&
     (record.conversationCommand === undefined ||
       isAgentSessionConversationCommandRecord(record.conversationCommand)) &&
+    (record.movedFrom === undefined || isMovedFrom(record.movedFrom)) &&
     hasValidOptionalConversationNamingFields(record) &&
     (record.launchArgs === undefined || isAgentSessionLaunchArgs(record.launchArgs)) &&
     (record.addedDirectories === undefined ||

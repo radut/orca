@@ -4,7 +4,7 @@ import {
   formatPluginRelativeTime,
   pluginRelativeTimeTickMs,
   type PluginRelativeTimeFormat
-} from '../../../../../shared/plugins/declarative/plugin-declarative-relative-time'
+} from '#shared/plugins/declarative/plugin-declarative-relative-time'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import { DATE_TIME_NUMERIC } from '#shared/i18n/regional-date-time-format'
 

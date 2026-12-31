@@ -1,9 +1,9 @@
 import { StringDecoder } from 'node:string_decoder'
-import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import {
   detachInheritedReadable,
-  ignoreProviderTransportError,
-  type ProviderChild
+  type ProviderChild,
+  ignoreProviderTransportError
 } from './provider-child'
 
 export const STDERR_TAIL_MAX_CHARS = 8192

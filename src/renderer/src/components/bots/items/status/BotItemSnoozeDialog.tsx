@@ -30,7 +30,7 @@ import {
   botItemSnoozePresetUntil,
   botItemSnoozeSlotOn,
   botItemSnoozeSlots
-} from '../../../../../../shared/bots/items/bot-item-snooze'
+} from '#shared/bots/items/bot-item-snooze'
 import { formatBotItemSnoozeTime } from './bot-item-snooze-time'
 import { useBotItemOffline } from '../bot-item-offline-context'
 import { CLOCK_TIME } from '#shared/i18n/regional-date-time-format'

@@ -223,6 +223,8 @@ const COPY: RunFailureCopy = {
     translate('automations.runFailures.earlierRunQueued', EN.earlierRunQueued),
   mailSenderNotConfirmed: () =>
     translate('automations.runFailures.mailSenderNotConfirmed', EN.mailSenderNotConfirmed),
+  chatMoveInProgress: () =>
+    translate('automations.runFailures.chatMoveInProgress', EN.chatMoveInProgress),
   precheckDidNotExit: (params) =>
     withSeconds(params, (seconds) =>
       translate('automations.runFailures.precheckDidNotExit', EN.precheckDidNotExit, { seconds })

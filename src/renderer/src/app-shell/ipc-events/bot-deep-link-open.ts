@@ -19,7 +19,7 @@ import {
   connectorConnectedMessage,
   connectorTripErrorMessage
 } from '@/components/bots/connectors/connector-trip-copy'
-import { openTeamsItsMe } from '@/components/bots/teams/teams-its-me-open'
+import { isAccountLinkOpen, openAccountLink } from '@/components/bots/connectors/account-link-open'
 import { openTeamsSetup } from '@/components/bots/teams/teams-setup-request'
 import { redeemConnectorLink, redeemTeamsLink } from '@/lib/connector-connect-state'
 import { isConnectorSetupOpen } from '@/lib/connector-setup-open'
@@ -69,8 +69,8 @@ export function openBotLink(outcome: BotDeepLinkOutcome): void {
     openBotShareLink(outcome.shareId)
   } else if (outcome.kind === 'access-request') {
     void openAccessRequestLink(outcome.token)
-  } else if (outcome.kind === 'teams-its-me') {
-    void openTeamsItsMe(outcome.pressed)
+  } else if (outcome.kind === 'account-link') {
+    void openAccountLink(outcome.source, outcome.pressed)
   } else if (outcome.kind === 'port-share') {
     void openPortShareLink(outcome.port, outcome.environmentId)
   } else if (outcome.kind === 'connector-link') {
@@ -95,7 +95,7 @@ export function openBotLink(outcome: BotDeepLinkOutcome): void {
       return
     }
     void redeemConnectorLink(source, token).then((result) => {
-      if (isConnectorSetupOpen()) {
+      if (isConnectorSetupOpen() || isAccountLinkOpen()) {
         return
       }
       if (!result.ok) {

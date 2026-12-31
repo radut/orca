@@ -31,6 +31,9 @@ export function useHomeTabComputer(props: {
 }): { computer: HomeTabComputer; picker: ReactNode } {
   const [open, setOpen] = useState(false)
   const choosable = props.options.length > 1
+  if (open && !choosable) {
+    setOpen(false)
+  }
   const hostSearch = useHostPickerSearch(props.options.length)
   return {
     computer: {

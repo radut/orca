@@ -15,7 +15,7 @@ export const BROWSER_CLIENT_COOKIE_HANDOFF_METHOD = 'browser.cookie.handoff' as 
 // Under the host's wait, so a desktop never answers a handoff the host already gave up on.
 export const BROWSER_CLIENT_COOKIE_HANDOFF_DESKTOP_TIMEOUT_MS = 8_000
 export const BROWSER_CLIENT_COOKIE_HANDOFF_HOST_TIMEOUT_MS = 10_000
-export const BROWSER_CLIENT_AUTOMATION_PARAMS_MAX_BYTES = 256 * 1024
+const BROWSER_CLIENT_AUTOMATION_PARAMS_MAX_BYTES = 256 * 1024
 // Why: sized to a host's 1 MiB inbound frame, which sealing inflates by 4/3.
 export const BROWSER_CLIENT_AUTOMATION_RESULT_MAX_BYTES = 768 * 1024
 // Larger results travel ahead of their settlement in chunks; base64 keeps each chunk inside one frame.
@@ -25,7 +25,7 @@ export const BROWSER_CLIENT_HOST_COMMAND_RESULT_CHUNK_METHOD =
   'browser.clientHost.commandResultChunk' as const
 const BROWSER_CLIENT_AUTOMATION_ERROR_MESSAGE_MAX_LENGTH = 4096
 
-export const BROWSER_CLIENT_AUTOMATION_METHODS = [
+const BROWSER_CLIENT_AUTOMATION_METHODS = [
   'browser.snapshot',
   'browser.click',
   'browser.goto',

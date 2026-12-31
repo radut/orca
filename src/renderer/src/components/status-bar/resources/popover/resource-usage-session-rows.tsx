@@ -3,8 +3,8 @@ import { ChevronDown, ChevronRight, Trash2, X } from 'lucide-react'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
-import { ORPHAN_WORKTREE_ID } from '../../../../../../shared/terminal/pty/orphan-worktree-id'
-import type { Worktree } from '../../../../../../shared/worktree/types'
+import { ORPHAN_WORKTREE_ID } from '#shared/terminal/pty/orphan-worktree-id'
+import type { Worktree } from '#shared/worktree/types'
 import { ResourceRowContextMenu } from './resource-row-context-menu'
 import {
   pairedServerKillReason,

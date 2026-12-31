@@ -104,7 +104,7 @@ export async function resumeTerminalAtReset(
     // An open dialog or a terminal not yet back holds the prompt; try again shortly.
     return (await resumes.sendContinue(entry.paneKey)) ? 'done' : again()
   }
-  if (!deps.isSwitchingEnabled()) {
+  if (!row.agentType || !deps.isSwitchingEnabled(row.agentType)) {
     return 'done'
   }
   const outcome = await context.switchAtReset(entry.paneKey)
@@ -158,7 +158,13 @@ export function observeTerminalLimitResumes(
     change.kind === 'moved'
       ? isAgentPaneIdlePhase(change.to) && !isAgentPaneIdlePhase(change.from)
       : change.kind === 'seeded' && !change.fromTitle && isAgentPaneIdlePhase(change.phase)
-  if (ended && change.workspace?.sshHostId === null && !context.deps.isSwitchingEnabled()) {
+  // Switching is per agent: only a pane whose agent switches off resumes on its own account.
+  const agent = ended ? context.deps.readHookRow(change.paneKey)?.agentType : undefined
+  if (
+    ended &&
+    change.workspace?.sshHostId === null &&
+    !(agent && context.deps.isSwitchingEnabled(agent))
+  ) {
     scheduleTerminalReset(context, change.paneKey)
   }
 }

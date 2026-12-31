@@ -46,7 +46,7 @@ export type RestoreArchivedWorktreeResult = {
 
 export type ArchiveManagedWorktreeOptions = Pick<
   RemoveManagedWorktreeOptions,
-  'hostId' | 'resolvedTarget' | 'beforePtyStop'
+  'hostId' | 'resolvedTarget' | 'beforePtyStop' | 'afterPtyStop'
 > & { expectedLocalBranch?: { ref: string; head: string } }
 
 export type RestoreArchivedWorktreeOptions = {
@@ -140,7 +140,8 @@ export class RuntimeWorkspaceArchive {
           waitForBackgroundRemoval: true,
           resolvedTarget: target,
           ...(options.hostId ? { hostId: options.hostId } : {}),
-          beforePtyStop: options.beforePtyStop
+          beforePtyStop: options.beforePtyStop,
+          afterPtyStop: options.afterPtyStop
         })
         if (removal.replacementCheckoutAtPath) {
           throw new Error(

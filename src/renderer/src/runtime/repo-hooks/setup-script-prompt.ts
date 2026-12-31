@@ -1,7 +1,7 @@
-import type { HookCheckResult } from '../../../../shared/rpc-contract/repo-rpc-results'
-import { resolveHookCommandSourcePolicy } from '../../../../shared/workspace-setup/hooks/hook-command-source-policy'
-import type { SetupScriptImportCandidate } from '../../../../shared/workspace-setup/setup-script-imports'
-import type { Repo } from '../../../../shared/repository/repo-types'
+import type { HookCheckResult } from '#shared/rpc-contract/repo-rpc-results'
+import { resolveHookCommandSourcePolicy } from '#shared/workspace-setup/hooks/hook-command-source-policy'
+import type { SetupScriptImportCandidate } from '#shared/workspace-setup/setup-script-imports'
+import type { Repo } from '#shared/repository/repo-types'
 import { isRuntimeScopeForbiddenError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import { hasEffectiveSetupCommand } from '#shared/workspace-setup/setup-script-import-hook-settings'
 import { translate } from '@/i18n/i18n'
@@ -193,7 +193,7 @@ export type DetectedSetupPreviewContent = {
   skippedFields: readonly string[]
 }
 
-// Mirrors what buildImportedHookSettings saves; only package-manager guesses are editable before saving.
+// Mirrors what the import saves; only package-manager guesses are editable before saving.
 export function getDetectedSetupPreviewContent(
   candidate: SetupScriptImportCandidate,
   packageManagerSetupDraft: string

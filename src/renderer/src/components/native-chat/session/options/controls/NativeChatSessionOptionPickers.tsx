@@ -263,6 +263,11 @@ function SessionOptionPopover(props: SessionOptionPopoverProps): React.JSX.Eleme
         agentIcon={shownAgent}
         compactAgentIcon={shownAgent ?? props.agent}
         modelLabel={modelLabel}
+        answeringModel={
+          pendingSwitch || harnessSwitch?.pickedTargetSelection || pendingIds.has(model.id)
+            ? undefined
+            : model.answeringModelLabel
+        }
         optionsLabel={optionsLabel}
         tooltipLabel={tooltipLabel}
         pendingSwitchHint={pendingSwitchHint}

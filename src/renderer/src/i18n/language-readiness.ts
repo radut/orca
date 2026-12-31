@@ -3,10 +3,10 @@ import {
   getBrowserLanguageDetection,
   setRendererLanguageDetection,
   type UiLanguageDetection
-} from '../../../shared/i18n/ui-locale'
+} from '#shared/i18n/ui-locale'
 import { isWebClientLocation } from '../app-shell/platform/web-client-location'
+import { withTimeout } from '#shared/concurrency/promise-timeout-fallback'
 import { setRendererOsDateTimeRegion } from './i18n'
-import { withTimeout } from '../../../shared/concurrency/promise-timeout-fallback'
 
 export const useLanguageReadiness = create<{
   ready: boolean

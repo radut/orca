@@ -18,8 +18,12 @@ import { regionalDateTimeFormat } from '../../../../../src/shared/i18n/regional-
 
 /** A time automation wording names ("Runs once at Tue 12:05 AM"): with its day when not today, as
  *  on the desktop, so a short timer across midnight doesn't read as today. */
-export function mobileAutomationWordingTime(at: number, now = Date.now()): string {
-  return regionalDateTimeFormat(botWaitTimeFormat(at, now)).format(at)
+export function mobileAutomationWordingTime(
+  at: number,
+  intlLocale: string,
+  now = Date.now()
+): string {
+  return regionalDateTimeFormat(botWaitTimeFormat(at, now), intlLocale).format(at)
 }
 
 /** Every automation row in a phone chat: its trigger's mark, its name, what happened and when, on one

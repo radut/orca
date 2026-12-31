@@ -156,6 +156,8 @@ export type AutomationCreateInput = {
 /** `runsOn: null` clears the choice, so its runs go back to this computer (or the bot's choice). */
 export type AutomationUpdateInput = {
   launchSetupPatch?: AutomationLaunchSetupPatch
+  /** Turning it on keeps a run that came due while it was off; never saved. */
+  keepDueRun?: boolean
   runsOn?: AutomationRunsOn | null
 } & Partial<
   Pick<

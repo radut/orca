@@ -205,6 +205,8 @@ export type StructuredAgentSessionHostDeps = {
   resolveLaunchArgs?: (
     provider: AgentSessionRecord['provider']
   ) => Promise<string[] | undefined> | string[] | undefined
+  /** Whether the agent's current launch arguments set an effort. */
+  launchArgsSetEffort?: (provider: AgentSessionRecord['provider']) => Promise<boolean>
   /** The environment a chat of `provider` starts from now; its saved conversations are found there. */
   resolveLaunchEnv?: (provider: AgentSessionRecord['provider']) => Promise<Record<string, string>>
   openCodeProfileStatus?: (
@@ -233,7 +235,7 @@ export type StructuredAgentSessionHostDeps = {
   chatResurrection?: HostChatResurrectionSetting
   usageLimitAutoContinue?: usageLimitAccounts.UsageLimitAccountSwitching & {
     /** With a provider: whether that agent's chats continue on their own (a converted login does). */
-    isEnabled: (provider?: AgentSessionRecord['provider']) => boolean
+    isEnabled: (provider?: string) => boolean
     isAccountSwitchingEnabled?: () => boolean
     subscribe: (changed: () => void) => () => void
     isWorkspaceAsleep: (id: string, host?: ExecutionHostId, awake?: boolean) => boolean
@@ -263,7 +265,7 @@ export type StructuredAgentSessionHostDeps = {
     /** Earliest reset among other cooling-down accounts when switching is on. */
     earliestSwitchResetAt?: (r: AgentSessionRecord, now: number, at?: number) => number | undefined
     /** Whether automatic account switching is currently enabled on this host. */
-    isAutomaticAccountSwitchingOn?: () => boolean
+    isAutomaticAccountSwitchingOn?: (provider?: string) => boolean
     /** Lowers a provider's switch floor if needed so the user's explicit switch pick covers this cut. */
     allowSwitchForCut?: (provider: string | undefined, turnEndedAt?: number) => void
     /** True when a chat belongs to a scheduled automation run already replaced by a newer run. */
@@ -385,8 +387,13 @@ export type StructuredAgentSessionConversationNaming = {
    *  chat is called afterwards, which differs from the request when a legacy alias was refused. */
   setUserName: SetAgentSessionUserName
   /** Applies an automatic provider title unless auto-naming is off, the chat is user-named or a person's bot
-   *  Home (its /clear successors included), or a worker owns the name; a bot's other chats take it. */
-  setProviderName: (sessionId: string, name: string) => Promise<boolean>
+   *  Home (its /clear successors included), or a worker owns the name; a bot's other chats take it.
+   *  An English-only title never replaces a mainly CJK name, unless it `mayBeUserRename`. */
+  setProviderName: (
+    sessionId: string,
+    name: string,
+    options?: { mayBeUserRename?: boolean }
+  ) => Promise<boolean>
 }
 
 export type AgentSessionHandoverContext = StructuredAgentSessionCommandHandoverContext & {

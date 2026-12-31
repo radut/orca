@@ -139,6 +139,7 @@ export default function WorkspaceKanbanDrawerContent({
     moveWorktreesToStatus,
     pinWorktree,
     pinWorktrees,
+    pinWorktreesByKey,
     shouldWriteDropManualOrder
   } = useWorkspaceKanbanWorktreeActions({
     boardDragGroups,
@@ -192,7 +193,7 @@ export default function WorkspaceKanbanDrawerContent({
     selectedWorktreeIds,
     selectedWorktrees: renderedSelectedWorktrees,
     onDropWorktreesInStatus: dropPointerDraggedWorktreesInStatus,
-    onPinWorktrees: pinWorktrees,
+    onPinWorktrees: pinWorktreesByKey,
     onDragTargetChange: setDragOverStatus,
     onShouldShowDropIndicator: shouldWriteDropManualOrder,
     onPinDragTargetChange: setPinDragOver

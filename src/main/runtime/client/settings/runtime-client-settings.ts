@@ -48,7 +48,7 @@ import { projectRuntimeClientSettingsUpdateReply } from './runtime-client-settin
 import { projectSourceControlLaunchRecipes } from './runtime-client-source-control-ai-projection'
 import * as hookReconcile from './runtime-client-settings-hook-reconcile'
 import { projectHostOwnedSettings } from '../../../../shared/settings/host-owned-settings'
-import { trackAutomaticAccountSwitchingSettingUpdate } from '../../../telemetry/automatic-account-switch-limit-telemetry'
+import { trackAutomaticAccountSwitchingSettingUpdate } from '../../../telemetry/automatic-account-switch-setting-telemetry'
 import { projectHostChatPreferences } from '#shared/settings/host-chat-preferences'
 import {
   withheldSharingSettings,
@@ -80,9 +80,6 @@ export class RuntimeClientSettingsController {
     const voice = settings.voice
     // Older clients read permission from composed argument text, before a stored choice existed.
     const launchProfile = composeAgentLaunchProfile(settings, process.platform)
-    // Pulled out only to keep its old place in the reply; a new setting needs nothing here.
-    const { nativeChatLinkBareGitHubReferences, ...clientReadableSettings } =
-      projectClientReadableSettings(settings)
     return {
       ...projectHostOwnedSettings(settings, withheldSharingSettings(this.sharingServices)),
       ...projectHostChatPreferences(settings),
@@ -94,7 +91,7 @@ export class RuntimeClientSettingsController {
       agentCmdOverrides: settings.agentCmdOverrides ?? {},
       agentDefaultArgs: launchProfile.agentDefaultArgs,
       agentDefaultEnv: launchProfile.agentDefaultEnv,
-      ...clientReadableSettings,
+      ...projectClientReadableSettings(settings),
       ...(this.sharingServices?.artifacts() === false ? {} : artifactSharingHostBlock()),
       worktreeVisibilityDefaults: settings.worktreeVisibilityDefaults ?? { external: 'hide' },
       workspaceCleanupPolicy: settings.workspaceCleanupPolicy ?? getDefaultWorkspaceCleanupRules(),
@@ -103,7 +100,6 @@ export class RuntimeClientSettingsController {
       voice: { enabled: voice?.enabled === true, sttModel: voice?.sttModel ?? '' },
       nativeChatPermissionMode: publishedLegacyChatPermissionMode(settings),
       ...projectChatPreferences(settings),
-      nativeChatLinkBareGitHubReferences,
       hostNotifications: projectHostNotificationSettings(settings.notifications),
       trackerAccountHost: getSettingsFocusedExecutionHostId(settings),
       newChatsStartIn: unifiedSidebarView(settings)?.newChatsStartIn ?? 'new',

@@ -11,11 +11,7 @@ import {
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { ProviderIcon } from './provider-usage-labels'
-import {
-  formatApiSpendChipTitle,
-  formatApiSpendUnit,
-  formatMonthlySpendCapLine
-} from './usage-chip-title'
+import { formatApiSpendUnit } from './usage-chip-title'
 
 /** "~$4.20 today" for an API-key login; muted when idle, tinted past 70%/85% of a monthly cap. */
 export function ApiSpendChip({
@@ -23,9 +19,7 @@ export function ApiSpendChip({
   spend,
   className,
   compact,
-  compactBar,
-  hostLabel,
-  measuring
+  compactBar
 }: {
   p: ProviderRateLimits
   spend: ProviderApiSpend
@@ -33,8 +27,6 @@ export function ApiSpendChip({
   /** Narrow bar: the amount, plus "tok" when it counts tokens. */
   compact: boolean
   compactBar: boolean
-  hostLabel?: string
-  measuring: boolean
 }): React.JSX.Element {
   const t = useTranslate()
   const locale = useIntlLocale()
@@ -43,15 +35,6 @@ export function ApiSpendChip({
   )
   const capThreshold = monthlySpendCapThreshold(spend, cap)
   const display = formatApiSpend(spend, locale)
-  const title = measuring
-    ? undefined
-    : [
-        formatApiSpendChipTitle(p, spend, t, locale),
-        cap ? formatMonthlySpendCapLine(spend, cap, t, locale) : null,
-        hostLabel
-      ]
-        .filter(Boolean)
-        .join('\n')
   const unit = formatApiSpendUnit(display, t, compact)
   const amountClass =
     capThreshold === 85
@@ -64,7 +47,7 @@ export function ApiSpendChip({
             ? 'text-foreground'
             : undefined
   return (
-    <span className={className} title={title}>
+    <span className={className}>
       <ProviderIcon provider={p.provider} size={12} />
       <span className="tabular-nums">
         <span className={amountClass}>{display.amount}</span>

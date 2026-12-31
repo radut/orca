@@ -61,7 +61,8 @@ function hasValidRuntimeStatus(status: Record<string, unknown>): boolean {
 }
 
 export function verifyRemotePairingRuntimeStatus(
-  value: unknown
+  value: unknown,
+  { acceptTooOld = false } = {}
 ): { ok: true; runtimeStatus: RuntimeStatus } | RemotePairingFailure {
   if (typeof value !== 'object' || value === null) {
     return {
@@ -96,7 +97,10 @@ export function verifyRemotePairingRuntimeStatus(
     }
   }
   const compatibility = evaluateRuntimeStatusCompat(status)
-  if (compatibility.kind === 'blocked') {
+  if (
+    compatibility.kind === 'blocked' &&
+    !(acceptTooOld && compatibility.reason === 'server-too-old')
+  ) {
     return {
       ok: false,
       kind: 'protocol-incompatible',

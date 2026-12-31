@@ -1,16 +1,17 @@
 import type { ReactNode } from 'react'
 import { View, Text } from 'react-native'
 import { translate, type Translate } from '../../i18n/mobile-i18n'
+import { getUiIntlLocale } from '../../i18n/ui-intl-locale'
 import { gitLabTodoTargetLabel } from './mobile-tasks-item-mapping'
 import { GITHUB_REACTION_EMOJI } from '../../../../src/shared/github/comments/reaction-emoji'
 import type { DetailCommentGroup } from '../mobile-tasks-view-state-types'
 import type { TaskItem } from '../mobile-tasks-project-workspace-types'
 import type { DetailComment } from '../mobile-tasks-provider-detail-types'
 import type { MobileTasksStyles } from '../mobile-tasks-legacy-styles'
-import {
-  DATE_NUMERIC,
-  regionalDateTimeFormat
-} from '../../../../src/shared/i18n/regional-date-time-format'
+import { regionalDateTimeFormat } from '../../../../src/shared/i18n/regional-date-time-format'
+
+// A named month: 'en' alone would show day-first readers an ambiguous 4/7/2026.
+const COMMENT_DATE: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric' }
 
 export function taskKindLabel(item: TaskItem, t: Translate = translate): string {
   if (item.provider === 'github') {
@@ -91,7 +92,9 @@ export function commentDate(value: string | undefined): string {
     return ''
   }
   const time = Date.parse(value)
-  return Number.isFinite(time) ? regionalDateTimeFormat(DATE_NUMERIC).format(time) : ''
+  return Number.isFinite(time)
+    ? regionalDateTimeFormat(COMMENT_DATE, getUiIntlLocale()).format(time)
+    : ''
 }
 
 export function commentSourceLabel(comment: DetailComment, t: Translate = translate): string {

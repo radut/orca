@@ -3,7 +3,8 @@ import { switchDestinationBlock } from '#shared/agent-accounts/switch-destinatio
 import * as demandEval from '#shared/agent-accounts/next-account-in-order'
 import * as cdCodec from '#shared/agent-accounts/account-cooldown-codec'
 import { getObservedAccountUsage } from '#shared/agent-usage/rate-limits/account-usage-observations'
-import { usageSignedOutAt } from '#shared/agent-usage/rate-limits/usage-sign-out'
+import { usageLoginRefusedAt } from '#shared/agent-usage/rate-limits/usage-sign-out'
+import { isAutomaticSwitchingOn } from '#shared/settings/automatic-account-switching'
 import { readPausedAccountIds } from '#shared/settings/paused-accounts'
 import { effectiveProviderCooldowns } from '#shared/settings/account-fallback-cooldowns'
 import type { AccountSwitchSettings } from '../../../providers/accounts/automatic-account-switch'
@@ -39,7 +40,7 @@ export function earliestOtherCoolingDownAccount(
   freshness?: { staleAt: number },
   sourceId?: string | null
 ): { at: number; accountId: string } | undefined {
-  if (s.automaticAccountSwitching !== true || !isSwitchProvider(p)) {
+  if (!isAutomaticSwitchingOn(s, p) || !isSwitchProvider(p)) {
     return undefined
   }
   const paused = readPausedAccountIds(s, p)
@@ -82,7 +83,10 @@ export function earliestOtherCoolingDownAccount(
       }
       const r =
         obs && getObservedAccountUsage(obs, { accountId: a.id, runtime: 'host', wslDistro: null })
-      const out = Math.max(a.signedOutAt ?? -Infinity, (r && usageSignedOutAt(r)) ?? -Infinity)
+      const out = Math.max(
+        a.signedOutAt ?? -Infinity,
+        (r && usageLoginRefusedAt(r, now)) ?? -Infinity
+      )
       return out >= a.lastAuthenticatedAt ? [] : [check(a.id, r, a)]
     })
   }

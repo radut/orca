@@ -1,3 +1,4 @@
+import { isAutomaticSwitchingOn } from '#shared/settings/automatic-account-switching'
 import type { ClaudeHostSelectionChange } from '#shared/agent-accounts/claude/claude-pane-account-folder'
 import type {
   ClaudeAccountSelectionChange,
@@ -59,7 +60,7 @@ export class AgentUsageLimitsPart implements AgentUsageLimits {
     this.terminalLimitResumes = limitResume.schedule
     this.terminalUsageLimit = new ResumableTerminalUsageLimit({
       runFacts: deps.records.terminalRunFacts,
-      isSwitchingEnabled: () => host.store?.getSettings().automaticAccountSwitching === true,
+      isSwitchingEnabled: (agent) => isAutomaticSwitchingOn(host.store?.getSettings(), agent),
       adapters: () => this.getAutomaticSwitchRuntime().adapters,
       paneMover: () => this.getAutomaticSwitchRuntime().paneMover,
       hostLaunchHome: (provider) => chatHost.resolveStructuredAgentAccountHome(provider, 'read'),
@@ -75,8 +76,10 @@ export class AgentUsageLimitsPart implements AgentUsageLimits {
   // Switching at a limit
 
   getAutomaticSwitchRuntime(): AutomaticSwitch {
-    return (this.cachedAutomaticSwitch ??= createAutomaticSwitch(this.deps, this.paneMoves, () =>
-      this.terminalUsageLimit.clearPendingOnward()
+    return (this.cachedAutomaticSwitch ??= createAutomaticSwitch(
+      this.deps,
+      this.paneMoves,
+      (provider) => this.terminalUsageLimit.clearPendingOnward(provider)
     ))
   }
 

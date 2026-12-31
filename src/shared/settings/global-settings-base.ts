@@ -27,6 +27,7 @@ import type { PerfNoticeGlobalSettings } from '../perf-notices/perf-notice-setti
 import type { ClaudeAccountSwitchSettings } from '../agent-accounts/claude/claude-account-switch-settings'
 import type { AntigravityAccountSwitchSettings } from '../agent-accounts/antigravity/antigravity-account-switch-settings'
 import type { NativeChatGlobalSettings } from '../native-chat/settings/native-chat-appearance-settings'
+import type { PaneHeaderSettings } from '../workspace-layout/pane-header-buttons'
 import type { NativeChatIdleStopSettings } from '../native-chat/settings/native-chat-idle-stop'
 import type { NativeChatLowMemoryHoldSettings } from '../native-chat/settings/native-chat-low-memory-hold'
 import type { SharedCodexServersSettings } from '../native-chat/settings/native-chat-shared-codex-servers'
@@ -109,6 +110,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   SshRemoteControlSettings &
   ClaudeAgentViewSettings &
   NativeChatGlobalSettings &
+  PaneHeaderSettings &
   NativeChatIdleStopSettings &
   NativeChatLowMemoryHoldSettings &
   SharedCodexServersSettings &

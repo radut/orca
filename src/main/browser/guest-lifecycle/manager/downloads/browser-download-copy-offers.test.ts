@@ -10,12 +10,17 @@ import {
 } from '#shared/browser/downloads/browser-download-copy-stream'
 import {
   claimBrowserDownloadCopy,
-  offerBrowserDownloadCopy,
+  prepareBrowserDownloadCopy,
   releaseBrowserDownloadCopy
 } from './browser-download-copy-offers'
 import { streamBrowserDownloadCopy } from './browser-download-copy-stream'
 
 const dirs: string[] = []
+
+async function offerBrowserDownloadCopy(device: string, savePath: string): Promise<string | null> {
+  const offer = await prepareBrowserDownloadCopy(device, savePath)
+  return offer?.() ?? null
+}
 
 async function savedFile(bytes: Buffer): Promise<{ dir: string; savePath: string }> {
   const dir = await mkdtemp(path.join(tmpdir(), 'download-copy-'))
@@ -113,10 +118,13 @@ describe('browser download copy offers', () => {
     // Saved long before: the swap below may reuse the freed inode at the same size within one mtime tick.
     const saved = new Date('2020-01-01T00:00:00Z')
     utimesSync(savePath, saved, saved)
-    const copyId = (await offerBrowserDownloadCopy('desk-a', savePath))!
+    const offer = (await prepareBrowserDownloadCopy('desk-a', savePath))!
     await rm(savePath)
     await writeFile(savePath, 'other!')
-    await expect(claimBrowserDownloadCopy('desk-a', copyId)).rejects.toThrow()
+    utimesSync(savePath, 1_000_000, 1_000_000)
+    await expect(claimBrowserDownloadCopy('desk-a', offer())).rejects.toThrow(
+      /changed on the server/
+    )
   })
 
   // Windows needs a privilege to make links.

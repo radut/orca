@@ -136,22 +136,20 @@ it.skipIf(process.platform === 'win32')(
 
     // The saved preference sends force and the PTY waiver, never discardSubmoduleWork.
     await expect(
-      removeRegisteredLocalWorktree(
+      removeRegisteredLocalWorktree({
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the submodule refusal precedes every context read except the null-tolerant store.
-        { store: null } as unknown as WorktreeRemovalContext,
-        { worktreeId: 'repo::feature', force: true, allowUnverifiedPtyStop: true },
-        { id: 'repo', path: repo, displayName: 'repo', badgeColor: '', addedAt: 0 },
-        'repo',
-        registered,
-        'local',
-        undefined,
-        {},
-        false,
-        false,
-        undefined,
-        undefined,
-        []
-      )
+        context: { store: null } as unknown as WorktreeRemovalContext,
+        args: { worktreeId: 'repo::feature', force: true, allowUnverifiedPtyStop: true },
+        repo: { id: 'repo', path: repo, displayName: 'repo', badgeColor: '', addedAt: 0 },
+        repoId: 'repo',
+        registeredWorktree: registered,
+        removalHostId: 'local',
+        removedMeta: undefined,
+        localWorktreeGitOptions: {},
+        hasLocalWorktreeGitOptions: false,
+        deleteBranch: false,
+        preloadedLinkedPaths: []
+      })
     ).rejects.toThrow(/submodule/i)
     expect(existsSync(join(path, 'sub', 'work.txt'))).toBe(true)
   }

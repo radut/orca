@@ -1,3 +1,4 @@
+import { chatMoveNotice } from '#shared/agent-session/lifecycle/leases/agent-session-conversation-view'
 import { createHash } from 'node:crypto'
 import {
   AGENT_CONVERSATION_REFUSAL_CODES as CODES,
@@ -174,6 +175,12 @@ export async function resolveRunningChat(
     throw new AgentConversationRefusal(
       CODES.unavailable,
       `Orca can't verify agent ${orcaSessionId}'s current conversation after /clear. Open the agent in Orca and try again. ${nothingDone}`
+    )
+  }
+  if (running.record.chatMove) {
+    throw new AgentConversationRefusal(
+      CODES.unavailable,
+      `${chatMoveNotice(running.record.chatMove)} ${nothingDone}`
     )
   }
   if (running.sessionId.startsWith('bot-group-')) {

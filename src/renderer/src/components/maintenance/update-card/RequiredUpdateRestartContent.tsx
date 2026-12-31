@@ -10,8 +10,8 @@ import {
 } from '@/components/ui/dialog'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { useNow } from '@/lib/window-activity/use-now'
-import { getReleaseNotesUrlForVersion } from '../../../../../shared/updater/release-channel'
-import type { TeamUpdateRestart } from '../../../../../shared/updater/update-status-types'
+import { getReleaseNotesUrlForVersion } from '#shared/updater/release-channel'
+import type { TeamUpdateRestart } from '#shared/updater/update-status-types'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 
 const RESTART_DEADLINE: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' }

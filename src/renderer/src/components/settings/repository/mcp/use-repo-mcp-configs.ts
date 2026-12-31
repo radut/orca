@@ -8,7 +8,7 @@ import {
   inspectMcpConfigContent,
   MCP_CONFIG_CANDIDATES,
   MCP_STARTER_CONFIG
-} from '../../../../../../shared/mcp/configuration/mcp-config'
+} from '#shared/mcp/configuration/mcp-config'
 import { useAppStore } from '../../../../store/index'
 import { joinPath } from '../../../../lib/path'
 import { extractIpcErrorMessage } from '../../../../runtime/errors/ipc-error'
@@ -22,8 +22,8 @@ import { writeRuntimeFile } from '@/runtime/files/mutations/runtime-file-mutatio
 import {
   assertFileWriteApplied,
   missingOrIdenticalPrecondition
-} from '../../../../../../shared/file-write/file-write-disk-precondition'
-import type { Repo } from '../../../../../../shared/repository/repo-types'
+} from '#shared/file-write/file-write-disk-precondition'
+import type { Repo } from '#shared/repository/repo-types'
 import { appStoreActions } from '@/store/actions'
 import { useRepoWorktreeFileContext } from '../use-repo-worktree-file-context'
 

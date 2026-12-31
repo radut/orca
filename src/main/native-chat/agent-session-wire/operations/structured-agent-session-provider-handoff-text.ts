@@ -29,6 +29,7 @@ import {
 } from '../../conversation-context/agent-session-continued-transcript'
 import type { AgentSessionJournal } from '../../agent-session-journal/store/journal-store'
 import {
+  hasConversationHistorySinceClear,
   hasProviderHandoffBeenConsumed,
   providerDisplayName
 } from './structured-agent-session-provider-handoff'
@@ -240,25 +241,38 @@ async function appendContextHandoffRow(
 }
 
 /** The handoff a send owes after a switch, sized to the target's window when the chat measured it.
- *  An earlier send that already carried it clears the debt instead. */
+ *  An earlier send that already carried it clears the debt instead; an empty switch owes none. */
 export async function loadProviderHandoffForSend(
   journal: AgentSessionJournal,
   record: AgentSessionRecord | null | undefined,
   send: { sessionId: string; clientMessageId: string; fence: number },
   clearProviderHandoff?: () => Promise<void>,
   carriedMessageIds: readonly string[] = []
-): Promise<{ pending: boolean; handoff: ProviderHandoffContext | null }> {
-  if (
-    record?.providerSwitchedAtFence !== undefined &&
-    (await hasProviderHandoffBeenConsumed(
-      journal,
-      record.providerSwitchedAtFence,
-      send.clientMessageId,
-      send.fence
-    ))
-  ) {
-    await clearProviderHandoff?.()
-    return { pending: false, handoff: null }
+): Promise<{ owed: boolean; pending: boolean; handoff: ProviderHandoffContext | null }> {
+  const none = { owed: false, pending: false, handoff: null }
+  const boundary = record?.providerContextBoundary
+  const switched = boundary?.operationId.startsWith('switch:') ? boundary.afterFence : undefined
+  const pending = record?.providerHandoff?.contextRequired === true
+  if (!pending && switched === undefined) {
+    return none
+  }
+  const fence = pending ? record?.providerSwitchedAtFence : switched
+  if (fence !== undefined) {
+    const retained = journal.retainedHandoffs
+    if (
+      retained.switchFence === fence ||
+      (await hasProviderHandoffBeenConsumed(journal, fence, send.clientMessageId, send.fence))
+    ) {
+      retained.switchFence = fence
+      if (pending) {
+        await clearProviderHandoff?.()
+      }
+      return none
+    }
+    // An empty switch never owed history. Ignore messages written by the destination itself.
+    if (!pending && !(await hasConversationHistorySinceClear(journal, fence - 1))) {
+      return none
+    }
   }
   const handoff = await buildStructuredAgentSessionProviderHandoffText(
     journal,
@@ -274,18 +288,19 @@ export async function loadProviderHandoffForSend(
         })
     }
   )
-  const switched = record?.providerHandoff
+  const switchedFrom = record?.providerHandoff
   const switchedAtFence = record?.providerSwitchedAtFence
   return {
-    pending: true,
+    owed: true,
+    pending,
     handoff:
-      handoff && switched && switchedAtFence !== undefined
+      handoff && pending && switchedFrom && switchedAtFence !== undefined
         ? {
             ...handoff,
             marker: {
               switchedAtFence,
-              fromAgent: switched.fromProvider,
-              toAgent: switched.toProvider
+              fromAgent: switchedFrom.fromProvider,
+              toAgent: switchedFrom.toProvider
             }
           }
         : handoff

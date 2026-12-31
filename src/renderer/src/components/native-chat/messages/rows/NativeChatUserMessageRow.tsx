@@ -39,7 +39,8 @@ import { NativeChatDetailsDisclosure } from '../diagnostics/NativeChatProviderDe
 import { NativeChatImageAttachments } from '../../media/images/NativeChatImageAttachments'
 import { NativeChatMarkdownImageOwnerContext } from '../../media/images/native-chat-markdown-image-owner'
 import { structuredAgentSessionDraftScopeKey } from '@/store/native-chat/drafts/native-chat-draft-scope'
-import type { deriveNativeChatRowContent } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-row-content'
+import { withoutSentImagePromptMarkers } from '#shared/native-chat/transcript/images/native-chat-sent-image-prompt-markers'
+import { deriveNativeChatRowContent } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-row-content'
 
 const USER_META_REVEAL =
   'transition-opacity can-hover:pointer-events-none can-hover:opacity-0 group-hover:pointer-events-auto group-hover:opacity-100 [.group:has(:focus-visible)_&]:pointer-events-auto [.group:has(:focus-visible)_&]:opacity-100'
@@ -137,6 +138,7 @@ export function NativeChatUserMessageRow({
   pendingStagedScope,
   structuredAttachments = false,
   rewind,
+  opensTurn = false,
   deliveryNotice
 }: {
   message: NativeChatMessage
@@ -148,6 +150,7 @@ export function NativeChatUserMessageRow({
   runtimeContext?: RuntimeFileOperationArgs | null
   pendingStagedScope?: string
   rewind?: NativeChatRewindSurface
+  opensTurn?: boolean
   deliveryNotice?: NativeChatDeliveryNotice
 }): React.JSX.Element {
   const t = useTranslate()
@@ -170,9 +173,15 @@ export function NativeChatUserMessageRow({
   }
   // The quote a reply carries is for the agent; the user sees it as one compact line. Orca never
   // writes one into a connector asker's words, so text shaped like it there shows as typed.
+  // Copy and Reply keep the cleaned text. Draw the original image positions in the bubble.
+  const original =
+    !from && !message.asker && withoutSentImagePromptMarkers(message) !== message.blocks
+      ? deriveNativeChatRowContent(message.blocks).markdown
+      : markdown
   // A card click's message shows its line; the action after it is for the agent.
-  const ownWords =
-    (from || message.asker ? null : parseOrcaUiActionMessage(markdown)?.line) ?? markdown
+  const cardLine = (text: string) =>
+    (from || message.asker ? null : parseOrcaUiActionMessage(text)?.line) ?? text
+  const ownWords = cardLine(original)
   const replyQuote = from || message.asker ? null : nativeChatReplyQuoteOf(ownWords)
   const shownMarkdown = replyQuote?.rest ?? ownWords
   const rewindAction = rewind && !sending ? { itemId: message.id, surface: rewind } : undefined
@@ -288,12 +297,14 @@ export function NativeChatUserMessageRow({
       ) : null}
       {showsMeta ? (
         <UserMessageMeta
-          markdown={ownWords}
+          markdown={cardLine(markdown)}
           messageId={message.id}
           timestamp={message.timestamp}
           replyable={replyable}
           {...(rewindAction ? { rewind: rewindAction } : {})}
-          {...(message.source === 'transcript' && !sending ? { forkItemId: message.id } : {})}
+          {...(opensTurn && message.source === 'transcript' && !sending
+            ? { forkItemId: message.id }
+            : {})}
         />
       ) : null}
       {from ? null : <NativeChatSlackMirrorPostLine itemId={message.id} post={slackPost} />}

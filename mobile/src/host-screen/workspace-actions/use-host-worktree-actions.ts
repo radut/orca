@@ -46,6 +46,7 @@ export function useHostWorktreeActions(args: {
   /** The desktop's status has been read; before that its capabilities are unknown, not missing. */
   hostStatusKnown: boolean
   hostId: string | undefined
+  leaveHostList: () => void
   onRowTaken?: (row: Worktree, taken: boolean | 'deleted') => void
   pathname: string
   router: ReturnType<typeof useRouter>
@@ -60,6 +61,7 @@ export function useHostWorktreeActions(args: {
     hostCapabilities,
     hostStatusKnown,
     hostId,
+    leaveHostList,
     onRowTaken,
     pathname,
     router,
@@ -89,9 +91,9 @@ export function useHostWorktreeActions(args: {
   // A removed host leaves unconditionally; this is the user's own leave, which a recording session holds first.
   const leaveHost = useCallback(() => {
     if (!holdSessionLeave()) {
-      leaveHostRoute(router)
+      leaveHostList()
     }
-  }, [router])
+  }, [leaveHostList])
 
   const openNativeLauncher = useNativeLauncher(router)
   const openLauncherOn = useCallback(

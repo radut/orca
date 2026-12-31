@@ -3,7 +3,7 @@ import type {
   ClaudeSettingsEdit,
   ClaudeSettingsEditError
 } from './claude-settings-document'
-import { isPlainObject } from './claude-settings-secret-mask'
+import { isPlainRecord } from '../validation/plain-record'
 
 export function applyHookEdit(
   settings: Record<string, unknown>,
@@ -13,7 +13,7 @@ export function applyHookEdit(
     settings.hooks = {}
   }
   const hooks = settings.hooks
-  if (!isPlainObject(hooks)) {
+  if (!isPlainRecord(hooks)) {
     return 'invalid-hooks'
   }
   if (edit.kind === 'hook-add') {
@@ -72,7 +72,7 @@ function addHook(
 
 function isHookGroup(value: unknown, matcher: string): value is HookGroup {
   return (
-    isPlainObject(value) &&
+    isPlainRecord(value) &&
     Array.isArray(value.hooks) &&
     (typeof value.matcher === 'string' ? value.matcher : '') === matcher
   )
@@ -92,7 +92,7 @@ function findCommandHook(
     }
     for (const [index, hook] of group.hooks.entries()) {
       if (
-        isPlainObject(hook) &&
+        isPlainRecord(hook) &&
         (hook.type === undefined || hook.type === 'command') &&
         hook.command === ref.command
       ) {

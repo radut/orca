@@ -1,4 +1,5 @@
 import type Database from '../../../sqlite/sync-database'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 // A chat's card edits (design: native ```orca-ui cards): one row per surface, the values the person
 // wrote by pointer, the agent message count they were made on (`base`) and the reply holding the
@@ -85,10 +86,6 @@ export function readJournalCardStates(
           ]
         : []
     })
-}
-
-function isPlainRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function parseObject(json: string): Record<string, unknown> | null {

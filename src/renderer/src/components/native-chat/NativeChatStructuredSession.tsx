@@ -92,6 +92,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     useNativeChatStructuredSessionController(props, provisionalLaunch)
   const activeAgent = hostExecution.agent ?? props.agent
   const { stagedTargetSelection: staged } = hostExecution
+  const switchesAgent = staged ? staged.agent !== activeAgent : undefined
   const activeProps = activeAgent === props.agent ? props : { ...props, agent: activeAgent }
   useRecheckNativeChatFileLinksWhenTurnEnds(controller.isWorking)
   const { optionPickerRequest, setOptionPickerRequest, transcriptResetCount } =
@@ -115,7 +116,13 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const launching = useNativeChatStartingActivity(hostExecution.startingMcpServers, agentLabel)
   const hostSendGate = useNativeChatHostSendGate(props.target, activeAgent, hostOutage)
   const hostHeld = hostSendGate.sendBlockedReason !== null
-  const submits = useSubmitReveal(controller, provisionalLaunch.retry, hostHeld, focusComposer)
+  const submits = useSubmitReveal(
+    controller,
+    provisionalLaunch.retry,
+    hostHeld,
+    focusComposer,
+    switchesAgent
+  )
   const { steerHead, editNewest } = submits.queuedMessages
   const promptResponse = useStructuredPromptResponseHold(submits.respond)
   const pairedAsks = { bot: chatBot, sessionId: props.sessionId, session: controller }
@@ -276,7 +283,12 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
             className="relative"
           >
             <NativeChatSubagentSheetLayer {...subagents.layer}>
-              {nativeChatPaneHeader(activeProps, ownerWorktreeId, surface.appearance.colorScheme)}
+              {nativeChatPaneHeader(
+                activeProps,
+                ownerWorktreeId,
+                surface.appearance.colorScheme,
+                handOff
+              )}
               <NativeChatWorkerAutoCloseBanner pane={activeProps} />
               <NativeChatDockTranscript>
                 <NativeChatWorkerChipHost chip={subagents.chip}>
@@ -304,7 +316,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                           pane={{ ...activeProps, transport }}
                           chat={submits.rows}
                           // Read here: the stop context's provider sits inside this one.
-                          usageLimited={continuation.view.usageLimitTurnItemId !== null}
+                          usageLimited={continuation.view.usageLimitCut != null}
                           {...{
                             forks,
                             handOff,
@@ -409,7 +421,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                     statedFailures: startFailures,
                     steerHeld: bot.stopControls.stopping || hostHeld,
                     hideSwitchBadge: hidePreWorkSwitchUi,
-                    retrySwitches: staged ? staged.agent !== activeAgent : undefined,
+                    retrySwitches: switchesAgent,
                     focusComposer,
                     editAttachTo: { terminalTabId: props.tabId, agent: activeAgent, transport }
                   }}

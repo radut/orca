@@ -5,7 +5,7 @@ import { readMemoryHold } from '#shared/agent-session/requests/agent-session-mem
 import {
   queuedMessageCardSendNowAction,
   type QueuedMessageSendNowAction
-} from '../../../../../shared/agent-session/view/queued-message-send-now-action'
+} from '#shared/agent-session/view/queued-message-send-now-action'
 
 /** Steer's, Interrupt's or Send's label and tooltip (`queuedMessageCardSendNowAction`). */
 export function queuedMessageCardSendNow(

@@ -18,6 +18,12 @@ import { getRepositoryAgentTrustSearchEntry } from './RepositoryAgentTrustSectio
 import { getRepositoryToolAllowlistSearchEntry } from './RepositoryToolAllowlistSection'
 import { getRepositoryAgentSandboxSearchEntry } from './RepositoryAgentSandboxSection'
 import { getRepositoryBrowserProfileSearchEntry } from './RepositoryBrowserProfileSection'
+import {
+  getProjectEnvVarsSearchEntry,
+  getProjectMembersSearchEntry,
+  getProjectSecretProvidersSearchEntry,
+  getProjectSecretsSearchEntry
+} from './project/project-configuration-search-entries'
 import { getRepositoryAgentAccountSearchEntry } from './RepositoryAgentAccountSection'
 import { getRepositoryDefaultAgentSearchEntry } from './RepositoryDefaultAgentSection'
 import { getRepositoryWorkspaceCleanupSearchEntries } from './workspace-cleanup/repository-workspace-cleanup-search'
@@ -208,6 +214,13 @@ export function getRepositoryPaneSearchEntries(
     parts.browserProfile
   )
   add('general', parts.jira, parts.displayName, parts.icon)
+  add('members', getProjectMembersSearchEntry(t))
+  add(
+    'secrets',
+    getProjectEnvVarsSearchEntry(t),
+    getProjectSecretsSearchEntry(t),
+    getProjectSecretProvidersSearchEntry(t)
+  )
   add('source-control', parts.github, parts.fork)
   add('hosts', parts.projectRuntime)
   if (!isFolderRepo(repo)) {

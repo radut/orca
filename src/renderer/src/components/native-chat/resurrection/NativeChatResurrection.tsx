@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 import { RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { NativeChatSetupButton } from '../host-access/NativeChatSetupButton'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
@@ -179,21 +178,5 @@ export function NativeChatResurrectionRowSlot({
       agentName={view.agentName}
       showReason={false}
     />
-  )
-}
-
-/** A failure row's actions: its setup fix, then Resurrect now on the row that says the agent is down. */
-export function NativeChatFailureRowActions({
-  failureKind,
-  rowId
-}: {
-  failureKind: string | undefined
-  rowId: string | undefined
-}): React.JSX.Element {
-  return (
-    <>
-      <NativeChatSetupButton failureKind={failureKind} rowId={rowId} />
-      <NativeChatResurrectionRowSlot rowId={rowId} />
-    </>
   )
 }

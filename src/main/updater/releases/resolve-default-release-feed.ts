@@ -3,7 +3,11 @@ import { updateDelayDaysToMs } from '#shared/updater/update-delay'
 import type { DelayedUpdate } from '#shared/updater/update-status-types'
 import { ReleaseFeedPreflightError } from '../lifecycle/updater-state'
 import type { UpdateCheckVariant } from '../lifecycle/updater-types'
-import { compareVersions, createPrereleaseFallbackContext } from './updater-fallback'
+import {
+  compareVersions,
+  createPrereleaseFallbackContext,
+  isUnpublishedBuildVersion
+} from './updater-fallback'
 import { fetchLatestStableReleaseTag } from './updater-latest-stable-release'
 import { fetchNewerReleaseTagsWithReadiness } from './updater-prerelease-feed'
 import { toDelayedUpdate } from './updater-release-delay'
@@ -124,6 +128,9 @@ function resolveFastPathMiss(
 export async function resolveDefaultReleaseFeed(
   params: ResolveDefaultReleaseFeedParams
 ): Promise<ResolvedDefaultReleaseFeed> {
+  if (isUnpublishedBuildVersion(params.currentVersion)) {
+    return { kind: 'not-available', delayedUpdate: null }
+  }
   const variant = params.variant ?? 'default'
   const policy = releaseSelectionPolicy({
     team: params.team,
