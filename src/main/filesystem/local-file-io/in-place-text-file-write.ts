@@ -235,11 +235,11 @@ export async function writeTextFile(filePath: string, content: string): Promise<
 /** `writeTextFile` for the file `version` names, null for a missing one. After `restored`, compare again and pass `plain`. */
 export async function writeTextFileVersion(
   filePath: string,
-  content: string,
+  content: string | Buffer,
   version: TextFileVersion | null,
   { createMode, plain }: { createMode?: number; plain: boolean }
 ): Promise<FileWriteResult | 'restored'> {
-  const bytes = Buffer.from(content, 'utf-8')
+  const bytes = typeof content === 'string' ? Buffer.from(content, 'utf-8') : content
   if (version === null) {
     if (await createTextFile(filePath, bytes, createMode)) {
       return FILE_WRITE_OK

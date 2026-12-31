@@ -32,15 +32,16 @@ import {
 } from './local-regular-file-read'
 import { isBinaryBuffer } from '../../../shared/file-preview/binary-buffer'
 import { diskSignatureOfUtf8 } from './utf8-disk-signature'
-import { diskSignatureOfUtf16Text } from './utf16-disk-signature'
+import { editorLegacyEncoding, encodeEditorText } from './editor-text-encoding'
 
-/** Reads the file the writer is about to replace and reports why it no longer matches the baseline. */
+/** Reads the file the writer is about to replace and reports why it no longer matches the baseline;
+ *  bytes when an editor's save must keep the file's non-UTF-8 encoding. */
 export async function checkLocalDiskWritePrecondition(
   filePath: string,
   precondition: FileWriteDiskPrecondition,
   content: string,
   observe?: (signature: string) => Promise<void>
-): Promise<FileWriteDiskComparison> {
+): Promise<FileWriteDiskComparison | Buffer> {
   let opened: Awaited<ReturnType<typeof openLocalRegularFile>>
   try {
     opened = await openLocalRegularFile(filePath)
@@ -86,10 +87,16 @@ export async function checkLocalDiskWritePrecondition(
     if (!baselineFits) {
       return 'changed'
     }
-    const signature =
-      (precondition.decodeUtf16Bom ? await diskSignatureOfUtf16Text(buffer) : undefined) ??
-      (await diskSignatureOfUtf8(buffer))
-    if (signature !== precondition.expectedSignature) {
+    const legacy = precondition.decodeUtf16Bom ? await editorLegacyEncoding(buffer) : undefined
+    if (legacy?.signature === precondition.expectedSignature) {
+      // Without requireLosslessUtf8 the user asked to convert to UTF-8.
+      if (!precondition.requireLosslessUtf8) {
+        return null
+      }
+      const bytes = legacy.lossless ? encodeEditorText(content, legacy.encoding) : undefined
+      return bytes === undefined ? 'not-utf8' : bytes.equals(buffer) ? 'identical' : bytes
+    }
+    if ((await diskSignatureOfUtf8(buffer)) !== precondition.expectedSignature) {
       return 'changed'
     }
     // UTF-16 without a BOM can pass UTF-8 validation while containing NUL bytes.
@@ -199,7 +206,7 @@ export async function writeLocalTextFileWithDiskPrecondition(
   }
   const compareAndWrite = async (retry = true, plain = false): Promise<FileWriteResult> => {
     let version: TextFileVersion | null = null
-    const diskConflict = await checkLocalDiskWritePrecondition(
+    const checked = await checkLocalDiskWritePrecondition(
       filePath,
       precondition,
       content,
@@ -208,12 +215,12 @@ export async function writeLocalTextFileWithDiskPrecondition(
         version = { opened, path }
       }
     )
-    if (diskConflict === 'identical') {
+    if (checked === 'identical') {
       const conflict = await textWriteConflict(filePath, version)
       return conflict && retry ? compareAndWrite(false, plain) : (conflict ?? FILE_WRITE_UNCHANGED)
     }
-    if (diskConflict) {
-      return { ok: false, diskConflict }
+    if (typeof checked === 'string') {
+      return { ok: false, diskConflict: checked }
     }
     await assertLocalWriteTargetIsRegularFile(filePath)
     await beforeWrite?.(requestedPath)
@@ -228,7 +235,7 @@ export async function writeLocalTextFileWithDiskPrecondition(
       Number.isInteger(createMode) &&
       createMode >= 0 &&
       createMode <= 0o777
-    const result = await writeTextFileVersion(filePath, content, version, {
+    const result = await writeTextFileVersion(filePath, checked ?? content, version, {
       createMode: isPermissionBits ? createMode : undefined,
       plain
     })

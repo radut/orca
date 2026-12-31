@@ -8,6 +8,7 @@ import { MAX_NOTEBOOK_FILE_BYTES } from '../../../shared/editor/notebooks/notebo
 import type { LocalFileContent } from '../../../shared/file-content/local-file-content'
 import { hasUtf16ByteOrderMark } from '../../../shared/text/byte-order-mark'
 import { readUtf16Text } from './utf16-disk-signature'
+import { readLatinText } from './editor-text-encoding'
 import {
   fileTooLargeError,
   openLocalRegularFile,
@@ -26,7 +27,7 @@ export async function readLocalFileContent(
   options: {
     imageBySignature?: boolean
     notebookLimit?: boolean
-    /** Editor only: other readers can write what they read back as UTF-8. */
+    /** Editor only, which saves BOM-marked UTF-16 and detected Latin-1 back in their encoding. */
     decodeUtf16Bom?: boolean
   } = {}
 ): Promise<LocalFileContent> {
@@ -67,6 +68,10 @@ export async function readLocalFileContent(
     const utf16 = options.decodeUtf16Bom ? await readUtf16Text(buffer) : undefined
     if (utf16) {
       return { ...utf16, isBinary: false }
+    }
+    const latin = options.decodeUtf16Bom ? await readLatinText(buffer) : undefined
+    if (latin) {
+      return { content: latin.content, isBinary: false }
     }
     if (isBinaryBuffer(buffer)) {
       return { content: '', isBinary: true }
