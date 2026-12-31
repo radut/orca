@@ -169,6 +169,7 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
     pasteRepos,
     projectPickerItems,
     selectedProject,
+    projectSearch,
     runTargetPickerItems,
     shownRunTarget,
     localRepo,
@@ -346,6 +347,7 @@ function NewWorktreeModalContent(props: NewWorktreeModalProps) {
           startsNew={startsNew}
           projectPickerItems={projectPickerItems}
           selectedProject={selectedProject}
+          projectSearch={projectSearch}
           selectedRepoIsGit={selectedRepoIsGit}
           addProject={addProject}
           onPickRepo={(repo) => selectRepo(repo, true)}
