@@ -223,6 +223,7 @@ const HOST_OWNED_SETTINGS = {
   orchestrationCoordinatorApprovalsEnabled: hostSwitch(false),
   // The host that owns the clone does the repacking.
   experimentalShallowCloneRepack: hostSwitch(false),
+  botAutoCloseFinishedChats: hostSwitch(true),
   giteaApiBaseUrl: hostSetting(() => z.string().nullable(), null),
   customAcpAgents: hostSetting(() => customAcpAgentsSchema, []),
   customCliAgents: hostSetting(() => customCliAgentsSchema, [])
