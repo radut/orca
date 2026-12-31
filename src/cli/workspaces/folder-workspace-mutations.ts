@@ -1,4 +1,4 @@
-import type { AgentAccountPinUpdates } from '../../shared/agent-accounts/agent-account-pin'
+import type { AgentAccountPinUpdates } from '#shared/agent-accounts/agent-account-pin'
 import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { RuntimeWorktreeRemoveResult } from '../../shared/worktree/catalog/runtime-worktree-contracts'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
