@@ -21,7 +21,7 @@ export class HostLaunchHomeLookup {
       | 'resolveHome'
       | 'resolveHomeAsync'
     >,
-    private readonly pinned: Pick<PinnedHostHome, 'resolveReadOnly'>
+    private readonly pinned: Pick<PinnedHostHome, 'resolveReadOnly' | 'resolveReadOnlyNonBlocking'>
   ) {}
 
   /** Resolve the launch home without side effects for catalog reads; null means real ~/.codex. */
@@ -56,7 +56,7 @@ export class HostLaunchHomeLookup {
     launchEnv?: NodeJS.ProcessEnv,
     pinTarget?: CodexAccountSelectionTarget
   ): string | null | Promise<string | null> {
-    const pinnedHome = this.pinned.resolveReadOnly(pinTarget)
+    const pinnedHome = this.pinned.resolveReadOnlyNonBlocking(pinTarget)
     if (pinnedHome !== undefined) {
       return pinnedHome
     }

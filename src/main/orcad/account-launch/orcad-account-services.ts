@@ -134,7 +134,7 @@ export async function createOrcadAccountServices(args: {
           (await clientCodexHomes.selectLaunchHome(undefined, launchEnv, {
             assertHome,
             reusePreparedLaunch
-          })) ?? prepareCodexHome(undefined, launchEnv, context)
+          })) ?? prepareCodexHome({ worktreeId }, launchEnv, context)
         )
       },
       resolveCodexStructuredLaunchHome: ({ launchEnv, worktreeId }) => {

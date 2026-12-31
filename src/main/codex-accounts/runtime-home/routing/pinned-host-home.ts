@@ -24,14 +24,17 @@ import type { HostAccountHistory } from './host-account-history'
 import type { HostAccountSelection } from './host-account-selection'
 import { getWslManagedHomePath } from '../wsl/wsl-managed-accounts'
 import { assertStableHostLaunchHome } from './runtime-home-launch-fencing'
-import type { CodexHomeLaunchOptions } from '../runtime-home-service-types'
+import type {
+  CodexHomeLaunchOptions,
+  CodexSelfContainedManagedHomeResolution
+} from '../runtime-home-service-types'
 
 /** Homes a workspace or project pin decides for a launch, ahead of the host selection. */
 export class PinnedHostHome {
   constructor(
     private readonly deps: {
       store: Pick<Store, 'getSettings'>
-      selection: Pick<HostAccountSelection, 'resolveHome'>
+      selection: Pick<HostAccountSelection, 'resolveHome' | 'resolveHomeAsync'>
       history: Pick<HostAccountHistory, 'prepare'>
       historyPasses: Pick<CodexAccountHistoryPasses, 'isPreparedForLaunch'>
     }
@@ -61,14 +64,7 @@ export class PinnedHostHome {
   /** A pinned home. Unlike a selected account it never moves or clears the selection, and it
    *  refuses rather than run the launch under another account. */
   resolveHome(account: CodexManagedAccount): string {
-    const resolved = this.deps.selection.resolveHome(account)
-    if (resolved.kind === 'indeterminate') {
-      throw new ManagedCodexHomeTemporarilyUnavailableError()
-    }
-    if (resolved.kind === 'untrusted') {
-      throw pinnedAccountUnavailable('codex')
-    }
-    return resolved.homePath
+    return pinnedHomePath(this.deps.selection.resolveHome(account))
   }
 
   /** The home a pin decides for a read: undefined when no pin applies, null for System default. */
@@ -76,6 +72,17 @@ export class PinnedHostHome {
     const pinned = this.getAccount(target)
     if (pinned) {
       return this.resolveHome(pinned)
+    }
+    return this.pinsSystemDefault(target) ? null : undefined
+  }
+
+  /** resolveReadOnly with a saved pin's ownership check off the main thread. */
+  resolveReadOnlyNonBlocking(
+    target?: CodexAccountSelectionTarget
+  ): Promise<string> | null | undefined {
+    const pinned = this.getAccount(target)
+    if (pinned) {
+      return this.deps.selection.resolveHomeAsync(pinned).then(pinnedHomePath)
     }
     return this.pinsSystemDefault(target) ? null : undefined
   }
@@ -186,4 +193,14 @@ export class PinnedHostHome {
     const accounts = this.accounts()
     return pinnedAccountIdForLaunch('codex', target, (id) => accounts.some((a) => a.id === id))
   }
+}
+
+function pinnedHomePath(resolved: CodexSelfContainedManagedHomeResolution): string {
+  if (resolved.kind === 'indeterminate') {
+    throw new ManagedCodexHomeTemporarilyUnavailableError()
+  }
+  if (resolved.kind === 'untrusted') {
+    throw pinnedAccountUnavailable('codex')
+  }
+  return resolved.homePath
 }

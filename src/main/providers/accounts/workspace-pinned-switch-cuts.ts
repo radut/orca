@@ -54,7 +54,7 @@ export async function switchAroundWorkspacePins<
     return { reasons }
   }
   return 'reasons' in result
-    ? { reasons: [...result.reasons, ...reasons] }
+    ? { ...result, reasons: [...result.reasons, ...reasons] }
     : { ...result, skippedReasons: [...(result.skippedReasons ?? []), ...reasons] }
 }
 
