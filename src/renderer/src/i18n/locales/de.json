@@ -24072,6 +24072,7 @@
         "permissionNextMessage": "{{mode}} gilt ab deiner nächsten Nachricht. Stoppe diese Antwort, um den Modus sofort anzuwenden.",
         "permissionOwnNextMessage": "Die Einstellungen von {{agent}} gelten ab deiner nächsten Nachricht. Stoppe diese Antwort, um sie sofort anzuwenden.",
         "codexModelRerouted": "Codex hat das Modell gewechselt: {{from}} → {{to}}.",
+        "handOffToAnotherAgent": "An einen anderen Agenten übergeben…",
         "modelRequiresCliVersion": "{{model}} erfordert {{cli}} {{minVersion}} oder neuer.",
         "modelRequiresNewerCli": "{{model}} erfordert eine neuere Version von {{cli}}.",
         "cliUpdatedSendAgain": "{{cli}} wurde aktualisiert. Sende erneut.",
