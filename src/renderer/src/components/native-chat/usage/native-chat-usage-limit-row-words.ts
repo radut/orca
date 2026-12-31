@@ -38,6 +38,8 @@ export type UsageLimitRowWordsInput = {
   limitedAccount?: string
   /** Set when the limit is one model's own; `family` names it when the chat's model is known. */
   modelLimit?: { family?: string }
+  /** The API organization's spend cap, not a plan's usage window. */
+  spendLimit?: boolean
 }
 
 export type UsageLimitRowWords = {
@@ -268,6 +270,9 @@ function subline(
 }
 
 function limitHitTitle(input: UsageLimitRowWordsInput, t: Translate): string {
+  if (input.spendLimit) {
+    return t('components.native-chat.usageLimitActions.titleSpendLimitHit', 'API spend limit hit')
+  }
   if (!input.modelLimit) {
     return t('components.native-chat.usageLimitActions.titleLimitHit', 'Account limit hit')
   }

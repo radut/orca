@@ -24208,6 +24208,7 @@
         "usageLimitWindowWeekly": "weekly",
         "usageLimitWindowWeeklyModel": "weekly model",
         "usageLimitWindowCredits": "extra usage",
+        "usageLimitWindowSpend": "API spend",
         "usageLimitResetsAt": "It resets at {{when}}.",
         "usageLimitSendAfterReset": "Send a message once it resets to continue.",
         "previousExitUnverifiable": "Couldn't stop {{agent}} from before.",
@@ -25759,7 +25760,8 @@
         "continuesAt": "Continues at {{time}}",
         "switchAccountsAutomatically": "Switch accounts automatically",
         "resumeOnReset": "Resume when usage resets",
-        "resumeOnResetAt": "Resume when usage resets ({{time}})"
+        "resumeOnResetAt": "Resume when usage resets ({{time}})",
+        "titleSpendLimitHit": "API spend limit hit"
       },
       "usageLimitAutoContinue": {
         "cancelFailed": "Couldn't cancel automatic continuation. Try again.",

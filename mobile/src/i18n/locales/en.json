@@ -4093,6 +4093,7 @@
       "usageLimitWindowWeekly": "weekly",
       "usageLimitWindowWeeklyModel": "weekly model",
       "usageLimitWindowCredits": "extra usage",
+      "usageLimitWindowSpend": "API spend",
       "usageLimitResetsAt": "It resets at {{when}}.",
       "usageLimitSendAfterReset": "Send a message once it resets to continue.",
       "previousExitUnverifiable": "Couldn't stop {{agent}} from before.",
@@ -5140,6 +5141,7 @@
       "windowWeekly": "weekly",
       "windowWeeklyModel": "weekly model",
       "windowCredits": "extra usage",
+      "windowSpend": "API spend",
       "reachedNamed": "{{agent}} hit its {{window}} limit.",
       "reached": "{{agent}} hit its usage limit.",
       "switchAccount": "Switch account",
@@ -5162,6 +5164,7 @@
       "weeklyReached": "Weekly limit reached",
       "weeklyModelReached": "Weekly model limit reached",
       "creditsReached": "Extra usage limit reached",
+      "spendReached": "API spend limit reached",
       "limitReached": "Usage limit reached"
     },
     "composerPlaceholder": {

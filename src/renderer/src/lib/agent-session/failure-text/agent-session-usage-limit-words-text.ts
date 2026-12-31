@@ -42,6 +42,12 @@ export const USAGE_LIMIT_PIECES = {
       COPY.usageLimitWindowCredits,
       values
     ),
+  usageLimitWindowSpend: (values) =>
+    translate(
+      'components.native-chat.failureWords.usageLimitWindowSpend',
+      COPY.usageLimitWindowSpend,
+      values
+    ),
   usageLimitResetsAt: (values) =>
     translate(
       'components.native-chat.failureWords.usageLimitResetsAt',

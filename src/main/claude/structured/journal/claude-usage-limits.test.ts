@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { ClaudeUsageLimits } from './claude-usage-limits'
+import { ClaudeUsageLimits, type ClaudeUsageLimitEvidence } from './claude-usage-limits'
 import { readAgentSessionFailureFact } from '#shared/agent-session/failures/agent-session-failure'
 
 const NOW = Date.parse('2026-10-15T00:00:00.000Z')
@@ -194,4 +194,55 @@ it('resolves the next exact wall-clock reset across calendar and clock changes',
       .soft(fact?.usageLimit?.resetsAt, `${observedAt} with reset ${reset}`)
       .toBe(expected ? Date.parse(expected) : undefined)
   }
+})
+
+// An API key's spend cap: a 429 whose error.details.error_code the CLI copies to api_error_code.
+const SPEND_TEXT =
+  'API Error: Request rejected (429) · Your organization has reached its spend limit.'
+
+it.each(['enforced_spend_limit_reached', 'contract_spend_limit_reached'])(
+  'reads a %s 429 as a spend limit with no reset, live and from a transcript',
+  (code) => {
+    const spend = { kind: 'usageLimitReached', usageLimit: { window: 'spend' } }
+    const limits = new ClaudeUsageLimits()
+    const turn: {
+      usageLimitAttempt: object
+      isOpen: boolean
+      usageLimitEvidence: ClaudeUsageLimitEvidence | null
+    } = { usageLimitAttempt: {}, isOpen: true, usageLimitEvidence: null }
+    const live = limits.assistant(
+      { ...limitAssistant(SPEND_TEXT), api_error_code: code },
+      JAN,
+      turn
+    )
+    expect(readAgentSessionFailureFact(live?.failure)).toMatchObject(spend)
+    expect(readAgentSessionFailureFact(live?.failure)?.usageLimit?.resetsAt).toBeUndefined()
+    const ended = limits.result(
+      { ...pooledResult, result: SPEND_TEXT },
+      JAN,
+      true,
+      turn.usageLimitEvidence
+    )
+    expect(readAgentSessionFailureFact(ended?.failure)).toMatchObject(spend)
+    const transcript = new ClaudeUsageLimits().assistant(
+      { ...limitAssistant(SPEND_TEXT), apiErrorCode: code },
+      JAN
+    )
+    expect(readAgentSessionFailureFact(transcript?.failure)).toMatchObject(spend)
+    const resultOnly = new ClaudeUsageLimits().result(
+      { ...pooledResult, result: SPEND_TEXT, api_error_code: code },
+      JAN,
+      true,
+      null
+    )
+    expect(readAgentSessionFailureFact(resultOnly?.failure)).toMatchObject(spend)
+  }
+)
+
+it('leaves a 429 with no spend-cap code a failed response', () => {
+  const text = { ...limitAssistant(SPEND_TEXT), api_error_code: 'rate_limit_exceeded' }
+  expect(new ClaudeUsageLimits().assistant(text, JAN)).toBeNull()
+  expect(
+    new ClaudeUsageLimits().result({ ...pooledResult, result: SPEND_TEXT }, JAN, true, null)
+  ).toBeNull()
 })

@@ -245,6 +245,7 @@ export const AGENT_SESSION_FAILURE_COPY = {
   usageLimitWindowWeekly: 'weekly',
   usageLimitWindowWeeklyModel: 'weekly model',
   usageLimitWindowCredits: 'extra usage',
+  usageLimitWindowSpend: 'API spend',
   usageLimitResetsAt: 'It resets at {{when}}.',
   usageLimitSendAfterReset: 'Send a message once it resets to continue.',
   previousExitUnverifiable: "Couldn't stop {{agent}} from before.",

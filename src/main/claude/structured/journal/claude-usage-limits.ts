@@ -25,6 +25,7 @@ import {
   claudeLimitLine,
   claudeLimitLineMeter,
   claudePooledUsageLimit,
+  claudeSpendLimit,
   unscopedLineLimit,
   type UnscopedLimitLine
 } from './claude-limit-line'
@@ -66,6 +67,7 @@ export type ClaudeUsageLimitRow = AgentSessionFailureRowWords & {
 export type ClaudeUsageLimitEvidence = {
   cause: 'quota' | 'other' | 'untyped'
   refusal?: ClaudeUsageLimitRow
+  /** The limit the refusal itself named (pooled accounts or a spend cap); rate-limit events don't change it. */
   pooled?: AgentSessionUsageLimit
   unscopedLine?: UnscopedLimitLine
   admitted?: AgentSessionUsageLimit
@@ -146,7 +148,9 @@ export class ClaudeUsageLimits {
     }
     const typed = claudeText(message.api_error)
     const text = claudeAssistantText(message)
-    const namedPool = message.error ? claudePooledUsageLimit(text, at) : null
+    const namedPool = message.error
+      ? (claudePooledUsageLimit(text, at) ?? claudeSpendLimit(message))
+      : null
     const line = message.error === 'rate_limit' && !typed ? claudeLimitLine(text, at) : null
     const cause =
       typed === 'usage_limit_reached'
@@ -207,7 +211,10 @@ export class ClaudeUsageLimits {
     const resultText = claudeText(message.result) ?? ''
     const answered = status == null || status === 429
     const line = answered ? claudeLimitLine(resultText, at) : null
-    const pooled = (answered && claudePooledUsageLimit(resultText, at)) || evidence?.pooled
+    const pooled =
+      (answered && claudePooledUsageLimit(resultText, at)) ||
+      evidence?.pooled ||
+      claudeSpendLimit(message)
     if (pooled) {
       return this.row(resultText, pooled)
     }
