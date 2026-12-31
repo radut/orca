@@ -16,6 +16,7 @@ import { RepoSettingsDraftInput } from './RepositorySettingsDraftInput'
 import { RepositoryJiraProjectSection } from './RepositoryJiraProjectSection'
 import { RepositoryAgentTrustSection } from './RepositoryAgentTrustSection'
 import { RepositoryAgentAccountSection } from './RepositoryAgentAccountSection'
+import { RepositoryToolAllowlistSection } from './RepositoryToolAllowlistSection'
 import { RepositoryBrowserProfileSection } from './RepositoryBrowserProfileSection'
 import { RepositoryWindowsRuntimeSection } from './runtime/RepositoryWindowsRuntimeSection'
 import { RepositoryForkSyncSection } from './source-control/RepositoryForkSyncSection'
@@ -122,6 +123,12 @@ export function RepositoryIdentitySearchRows(
         forceVisible={forceVisible}
       />
       <RepositoryAgentAccountSection
+        repo={repo}
+        updateRepo={updateSelectedRepo}
+        forceVisible={forceVisible}
+      />
+      <RepositoryToolAllowlistSection
+        key={`tool-allowlist:${selectedHostId}:${repo.id}`}
         repo={repo}
         updateRepo={updateSelectedRepo}
         forceVisible={forceVisible}

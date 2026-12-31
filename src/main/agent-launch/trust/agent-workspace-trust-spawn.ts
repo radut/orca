@@ -1,3 +1,4 @@
+import type { RepoToolAllowlist } from '../../../shared/agent-launch/permissions/agent-tool-allowlist'
 import { TUI_AGENT_CONFIG, isTuiAgent } from '../../../shared/agent-launch/catalog/tui-agent-config'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import { resolveTerminalWorkspacePath } from '../../../shared/shell/launch/terminal-startup-cwd'
@@ -28,12 +29,9 @@ export type AgentWorkspaceTrustRepoLookup = {
   getRepo?: (repoId: string) => Pick<Repo, 'agentWorkspaceTrust'> | undefined
 }
 
-/** Folder workspaces and floating terminals have no repo, so only the global setting applies; a
- *  reviewer's clone takes the decision of the worker repo it copies. */
-export function agentWorkspaceTrustDecisionForWorkspace(
-  workspaceId: string | undefined,
-  store: AgentWorkspaceTrustRepoLookup | undefined
-): AgentWorkspaceTrustDecision | undefined {
+/** Folder workspaces and floating terminals have no repo; a reviewer's clone takes the worker
+ *  repo it copies. */
+function workspaceRepoId(workspaceId: string | undefined): string | undefined {
   const scope = workspaceId ? parseWorkspaceKey(workspaceId) : null
   const worktreeId =
     scope?.type === 'folder'
@@ -44,8 +42,27 @@ export function agentWorkspaceTrustDecisionForWorkspace(
   if (!worktreeId) {
     return undefined
   }
-  const repoId = splitWorktreeId(worktreeId)?.repoId
+  return splitWorktreeId(worktreeId)?.repoId
+}
+
+/** Folder workspaces and floating terminals have no repo, so only the global setting applies; a
+ *  reviewer's clone takes the decision of the worker repo it copies. */
+export function agentWorkspaceTrustDecisionForWorkspace(
+  workspaceId: string | undefined,
+  store: AgentWorkspaceTrustRepoLookup | undefined
+): AgentWorkspaceTrustDecision | undefined {
+  const repoId = workspaceRepoId(workspaceId)
   return repoId ? store?.getRepo?.(repoId)?.agentWorkspaceTrust : undefined
+}
+
+/** A chat's project tool allowlist; folder workspaces have none, so they keep every prompt. */
+export function structuredChatToolAllowlist(
+  location: Pick<AgentSessionExecutionLocation, 'workspaceId' | 'workspaceKind'> | null | undefined,
+  store: { getRepo?: (repoId: string) => Pick<Repo, 'toolAllowlist'> | undefined } | undefined
+): RepoToolAllowlist | undefined {
+  const repoId =
+    location?.workspaceKind === 'folder' ? undefined : workspaceRepoId(location?.workspaceId)
+  return repoId ? store?.getRepo?.(repoId)?.toolAllowlist : undefined
 }
 
 /** A host's folder-trust choices, read when a chat starts. */
@@ -55,6 +72,10 @@ export type StructuredChatWorkspaceTrust = {
   workspaceTrustRepoDecision: (
     location: AgentSessionExecutionLocation | null
   ) => AgentWorkspaceTrustDecision | undefined
+  /** The launching project's tool allowlist, read at each permission request. */
+  workspaceToolAllowlist?: (
+    location: AgentSessionExecutionLocation | null
+  ) => RepoToolAllowlist | undefined
 }
 
 /** A chat's repo decision; a folder workspace has none, so the global setting decides. */

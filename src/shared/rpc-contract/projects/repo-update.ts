@@ -17,6 +17,7 @@ import {
 } from '../../workspace-setup/hooks/workspace-hook-settings-schema'
 import type { ExternalWorktreeImportBase } from '../../worktree/visibility/external-worktree-inbox'
 import { sanitizeAgentWorkspaceTrustDecision } from '../../agent-launch/permissions/agent-workspace-trust-decision'
+import { normalizeRepoToolAllowlist } from '../../agent-launch/permissions/agent-tool-allowlist'
 import { editorFormatterSchema } from '../../editor/formatting/editor-formatter'
 import { normalizeGhAccountBinding } from '../../github/accounts/account-binding'
 import { normalizeRepoAgentAccountId } from '../../agent-accounts/agent-account-pin'
@@ -117,6 +118,7 @@ export const REPO_UPDATE_CHECKS = {
   forkSyncMode: dropUnless(oneOf(FORK_SYNC_MODES)),
   // Null clears the repo's decision so the global default applies.
   agentWorkspaceTrust: orNull(dropUnless(sanitizeAgentWorkspaceTrustDecision)),
+  toolAllowlist: dropUnless(normalizeRepoToolAllowlist),
   externalWorktreeVisibility: clearable(orNull(oneOf(EXTERNAL_WORKTREE_VISIBILITIES))),
   externalWorktreeVisibilityPromptDismissedAt: clearable(finiteNumber),
   externalWorktreeInboxBaselinePaths: clearable(stringList),
