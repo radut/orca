@@ -1,17 +1,18 @@
 import type { MobileSessionGroups } from '../mobile-session-groups'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
   type HostInstance,
   type NativeScrollEvent,
-  type NativeSyntheticEvent,
-  type ScrollViewInstance
+  type NativeSyntheticEvent
 } from 'react-native'
 import { useHoldFoldingRows } from '../../components/bottom-drawer/second-tap-guard'
+import Animated, { useAnimatedRef, useSharedValue } from 'react-native-reanimated'
+import { moveMobileSessionTab } from './mobile-session-tab-move'
+import type { DragReorderMove } from '../../components/reorder/drag-reorder-positions'
 import { MotionView } from '../../components/motion/css-transition'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Plus } from 'lucide-react-native'
@@ -66,7 +67,7 @@ export type MobileSessionSidebarController = Pick<
 > &
   MobileSessionSidebarPlacesController
 
-/** The sidebar's contents: the workspace, its places, its tabs (what needs you first), other workspaces. */
+/** The sidebar's contents: the workspace, its places, its tabs (in tab bar order), other workspaces. */
 export function MobileSessionSidebar({
   controller,
   sidebar,
@@ -87,7 +88,7 @@ export function MobileSessionSidebar({
   const t = useMobileTranslation()
   const insets = useSafeAreaInsets()
   const tabs = useTabSummaries(summaries)
-  // The sidebar's one clock: the Older fold and the other workspaces' times read it.
+  // The sidebar's one clock: the other workspaces' times read it.
   const now = useNow(60_000)
   const { hostId, worktreeId } = controller.route
   const { worktreeName } = controller.workspace
@@ -150,7 +151,19 @@ export function MobileSessionSidebar({
   const pillBottom = insets.bottom + spacing.md
   const reduceMotion = useReduceMotion()
   // Opening on a long list shows the current tab: scrolled to a third of the way down, once.
-  const scrollRef = useRef<ScrollViewInstance>(null)
+  const scrollRef = useAnimatedRef<Animated.ScrollView>()
+  const scrollOffsetY = useSharedValue(0)
+  const scrollContentHeight = useSharedValue(0)
+  const [dragging, setDragging] = useState(false)
+  const drag = useMemo(
+    () => ({ scrollRef, scrollOffsetY, scrollContentHeight, onDragActiveChange: setDragging }),
+    [scrollRef, scrollOffsetY, scrollContentHeight]
+  )
+  const onMoveTab = useCallback(
+    async (move: DragReorderMove) =>
+      client ? moveMobileSessionTab(client, worktreeId, move).catch(() => false) : false,
+    [client, worktreeId]
+  )
   const contentRef = useRef<HostInstance>(null)
   const scrolledRef = useRef(false)
   const [scrolled, setScrolled] = useState(false)
@@ -163,9 +176,10 @@ export function MobileSessionSidebar({
   }, [])
   const handleScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      scrollOffsetY.value = event.nativeEvent.contentOffset.y
       syncScrolled(event.nativeEvent.contentOffset.y)
     },
-    [syncScrolled]
+    [scrollOffsetY, syncScrolled]
   )
   const frame = useRef({ height: 0, covered: 0 })
   frame.current.covered = pillBottom + PILL_HEIGHT + spacing.lg
@@ -221,13 +235,17 @@ export function MobileSessionSidebar({
           </Text>
         </View>
       </View>
-      <ScrollView
+      <Animated.ScrollView
         ref={scrollRef}
+        scrollEnabled={!dragging}
         onLayout={(event) => {
           frame.current.height = event.nativeEvent.layout.height
         }}
         onScroll={handleScroll}
         scrollEventThrottle={16}
+        onContentSizeChange={(_width, height) => {
+          scrollContentHeight.value = height
+        }}
         contentContainerStyle={[
           styles.content,
           {
@@ -243,8 +261,8 @@ export function MobileSessionSidebar({
             askAboutUnsavedNote={askNote}
             handleCloseSessionTab={closeTab}
             tabs={tabs}
-            now={now}
-            frozen={!sidebar.docked}
+            drag={drag}
+            onMoveTab={onMoveTab}
             onPick={onPick}
             onStopTabs={onStopTabs}
             onRowClosing={holdRows}
@@ -259,7 +277,7 @@ export function MobileSessionSidebar({
             sidebar={sidebar}
           />
         </View>
-      </ScrollView>
+      </Animated.ScrollView>
       <SidebarFade height={pillBottom + PILL_HEIGHT + spacing.xl} />
       <Pressable
         style={[styles.pillAnchor, { bottom: pillBottom }]}

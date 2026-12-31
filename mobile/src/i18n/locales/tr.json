@@ -5221,9 +5221,6 @@
       "sendInRoom": "Mesajları grup sohbetinde gönderin."
     },
     "tabsSheet": {
-      "needsYou": "İlginizi bekliyor",
-      "working": "Çalışıyor",
-      "everythingElse": "Diğerleri",
       "closeTab": "{{title}} sekmesini kapat",
       "panes_one": "{{count}} bölme",
       "panes_other": "{{count}} bölme",
@@ -5234,7 +5231,6 @@
       "unsentTitle": "Bu sohbet kapatılsın mı?",
       "unsent": "{{title}} içinde göndermediğiniz bir mesaj var. Sekmeyi kapatmak onu siler.",
       "unsentToo": "Göndermediğiniz her şey silinir.",
-      "olderCount": "{{count}} daha eski",
       "closeFinished": "Bitenleri kapat",
       "tabs": "Sekmeler",
       "closeFinishedTitle_one": "Biten {{count}} sekme kapatılsın mı?",

@@ -5462,9 +5462,6 @@
       "yes": "Oui"
     },
     "tabsSheet": {
-      "needsYou": "Nécessitent votre attention",
-      "working": "En cours",
-      "everythingElse": "Tout le reste",
       "closeTab": "Fermer {{title}}",
       "panes_many": "{{count}} volets",
       "panes_one": "{{count}} volet",
@@ -5476,7 +5473,6 @@
       "unsentTitle": "Fermer ce chat ?",
       "unsent": "Vous avez un message non envoyé dans {{title}}. Fermer l’onglet le supprimera.",
       "unsentToo": "Tout ce que vous n’avez pas envoyé sera supprimé.",
-      "olderCount": "Plus anciens : {{count}}",
       "closeFinished": "Fermer les terminés",
       "tabs": "Onglets",
       "closeFinishedTitle_many": "Fermer {{count}} onglets terminés ?",

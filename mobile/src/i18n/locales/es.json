@@ -5420,9 +5420,6 @@
       "sendInRoom": "Envía mensajes en el chat de grupo."
     },
     "tabsSheet": {
-      "needsYou": "Requieren tu atención",
-      "working": "En curso",
-      "everythingElse": "Todo lo demás",
       "closeTab": "Cerrar {{title}}",
       "panes_many": "{{count}} paneles",
       "panes_one": "{{count}} panel",
@@ -5434,7 +5431,6 @@
       "unsentTitle": "¿Cerrar este chat?",
       "unsent": "Tienes un mensaje sin enviar en {{title}}. Al cerrar la pestaña, se elimina.",
       "unsentToo": "Se elimina todo lo que no hayas enviado.",
-      "olderCount": "Anteriores: {{count}}",
       "closeFinished": "Cerrar terminadas",
       "tabs": "Pestañas",
       "closeFinishedTitle_many": "¿Cerrar {{count}} pestañas terminadas?",

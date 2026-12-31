@@ -5335,9 +5335,6 @@
       "yes": "Ja"
     },
     "tabsSheet": {
-      "needsYou": "Braucht dich",
-      "working": "In Arbeit",
-      "everythingElse": "Alles andere",
       "closeTab": "{{title}} schließen",
       "panes_one": "{{count}} Bereich",
       "panes_other": "{{count}} Bereiche",
@@ -5348,7 +5345,6 @@
       "unsentTitle": "Diesen Chat schließen?",
       "unsent": "In {{title}} hast du eine Nachricht, die noch nicht gesendet ist. Beim Schließen des Tabs wird sie gelöscht.",
       "unsentToo": "Alles, was du noch nicht gesendet hast, wird gelöscht.",
-      "olderCount": "Ältere: {{count}}",
       "closeFinished": "Erledigte schließen",
       "tabs": "Tabs",
       "closeFinishedTitle_one": "{{count}} erledigten Tab schließen?",
