@@ -294,6 +294,7 @@ export function useLauncherTarget(
     visible,
     runtimeSettings: runtime.runtimeSettings,
     settingsPending: runtime.settingsPending && runtime.runtimeSettings === null,
+    projectDefaultAgent: group ? undefined : selectedRepo?.defaultTuiAgent,
     detection: executionTarget.agentDetection,
     lastAgentId:
       draft.status === 'loaded' ? (readAgentChoice(draft.agentChoice)?.agent ?? null) : undefined
