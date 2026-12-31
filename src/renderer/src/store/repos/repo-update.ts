@@ -3,6 +3,7 @@ import type { Repo } from '../../../../shared/repository/repo-types'
 import { withAgentAccountPins } from '../../../../shared/agent-accounts/agent-account-pin'
 import { hostDroppedRepoUpdate } from './repo-update-host-drops'
 import { findRepoForHost, isSameRepoTarget, repoMatchesHostIdentity } from './repo-host-identity'
+import { mergeAgentSandbox } from './repo-update-agent-sandbox'
 import { getRepoHostIdentityForParts } from '../../../../shared/repository/repo-host-identity'
 import { callRuntimeRpc } from '../../runtime/rpc/calls/runtime-rpc-call'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
@@ -152,6 +153,7 @@ export function createRepoUpdateActions(
                 browserProfileId,
                 claudeAccountId,
                 codexAccountId,
+                agentSandbox,
                 agentWorkspaceTrust,
                 ...updatesWithoutClearSentinels
               } = sanitizedUpdates
@@ -218,6 +220,7 @@ export function createRepoUpdateActions(
                 mergedRepo = { ...mergedRepo, browserProfileId }
               }
               mergedRepo = withAgentAccountPins(mergedRepo, { claudeAccountId, codexAccountId })
+              mergedRepo = mergeAgentSandbox(mergedRepo, agentSandbox)
               return s.githubSourceCollections?.adopt(mergedRepo) ?? mergedRepo
             })
             return {
