@@ -19,6 +19,7 @@ export const CLAUDE_STRUCTURED_AGENT: DirectoryAccountAgentDefinition = {
     compactInstructions: true,
     compactBesideBackgroundTasks: true,
     mcpServers: true,
+    reloadSkills: true,
     threadGoal: false,
     contextUsage: true,
     imagePrompts: true,

@@ -454,7 +454,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
                 ? completeItem(item)
                 : goalMode.interceptPick(orcaCommands.interceptPick(completeItem))(item)
             }
-            {...{ goalMode, onRetrySkills: picker.retrySkills }}
+            {...{ goalMode, ...picker.skillActions }}
             onChooseMentionFile={mentions.chooseMention}
             onRemoveImageAttachment={attachments.removeImageAttachment}
             onAttach={fileDrops.pickAttachments}
