@@ -26161,6 +26161,11 @@
         "questionUnconfirmedDetail": "Check the side chat before asking again. Your question is still in this chat.",
         "pendingSwitch": "Side chats use {{target}}. Switch back or send a regular message to change agents first."
       },
+      "secretPicker": {
+        "description": "Project secret: the agent gets {{token}}, never its value",
+        "pillLabel": "Secret: {{name}}",
+        "pillTitle": "Sent as {{token}}; the agent reads the value from its environment"
+      },
       "urlRequest": {
         "title": "Sign-in requested",
         "open": "Open sign-in page",
