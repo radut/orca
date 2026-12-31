@@ -19,7 +19,7 @@ export async function measureLocalFolderTree(
     }
   }
   try {
-    const scan = await scanLocalEntry(path, basename(path), signal)
+    const scan = await scanLocalEntry(path, basename(path), (stats) => stats.size, signal)
     const sizes = new Map<string, number>([[path, scan.sizeBytes]])
     for (const child of scan.children ?? []) {
       sizes.set(child.path, child.sizeBytes)
