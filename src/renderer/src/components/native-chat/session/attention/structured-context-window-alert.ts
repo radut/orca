@@ -12,7 +12,10 @@ import {
   deliverAgentAttentionNotification,
   readAgentAttentionNotificationSound
 } from '@/attention/agent-attention-notification-delivery'
-import { isWorktreeNotificationDeliveryMuted } from '@/attention/worktree-notification-mute'
+import {
+  isTabNotificationDeliveryMuted,
+  isWorktreeNotificationDeliveryMuted
+} from '@/attention/worktree-notification-mute'
 import { isWorkspaceNotificationMutedBySidebarFilters } from '@/attention/hidden-workspace-notification-mute'
 import { getNotificationWorkspaceLabels } from '@/attention/notification-workspace-labels'
 import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
@@ -37,6 +40,7 @@ export function dispatchStructuredContextWindowAlert(
     threshold == null ||
     !arming.observe(tab.entityId, context.percentage, threshold) ||
     isWorktreeNotificationDeliveryMuted(state, tab.worktreeId) ||
+    isTabNotificationDeliveryMuted(state, tab.id) ||
     isWorkspaceNotificationMutedBySidebarFilters(state, readRuntimeStatuses(), tab.worktreeId)
   ) {
     return
