@@ -19,6 +19,8 @@ import {
 import { FleetMeter } from './FleetMeter'
 import { FleetHostWorkers } from './FleetHostWorkers'
 import type { FleetActions } from './use-fleet-actions'
+import { FleetComputerUseBadge } from './FleetComputerUseBadge'
+import { FleetHostRoleMenuItems } from './FleetHostRoleMenuItems'
 
 const STATE_DOT: Record<string, string> = {
   live: 'bg-status-success',
@@ -89,7 +91,10 @@ export function FleetHostCard({
                 age: fleetAge(t, host.lease?.lastSeenAt ?? host.facts?.observedAt, nowMs)
               })}
             </span>
-            {host.drain ? (
+            <FleetComputerUseBadge host={host} />
+            {host.fleetRole === 'stopping' ? (
+              <Badge variant="outline">{t('fleet.role.leaving', 'Leaving the fleet')}</Badge>
+            ) : host.drain ? (
               <Badge variant="secondary">{t('fleet.host.draining', 'Draining')}</Badge>
             ) : null}
           </div>
@@ -211,6 +216,7 @@ function FleetHostMenu({
         <DropdownMenuItem onSelect={() => actions.askBudget(host)}>
           {t('fleet.action.budget', 'Worker budget…')}
         </DropdownMenuItem>
+        <FleetHostRoleMenuItems host={host} actions={actions} />
         {onRemove ? (
           <DropdownMenuItem variant="destructive" onSelect={onRemove}>
             {t('fleet.join.remove', 'Remove…')}
