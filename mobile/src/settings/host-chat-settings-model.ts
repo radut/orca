@@ -2,7 +2,7 @@ import {
   hostAcceptsSettingWrite,
   readHostOwnedSetting,
   type HostOwnedSettings
-} from '../../../src/shared/settings/host-owned-settings'
+} from '#shared/settings/host-owned-settings'
 import {
   HOST_CHAT_PREFERENCE_SWITCH_KEYS,
   type HostChatPreferences,
