@@ -1,6 +1,6 @@
 import { useContext, useSyncExternalStore } from 'react'
 import { ActivityIndicator, Pressable } from 'react-native'
-import type { NativeChatMessage } from '../../../../../../src/shared/native-chat/native-chat-types'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import { MobileForkIcon } from '../../../../components/icons/MobileForkIcon'
 import {
   chatActionButton,

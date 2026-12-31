@@ -1,6 +1,6 @@
 import * as z from 'zod'
-import type { TuiAgent } from '../../../../../src/shared/agent-launch/catalog/tui-agent'
-import { isTuiAgent } from '../../../../../src/shared/agent-launch/catalog/tui-agent-config'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import { AGENT_SESSION_CONVERSATION_NAME_MAX_LENGTH } from '../../../../../src/shared/agent-session/conversation-naming/agent-session-conversation-name'
 
 // The page reaches only its own desktop; the shell holds every paired host, so it shows the Fork sheet.
