@@ -116,6 +116,8 @@ export type PersistedUIState = {
   threadNotificationSnoozes?: Record<string, ThreadNotificationSnooze | number>
   /** Done and closed threads of the agents this host runs, by thread key. */
   threadRecords?: ThreadRecords
+  /** Per-tab notification mute. Missing entries inherit the default: not muted. */
+  notificationsMutedByTabId?: Record<string, boolean>
   filterRepoIds: string[]
   /** Agents host scope stays separate from navigation filters; null means all hosts. */
   agentsVisibleHostIds?: VisibleWorkspaceHostIds
