@@ -18,9 +18,9 @@ import type {
   NativeChatMessage,
   NativeChatTurnLifecycle
 } from '#shared/native-chat/native-chat-types'
-import type { NativeChatTranscriptPage } from '#shared/native-chat/transcript/streaming/native-chat-transcript-frames'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import { nativeChatSessionPageRead } from '../agent-session/mobile-native-chat-page-read-operations'
+import { readNativeChatSessionPage } from './mobile-native-chat-session-page'
 import {
   applyMobileNativeChatStreamFrame,
   type MobileNativeChatStreamFrame
@@ -96,26 +96,16 @@ function nextPageWindow(
   return nextLimit > held ? { nextLimit, pageLimit: nextLimit - held, firstId, beforeOffset } : null
 }
 
-type ReadSessionPage = Pick<NativeChatTranscriptPage, 'messages'> &
-  Partial<Pick<NativeChatTranscriptPage, 'hasMore' | 'beforeOffset'>>
-
 function extendPage(
   current: NativeChatMessage[],
   payload: unknown,
   page: PageWindow,
   unconfirmed: boolean
 ): cache.MobileNativeChatCachedTranscript | null {
-  if (
-    payload === null ||
-    typeof payload !== 'object' ||
-    'error' in payload ||
-    !('messages' in payload) ||
-    !Array.isArray(payload.messages)
-  ) {
+  const result = readNativeChatSessionPage(payload)
+  if (!result || result === 'pending') {
     return null
   }
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the forwarded page has rows and the legacy error variant was excluded.
-  const result = payload as ReadSessionPage
   const { nextLimit, pageLimit, beforeOffset } = page
   let messages: NativeChatMessage[]
   let cursor: number | null = null
@@ -332,6 +322,8 @@ export function useMobileNativeChatSession(args: {
         }
         if (applied.kind === 'error') {
           readyRef.current = false
+          // A page started before this failure cannot establish its recovery.
+          supersede()
           setRead({
             client,
             identity,
@@ -382,6 +374,9 @@ export function useMobileNativeChatSession(args: {
           beforeOffsetRef.current = openCodePageCursor(applied.messages)
         }
         readyRef.current = !applied.pending
+        if (!applied.pending) {
+          setError(undefined)
+        }
         setRead({ client, identity, status: applied.pending ? 'awaiting-transcript' : 'ready' })
       }
     })
@@ -448,6 +443,11 @@ export function useMobileNativeChatSession(args: {
           { timeoutMs, budgetSpansConnect: true }
         )
         const accepted = nativeChatSessionPageRead.interpret(response)
+        const payload = accepted.accepted ? accepted.value : null
+        // A pending page holds no history yet; it neither recovers the read nor fails it.
+        if (readNativeChatSessionPage(payload) === 'pending') {
+          return 'end'
+        }
         // A contiguous replay can confirm the copy, or the stream can end while the page is in flight.
         const live = mergerRef.current.list
         const latest = cache.heldMobileNativeChatTranscript(identity)
@@ -467,7 +467,7 @@ export function useMobileNativeChatSession(args: {
         if (deletionVersion !== deletionVersionRef.current) {
           return 'drew-nothing'
         }
-        const next = extendPage(current, accepted.accepted ? accepted.value : null, page, !!copy)
+        const next = extendPage(current, payload, page, !!copy)
         if (!next) {
           return 'failed'
         }
@@ -478,6 +478,12 @@ export function useMobileNativeChatSession(args: {
           cache.cacheMobileNativeChatTranscript(identity, { ...copy, ...next, messages: merged })
         }
         setHasMore(next.hasMore)
+        if (current === live && live.length) {
+          // A readable page over the streamed rows recovers this same session's earlier read error.
+          readyRef.current = true
+          setError(undefined)
+          setRead({ client, identity, status: 'ready' })
+        }
         return next.hasMore ? 'drew' : 'end'
       }, maxPages)
     },
