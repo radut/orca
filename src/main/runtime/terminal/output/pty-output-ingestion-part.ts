@@ -1,4 +1,5 @@
 import type { ProcessedAgentStatusChunk } from '#shared/agent-status/transport/agent-status-osc'
+import { ingestProgramResumeOutput } from '../../../agent-hooks/server/program-status/program-resume-records'
 import { advertisedUrlWatcher } from '../../../ports/advertised-url-watcher'
 import type { PtyTransientFact } from '../../../providers/pty/events'
 import { ObservedTerminalTitles } from './observed-terminal-titles'
@@ -47,6 +48,13 @@ export class PtyOutputIngestionPart implements PtyOutputIngestion {
     const outputSequence = output.outputSequences.advance(ptyId, sequenceChars)
     output.scanProviderModeTrackers(ptyId, data)
     output.codeBlockRuns.scan(ptyId, data)
+    const pty = this.deps.registry().ensurePtyRecord(ptyId)
+    // The report's MAC names its pane: try every key this PTY could have been spawned under.
+    ingestProgramResumeOutput(ptyId, data, pty?.connectionId ?? null, () => [
+      pty?.spawnPaneKey,
+      pty?.paneKey,
+      ...records.getLeavesForPty(ptyId).map((leaf) => records.makeRuntimePaneKey(leaf))
+    ])
     const { cwd, cwdChanged } = records.terminalCwds.recordOutput(ptyId, data)
     const statusChunk = output.processAgentStatusOscForPty(ptyId, data)
     const escapeTail = output.escapeTails.advance(ptyId, data)
