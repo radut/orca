@@ -9,7 +9,6 @@ import {
   useAppStoreWithHostStatuses,
   useRuntimeHostStatusSelector
 } from '@/store/slices/runtime-status/views/use-runtime-status-view'
-import { runtimeHostStatusEntry } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { getRendererAppPlatform } from '@/app-shell/platform/renderer-app-platform'
 import { readAgentInventoryForTarget } from '@/lib/agent-session/launch/inventory/agent-detection-target-inventory'
 import { runtimeHostPlatform } from '@/runtime/hosted-terminals/identity/pty-owner-machine-platform'
@@ -25,9 +24,8 @@ import type { AgentJournalRenderItem } from '../../../../../shared/agent-session
 import { isAgentSessionSetupFailureKind } from '../../../../../shared/agent-session/failures/agent-session-visible-failures'
 import type { AgentSessionAccountKind } from '../../../../../shared/agent-session/failures/agent-session-availability'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { AgentStartupShell } from '../../../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import { lastVerifiedRuntimeStatus } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
-import { resolveHostAgentStartupShell } from '../../../../../shared/shell/launch/windows-terminal-shell'
-import { readLocalGitBashAvailability } from '@/runtime/hosts/capabilities/local-git-bash-availability'
 import {
   useNativeChatHostCommandTerminal,
   type NativeChatHostCommandTerminal
@@ -36,6 +34,7 @@ import type { AgentCliUpdateView } from '@/components/agent-cli-update/use-agent
 import { useNativeChatCliUpdate } from './native-chat-cli-update'
 import { useNativeChatAgySignIn } from './native-chat-agy-sign-in'
 import { useNativeChatUnresolvedFailureRows } from './use-native-chat-unresolved-failure-rows'
+import { useNativeChatHostShell } from './native-chat-host-shell'
 import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { didLatestAutomaticSwitchMoveTo } from '../../../../../shared/agent-session/journal/automatic-switch-note'
 import { rowsBesideStreamedText } from '../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
@@ -100,6 +99,8 @@ type NativeChatInstall = {
 export type NativeChatHostSetup = {
   signIn: NativeChatSignIn | null
   install: NativeChatInstall | null
+  /** The chat's workspace on `host`, where Play runs its shell blocks; null when that host's terminals aren't POSIX. */
+  codeBlockWorktreeId?: string | null
   /** The user's own CLI update on the chat's host; null for agents Orca can't update. */
   update?: AgentCliUpdateView | null
   /** The chat's agent has background work, so Orca keeps it even after its CLI is updated. */
@@ -155,7 +156,8 @@ function useNativeChatSignIn(
   input: NativeChatHostSetupInput,
   terminal: NativeChatHostCommandTerminal | null,
   accountId: string | null,
-  signInFailureRows: number
+  signInFailureRows: number,
+  hostShell: AgentStartupShell | null
 ): { signIn: NativeChatSignIn | null; systemSignIn?: NativeChatSignIn | null } {
   const managedProvider = input.agent === 'codex' ? 'codex' : 'claude'
   const managed = useManagedAccountSignIn(
@@ -164,34 +166,15 @@ function useNativeChatSignIn(
     input.failure,
     signInFailureRows
   )
-  const shell = useAppStoreWithHostStatuses((s, statuses) => {
-    const status =
-      input.target.kind === 'environment'
-        ? lastVerifiedRuntimeStatus(runtimeHostStatusEntry(statuses, input.target.environmentId))
-        : null
-    const platform = input.target.kind === 'local' ? getRendererAppPlatform() : status?.hostPlatform
-    if (!platform) {
-      return null
-    }
-    const hostShell =
-      resolveHostAgentStartupShell({
-        platform,
-        isRemote: input.target.kind !== 'local',
-        hostTerminalWindowsShell:
-          input.target.kind === 'local'
-            ? s.settings?.terminalWindowsShell
-            : status?.terminalWindowsShell,
-        gitBashAvailable:
-          input.target.kind === 'local' ? readLocalGitBashAvailability() : status?.gitBashAvailable
-      }) ?? (platform === 'win32' ? null : 'posix')
-    // The host's shell setting can name a Windows shell while the workspace's terminals run in WSL.
-    return hostShell !== 'posix' &&
-      !isTuiAgent(input.agent) &&
-      input.worktreeId !== null &&
-      nativeChatSignInRunsInWsl(s, statuses, input.target, input.worktreeId)
+  // The host's shell setting can name a Windows shell while the workspace's terminals run in WSL.
+  const shell = useAppStoreWithHostStatuses((s, statuses) =>
+    hostShell !== 'posix' &&
+    !isTuiAgent(input.agent) &&
+    input.worktreeId !== null &&
+    nativeChatSignInRunsInWsl(s, statuses, input.target, input.worktreeId)
       ? 'posix'
       : hostShell
-  })
+  )
   // agy signs in from Orca, so its terminal command (`system`) never runs from here.
   const antigravity = useNativeChatAgySignIn(
     input.agent,
@@ -360,7 +343,8 @@ export function useNativeChatHostSetup(input: NativeChatHostSetupInput): NativeC
   const signInFailureRows = input.startFailures.filter((fact) =>
     isNativeChatSignInFailureKind(fact.kind)
   ).length
-  const signIns = useNativeChatSignIn(input, terminal, accountId, signInFailureRows)
+  const shell = useNativeChatHostShell(input.target)
+  const signIns = useNativeChatSignIn(input, terminal, accountId, signInFailureRows, shell)
   const { signIn } = signIns
   const savedAccountChat = useSavedAccountChat(input, signInFailureRows, signIns.systemSignIn)
   // Antigravity vault labels only apply when agy's Google login serves this chat (`signIn !== null`).
@@ -368,6 +352,8 @@ export function useNativeChatHostSetup(input: NativeChatHostSetupInput): NativeC
     input.agent === 'antigravity' && signIn === null ? undefined : rawSignInAccountLabel
   const install = useNativeChatInstall(input, terminal)
   const update = useNativeChatCliUpdate(input.target, input.agent, input.onRechecked)
+  // Play types a POSIX-quoted `sh` line; PowerShell and cmd can't run it, while fish, bash and zsh can.
+  const codeBlockWorktreeId = shell === 'posix' ? input.worktreeId : null
   const unresolvedFailureRows = useNativeChatUnresolvedFailureRows(input.journalItems)
   const rows = input.hasSignInNotice ? rowsBesideStreamedText(input.journalItems) : undefined
   const switchedToSignInAccount = useMemo(
@@ -379,6 +365,7 @@ export function useNativeChatHostSetup(input: NativeChatHostSetupInput): NativeC
       signIn,
       install,
       update,
+      codeBlockWorktreeId,
       host: input.target,
       unresolvedFailureRows,
       ...(signInAccountLabel ? { signInAccountLabel } : {}),
@@ -390,6 +377,7 @@ export function useNativeChatHostSetup(input: NativeChatHostSetupInput): NativeC
       signIn,
       install,
       update,
+      codeBlockWorktreeId,
       input.target,
       unresolvedFailureRows,
       signInAccountLabel,

@@ -78,10 +78,11 @@ export const bottomDrawerStylesSheet = themedStyleSheet((colors, scheme) => ({
     backgroundColor: colors.textMuted,
     opacity: 0.5
   },
+  // Tall enough to grab with a thumb: the bar alone is a 5 pt target.
   handleHitArea: {
     alignItems: 'center',
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.md
+    paddingTop: spacing.lg,
+    paddingBottom: spacing.lg
   },
   handleOverContent: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1 },
   // White in both themes: it sits on the picture, not on the sheet.
