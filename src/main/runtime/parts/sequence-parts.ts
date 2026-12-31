@@ -43,7 +43,8 @@ export function createSequenceParts(
     usageLimits,
     hostMoves,
     sidebar,
-    chatAgentWatchdog
+    chatAgentWatchdog,
+    bots
   }: GroundParts & TerminalParts & ConversationParts & TabParts & LaunchParts & WorkParts,
   later: LateParts
 ) {
@@ -124,7 +125,8 @@ export function createSequenceParts(
     records,
     hostMoves,
     sidebar,
-    ending
+    ending,
+    bots
   })
   const graph = new WindowGraphPart({
     mainSurfaces,

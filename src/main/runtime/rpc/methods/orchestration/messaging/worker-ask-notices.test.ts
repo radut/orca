@@ -340,7 +340,8 @@ it.each(['answers', 'skips it', 'closes the chat'] as const)(
         chatHandingOver: () => false,
         terminal: () => null,
         terminalHandingOver: () => false,
-        botDeleted: () => false
+        botDeleted: () => false,
+        shellOpen: () => false
       },
       notices: async (taker) => workerAskNotices(runtime, taker),
       sessionParty: (sessionId) => `session:${sessionId}`,
@@ -484,7 +485,8 @@ it.each(['running', 'completed'] as const)(
         chatHandingOver: () => false,
         terminal: () => null,
         terminalHandingOver: () => false,
-        botDeleted: () => false
+        botDeleted: () => false,
+        shellOpen: () => false
       },
       notices: async (taker) => workerAskNotices(runtime, taker),
       sessionParty: (sessionId) => `session:${sessionId}`,
