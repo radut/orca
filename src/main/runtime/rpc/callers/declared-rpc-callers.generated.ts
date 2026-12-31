@@ -1396,6 +1396,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'orchestration.workspaceArchiveSettle': CALLERS_0,
   'orchestration.workspaceMove': CALLERS_1,
   'orchestration.workspaceMoveDescribe': CALLERS_0,
+  'orchestration.workspaceMoveOrigin': CALLERS_1,
   'orchestration.workspaceMovePrecheck': CALLERS_0,
   'pairedServerAsks.decide': CALLERS_1,
   'pairedServerAsks.list': CALLERS_1,
