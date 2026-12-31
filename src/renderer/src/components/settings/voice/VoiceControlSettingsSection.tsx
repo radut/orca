@@ -31,57 +31,39 @@ function formatCoordinatorVoiceName(voice: OpenAiRealtimeVoice): string {
 function maxSessionMinutesLabel(minutes: number): string {
   switch (minutes) {
     case 15:
-      return translate(
-        'auto.components.settings.VoiceControlSettingsSection.f20cc19e9c',
-        '15 minutes'
-      )
+      return translate('settings.voiceControl.durationFifteenMinutes', '15 minutes')
     case 30:
-      return translate(
-        'auto.components.settings.VoiceControlSettingsSection.5cb51b7dd9',
-        '30 minutes'
-      )
+      return translate('settings.voiceControl.durationThirtyMinutes', '30 minutes')
     case 60:
-      return translate('auto.components.settings.VoiceControlSettingsSection.e6e8c4b5cc', '1 hour')
+      return translate('settings.voiceControl.durationOneHour', '1 hour')
     case 120:
-      return translate('auto.components.settings.VoiceControlSettingsSection.38381e90a1', '2 hours')
+      return translate('settings.voiceControl.durationTwoHours', '2 hours')
     default:
-      return translate(
-        'auto.components.settings.VoiceControlSettingsSection.0e2029a54e',
-        'Unlimited'
-      )
+      return translate('settings.voiceControl.maxSessionUnlimited', 'Unlimited')
   }
 }
 
 function idleSuspendMinutesLabel(minutes: number): string {
   switch (minutes) {
     case 2:
-      return translate(
-        'auto.components.settings.VoiceControlSettingsSection.c6b7942f95',
-        '2 minutes'
-      )
+      return translate('settings.voiceControl.durationTwoMinutes', '2 minutes')
     case 5:
-      return translate(
-        'auto.components.settings.VoiceControlSettingsSection.33b29f0de3',
-        '5 minutes'
-      )
+      return translate('settings.voiceControl.durationFiveMinutes', '5 minutes')
     case 15:
-      return translate(
-        'auto.components.settings.VoiceControlSettingsSection.f20cc19e9c',
-        '15 minutes'
-      )
+      return translate('settings.voiceControl.durationFifteenMinutes', '15 minutes')
     default:
-      return translate('auto.components.settings.VoiceControlSettingsSection.f6ba2a270c', 'Off')
+      return translate('settings.voiceControl.suspendWhenQuietOff', 'Off')
   }
 }
 
 function voiceSpeedLabel(speed: number): string {
   switch (speed) {
     case 1.25:
-      return translate('auto.components.settings.VoiceControlSettingsSection.2620edd21a', '1.25×')
+      return translate('settings.voiceControl.speechSpeedFaster', '1.25×')
     case 1.5:
-      return translate('auto.components.settings.VoiceControlSettingsSection.d6e8e02d37', '1.5×')
+      return translate('settings.voiceControl.speechSpeedFastest', '1.5×')
     default:
-      return translate('auto.components.settings.VoiceControlSettingsSection.60021885d3', '1×')
+      return translate('settings.voiceControl.speechSpeedNormal', '1×')
   }
 }
 
@@ -105,15 +87,10 @@ export function VoiceControlSettingsSection({
     <>
       <div className="flex items-center justify-between gap-4 py-2">
         <div className="space-y-0.5">
-          <Label>
-            {t(
-              'auto.components.settings.VoiceControlSettingsSection.929f8f1e88',
-              'Enable Full Voice Control'
-            )}
-          </Label>
+          <Label>{t('settings.voiceControl.enable', 'Enable Full Voice Control')}</Label>
           <p className="text-xs text-muted-foreground">
             {t(
-              'auto.components.settings.VoiceControlSettingsSection.f6b7ed75c2',
+              'settings.voiceControl.enableDescription',
               'Press {{shortcut}} to start or stop. Talk to your agents hands-free with an open mic.',
               { shortcut: shortcutLabel }
             )}
@@ -121,25 +98,17 @@ export function VoiceControlSettingsSection({
         </div>
         <Switch
           checked={control.enabled}
-          aria-label={t(
-            'auto.components.settings.VoiceControlSettingsSection.929f8f1e88',
-            'Enable Full Voice Control'
-          )}
+          aria-label={t('settings.voiceControl.enable', 'Enable Full Voice Control')}
           onCheckedChange={(enabled) => updateControl({ enabled })}
         />
       </div>
 
       <div className="flex items-center justify-between gap-4 py-2">
         <div className="min-w-0 space-y-0.5">
-          <Label>
-            {t(
-              'auto.components.settings.VoiceControlSettingsSection.bcc40a5cfc',
-              'Coordinator voice'
-            )}
-          </Label>
+          <Label>{t('settings.voiceControl.coordinatorVoice', 'Coordinator voice')}</Label>
           <p className="text-xs text-muted-foreground">
             {t(
-              'auto.components.settings.VoiceControlSettingsSection.ce44817e26',
+              'settings.voiceControl.coordinatorVoiceDescription',
               'The voice the coordinator speaks with.'
             )}
           </p>
@@ -151,10 +120,7 @@ export function VoiceControlSettingsSection({
           <SelectTrigger
             size="sm"
             className="w-52 shrink-0"
-            aria-label={t(
-              'auto.components.settings.VoiceControlSettingsSection.bcc40a5cfc',
-              'Coordinator voice'
-            )}
+            aria-label={t('settings.voiceControl.coordinatorVoice', 'Coordinator voice')}
           >
             <SelectValue />
           </SelectTrigger>
@@ -170,12 +136,10 @@ export function VoiceControlSettingsSection({
 
       <div className="flex items-center justify-between gap-4 py-2">
         <div className="min-w-0 space-y-0.5">
-          <Label>
-            {t('auto.components.settings.VoiceControlSettingsSection.4f9b393144', 'Speech speed')}
-          </Label>
+          <Label>{t('settings.voiceControl.speechSpeed', 'Speech speed')}</Label>
           <p className="text-xs text-muted-foreground">
             {t(
-              'auto.components.settings.VoiceControlSettingsSection.13f55eb2b7',
+              'settings.voiceControl.speechSpeedDescription',
               'How fast the coordinator speaks. Applies to new sessions.'
             )}
           </p>
@@ -187,10 +151,7 @@ export function VoiceControlSettingsSection({
           <SelectTrigger
             size="sm"
             className="w-52 shrink-0"
-            aria-label={t(
-              'auto.components.settings.VoiceControlSettingsSection.4f9b393144',
-              'Speech speed'
-            )}
+            aria-label={t('settings.voiceControl.speechSpeed', 'Speech speed')}
           >
             <SelectValue />
           </SelectTrigger>
@@ -206,12 +167,10 @@ export function VoiceControlSettingsSection({
 
       <div className="flex items-center justify-between gap-4 py-2">
         <div className="min-w-0 space-y-0.5">
-          <Label>
-            {t('auto.components.settings.VoiceControlSettingsSection.5c549e4dde', 'Agent updates')}
-          </Label>
+          <Label>{t('settings.voiceControl.agentUpdates', 'Agent updates')}</Label>
           <p className="text-xs text-muted-foreground">
             {t(
-              'auto.components.settings.VoiceControlSettingsSection.8ec9e8d099',
+              'settings.voiceControl.agentUpdatesDescription',
               "A session's voice is locked once the first reply plays, so agents can't sound different. Choose whether the coordinator names the reporting agent when relaying updates."
             )}
           </p>
@@ -225,23 +184,17 @@ export function VoiceControlSettingsSection({
           <SelectTrigger
             size="sm"
             className="w-52 shrink-0"
-            aria-label={t(
-              'auto.components.settings.VoiceControlSettingsSection.5c549e4dde',
-              'Agent updates'
-            )}
+            aria-label={t('settings.voiceControl.agentUpdates', 'Agent updates')}
           >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="per-agent">
-              {t(
-                'auto.components.settings.VoiceControlSettingsSection.96dc2a9896',
-                'Name the reporting agent'
-              )}
+              {t('settings.voiceControl.agentUpdatesNameAgent', 'Name the reporting agent')}
             </SelectItem>
             <SelectItem value="coordinator">
               {t(
-                'auto.components.settings.VoiceControlSettingsSection.fb987e9167',
+                'settings.voiceControl.agentUpdatesWithoutNames',
                 'Relay updates without naming agents'
               )}
             </SelectItem>
@@ -251,15 +204,10 @@ export function VoiceControlSettingsSection({
 
       <div className="flex items-center justify-between gap-4 py-2">
         <div className="min-w-0 space-y-0.5">
-          <Label>
-            {t(
-              'auto.components.settings.VoiceControlSettingsSection.44af9d4285',
-              'Max session length'
-            )}
-          </Label>
+          <Label>{t('settings.voiceControl.maxSessionLength', 'Max session length')}</Label>
           <p className="text-xs text-muted-foreground">
             {t(
-              'auto.components.settings.VoiceControlSettingsSection.87a0e3370b',
+              'settings.voiceControl.maxSessionLengthDescription',
               'Voice control hangs up automatically at this limit. Choose Unlimited for no cap.'
             )}
           </p>
@@ -271,10 +219,7 @@ export function VoiceControlSettingsSection({
           <SelectTrigger
             size="sm"
             className="w-52 shrink-0"
-            aria-label={t(
-              'auto.components.settings.VoiceControlSettingsSection.44af9d4285',
-              'Max session length'
-            )}
+            aria-label={t('settings.voiceControl.maxSessionLength', 'Max session length')}
           >
             <SelectValue />
           </SelectTrigger>
@@ -290,15 +235,10 @@ export function VoiceControlSettingsSection({
 
       <div className="flex items-center justify-between gap-4 py-2">
         <div className="min-w-0 space-y-0.5">
-          <Label>
-            {t(
-              'auto.components.settings.VoiceControlSettingsSection.0605aacbb4',
-              'Suspend when quiet'
-            )}
-          </Label>
+          <Label>{t('settings.voiceControl.suspendWhenQuiet', 'Suspend when quiet')}</Label>
           <p className="text-xs text-muted-foreground">
             {t(
-              'auto.components.settings.VoiceControlSettingsSection.22db9fce48',
+              'settings.voiceControl.suspendWhenQuietDescription',
               'Ends the session after this many minutes with no speech or tool activity. Realtime audio bills per connected minute, so a quiet session hangs up instead of idling.'
             )}
           </p>
@@ -310,10 +250,7 @@ export function VoiceControlSettingsSection({
           <SelectTrigger
             size="sm"
             className="w-52 shrink-0"
-            aria-label={t(
-              'auto.components.settings.VoiceControlSettingsSection.0605aacbb4',
-              'Suspend when quiet'
-            )}
+            aria-label={t('settings.voiceControl.suspendWhenQuiet', 'Suspend when quiet')}
           >
             <SelectValue />
           </SelectTrigger>
@@ -330,38 +267,29 @@ export function VoiceControlSettingsSection({
       <div className="flex items-center justify-between gap-4 py-2">
         <div className="min-w-0 space-y-0.5">
           <Label>
-            {t(
-              'auto.components.settings.VoiceControlSettingsSection.511efa618c',
-              'Only stream when I speak'
-            )}
+            {t('settings.voiceControl.streamOnlyWhenSpeaking', 'Only stream when I speak')}
           </Label>
           <p className="text-xs text-muted-foreground">
             {t(
-              'auto.components.settings.VoiceControlSettingsSection.59440347d8',
+              'settings.voiceControl.streamOnlyWhenSpeakingDescription',
               "A speech detector on this device opens the mic to the cloud only while you're talking — silence stays local and off the bill."
             )}
           </p>
         </div>
         <Switch
           checked={control.voiceGating}
-          aria-label={t(
-            'auto.components.settings.VoiceControlSettingsSection.511efa618c',
-            'Only stream when I speak'
-          )}
+          aria-label={t('settings.voiceControl.streamOnlyWhenSpeaking', 'Only stream when I speak')}
           onCheckedChange={(voiceGating) => updateControl({ voiceGating })}
         />
       </div>
 
       <div className="space-y-1.5 py-2">
         <Label htmlFor="settings-voice-control-custom-instructions">
-          {t(
-            'auto.components.settings.VoiceControlSettingsSection.95d6edeaf0',
-            'Custom instructions'
-          )}
+          {t('settings.voiceControl.customInstructions', 'Custom instructions')}
         </Label>
         <p className="text-xs text-muted-foreground">
           {t(
-            'auto.components.settings.VoiceControlSettingsSection.6103f118f5',
+            'settings.voiceControl.customInstructionsDescription',
             'Persona and style notes for the control, appended to its built-in rules. Applies to new sessions.'
           )}
         </p>
@@ -371,7 +299,7 @@ export function VoiceControlSettingsSection({
           onChange={(event) => setCustomInstructionsDraft(event.target.value)}
           onBlur={() => updateControl({ customInstructions: customInstructionsDraft })}
           placeholder={t(
-            'auto.components.settings.VoiceControlSettingsSection.0173d1898d',
+            'settings.voiceControl.customInstructionsPlaceholder',
             'Example: keep every answer to one sentence.'
           )}
           rows={3}
@@ -383,7 +311,7 @@ export function VoiceControlSettingsSection({
 
       <p className="py-2 text-xs text-muted-foreground">
         {t(
-          'auto.components.settings.VoiceControlSettingsSection.2ab4f49ef3',
+          'settings.voiceControl.billingNote',
           'Realtime audio is billed per minute of session time.'
         )}
       </p>

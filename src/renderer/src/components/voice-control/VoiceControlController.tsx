@@ -113,7 +113,7 @@ export function VoiceControlController() {
         onLocalTrackEnded: () => {
           toast.message(
             translate(
-              'auto.components.voice.control.VoiceControlController.e34835dab1',
+              'voiceControl.controller.microphoneDisconnected',
               'Microphone disconnected. Voice control stopped.'
             )
           )
@@ -153,7 +153,7 @@ export function VoiceControlController() {
         // Main hung up a quiet session on its own; say why the mic closed.
         toast.message(
           translate(
-            'auto.components.voice.control.VoiceControlController.a9794457e5',
+            'voiceControl.controller.pausedWhenQuiet',
             'Voice control paused after a few quiet minutes.'
           )
         )
