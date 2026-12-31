@@ -37,6 +37,7 @@ export function computeFitScale(scope: TerminalDocumentScope) {
 }
 
 export function updateTransform(scope: TerminalDocumentScope) {
+  pinTallGridToBottom(scope)
   scope.surface!.style.transform =
     'translate(' + scope.panX + 'px,' + scope.panY + 'px) scale(' + getTotalScale(scope) + ')'
   updateScrollIndicator(scope, false)
@@ -44,6 +45,16 @@ export function updateTransform(scope: TerminalDocumentScope) {
   if (scope.selMode === 'select') {
     repositionOverlay(scope)
   }
+}
+
+// A grid taller than the viewport rests on its bottom rows, where the caret and newest output are; a pinch pans freely.
+function pinTallGridToBottom(scope: TerminalDocumentScope) {
+  if (!scope.term || !scope.term.element || scope.touchGesture.isPinching) {
+    return
+  }
+  const gridHeight = scope.term.element.scrollHeight * getTotalScale(scope)
+  const viewportHeight = scope.viewportRect().height
+  scope.panY = gridHeight > viewportHeight ? viewportHeight - gridHeight : 0
 }
 
 // Scrollback the app owns (alt screen, mouse modes) has no "latest" to jump back to.
