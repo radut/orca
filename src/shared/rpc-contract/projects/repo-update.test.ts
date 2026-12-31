@@ -62,6 +62,7 @@ describe('which project fields an update may clear', () => {
           'claudeAccountId',
           'codexAccountId',
           'defaultJiraProject',
+          'defaultTuiAgent',
           'externalWorktreeDiscoverySuppressedAt',
           'externalWorktreeVisibility',
           'ghAccount',

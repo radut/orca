@@ -1,5 +1,6 @@
 import { normalizeRepoToolAllowlist } from '../../../shared/agent-launch/permissions/agent-tool-allowlist'
 import { sanitizeAgentSandboxPolicy } from '../../../shared/agent-launch/sandbox/agent-sandbox-policy'
+import { normalizeProjectDefaultTuiAgent } from '../../../shared/agent-launch/choices/default-agent-settings'
 import type { Repo } from '../../../shared/repository/repo-types'
 import { getRepoExecutionHostId } from '../../../shared/execution-host/execution-host'
 import { hydrateRepoDisplayName } from '#shared/repository/repo-display-name'
@@ -48,6 +49,7 @@ export function hydrateRepo(repo: Repo, gitUsernameCache: ReadonlyMap<string, st
     customWorktreeVisibilitySources: rawCustomWorktreeVisibilitySources,
     worktreeVisibilitySourcePreferences: rawWorktreeVisibilitySourcePreferences,
     orcadRetained: rawOrcadRetained,
+    defaultTuiAgent: rawDefaultTuiAgent,
     ...repoWithoutIcon
   } = repo
   const repoIcon = sanitizeRepoIcon(rawRepoIcon)
@@ -69,6 +71,7 @@ export function hydrateRepo(repo: Repo, gitUsernameCache: ReadonlyMap<string, st
     rawWorktreeVisibilitySourcePreferences
   )
   const orcadRetained = normalizeOrcadRetainedMarker(rawOrcadRetained)
+  const defaultTuiAgent = normalizeProjectDefaultTuiAgent(rawDefaultTuiAgent)
   // Hydrate cached identity only; stuck git/gh probes froze Windows startup (#7225).
   const gitUsername = isFolderRepo(repo)
     ? ''
@@ -97,6 +100,7 @@ export function hydrateRepo(repo: Repo, gitUsernameCache: ReadonlyMap<string, st
       ? { worktreeVisibilitySourcePreferences }
       : {}),
     ...(orcadRetained ? { orcadRetained } : {}),
+    ...(defaultTuiAgent !== undefined ? { defaultTuiAgent } : {}),
     kind: isFolderRepo(repo) ? 'folder' : 'git',
     gitUsername,
     hookSettings: {

@@ -2,6 +2,7 @@ import { hasErrorCode } from '#shared/errors/errno-code'
 import { hasRecentUserGestureFor } from '@/runtime/rpc/calls/runtime-rpc-background-read'
 import { isIdleStopRefusal } from '@/runtime/rpc/compatibility/runtime-compatibility-probe'
 import { parseRelayedWslHostEnvironmentId } from '#shared/remote-runtime/relay/relayed-wsl-host-id'
+import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import { readRuntimeHostStatusEntry } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import {
@@ -52,9 +53,31 @@ const INHERITED: AgentLaunchPreferences = {
   agentPermissionOverrides: {},
   customCliAgents: []
 }
+const inheritedWithProjectDefault = new Map<string, AgentLaunchPreferences>()
 /** True when the host has not stated its preferences (pending, timed out, failed, older server or stale owner). */
 export const isInheritedAgentLaunchPreferences = (preferences: AgentLaunchPreferences): boolean =>
-  preferences === INHERITED
+  preferences === INHERITED ||
+  inheritedWithProjectDefault.get(String(preferences.defaultTuiAgent)) === preferences
+
+/** A project's own default agent wins over the host's global one; unset keeps the host's preferences as they are. */
+export function withProjectDefaultTuiAgent(
+  preferences: AgentLaunchPreferences,
+  projectDefault: TuiAgent | 'blank' | undefined
+): AgentLaunchPreferences {
+  if (!projectDefault || preferences.defaultTuiAgent === projectDefault) {
+    return preferences
+  }
+  if (preferences !== INHERITED) {
+    return { ...preferences, defaultTuiAgent: projectDefault }
+  }
+  // Why: callers detect an unanswered host by identity, so each inherited variant stays one object.
+  let inherited = inheritedWithProjectDefault.get(projectDefault)
+  if (!inherited) {
+    inherited = { ...INHERITED, defaultTuiAgent: projectDefault }
+    inheritedWithProjectDefault.set(projectDefault, inherited)
+  }
+  return inherited
+}
 const FIRST_READ_DEADLINE_MS = 3_000
 const snapshotByEnvironment = new Map<string, Resource>()
 const admittedRelays = new Set<string>()

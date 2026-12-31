@@ -28,6 +28,8 @@ export type DefaultAgentSettingProps = {
   disabledTuiAgents?: readonly TuiAgent[] | null
   catalog?: readonly AgentCatalogEntry[]
   onChange: (agent: GlobalSettings['defaultTuiAgent']) => void
+  /** Names the unset choice; a project's unset default follows the global one instead of picking automatically. */
+  autoLabel?: string
 }
 
 function DefaultAgentOptionLabel({
@@ -53,7 +55,8 @@ export function DefaultAgentSetting({
   agents,
   disabledTuiAgents,
   catalog = agents,
-  onChange
+  onChange,
+  autoLabel
 }: DefaultAgentSettingProps): React.JSX.Element {
   const t = useTranslate()
   const labelId = useId()
@@ -83,7 +86,7 @@ export function DefaultAgentSetting({
           <SelectItem value={DEFAULT_AGENT_AUTO_VALUE}>
             <DefaultAgentOptionLabel
               icon={<Sparkles className="size-3.5" />}
-              label={t('settings.agents.defaultAgentAuto', 'Auto')}
+              label={autoLabel ?? t('settings.agents.defaultAgentAuto', 'Auto')}
             />
           </SelectItem>
           <SelectItem value={DEFAULT_AGENT_BLANK_VALUE}>
