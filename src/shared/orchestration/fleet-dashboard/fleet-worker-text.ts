@@ -1,4 +1,5 @@
 import { formatMib } from '../hosts/host-resources-contract'
+import { formatHostRamShort, hostCpuLoadPercent } from '../hosts/host-usage-numbers'
 import type { FleetHost } from './fleet-dashboard-contract'
 import type { FleetTranslate } from './fleet-dashboard-text'
 
@@ -22,6 +23,25 @@ export function fleetResourceLine(t: FleetTranslate, host: FleetHost): string | 
     parts.push(t('fleet.tree.diskFree', '{{free}} disk free', { free: formatMib(res.diskFreeMib) }))
   }
   return parts.join(' · ')
+}
+
+/** A host's usage as the status bar shows it: CPU load, RAM used of total, free disk; null before
+ *  it reported any. */
+export function fleetUsageLine(t: FleetTranslate, host: FleetHost): string | null {
+  const res = host.facts?.resources ?? null
+  if (!res) {
+    return null
+  }
+  const cpu = hostCpuLoadPercent(res)
+  return [
+    cpu === null ? null : t('fleet.usage.cpu', 'CPU {{value}}%', { value: cpu }),
+    t('fleet.usage.ram', 'RAM {{value}}', { value: formatHostRamShort(res) }),
+    res.diskFreeMib === null
+      ? null
+      : t('fleet.tree.diskFree', '{{free}} disk free', { free: formatMib(res.diskFreeMib) })
+  ]
+    .filter((part): part is string => part !== null)
+    .join(' · ')
 }
 
 /** Workers running there, against its cap when one is set. */
