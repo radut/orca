@@ -7,7 +7,7 @@ import {
   SHORT_MONTH_DAY,
   SHORT_WEEKDAY_TIME,
   type RegionalDateTimeFormat
-} from '../../../../src/shared/i18n/regional-date-time-format'
+} from '#shared/i18n/regional-date-time-format'
 
 const WEEK_MS = 6 * 24 * 60 * 60_000
 

@@ -14,10 +14,7 @@ import { uiDateTimeFormat } from '../i18n/ui-intl-locale'
 import type { MobileAutomationRun } from './automation-reply-schema'
 import { FLEET_RUN_FAILURE_COPY } from './automation-run-fleet-failure-copy'
 import { SESSION_CLOSE_RUN_FAILURE_COPY } from './automation-run-session-close-failure-copy'
-import {
-  regionalDateTimeFormat,
-  DATE_TIME_NUMERIC
-} from '../../../src/shared/i18n/regional-date-time-format'
+import { regionalDateTimeFormat, DATE_TIME_NUMERIC } from '#shared/i18n/regional-date-time-format'
 
 export function automationRunStatusLabel(status: string, t: Translate): string {
   const runStatusLabels: Record<string, string> = {

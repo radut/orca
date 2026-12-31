@@ -1,4 +1,4 @@
-import type { NativeChatTranscriptPage } from '../../../../../src/shared/native-chat/transcript/streaming/native-chat-transcript-frames'
+import type { NativeChatTranscriptPage } from '#shared/native-chat/transcript/streaming/native-chat-transcript-frames'
 
 type NativeChatSessionPage = Pick<NativeChatTranscriptPage, 'messages'> &
   Partial<Pick<NativeChatTranscriptPage, 'hasMore' | 'beforeOffset'>>

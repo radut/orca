@@ -1,6 +1,6 @@
 import * as z from 'zod'
-import { REGION_SUBTAG } from '../../../../../src/shared/i18n/regional-date-time-format'
-import { SUPPORTED_UI_LOCALES } from '../../../../../src/shared/i18n/ui-locale'
+import { REGION_SUBTAG } from '#shared/i18n/regional-date-time-format'
+import { SUPPORTED_UI_LOCALES } from '#shared/i18n/ui-locale'
 
 // The app's resolved UI language, so page chrome matches the native chrome and the in-app override.
 export const BridgeUiLocaleSchema = z.enum(SUPPORTED_UI_LOCALES)

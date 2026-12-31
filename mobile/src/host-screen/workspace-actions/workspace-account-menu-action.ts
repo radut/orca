@@ -1,6 +1,6 @@
 import { UserRound } from 'lucide-react-native'
-import { PROJECT_AGENT_ACCOUNT_PIN_RUNTIME_CAPABILITY } from '../../../../src/shared/remote-runtime/protocol/account-runtime-capabilities'
-import { parseWslUncPath } from '../../../../src/shared/file-access/wsl-paths'
+import { PROJECT_AGENT_ACCOUNT_PIN_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/account-runtime-capabilities'
+import { parseWslUncPath } from '#shared/file-access/wsl-paths'
 import type { ActionSheetAction } from '../../components/sheets/ActionSheetModal'
 import type { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'

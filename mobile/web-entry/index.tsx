@@ -67,7 +67,7 @@ import {
 } from '../src/i18n/mobile-i18n'
 import { startPageLocaleCatalogs } from '../src/i18n/page-locale-catalog-source'
 import { getUiIntlLocale } from '../src/i18n/ui-intl-locale'
-import { setOsDateTimeRegion } from '../../src/shared/i18n/regional-date-time-format'
+import { setOsDateTimeRegion } from '#shared/i18n/regional-date-time-format'
 import { readDeviceUiLocaleTags, resolveUiLocaleFromTags } from '../src/i18n/system-ui-locale'
 import { publishPageHostProfile } from '../src/mobile-web-shell/bridge/page-lifecycle/page-host-profile'
 import {

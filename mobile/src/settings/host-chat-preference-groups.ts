@@ -1,14 +1,14 @@
 import type { Translate } from '../i18n/mobile-i18n'
 import { mobilePermissionModeLabel } from '../bots/settings/mobile-permission-mode-copy'
-import { AGENT_CHAT_PERMISSION_MODES } from '../../../src/shared/agent-launch/permissions/agent-chat-permission-mode'
-import type { HostChatPreferenceSwitchKey } from '../../../src/shared/settings/host-chat-preferences'
+import { AGENT_CHAT_PERMISSION_MODES } from '#shared/agent-launch/permissions/agent-chat-permission-mode'
+import type { HostChatPreferenceSwitchKey } from '#shared/settings/host-chat-preferences'
 import {
   MAX_NATIVE_CHAT_CODE_FONT_SIZE,
   MAX_NATIVE_CHAT_FONT_SIZE,
   MIN_NATIVE_CHAT_CODE_FONT_SIZE,
   MIN_NATIVE_CHAT_FONT_SIZE,
   type NativeChatAppearanceSettings
-} from '../../../src/shared/native-chat/settings/native-chat-appearance-settings'
+} from '#shared/native-chat/settings/native-chat-appearance-settings'
 import type { HostChatSettingKey, HostChatSettings } from './host-chat-settings-model'
 import { numberOptions, type HostSettingGroup, type HostSettingRow } from './host-setting-rows'
 

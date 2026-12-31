@@ -25,7 +25,7 @@ import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { MobileSlackMirrorPostLine } from '../../slack-mirror/MobileSlackMirrorPost'
 import { useMobileSlackMirrorContext } from '../../slack-mirror/use-mobile-slack-mirror'
 import { slackMirrorPostedAsker } from '#shared/connectors/slack-mirror-state'
-import type { OrcaPromptOrigin } from '../../../../../../src/shared/agent-session/prompt-origin/orca-prompt-origin'
+import type { OrcaPromptOrigin } from '#shared/agent-session/prompt-origin/orca-prompt-origin'
 import {
   otherPersonTypistWords,
   typistOtherThanViewer,

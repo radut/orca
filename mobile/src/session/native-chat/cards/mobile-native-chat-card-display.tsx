@@ -10,13 +10,13 @@ import {
   orcaUiInlineMarkdown,
   orcaUiKeyValues,
   orcaUiTable
-} from '../../../../../src/shared/native-chat/cards/orca-ui-component-view'
-import { isOrcaUiSafeImageUrl } from '../../../../../src/shared/native-chat/cards/orca-ui-surface'
+} from '#shared/native-chat/cards/orca-ui-component-view'
+import { isOrcaUiSafeImageUrl } from '#shared/native-chat/cards/orca-ui-surface'
 import {
   orcaUiText,
   resolveOrcaUiString,
   resolveOrcaUiValue
-} from '../../../../../src/shared/native-chat/cards/orca-ui-resolve'
+} from '#shared/native-chat/cards/orca-ui-resolve'
 import { useThemedStyles } from '../../../theme/themed-styles'
 import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'

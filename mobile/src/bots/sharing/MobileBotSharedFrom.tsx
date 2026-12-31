@@ -25,7 +25,7 @@ import {
   type ReviewPage
 } from './MobileBotShareReview'
 import { MobileBotShareReviewPage } from './MobileBotShareReviewPages'
-import { SHORT_MONTH_DAY } from '../../../../src/shared/i18n/regional-date-time-format'
+import { SHORT_MONTH_DAY } from '#shared/i18n/regional-date-time-format'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import { PushLevels } from '../../components/bottom-drawer/BottomDrawer'
 import { WaitSpinner } from '../../components/feedback/WaitSpinner'

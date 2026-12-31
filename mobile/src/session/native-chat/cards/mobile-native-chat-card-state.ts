@@ -2,14 +2,14 @@
 // Kept apart from the provider, which imports the card components themselves.
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
-import type { OrcaUiComponent } from '../../../../../src/shared/native-chat/cards/orca-ui-catalog'
-import type { OrcaUiScope } from '../../../../../src/shared/native-chat/cards/orca-ui-resolve'
+import type { OrcaUiComponent } from '#shared/native-chat/cards/orca-ui-catalog'
+import type { OrcaUiScope } from '#shared/native-chat/cards/orca-ui-resolve'
 import {
   createOrcaUiChatCardHooks,
   type OrcaUiCardHost,
   type OrcaUiChatCards,
   type OrcaUiSurfaceRender
-} from '../../../../../src/shared/native-chat/cards/use-orca-ui-chat-cards'
+} from '#shared/native-chat/cards/use-orca-ui-chat-cards'
 
 export const { useOrcaUiChatCards, useOrcaUiSurfaceRender, useOrcaUiCardFile } =
   createOrcaUiChatCardHooks({ useCallback, useEffect, useMemo, useRef, useState })

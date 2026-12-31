@@ -1,9 +1,9 @@
-import { readMemoryHold } from '../../../../../../src/shared/agent-session/requests/agent-session-memory-hold'
-import { readScheduledSendHold } from '../../../../../../src/shared/agent-session/requests/agent-session-scheduled-send'
-import { SHORT_MONTH_DAY_TIME } from '../../../../../../src/shared/i18n/regional-date-time-format'
+import { readMemoryHold } from '#shared/agent-session/requests/agent-session-memory-hold'
+import { readScheduledSendHold } from '#shared/agent-session/requests/agent-session-scheduled-send'
+import { SHORT_MONTH_DAY_TIME } from '#shared/i18n/regional-date-time-format'
 import type { Translate } from '../../../../i18n/mobile-i18n'
 import { intlLocaleFor, uiDateTimeFormat } from '../../../../i18n/ui-intl-locale'
-import type { SupportedUiLocale } from '../../../../../../src/shared/i18n/ui-locale'
+import type { SupportedUiLocale } from '#shared/i18n/ui-locale'
 
 /** A message held on the desktop: when it sends, that its time passed unsent, or that it waits for memory. */
 export function mobileScheduledSendCaption(

@@ -2,8 +2,8 @@ import { expect, type Page } from '@stablyai/playwright-test'
 import {
   getDefaultVoiceControlSettings,
   getDefaultVoiceSettings
-} from '../../src/shared/orca-profiles/constants'
-import type { VoiceSettings } from '../../src/shared/speech/speech-types'
+} from '#shared/orca-profiles/constants'
+import type { VoiceSettings } from '#shared/speech/speech-types'
 import { test } from './desktop/electron-fixtures/orca-app'
 
 // Live layer opt-in, same gating idiom as staging-skill-sharing.spec.ts.

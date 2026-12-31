@@ -3,7 +3,7 @@ import {
   compareAppVersions,
   isPrereleaseAppVersion,
   isValidAppVersion
-} from '../../../src/shared/app-lifecycle/identity/app-version'
+} from '#shared/app-lifecycle/identity/app-version'
 import type { AppUpdateCheckResult, AppUpdateSource } from './app-update-source'
 
 type Fetch = typeof fetch

@@ -2,7 +2,7 @@
 
 import { Text, View } from 'react-native'
 import Svg, { Circle, Line, Path, Rect, Text as SvgText } from 'react-native-svg'
-import { orcaUiChartView } from '../../../../../src/shared/native-chat/cards/orca-ui-chart-geometry'
+import { orcaUiChartView } from '#shared/native-chat/cards/orca-ui-chart-geometry'
 import { useThemedStyles } from '../../../theme/themed-styles'
 import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
 import { cardStyles } from './mobile-native-chat-card-styles'

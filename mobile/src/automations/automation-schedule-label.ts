@@ -6,7 +6,7 @@ import { hasAutomationSchedule } from '#shared/automation-event-triggers'
 import type { Translate } from '../i18n/mobile-i18n'
 import type { MobileAutomation } from './automation-reply-schema'
 import { uiDateTimeFormat } from '../i18n/ui-intl-locale'
-import { CLOCK_TIME } from '../../../src/shared/i18n/regional-date-time-format'
+import { CLOCK_TIME } from '#shared/i18n/regional-date-time-format'
 
 // Translate whole sentences; the shared English formatter also serves the CLI.
 export function formatAutomationScheduleDescriptor(

@@ -4,9 +4,9 @@ import type { ActionSheetAction } from '../../../components/sheets/ActionSheetMo
 import type { Translate } from '../../../i18n/mobile-i18n'
 import type { MobileSessionGroups } from '../../mobile-session-groups'
 import { callAgentSession } from '../agent-session/mobile-structured-agent-session-rpc'
-import { formatAgentTypeLabel } from '../../../../../src/shared/agent-status/presentation/agent-type-label'
-import type { NativeChatMarkdownCopy } from '../../../../../src/shared/native-chat/transcript/export/native-chat-markdown-export'
-import { nativeChatMarkdownFromHistory } from '../../../../../src/shared/native-chat/transcript/export/native-chat-markdown-from-history'
+import { formatAgentTypeLabel } from '#shared/agent-status/presentation/agent-type-label'
+import type { NativeChatMarkdownCopy } from '#shared/native-chat/transcript/export/native-chat-markdown-export'
+import { nativeChatMarkdownFromHistory } from '#shared/native-chat/transcript/export/native-chat-markdown-from-history'
 
 function markdownCopy(t: Translate): NativeChatMarkdownCopy {
   return {
