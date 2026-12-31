@@ -272,6 +272,10 @@
     {
       "file": "src/components/list/RefreshControl.web.tsx",
       "reason": "React Native Web's RefreshControl renders a plain View and drops onRefresh, so pulling a page list down did nothing, including the computer page's forced fresh snapshot after a stale reconnect (#8498). The web file draws the pull from touch events at the list's top: the edge rubber band, a release past the line to refresh, the spinner held while refreshing, and the snap haptic over the bridge. The native file is React Native's own control."
+    },
+    {
+      "file": "src/platform/read-aloud/read-aloud.web.ts",
+      "reason": "The page reads a reply aloud through the shell's native.voice.act, which speaks with the phone's voice; the native file calls expo-speech directly. Without the grant the page hides Read aloud."
     }
   ]
 }
