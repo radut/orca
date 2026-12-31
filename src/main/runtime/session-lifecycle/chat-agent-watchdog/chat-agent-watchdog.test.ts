@@ -569,7 +569,8 @@ describe('ChatAgentWatchdog when the heartbeat sees the shell before the finish'
     const watchdog = new ChatAgentWatchdog({
       listChatPanes: () => [pane],
       readForeground: async () => 'shell',
-      readOomKill: async () => false,
+      // A same-terminal shell restarts only after an OOM kill.
+      readOomKill: async () => true,
       restart: async () => {
         restarts += 1
         return { ok: true }

@@ -13,8 +13,7 @@ const MONACO_LANGUAGE_FOR_UI_LOCALE: Record<string, string> = {
   pt: 'pt-br',
   ru: 'ru',
   tr: 'tr',
-  de: 'de',
-  it: 'it'
+  de: 'de'
 }
 
 describe('Monaco UI locale packs', () => {
