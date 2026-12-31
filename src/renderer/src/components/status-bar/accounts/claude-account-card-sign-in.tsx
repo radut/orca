@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type React from 'react'
-import { signInToClaudeAccount } from '@/lib/provider-accounts/claude-account-sign-in'
+import { signInToClaudeAccount } from '@/runtime/provider-accounts/sign-in/claude-account-sign-in'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { ProviderRateLimits } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { InlineUsageSignInAction } from '../usage/InlineProviderUsage'

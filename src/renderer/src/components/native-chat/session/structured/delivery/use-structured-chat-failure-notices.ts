@@ -1,6 +1,6 @@
 import { dispatchWasWithdrawn } from '#shared/agent-session/requests/structured-agent-session-dispatch-rejection'
-import { useStructuredAgentSessionStartFailureFacts } from '../../../../components/native-chat/messages/notices/use-structured-agent-session-start-failure-facts'
-import { useStructuredAgentSessionDeliveryNotices } from '../../../../components/native-chat/session/structured/delivery/use-structured-agent-session-delivery-notices'
+import { useStructuredAgentSessionStartFailureFacts } from '../../../messages/notices/use-structured-agent-session-start-failure-facts'
+import { useStructuredAgentSessionDeliveryNotices } from './use-structured-agent-session-delivery-notices'
 
 type FailureNoticeSession = Omit<
   Parameters<typeof useStructuredAgentSessionDeliveryNotices>[0],

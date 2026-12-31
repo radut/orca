@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { RailPageBody, RailPageNotice, RAIL_PAGE_GUTTER_X } from '@/components/rail-page/RailPage'
 import { RailPageToolbar } from '@/components/rail-page/RailPageToolbar'
-import { FlowsPanel } from '@/components/flows/FlowsPanel'
+import { FlowsPanel } from '@/components/automations/flows/FlowsPanel'
 import { cn } from '@/lib/class-names'
 import { subscribeNewFlowRequest, takeNewFlowRequest } from '@/lib/flows/new-flow-request'
 
