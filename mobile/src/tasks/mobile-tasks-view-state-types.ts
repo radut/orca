@@ -9,7 +9,8 @@ import type { JiraIssueKeyCasing } from '../../../src/shared/ui-chrome/ui-chrome
 
 export type GitHubTaskKind = 'issues' | 'prs'
 
-type GitHubPreset = 'issues' | 'my-issues' | 'prs' | 'my-prs' | 'review'
+// A desktop setting can hold the PR inbox preset.
+type GitHubPreset = 'issues' | 'my-issues' | 'prs' | 'my-prs' | 'review' | 'inbox'
 
 export type GitLabView = 'project' | 'todos'
 
