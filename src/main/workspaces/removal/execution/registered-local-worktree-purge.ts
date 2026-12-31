@@ -22,7 +22,7 @@ export function verifyLocalWorktreeCompanions(
     path,
     args.force,
     host,
-    args.allowUnverifiedPtyStop
+    args.discardSubmoduleWork
   )
 }
 
@@ -38,7 +38,7 @@ export async function purgeRemovedLocalWorktree(input: {
 }): Promise<void> {
   const { context, args, repoId, canonicalWorktreePath, removalHostId, deleteBranch } = input
   await cleanupStoredWorktreeCompanions(context.store, args.worktreeId, canonicalWorktreePath, {
-    discardSubmoduleWork: args.allowUnverifiedPtyStop,
+    discardSubmoduleWork: args.discardSubmoduleWork,
     force: args.force,
     deleteBranch,
     hostId: removalHostId

@@ -149,8 +149,8 @@ async function finishInterruptedLocalWorktreeRemoval(
     repo,
     localOptions,
     force: record.force,
+    discardSubmoduleWork: args.discardSubmoduleWork,
     keepCompanionChanges: record.keepCompanionChanges,
-    allowUnverifiedPtyStop: args.discardSubmoduleWork,
     backgroundBranchProof,
     deleteBranch: record.deleteBranch,
     target: { id: record.worktreeId, instanceId: args.removedMeta?.instanceId }
