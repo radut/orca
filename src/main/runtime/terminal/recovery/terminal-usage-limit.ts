@@ -7,7 +7,10 @@ import { paneIdentityKey } from '../../../../shared/workspace-layout/stable-pane
 import { isHostShuttingDown } from '../../../host/host-shutdown-state'
 import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import type { AgentPaneChange } from '../../../agent-hooks/observations/agent-transition-detector'
-import type { AutomaticSwitchAdapter } from '../../../providers/accounts/automatic-switch-adapter'
+import type {
+  AutomaticSwitchAdapter,
+  AutomaticSwitchTerminalLimit
+} from '../../../providers/accounts/automatic-switch-adapter'
 import { AutomaticSwitchLimitReachedDeduper } from '../../../telemetry/automatic-account-switch-limit-telemetry'
 import { trackAutomaticAccountSwitchContinued } from '../../../telemetry/automatic-account-switch-telemetry'
 import {
@@ -29,8 +32,8 @@ import { isAgentPaneIdlePhase } from '../../session-lifecycle/projection/automat
 
 /** Event-driven terminal usage-limit trigger and spent-account turn-end mover. */
 export class TerminalUsageLimit {
-  private readonly outcomeByPane = new Map<string, outcomes.TerminalOutcomeEntry>()
-  private readonly settledOutcomeKeys = new Set<string>()
+  protected readonly outcomeByPane = new Map<string, outcomes.TerminalOutcomeEntry>()
+  protected readonly settledOutcomeKeys = new Set<string>()
   private pendingOnwardByPane = new outcomes.PendingDeliveries()
   private readonly inFlightSwitchByProvider = new Map<
     AutomaticSwitchAdapter['provider'],
@@ -41,7 +44,7 @@ export class TerminalUsageLimit {
   private readonly startedAt: number
   private readonly generations = new Map<AutomaticSwitchAdapter['provider'], number>()
   constructor(
-    private readonly deps: TerminalUsageLimitDeps & {
+    readonly deps: TerminalUsageLimitDeps & {
       runFacts?: Pick<TerminalRunFactsRegister, 'onInput'>
     }
   ) {
@@ -276,9 +279,41 @@ export class TerminalUsageLimit {
     )
   }
 
-  private adapterForAgent(agentType: string): AutomaticSwitchAdapter | undefined {
+  adapterForAgent(agentType: string): AutomaticSwitchAdapter | undefined {
     return [...this.deps.adapters().values()].find((a) =>
       a.terminal?.agents.some((agent) => agent === agentType)
+    )
+  }
+
+  /** One switch attempt for the pane outside `observe` (a due resume); current while it owns the pane. */
+  protected handle(
+    row: AgentStatusIpcPayload,
+    adapter: AutomaticSwitchAdapter,
+    limit: AutomaticSwitchTerminalLimit,
+    pending: outcomes.ActiveTerminalOnward | null,
+    isRestored: boolean,
+    entry: outcomes.TerminalOutcomeEntry
+  ): Promise<TerminalLimitSwitchOutcome> {
+    const generation = this.generations.get(adapter.provider)
+    const deliveries = this.pendingOnwardByPane
+    return handleTerminalLimit(
+      {
+        deps: this.deps,
+        inFlightMap: this.inFlightSwitchByProvider,
+        pendingOnwardByPane: deliveries,
+        limitReached: this.limitReached,
+        current: () =>
+          this.outcomeByPane.get(row.paneKey) === entry &&
+          !entry.superseded &&
+          deliveries === this.pendingOnwardByPane &&
+          this.generations.get(adapter.provider) === generation
+      },
+      row,
+      adapter,
+      limit,
+      pending,
+      isRestored,
+      entry
     )
   }
 }

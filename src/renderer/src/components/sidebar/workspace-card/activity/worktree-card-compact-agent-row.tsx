@@ -31,6 +31,7 @@ import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translat
 import { RowDoneButton } from '../../threads/unified/RowDoneButton'
 import { useAgentRowMenuTrigger } from '../../workspace-actions/context-menu/agent-row-menu-target'
 import { useWorkerRowRunsOn } from '@/components/host-run-location/WorkerHostChip'
+import { TerminalLimitResumeBadge } from './TerminalLimitResumeBadge'
 
 function getCompactAgentPrimary(
   agent: DashboardAgentRowData,
@@ -302,6 +303,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
         </span>
       )}
       {cacheTimer && <CacheTimer startedAt={cacheTimer.startedAt} ttlMs={cacheTimer.ttlMs} />}
+      <TerminalLimitResumeBadge agent={agent} now={now} highlighted={highlighted} />
     </>
   )
 
