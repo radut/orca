@@ -56,6 +56,7 @@ import { registerLazyEmulatorHandlers } from '../emulator/lazy-emulator-handlers
 import { registerLazySpeechHandlers } from '../lazy-speech-handlers'
 import { scheduleProfileRelaunch } from '../profiles/orca-profile-relaunch'
 import { registerDesktopOrcaProfileHandlers } from '../profiles/orca-profiles'
+import { registerVoiceControlHandlers } from '../voice-control'
 import { registerLazyCodexAccountHandlers } from '../accounts/lazy-codex-accounts-handlers'
 import { registerAgentHookHandlers } from '../agent-hooks/agent-hooks'
 import { tagAgentStatusSnapshotForSender } from '../runtime-client/backend-core-ipc-forwarding'
@@ -351,5 +352,6 @@ export async function registerCoreHandlers({
     if (!lifecycleOptions.deferHostInitialization) {
       await hostsReady
     }
+    registerVoiceControlHandlers(store, runtime)
   })())
 }

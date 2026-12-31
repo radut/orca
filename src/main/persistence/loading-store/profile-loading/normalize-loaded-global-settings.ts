@@ -2,7 +2,10 @@ import { normalizeSwitchingByProvider } from '#shared/settings/automatic-account
 import { normalizeAgentDefaultSurface } from '../../../../shared/native-chat/settings/native-chat-providers'
 import { normalizeUsageLimitAutoContinueDefaultOn } from '../../../../shared/native-chat/settings/native-chat-usage-limit-auto-continue'
 import { normalizeNativeChatAppearanceSettings } from '../../../../shared/native-chat/settings/native-chat-appearance-settings'
-import { getDefaultVoiceSettings } from '../../../../shared/orca-profiles/constants'
+import {
+  getDefaultVoiceControlSettings,
+  getDefaultVoiceSettings
+} from '../../../../shared/orca-profiles/constants'
 import { normalizePRBotAuthorOverrides } from '../../../../shared/source-control/review-comments/pr-bot-author-overrides'
 import { normalizeGiteaApiBaseUrlSetting } from '../../../../shared/source-control/gitea-settings'
 import { normalizeNewTabMenuLayout } from '../../../../shared/new-tab-menu/new-tab-menu-layout'
@@ -270,7 +273,11 @@ export function normalizeLoadedGlobalSettings(
     ),
     voice: {
       ...salvaged.voice,
-      sttModel: replaceRetiredSpeechModelId(salvaged.voice.sttModel)
+      sttModel: replaceRetiredSpeechModelId(salvaged.voice.sttModel),
+      control: {
+        ...getDefaultVoiceControlSettings(),
+        ...salvaged.voice.control
+      }
     },
     voiceDictationModeDefaultedToAuto: true
   }
