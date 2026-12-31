@@ -112,6 +112,8 @@ export const UI_STATE_GLOBAL_FIELDS = [
   'hideAutomationGeneratedWorkspaces',
   'hideCliCreatedWorkspaces',
   'hideDetachedHeadWorkspaces',
+  'hideWorkspacesByStatus',
+  'hiddenWorkspaceStatusIds',
   'hideWorkspacesFromOtherDevices',
   'hidePoppedOutWorkspaces',
   'alwaysShowDefaultBranchWorkspace',
