@@ -6,6 +6,7 @@ import {
 import { redactEnvironmentLines } from './environment-line-redaction'
 import {
   redactProviderAndKnownSecrets,
+  redactRebuiltKnownSecrets,
   STANDALONE_BEARER,
   URL_PASSWORD,
   URL_USERINFO
@@ -70,10 +71,12 @@ export function redactProviderTokens(input: string): string {
   if (typeof input !== 'string' || input.length === 0) {
     return input
   }
-  return redactProviderAndKnownSecrets(input, false)
-    .replace(STANDALONE_BEARER, '[redacted:labeled-kv]')
-    .replace(URL_USERINFO, '$1[redacted]@')
-    .replace(URL_PASSWORD, '$1[redacted]@')
+  return redactRebuiltKnownSecrets(
+    redactProviderAndKnownSecrets(input, false)
+      .replace(STANDALONE_BEARER, '[redacted:labeled-kv]')
+      .replace(URL_USERINFO, '$1[redacted]@')
+      .replace(URL_PASSWORD, '$1[redacted]@')
+  )
 }
 
 /** Idempotent so sink, bundle and server passes can safely repeat. */
@@ -92,7 +95,8 @@ export function redactString(input: string, mode: RedactorMode = 'client'): stri
   // Labeled redaction wins over coincidental .env-shaped substrings.
   out = redactShortPasswordAssignments(redactEnvironmentLines(out))
 
-  return mode === 'server' ? redactServerPaths(out) : out
+  // Last, so no rewrite above can leave a remembered value rebuilt from its mask.
+  return redactRebuiltKnownSecrets(mode === 'server' ? redactServerPaths(out) : out)
 }
 
 /** Recurse through containers with cycle protection for error payloads. */
