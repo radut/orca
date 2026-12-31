@@ -141,6 +141,7 @@ export function useStructuredAgentSessionOptions(args: StructuredAgentSessionOpt
   })
 
   const readWriteContext = () => {
+    const currentFence = args.fenceRef.current.fence
     const view = optionView(optionStateRef.current, launchSeedOptions, pickerOptions)
     return {
       controller,
@@ -153,7 +154,8 @@ export function useStructuredAgentSessionOptions(args: StructuredAgentSessionOpt
       providerStarting,
       existingChat: !newLaunch || args.hasTurn === true,
       isCurrentContext,
-      queues: appliesOnAttach,
+      // Read when written: a switched agent's fence lands after this render.
+      queues: acceptsPicks && transportEnabled && currentFence === null,
       ...(!transportEnabled
         ? {
             hold: (id: string, encoded: string, view: typeof optionState) =>
@@ -161,8 +163,8 @@ export function useStructuredAgentSessionOptions(args: StructuredAgentSessionOpt
           }
         : {}),
       flush: () => {
-        if (fence !== null) {
-          void flushStructuredSessionSelectionOptions(target, sessionId, fence, controller)
+        if (currentFence !== null) {
+          void flushStructuredSessionSelectionOptions(target, sessionId, currentFence, controller)
         }
       },
       capturePresentation,
