@@ -168,8 +168,7 @@ export async function reopenThread(
         activateAndRevealWorkspace(worktreeId, {
           executionHostId: host,
           providesInitialSurface: true,
-          revealInSidebar: false,
-          clearSidebarFilters: false
+          revealInSidebar: false
         })
       )
       if (activated === false || cancelled() || resumeHost(worktreeId) !== host) {
