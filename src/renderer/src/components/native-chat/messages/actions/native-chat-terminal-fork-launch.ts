@@ -20,6 +20,7 @@ import {
   launchAiVaultSessionAndRevealOutcome
 } from '@/lib/agent-session/resume/history/launch-ai-vault-session-and-reveal'
 import { updateNativeChatComposerDraft } from '@/store/native-chat/drafts/native-chat-composer-draft-store'
+import { copyClipboardText } from '@/lib/clipboard/copy-clipboard-text'
 import type { NativeChatForkOutcome } from './native-chat-fork-launch'
 
 /** The terminal chat a fork copies: its Claude conversation file on the chat's host. */
@@ -56,21 +57,47 @@ function leaveDraftInNewTab(tabId: string, draft: string): void {
   }
   // place() writes the store, which notifies this listener again; the nested call must not recurse.
   let placing = false
+  let placed = false
   const stop = useAppStore.subscribe(() => {
-    if (placing) {
+    if (placing || placed) {
       return
     }
     placing = true
     try {
       if (place()) {
+        placed = true
         stop()
       }
     } finally {
       placing = false
     }
   })
-  // A tab that never lays out (a failed launch) must not keep a listener alive.
-  setTimeout(stop, 30_000)
+  // A tab that never lays out (a failed launch) must not keep a listener alive, nor lose the draft silently.
+  setTimeout(() => {
+    if (placed) {
+      return
+    }
+    stop()
+    toast.message(
+      translate(
+        'components.native-chat.fork.draftNotPlaced',
+        'Your message wasn’t added to the new chat'
+      ),
+      {
+        action: {
+          label: translate('components.native-chat.fork.draftCopy', 'Copy message'),
+          onClick: () =>
+            void copyClipboardText({
+              text: draft,
+              failureMessage: translate(
+                'components.native-chat.fork.draftCopyFailed',
+                'Couldn’t copy the message'
+              )
+            })
+        }
+      }
+    )
+  }, 30_000)
 }
 
 /** Copies the terminal Claude chat through `throughItemId` on its host, into the destination
