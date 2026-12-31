@@ -121,7 +121,8 @@ describe('runNativeChatWorktreeFork', () => {
       request: vi.fn().mockResolvedValue(undefined)
     })
     expect(mocks.toastError).toHaveBeenCalledWith(
-      'The worktree was created, but the chat could not be forked into it.'
+      'The worktree was created, but the chat could not be forked into it.',
+      undefined
     )
   })
 
