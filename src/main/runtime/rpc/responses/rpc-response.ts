@@ -111,6 +111,8 @@ const STRUCTURED_RUNTIME_PASSTHROUGH_CODES: ReadonlySet<string> = new Set([
   // A refused worker-start names its flag in data; a plain Error('selector_not_found') keeps the bare code.
   'selector_not_found',
   'wsl_distro_stopped',
+  // A refused fork source names its reason in data; a plain Error keeps the bare code.
+  'chat_fork_source_unavailable',
   'run_not_found',
   'run_home_unreachable',
   'run_required',

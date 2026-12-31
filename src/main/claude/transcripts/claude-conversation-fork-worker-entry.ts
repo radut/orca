@@ -159,12 +159,23 @@ async function recover(filePath: string) {
   return null
 }
 
+/** The SDK's refusal when the cut's entry is not in the transcript's chain. */
+function isForkMessageMissing(error: unknown): boolean {
+  return (
+    error instanceof Error &&
+    (('telemetryMessage' in error &&
+      error.telemetryMessage === 'forkSession: upToMessageId not found in session') ||
+      /^Message .+ not found in session /.test(error.message))
+  )
+}
+
 signalHostedUtilityWorkerLoaded()
 ;(workerData.kind === 'recover' ? recover(workerData.filePath) : fork(workerData)).then(
   (result) => parentPort?.postMessage({ result }),
   (error) =>
     parentPort?.postMessage({
       error: errorMessage(error),
-      copyError: error instanceof AgentConversationCopyError
+      copyError: error instanceof AgentConversationCopyError,
+      ...(isForkMessageMissing(error) ? { messageMissing: true } : {})
     })
 )
