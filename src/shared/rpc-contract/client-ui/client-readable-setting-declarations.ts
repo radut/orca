@@ -35,19 +35,13 @@ export const CLIENT_READABLE_SETTINGS = {
   agentStatusHooksEnabled: ON_UNLESS_OFF,
   claudeSubagentNavigationEnabled: ON_UNLESS_OFF,
   // Phones honor this Copy option; a host too old to send it means on (#19770).
-  terminalCopyTrimsGutter: { ...ON_UNLESS_OFF, leftOutOfUpdateReply: false },
-  terminalScrollOnUserInput: { ...ON_UNLESS_OFF, leftOutOfUpdateReply: true },
+  terminalCopyTrimsGutter: ON_UNLESS_OFF,
+  terminalScrollOnUserInput: ON_UNLESS_OFF,
   // Phones size their terminal scrollback and word selection the way this desktop's terminals do.
-  terminalScrollbackRows: {
-    read: normalizeDesktopTerminalScrollbackRows,
-    leftOutOfUpdateReply: false
-  },
-  terminalWordSeparator: {
-    read: (saved) => saved ?? TERMINAL_DEFAULT_WORD_SEPARATOR,
-    leftOutOfUpdateReply: false
-  },
+  terminalScrollbackRows: { read: normalizeDesktopTerminalScrollbackRows },
+  terminalWordSeparator: { read: (saved) => saved ?? TERMINAL_DEFAULT_WORD_SEPARATOR },
   // Phones offer an exited agent back only while this desktop does; a host too old to send it means on.
-  terminalAgentExitResumePrompt: { ...ON_UNLESS_OFF, leftOutOfUpdateReply: false },
+  terminalAgentExitResumePrompt: ON_UNLESS_OFF,
   defaultTaskSource: { read: (saved) => saved ?? 'github' },
   defaultTaskViewPreset: { read: (saved) => saved ?? 'issues' },
   visibleTaskProviders: { read: (saved) => saved ?? [...TASK_PROVIDERS] },

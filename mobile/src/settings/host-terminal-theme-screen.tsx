@@ -20,6 +20,12 @@ import {
 } from './host-terminal-theme-model'
 import { hostTerminalThemeRead, hostTerminalThemeWrite } from './host-terminal-theme-operations'
 import { TerminalThemeSwatch } from './terminal-theme-swatch'
+import { hostTerminalPreferenceGroups } from './host-terminal-preference-groups'
+import { useHostSettingSections } from './host-setting-rows'
+import type {
+  HostTerminalPreferenceKey,
+  HostTerminalPreferenceValue
+} from '../../../src/shared/settings/host-terminal-preferences'
 
 type ThemeSlot = 'terminalThemeDark' | 'terminalThemeLight'
 
@@ -85,28 +91,39 @@ export default function HostTerminalThemeScreen({
     }
   }, [client])
 
-  async function write<K extends HostTerminalThemeKey>(
-    key: K,
-    value: NonNullable<HostTerminalThemeSettings[K]>
+  async function write(
+    key: HostTerminalThemeKey | HostTerminalPreferenceKey,
+    value: HostTerminalPreferenceValue
   ) {
     if (!client || !settings) {
       return
     }
     const previous = settings
+    const optimistic = { ...settings, [key]: value }
     setFailed(false)
-    setSettings({ ...settings, [key]: value })
+    setSettings(optimistic)
     try {
       const reply = await hostTerminalThemeWrite.request(client, { [key]: value })
       const verdict = hostTerminalThemeWrite.interpret(reply)
       if (!verdict.accepted || !verdict.value) {
         throw new Error('refused')
       }
-      setSettings(verdict.value)
+      // A reply to a non-theme write leaves the theme out, so keep the theme rows' values.
+      setSettings({ ...optimistic, ...verdict.value })
     } catch {
       setSettings(previous)
       setFailed(true)
     }
   }
+
+  const preferences = useHostSettingSections({
+    groups: hostTerminalPreferenceGroups({
+      settings,
+      write: (key, value) => void write(key, value),
+      t
+    }),
+    hostName: host?.name
+  })
 
   const title = t('settings.hostTerminalTheme.title', 'Terminal on {{name}}', {
     name: host?.name ?? t('settings.hostTerminalTheme.thisComputer', 'this computer')
@@ -116,7 +133,11 @@ export default function HostTerminalThemeScreen({
   // The light theme only applies while the computer keeps a separate one; otherwise light mode uses the dark theme.
   const light = separateLight === false ? undefined : settings?.terminalThemeLight
   const empty =
-    settings !== null && dark === undefined && light === undefined && separateLight === undefined
+    settings !== null &&
+    dark === undefined &&
+    light === undefined &&
+    separateLight === undefined &&
+    !preferences.hasRows
   const pickerValue = pickerSlot ? settings?.[pickerSlot] : undefined
   const darkTitle = t('settings.hostTerminalTheme.darkTitle', 'Dark theme')
   const lightTitle = t('settings.hostTerminalTheme.lightTitle', 'Light theme')
@@ -127,20 +148,23 @@ export default function HostTerminalThemeScreen({
       title={title}
       onBack={onBack}
       overlays={
-        <PickerModal<string>
-          visible={pickerSlot !== null && pickerValue !== undefined}
-          title={pickerSlot === 'terminalThemeLight' ? lightTitle : darkTitle}
-          subtitle={host?.name}
-          options={themeOptions(pickerValue)}
-          selected={pickerValue ?? ''}
-          searchable
-          onSelect={(value) => {
-            if (pickerSlot) {
-              void write(pickerSlot, value)
-            }
-          }}
-          onClose={() => setPickerSlot(null)}
-        />
+        <>
+          {preferences.overlays}
+          <PickerModal<string>
+            visible={pickerSlot !== null && pickerValue !== undefined}
+            title={pickerSlot === 'terminalThemeLight' ? lightTitle : darkTitle}
+            subtitle={host?.name}
+            options={themeOptions(pickerValue)}
+            selected={pickerValue ?? ''}
+            searchable
+            onSelect={(value) => {
+              if (pickerSlot) {
+                void write(pickerSlot, value)
+              }
+            }}
+            onClose={() => setPickerSlot(null)}
+          />
+        </>
       }
     >
       {!client || settings === null ? (
@@ -165,47 +189,50 @@ export default function HostTerminalThemeScreen({
         </SettingsSection>
       ) : (
         <>
-          <SettingsSection
-            first
-            footer={t(
-              'settings.hostTerminalTheme.footer',
-              'Your phone draws this computer’s terminals in its theme, following the computer’s dark or light mode.'
-            )}
-          >
-            {dark !== undefined ? (
-              <ListRow
-                title={darkTitle}
-                value={dark}
-                valueIcon={themeSwatch(dark)}
-                picker
-                onPress={() => setPickerSlot('terminalThemeDark')}
-                testID="host-terminal-theme-dark"
-              />
-            ) : null}
-            {separateLight !== undefined ? (
-              <ListRow
-                title={separateTitle}
-                accessory={
-                  <MobileSwitch
-                    accessibilityLabel={separateTitle}
-                    value={separateLight}
-                    onValueChange={(next) => void write('terminalUseSeparateLightTheme', next)}
-                    testID="host-terminal-theme-separate-light"
-                  />
-                }
-              />
-            ) : null}
-            {light !== undefined ? (
-              <ListRow
-                title={lightTitle}
-                value={light}
-                valueIcon={themeSwatch(light)}
-                picker
-                onPress={() => setPickerSlot('terminalThemeLight')}
-                testID="host-terminal-theme-light"
-              />
-            ) : null}
-          </SettingsSection>
+          {dark !== undefined || light !== undefined || separateLight !== undefined ? (
+            <SettingsSection
+              first
+              footer={t(
+                'settings.hostTerminalTheme.footer',
+                'Your phone draws this computer’s terminals in its theme, following the computer’s dark or light mode.'
+              )}
+            >
+              {dark !== undefined ? (
+                <ListRow
+                  title={darkTitle}
+                  value={dark}
+                  valueIcon={themeSwatch(dark)}
+                  picker
+                  onPress={() => setPickerSlot('terminalThemeDark')}
+                  testID="host-terminal-theme-dark"
+                />
+              ) : null}
+              {separateLight !== undefined ? (
+                <ListRow
+                  title={separateTitle}
+                  accessory={
+                    <MobileSwitch
+                      accessibilityLabel={separateTitle}
+                      value={separateLight}
+                      onValueChange={(next) => void write('terminalUseSeparateLightTheme', next)}
+                      testID="host-terminal-theme-separate-light"
+                    />
+                  }
+                />
+              ) : null}
+              {light !== undefined ? (
+                <ListRow
+                  title={lightTitle}
+                  value={light}
+                  valueIcon={themeSwatch(light)}
+                  picker
+                  onPress={() => setPickerSlot('terminalThemeLight')}
+                  testID="host-terminal-theme-light"
+                />
+              ) : null}
+            </SettingsSection>
+          ) : null}
+          {preferences.sections}
           {failed ? (
             <SettingsNote error>
               {t(
