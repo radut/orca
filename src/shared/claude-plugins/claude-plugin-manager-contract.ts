@@ -1,4 +1,4 @@
-import { z } from 'zod'
+import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
 /** Gates claudePlugins.* so an older host shows an update note instead of a method-not-found error. */
