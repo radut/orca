@@ -30,14 +30,16 @@ export type NativeChatAgentRestartPrepare = () => Promise<(() => (() => void) | 
 export type NativeChatAgentRestartPhase =
   | { kind: 'idle' }
   /** `sessionId` is set when a running agent is replaced: done once the chat shows that session. */
-  | { kind: 'restarting'; mode: PaneAgentRestartMode; sessionId?: string }
-  /** `sessionId` keeps the conversation the failed attempt targeted, so a retry asks for it again. */
-  | {
+  | ({ kind: 'restarting'; mode: PaneAgentRestartMode } & Partial<NativeChatAgentRestartTarget>)
+  /** A named resume keeps the conversation it targeted, so a retry asks for it again. */
+  | ({
       kind: 'failed'
       mode: PaneAgentRestartMode
       reason: NativeChatAgentRestartFailure
-      sessionId?: string
-    }
+    } & Partial<NativeChatAgentRestartTarget>)
+
+/** The conversation a named resume asked for, with the transcript some agents need to find it. */
+type NativeChatAgentRestartTarget = { sessionId: string; transcriptPath: string | null }
 
 export type NativeChatAgentRestart = {
   phase: NativeChatAgentRestartPhase
@@ -106,13 +108,18 @@ export function useNativeChatAgentRestart(args: {
       // Why: the exit of the agent a resume replaced can move `sessionId` to that stopped one.
       const retried = phase.kind === 'failed' && mode === 'resume' ? phase.sessionId : undefined
       const target = retried ?? sessionId
+      // A failed named resume keeps its own transcript path for the retry.
+      const targetPath =
+        retried && retried !== sessionId
+          ? (phase.kind === 'failed' && phase.transcriptPath) || null
+          : transcriptPath
       const operation = ++operationRef.current
       // A new attempt replaces the last one's history prompt, so the agent that comes back gets one.
       dropHeldPrompt(paneKey)
       // A named resume waits for its own session, exited or not; a fresh start takes any new one.
       setPhase(
         mode === 'resume' && target
-          ? { kind: 'restarting', mode, sessionId: target }
+          ? { kind: 'restarting', mode, sessionId: target, transcriptPath: targetPath }
           : { kind: 'restarting', mode }
       )
       // A newer restart (or Start fresh while the history loads) takes over; this one then commits nothing.
@@ -141,7 +148,7 @@ export function useNativeChatAgentRestart(args: {
             mode,
             agent,
             sessionId: target,
-            transcriptPath: retried && retried !== sessionId ? null : transcriptPath,
+            transcriptPath: targetPath,
             ...(launchConfig && target === sessionId ? { launchConfig } : {})
           })
         })
@@ -157,7 +164,9 @@ export function useNativeChatAgentRestart(args: {
               kind: 'failed',
               mode,
               reason: result.reason,
-              ...(mode === 'resume' && target ? { sessionId: target } : {})
+              ...(mode === 'resume' && target
+                ? { sessionId: target, transcriptPath: targetPath }
+                : {})
             })
           }
         })
@@ -192,7 +201,9 @@ export function useNativeChatAgentRestart(args: {
         kind: 'failed',
         mode: phase.mode,
         reason: 'failed',
-        ...(phase.sessionId ? { sessionId: phase.sessionId } : {})
+        ...(phase.sessionId
+          ? { sessionId: phase.sessionId, transcriptPath: phase.transcriptPath ?? null }
+          : {})
       })
     }, AGENT_RESTART_SETTLE_MS)
     return () => clearTimeout(settle)
