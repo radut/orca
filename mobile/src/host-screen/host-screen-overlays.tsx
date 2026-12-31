@@ -84,6 +84,9 @@ export function HostScreenOverlays({
     if (statusTarget !== null) {
       setStatusTarget(null)
     }
+    if (accountTarget !== null) {
+      setAccountTarget(null)
+    }
     if (handOffChoices !== null) {
       setHandOffChoices(null)
     }
