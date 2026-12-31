@@ -517,6 +517,7 @@ import { BrowserOpenUrlParams, BrowserTabCreateParams } from './browser/browser-
 import { ChatMoveCheckParams } from './chat-move/chat-move-check'
 import { ChatMoveStartParams, ChatMoveStep } from './chat-move/chat-move-start'
 import { ChatMoveTransferParams } from './chat-move/chat-move-transfer'
+import { ClaudeUserSettingsEditParams } from './claude-settings/claude-user-settings-params'
 import {
   ClaimLegacyJournalRetirementParams,
   ClientEventsSubscribeParams,
@@ -2128,6 +2129,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'claudePlugins.list': null,
   'claudePlugins.listAvailable': null,
   'claudePlugins.run': ClaudePluginsRunParams,
+  'claudeSettings.editUser': ClaudeUserSettingsEditParams,
+  'claudeSettings.readUser': null,
   'clientWrite.answer': ClientWriteAnswer,
   'clipboard.abortImageUpload': AbortImageUpload,
   'clipboard.appendImageUploadChunk': AppendImageUploadChunk,
