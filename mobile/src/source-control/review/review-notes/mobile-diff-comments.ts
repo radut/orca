@@ -8,6 +8,7 @@ import { formatDiffComments } from '#shared/file-review/diff-comments-format'
 import { isRecord } from '../../../../../src/shared/validation/record'
 import type { LineRange } from '../diff-state/mobile-diff-line-moves'
 import { isRpcDeliveryUnknown } from '../../../transport/rpc/rpc-delivery-ambiguity'
+import { AiReviewNoteTagSchema } from '../../../../../src/shared/ai-review/ai-review-schema'
 
 export type NewMobileDiffComment = {
   worktreeId: string
@@ -65,6 +66,8 @@ export function normalizeMobileDiffComments(value: unknown, worktreeId: string):
         typeof candidate.unstagedDiffContentId === 'string'
           ? candidate.unstagedDiffContentId
           : undefined,
+      // Sent text and delivery checks include the review tag, so it must survive this rebuild.
+      aiReview: AiReviewNoteTagSchema.safeParse(candidate.aiReview).data,
       side: 'modified'
     })
   })
@@ -171,6 +174,10 @@ export function removeMobileDiffComments(
   return comments.filter((comment) => !ids.has(comment.id))
 }
 
+/**
+ * Drops only notes unchanged since delivery. A note others joined stays whole here: the host hands it
+ * over from its own newer copy, and a host without that cleanup keeps it to send again.
+ */
 export function removeDeliveredMobileDiffComments(
   comments: readonly DiffComment[],
   delivered: readonly DiffComment[]
