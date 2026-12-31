@@ -27,14 +27,14 @@ import { resolveResumeLaunchRecipe } from '../../../../../shared/agent-launch/ch
 import { resolveAgentLaunchCommand } from '../../../../../shared/agent-launch/startup/tui-agent-launch-command'
 import { resolveStartupShell } from '../../../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import { withPowerShellCallOperator } from '../../../../../shared/agent-launch/startup/powershell-call-operator'
-import { withFreshOmpLaunch } from '../../../../../shared/agent-launch/startup/omp-fresh-launch'
+import { withFreshOmpLaunch } from '#shared/agent-launch/startup/omp-fresh-launch'
 import { recordedFreshAntigravityRestartStartup } from './antigravity-fresh-restart-startup'
 import { paneStillRunsAgent } from './pane-still-runs-agent'
 import { withoutResumePointers } from './agent-restart-launch-config'
 import type { AppState } from '@/store/types'
 import type { AccountRestartAgent } from '@/store/terminals/terminal-contracts'
 import type { ProjectExecutionRuntimeResolution } from '../../../../../shared/execution-host/project-execution-runtime'
-import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type {
   AccountRestartPane,
   AccountRestartStartupLookupCache,
