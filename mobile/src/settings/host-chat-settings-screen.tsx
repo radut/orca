@@ -12,7 +12,9 @@ import { SettingsEmptyRow, SettingsScreen, SettingsSection } from './settings-sc
 import {
   HOST_CHAT_AUTOMATION_KEYS,
   HOST_CHAT_SWITCH_KEYS,
-  type HostChatAutomationKey
+  type HostChatAutomationKey,
+  type HostChatSettingKey,
+  type HostChatSettings
 } from './host-chat-settings-model'
 import { useHostChatQueueFollowUps } from './host-chat-queue-follow-ups'
 import { useHostChatSettingsSync } from './host-chat-settings-sync'
@@ -71,9 +73,13 @@ export default function HostChatSettingsScreen({
   })
   const { settings, readFailed, writeNotice, saving, locked, write } = sync
   const queueLocked = saving || queueFollowUps.unverified || queueFollowUps.writing
+  const writeKey = <K extends HostChatSettingKey>(key: K, value: HostChatSettings[K]) =>
+    write({ [key]: value })
+  // The host reports a cleanup change it hasn't saved, whichever way the switches point.
+  const cleanupRetry = settings?.historyCleanupUnsaved === true
 
   const hostName = host?.name ?? t('settings.hostChatSettings.thisComputer', 'this computer')
-  const behavior = useHostAgentBehaviorEditor({ settings, write, hostName })
+  const behavior = useHostAgentBehaviorEditor({ settings, write: writeKey, hostName })
   const launch = useHostAgentLaunchEditor({
     client,
     hostCapabilities,
@@ -82,14 +88,16 @@ export default function HostChatSettingsScreen({
   })
   const workspace = useHostWorkspaceSettingsSections({
     settings,
-    write: (key, value) => void write(key, value),
+    write: (change) => void write(change),
+    connected: client !== null,
+    saving: locked,
     hostName: host?.name,
     t
   })
   const preferences = useHostSettingSections({
     groups: hostChatPreferenceGroups({
       settings,
-      write: (key, value) => void write(key, value),
+      write: (key, value) => void writeKey(key, value),
       t
     }),
     hostName: host?.name
@@ -169,7 +177,7 @@ export default function HostChatSettingsScreen({
       kind={
         writeNotice === 'failed'
           ? 'failed'
-          : writeNotice !== null || (unverified && !saving)
+          : writeNotice !== null || cleanupRetry || (unverified && !saving)
             ? 'unconfirmed'
             : null
       }
@@ -195,7 +203,7 @@ export default function HostChatSettingsScreen({
             selected={idleStop === undefined ? '' : String(idleStop)}
             onSelect={(value) => {
               if (!locked) {
-                void write('nativeChatIdleStopMinutes', Number(value))
+                void write({ nativeChatIdleStopMinutes: Number(value) })
               }
             }}
             onClose={() => setIdlePickerOpen(false)}
@@ -208,7 +216,7 @@ export default function HostChatSettingsScreen({
             selected={pickedAutomation === undefined ? '' : String(pickedAutomation)}
             onSelect={(value) => {
               if (automationPicker && !locked) {
-                void write(automationPicker, Number(value))
+                void writeKey(automationPicker, Number(value))
               }
             }}
             onClose={() => setAutomationPicker(null)}
@@ -271,7 +279,7 @@ export default function HostChatSettingsScreen({
                       accessibilityLabel={copy.title}
                       value={settings[key] === true}
                       disabled={locked}
-                      onValueChange={(next) => void write(key, next)}
+                      onValueChange={(next) => void writeKey(key, next)}
                       testID={`host-chat-${key}`}
                     />
                   }
@@ -332,6 +340,17 @@ export default function HostChatSettingsScreen({
           {preferences.sections}
           {workspace.sections}
           {notice}
+          {cleanupRetry ? (
+            <SettingsSection>
+              <ListRow
+                title={t('common.retry', 'Retry')}
+                accent
+                disabled={saving}
+                onPress={() => void write()}
+                testID="host-chat-settings-write-retry"
+              />
+            </SettingsSection>
+          ) : null}
           {rereadRow(sync.unverified && (readFailed || sync.recoveryFailed))}
         </>
       )}
