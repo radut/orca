@@ -1,3 +1,5 @@
+import { isSuspendedAgentExitCode } from '#shared/native-chat/agent-presence/native-chat-agent-presence'
+
 /** Stamps the shell-foreground publish after a command finishes with that command's 133;D facts. */
 export function createShellReturnStamp() {
   // The 133;D code of the command that handed the foreground back; only the next publish carries it.
@@ -19,7 +21,10 @@ export function createShellReturnStamp() {
       launchPending = true
     },
     noteCommandFinished(exitCode: number | null): void {
-      finishedExitCode = ranAgent ? exitCode : null
+      // A later command's code does not replace a Ctrl+Z's 148 that no settled read has carried yet.
+      if (!isSuspendedAgentExitCode(finishedExitCode)) {
+        finishedExitCode = ranAgent ? exitCode : null
+      }
       finishedCount += 1
     },
     stamp<T extends { shellForeground?: boolean; agent?: unknown }>(
