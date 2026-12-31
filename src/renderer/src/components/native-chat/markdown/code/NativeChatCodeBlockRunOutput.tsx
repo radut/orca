@@ -3,39 +3,9 @@ import { ChevronDown, ChevronRight } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import type { CodeBlockRunState } from '../../../../../../shared/code-block-terminal-run'
-import { codeBlockRunOutputSegments } from '../../../../../../shared/code-block-run-output-links'
-import { useNativeChatLinkClick } from '../../links/actions/native-chat-link-click-context'
+import { NativeChatOutputLinks } from '../../links/NativeChatOutputLinks'
 import { NativeChatCodeBlockRunInput } from './NativeChatCodeBlockRunInput'
 import { AgentTerminalPreview } from '../../../dashboard/terminal-preview/AgentTerminalPreview'
-
-/** The output's web links open like the chat's other links; the rest stays plain text. */
-function RunOutputText({ output }: { output: string }): React.JSX.Element {
-  const onLinkClick = useNativeChatLinkClick()
-  const segments = React.useMemo(() => codeBlockRunOutputSegments(output), [output])
-  return (
-    <>
-      {segments.map((segment) =>
-        segment.url ? (
-          <a
-            key={segment.start}
-            href={segment.url}
-            target="_blank"
-            rel="noreferrer"
-            className="underline underline-offset-2"
-            onClick={(event) => {
-              event.stopPropagation()
-              onLinkClick?.(event, segment.url)
-            }}
-          >
-            {segment.text}
-          </a>
-        ) : (
-          <React.Fragment key={segment.start}>{segment.text}</React.Fragment>
-        )
-      )}
-    </>
-  )
-}
 
 const TERMINAL_KEY_EVENTS = ['keydown', 'keyup', 'keypress'] as const
 
@@ -127,7 +97,7 @@ export function NativeChatCodeBlockRunOutput({
             }
           }}
         >
-          <RunOutputText output={state.output} />
+          <NativeChatOutputLinks shown={state.output} />
         </pre>
       ) : null}
       <div
