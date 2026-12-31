@@ -87,6 +87,9 @@ export function HostScreenOverlays({
     if (accountTarget !== null) {
       setAccountTarget(null)
     }
+    if (removeProjectTarget !== null) {
+      setRemoveProjectTarget(null)
+    }
     if (handOffChoices !== null) {
       setHandOffChoices(null)
     }
@@ -150,8 +153,6 @@ export function HostScreenOverlays({
     }))
   ]
   const repoLook = actionTarget ? repoLookById.get(actionTarget.repoId) : undefined
-  // A server row's project lives on that server, so the confirm names it rather than the computer.
-  const actionHostName = actionServer.server?.name ?? hostDisplay.title
 
   return (
     <>
@@ -200,23 +201,12 @@ export function HostScreenOverlays({
               onClose={closeActionSheet}
             />
           ) : actionTarget && removeProjectTarget === actionTarget ? (
-            <ProjectRemoveConfirmSheet
-              projectName={actionTarget.repo}
-              hostName={actionHostName}
-              waiting={actionServer.server?.gates.statusPending === true}
+            <ProjectRemoveConfirm
+              controller={controller}
+              row={actionTarget}
+              server={actionServer}
               onCancel={() => setRemoveProjectTarget(null)}
-              onRemove={() => {
-                void actions.removeProject(
-                  actionTarget,
-                  {
-                    hostName: actionHostName,
-                    desktopName: hostDisplay.title,
-                    serverGates: actionServer.server?.gates ?? null
-                  },
-                  t
-                )
-                closeActionSheet()
-              }}
+              onDone={closeActionSheet}
             />
           ) : actionTarget && statusTarget === actionTarget ? (
             <WorkspaceStatusSheet
@@ -366,5 +356,40 @@ export function HostScreenOverlays({
         onClose={actions.closeNewWorktreeModal}
       />
     </>
+  )
+}
+
+function ProjectRemoveConfirm({
+  controller,
+  row,
+  server,
+  onCancel,
+  onDone
+}: {
+  controller: HostScreenController
+  row: Worktree
+  server: ReturnType<typeof useWorkspaceServer>
+  onCancel: () => void
+  onDone: () => void
+}) {
+  const t = useMobileTranslation()
+  const desktopName = controller.hostDisplay.title
+  // A server row's project lives on that server, so the confirm names it rather than the computer.
+  const hostName = server.server?.name ?? desktopName
+  return (
+    <ProjectRemoveConfirmSheet
+      projectName={row.repo}
+      hostName={hostName}
+      waiting={controller.hostStatusPending || server.server?.gates.statusPending === true}
+      onCancel={onCancel}
+      onRemove={() => {
+        void controller.actions.removeProject(
+          row,
+          { hostName, desktopName, serverGates: server.server?.gates ?? null },
+          t
+        )
+        onDone()
+      }}
+    />
   )
 }
