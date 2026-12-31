@@ -23,6 +23,7 @@ import { useMobileBrowserProfiles } from '../browser/tab-navigation/use-mobile-b
 import { browserSessionProfileLabel } from '../../../src/shared/browser/profiles/browser-session-profile-label'
 import { mobileWorktreeForkAction } from './native-chat/history/mobile-native-chat-worktree-fork-action'
 import { getMobileNativeChatCliForkActions } from './native-chat/history/mobile-native-chat-cli-fork'
+import { getMobileNativeChatMarkdownShareActions } from './native-chat/history/mobile-native-chat-markdown-share'
 import {
   getMobileTerminalChatContinuationActions,
   resolveMobileTerminalChatContinuation
@@ -293,6 +294,10 @@ export function MobileSessionHeaderMoreMenu({ controller, tabs, anchorRef, align
           ...continueIn,
           ...chatMove.actions.map((action) => ({ ...action, disabled: tabActionsDisabled })),
           heartbeatRow(tab.sessionId, tab.title),
+          ...getMobileNativeChatMarkdownShareActions({ controller, tab, t }).map((action) => ({
+            ...action,
+            disabled: presentedConnState !== 'connected'
+          })),
           ...(renamesChats
             ? [
                 {
