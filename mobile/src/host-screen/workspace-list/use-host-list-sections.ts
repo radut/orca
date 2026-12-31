@@ -36,6 +36,7 @@ import type { LastVisitedWorktreeOnHost } from '../../worktree/row-presentation/
 import { indexHiddenProjects } from '../../../../src/shared/project/catalog/hidden-projects'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../src/shared/execution-host/execution-host'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
+import { useHostCollapsedGroups, useOtherProjectsSections } from './use-other-projects-sections'
 
 export type HostListSectionsInputs = {
   client: RpcClient | null
@@ -89,10 +90,6 @@ type HostListSections = {
   showPausedBots?: () => void
 }
 
-function useCollapsedGroups(state: HostScreenState): Set<string> {
-  return useMemo(() => new Set(state.view.collapsedGroups), [state.view.collapsedGroups])
-}
-
 function useFilterRepos(
   catalogRepos: readonly SectionRepo[],
   displayWorktrees: Worktree[]
@@ -124,7 +121,7 @@ function useLegacyHostListSections({
   state
 }: BaseListInputs): HostListSections {
   const projectCatalog = useHostProjectCatalog(state)
-  const collapsedGroups = useCollapsedGroups(state)
+  const collapsedGroups = useHostCollapsedGroups(state)
   const rowFilters = useMemo(() => rowFiltersForView(state.view), [state.view])
   const lineageStores = useLineageStores({ hostInstallationId, state })
   const sectionsResult = useWorkspaceSections({
@@ -167,7 +164,7 @@ function useFeedHostListSections({
   hidden = false
 }: BaseListInputs): HostListSections {
   const t = useMobileTranslation()
-  const collapsedGroups = useCollapsedGroups(state)
+  const collapsedGroups = useHostCollapsedGroups(state)
   const domains = feed?.kind === 'ready' ? feed.domains : null
   // The catalog installed with the rows; a desktop that predates it answers mobileRelay.projectSections.
   const served = domains?.projectCatalog ?? state.servedProjectSections
@@ -270,7 +267,7 @@ const useBaseHostListSections = ORCA_SIDEBAR_INPUTS_IS_MAIN
 
 export function useHostListSections(inputs: HostListSectionsInputs): HostListSections {
   const { bots, displayWorktrees, state } = inputs
-  const collapsedGroups = useCollapsedGroups(state)
+  const collapsedGroups = useHostCollapsedGroups(state)
   const lastVisited = useLastVisitedWorktreeOnHost(inputs.hostId)
   const lineageStores = useLineageStores(inputs)
   // Show paused holds for the search it was asked in.
@@ -306,13 +303,17 @@ export function useHostListSections(inputs: HostListSectionsInputs): HostListSec
           ),
     [displayWorktrees, botSections, state.repoHostIdByRepoId]
   )
-  const base = useBaseHostListSections({
-    ...inputs,
-    displayWorktrees: listRows,
-    allHostRows: displayWorktrees,
-    botListedIdentities: botSections.listedIdentities,
-    lastVisited
-  })
+  const base = useOtherProjectsSections(
+    useBaseHostListSections({
+      ...inputs,
+      displayWorktrees: listRows,
+      allHostRows: displayWorktrees,
+      botListedIdentities: botSections.listedIdentities,
+      lastVisited
+    }),
+    state,
+    collapsedGroups
+  )
   return useMemo(() => {
     const paused = botSections.pausedMatches
       ? { pausedBotMatches: botSections.pausedMatches, showPausedBots }
