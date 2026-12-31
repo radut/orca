@@ -30,8 +30,6 @@ type ManagedAccount = { id: string; email: string; displayName?: string | null }
 export type AccountManageTarget = {
   provider: OrderedAccountProvider
   account: ManagedAccount
-  /** The provider's roster as the screen orders it, so Move up/down saves the whole order. */
-  orderedIds: readonly string[]
 }
 
 export function useAccountManageSheet(input: {
@@ -42,6 +40,8 @@ export function useAccountManageSheet(input: {
   /** The computer can sign an account in again from here. */
   canSignIn: boolean
   orderWritable: boolean
+  /** The provider's roster as the screen orders it now, so Move up/down saves the whole current order. */
+  orderedIds: (provider: OrderedAccountProvider) => readonly string[]
   onSignIn: (provider: OrderedAccountProvider, accountId: string) => void
   onBusyAccountId: (id: string | null) => void
   onChanged: () => Promise<void>
@@ -69,7 +69,7 @@ export function useAccountManageSheet(input: {
   const run = async (
     accountId: string,
     failedTitle: string,
-    action: (client: RpcClient) => Promise<void>,
+    action: (client: RpcClient) => Promise<string | void>,
     doneMessage?: string
   ) => {
     const client = input.client
@@ -78,25 +78,27 @@ export function useAccountManageSheet(input: {
     }
     input.onBusyAccountId(accountId)
     try {
-      await action(client)
+      const warning = await action(client)
       await input.onChanged()
-      if (doneMessage) {
+      if (warning) {
+        // The host dropped the row but its sign-in files stayed; say where.
+        input.onNotice({ title: doneMessage ?? failedTitle, message: warning })
+      } else if (doneMessage) {
         input.onToast(doneMessage)
       }
     } catch (e) {
       triggerError()
       input.onNotice({ title: failedTitle, message: e instanceof Error ? e.message : String(e) })
+      // A failure can follow a saved change, so show what the host now has.
+      await input.onChanged().catch(() => {})
     } finally {
       input.onBusyAccountId(null)
     }
   }
 
   const move = (current: AccountManageTarget, step: -1 | 1) => {
-    const ids = movedAccountIds(
-      current.orderedIds,
-      current.orderedIds.indexOf(current.account.id),
-      step
-    )
+    const orderedIds = input.orderedIds(current.provider)
+    const ids = movedAccountIds(orderedIds, orderedIds.indexOf(current.account.id), step)
     if (!ids) {
       return
     }
@@ -108,7 +110,8 @@ export function useAccountManageSheet(input: {
   }
 
   const actionsFor = (current: AccountManageTarget): ActionSheetAction[] => {
-    const index = current.orderedIds.indexOf(current.account.id)
+    const orderedIds = input.orderedIds(current.provider)
+    const index = orderedIds.indexOf(current.account.id)
     const actions: ActionSheetAction[] = [
       {
         id: 'rename',
@@ -127,7 +130,7 @@ export function useAccountManageSheet(input: {
         onPress: () => input.onSignIn(current.provider, current.account.id)
       })
     }
-    if (input.orderWritable && current.orderedIds.length > 1) {
+    if (input.orderWritable && orderedIds.length > 1) {
       actions.push(
         {
           id: 'move-up',
@@ -142,7 +145,7 @@ export function useAccountManageSheet(input: {
           label: t('accounts.manage.moveDown', 'Move down'),
           icon: ArrowDown,
           group: 'order',
-          disabled: index === -1 || index >= current.orderedIds.length - 1,
+          disabled: index === -1 || index >= orderedIds.length - 1,
           onPress: () => move(current, 1)
         }
       )
@@ -224,7 +227,7 @@ export function useAccountManageSheet(input: {
             void run(
               current.account.id,
               t('accounts.manage.removeFailed', 'Could not remove account'),
-              (client) => removeManagedAccount(client, current.provider, current.account.id),
+              (client) => removeManagedAccount(client, current.provider, current.account),
               t('accounts.manage.removed', 'Removed {{account}}', {
                 account: getManagedAccountPrimaryLabel(current.account)
               })
