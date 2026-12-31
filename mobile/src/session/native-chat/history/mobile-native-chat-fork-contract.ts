@@ -19,6 +19,7 @@ export type MobileNativeChatForkCreate = (
   agent: TuiAgent,
   forkFrom: StructuredAgentSessionForkSource,
   recap: undefined,
+  name: undefined,
   retry: () => void
 ) => Promise<void>
 

@@ -20,7 +20,6 @@ import { useMobileTerminalCreateRouteOwner } from './use-mobile-terminal-create-
 import { launchMobileSessionQuickCommand } from '../../quick-commands/mobile-session-quick-command-launch'
 import type { TerminalQuickCommand } from '#shared/terminal/quick-commands/terminal-quick-command-types'
 import {
-  chatForkRequestSource,
   requestMobileSessionTerminalCreate,
   type MobileSessionTerminalCreateOptions
 } from './mobile-session-terminal-create-request'
@@ -256,11 +255,12 @@ export function useMobileSessionTerminalCreateActions(scope: MobileSessionTermin
         agent: builtInAgent,
         options,
         shell: options?.shell,
-        ...(sourceFork ? { sourceChatFork: chatForkRequestSource(sourceFork) } : {}),
+        ...(sourceFork ? { sourceChatFork: sourceFork } : {}),
         viewMode:
           sourceFork || options?.terminalView
             ? undefined
-            : await hostViewModeForNewAgentTab(builtInAgent)
+            : await hostViewModeForNewAgentTab(builtInAgent),
+        ...(sourceFork?.name ? { forkName: sourceFork.name } : {})
       })
       if (!isCurrent()) {
         return sourceOutcome('accepted')
