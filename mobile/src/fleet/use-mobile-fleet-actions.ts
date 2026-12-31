@@ -18,6 +18,7 @@ import {
   fleetWorkerMove,
   fleetWorkerMoveCancel
 } from './fleet-operations'
+import type { HostTrustTier } from '../../../src/shared/orchestration/hosts/host-registry-contract'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import {
   queuedMoveAnswer,
@@ -39,6 +40,8 @@ export type FleetSheet =
   | { kind: 'worker'; host: FleetHost; worker: FleetHostWorker }
   | { kind: 'move'; host: FleetHost; worker: FleetHostWorker }
   | { kind: 'budget'; host: FleetHost }
+  | { kind: 'trust'; host: FleetHost }
+  | { kind: 'trustOwner'; host: FleetHost }
   | { kind: 'budgetField'; host: FleetHost; field: BudgetField }
   | { kind: 'suspend'; pool: FleetPool }
   | { kind: 'project'; project: FleetProjectLimit }
@@ -151,6 +154,10 @@ export function useMobileFleetActions(
         fleetHostSet.interpret(
           await fleetHostSet.request(c, budgetParams(host.environmentId, field, value))
         )
+      ),
+    setTrust: (host: FleetHost, trust: HostTrustTier) =>
+      run(async (c) =>
+        fleetHostSet.interpret(await fleetHostSet.request(c, { host: host.environmentId, trust }))
       ),
     useAsWorker: (host: FleetHost) =>
       run(async (c) =>
