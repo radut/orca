@@ -11,7 +11,7 @@ import {
   spaceReclaimCandidateName,
   spaceReclaimGroupTitle,
   spaceReclaimReasonText
-} from './space-reclaim-labels'
+} from '../../../../../../shared/workspace-disk-space/space-reclaim-labels'
 
 const GROUP_ICON: Record<SpaceReclaimGroup, typeof HardDrive> = {
   'idle-worktree': GitBranch,
