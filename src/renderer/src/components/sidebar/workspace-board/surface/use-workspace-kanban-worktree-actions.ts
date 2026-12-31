@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { getWorkspaceStatus } from '../../../../../../shared/workspace/status/workspace-statuses'
 import { switchSortToManualAfterDrop } from '../../worktree-list/listing/manual-sort-switch-toast'
 import { resolveFullLaneDropIndex } from '../drag/workspace-kanban-filtered-drop-index'
+import { shownBoardLane } from '../drag/workspace-kanban-sidebar-drop'
 import {
   buildManualOrderUpdatesForGroupDrop,
   shouldWriteManualOrderForGroupDrop,
@@ -99,9 +100,11 @@ export function useWorkspaceKanbanWorktreeActions(args: {
     (worktreeKeys: readonly string[]): WorkspaceStatus[] =>
       worktreeKeys.flatMap((key) => {
         const worktree = args.worktreeByKey.get(key)
-        return worktree ? [getWorkspaceStatus(worktree, args.workspaceStatuses)] : []
+        return worktree
+          ? [shownBoardLane(args.boardDragGroups, worktree, args.workspaceStatuses)]
+          : []
       }),
-    [args.workspaceStatuses, args.worktreeByKey]
+    [args.boardDragGroups, args.workspaceStatuses, args.worktreeByKey]
   )
   const shouldWriteDropManualOrder = useCallback(
     (worktreeKeys: readonly string[], status: WorkspaceStatus): boolean =>
@@ -208,7 +211,9 @@ export function useWorkspaceKanbanWorktreeActions(args: {
       for (const current of rows) {
         const hostKey = getWorktreeHostIdentity(current)
         const next: Partial<WorktreeMeta> = {}
-        const statusChanged = getWorkspaceStatus(current, args.workspaceStatuses) !== drop.status
+        // A nested card dropped in the lane it is shown in keeps its own saved status.
+        const statusChanged =
+          shownBoardLane(args.boardDragGroups, current, args.workspaceStatuses) !== drop.status
         if (statusChanged) {
           next.workspaceStatus = drop.status
         }
