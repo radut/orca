@@ -39,11 +39,10 @@ export const ORCHESTRATION_COMMAND_SCOPED_FLAG_HELP: Record<string, Record<strin
   },
   'orchestration host-remove': {
     force:
-      '--force                Remove with its workers; refused from the CLI (use the Orca app or a paired phone)'
+      '--force                Remove with its workers (app and phone only; refused from the CLI)'
   },
   'orchestration worker-move': {
-    force:
-      '--force                Move now: cut the turn in progress instead of waiting for it to end'
+    force: '--force                Cut a turn in progress and move now instead of queueing the move'
   },
   'orchestration worker-read': {
     cursor: '--cursor <cursor>      Opaque cursor returned by a previous worker-read page'

@@ -49,9 +49,60 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version }}
 {{- .Values.networkPolicy.coordinatorCIDR -}}
 {{- else if regexMatch "^[0-9]{1,3}(\\.[0-9]{1,3}){3}$" .Values.coordinator.address -}}
 {{- printf "%s/32" .Values.coordinator.address -}}
+{{- else if contains ":" .Values.coordinator.address -}}
+{{- printf "%s/128" .Values.coordinator.address -}}
 {{- else -}}
-{{- fail "networkPolicy.coordinatorCIDR is required when coordinator.address is not an IPv4 address" -}}
+{{- fail "networkPolicy.coordinatorCIDR is required when coordinator.address is not an IP address" -}}
 {{- end -}}
+{{- end -}}
+
+{{/* Egress of every pool pod under the NetworkPolicy: coordinator, DNS, public internet, gateway, extras. */}}
+{{- define "orca-worker-pool.egressRules" -}}
+- to:
+    - ipBlock:
+        cidr: {{ include "orca-worker-pool.coordinatorCIDR" . }}
+  ports:
+    - protocol: TCP
+      port: {{ .Values.coordinator.port }}
+- to:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: {{ .Values.networkPolicy.dns.namespace }}
+      podSelector:
+        matchLabels:
+          {{- toYaml .Values.networkPolicy.dns.podLabels | nindent 10 }}
+  ports:
+    - protocol: UDP
+      port: 53
+    - protocol: TCP
+      port: 53
+{{- if .Values.networkPolicy.allowPublicEgress }}
+# Private, carrier-grade NAT and link-local (cloud metadata) ranges stay closed.
+- to:
+    - ipBlock:
+        cidr: 0.0.0.0/0
+        except:
+          - 10.0.0.0/8
+          - 172.16.0.0/12
+          - 192.168.0.0/16
+          - 100.64.0.0/10
+          - 169.254.0.0/16
+{{- end }}
+{{- with .Values.networkPolicy.credentialGateway }}
+{{- if .cidr }}
+- to:
+    - ipBlock:
+        cidr: {{ .cidr }}
+  ports:
+    - protocol: TCP
+      port: {{ required "networkPolicy.credentialGateway.port is required with its cidr" (.port | int | default nil) }}
+{{- end }}
+{{- end }}
+{{- range .Values.networkPolicy.extraEgressCIDRs }}
+- to:
+    - ipBlock:
+        cidr: {{ . }}
+{{- end }}
 {{- end -}}
 
 {{- define "orca-worker-pool.probe" -}}
@@ -210,7 +261,8 @@ volumes:
   - name: join
     secret:
       secretName: {{ include "orca-worker-pool.joinSecret" . }}
-      defaultMode: 0400
+      # 0400 in decimal: the manager reads this template as YAML 1.2, where 0400 is four hundred.
+      defaultMode: 256
       items:
         - key: {{ .Values.join.key }}
           path: {{ .Values.join.key }}
@@ -233,4 +285,36 @@ volumes:
 {{- define "orca-worker-pool.memoryMib" -}}
 {{- $q := toString . -}}
 {{- if hasSuffix "Gi" $q -}}{{- mul (trimSuffix "Gi" $q | atoi) 1024 -}}{{- else -}}{{- trimSuffix "Mi" $q | atoi -}}{{- end -}}
+{{- end -}}
+
+{{/* CEL that holds when <path> has every field of <value> (a rendered template part) with equal values and
+lists of equal length; Kubernetes defaults may fill fields the template leaves out. Args: list path value. */}}
+{{- define "orca-worker-pool.celMatch" -}}
+{{- $path := index . 0 -}}
+{{- $value := index . 1 -}}
+{{- if kindIs "map" $value -}}
+{{- $terms := list -}}
+{{- range $key := keys $value | sortAlpha -}}
+{{- $field := printf "%s.%s" $path $key -}}
+{{- $item := index $value $key -}}
+{{- if kindIs "invalid" $item -}}
+{{- $terms = append $terms (printf "!has(%s)" $field) -}}
+{{- else -}}
+{{- $terms = append $terms (printf "has(%s) && %s" $field (include "orca-worker-pool.celMatch" (list $field $item))) -}}
+{{- end -}}
+{{- end -}}
+{{- if $terms }}({{ join " && " $terms }}){{ else }}true{{ end -}}
+{{- else if kindIs "slice" $value -}}
+{{- $terms := list (printf "size(%s) == %d" $path (len $value)) -}}
+{{- range $i, $item := $value -}}
+{{- $terms = append $terms (include "orca-worker-pool.celMatch" (list (printf "%s[%d]" $path $i) $item)) -}}
+{{- end -}}
+({{ join " && " $terms }})
+{{- else if kindIs "string" $value -}}
+{{ $path }} == '{{ $value | replace "\\" "\\\\" | replace "'" "\\'" | replace "\n" "\\n" }}'
+{{- else if kindIs "bool" $value -}}
+{{ $path }} == {{ $value }}
+{{- else -}}
+{{ $path }} == {{ int64 $value }}
+{{- end -}}
 {{- end -}}
