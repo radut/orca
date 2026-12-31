@@ -1,3 +1,4 @@
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 // `orca pr autofix <n>`: one agent in the review's workspace, prompted with the failing logs and
 // conflict state, that pushes and re-checks until green or out of rounds.
 import type { CommandHandler } from '../dispatch/dispatch'
@@ -28,7 +29,6 @@ import type {
   HostedReviewProvider
 } from '#shared/source-control/hosted-review/hosted-review-contracts'
 import type { PRCheckDetail, PRCheckRunDetails } from '#shared/github/checks/check-types'
-import type { GitLabWorkItemDetails } from '#shared/gitlab/gitlab-types'
 import { gitLabPipelineJobsToPRChecks } from '#shared/source-control/checks/gitlab/gitlab-pipeline-checks'
 import {
   gitLabJobCanHaveTrace,
@@ -151,7 +151,7 @@ async function readGitLabChecks(
 ): Promise<{ checks: PRCheckDetail[]; details: Record<string, PRCheckRunDetails> }> {
   const projectRef = review.gitlabProject ?? null
   const mr = (
-    await client.call<GitLabWorkItemDetails | null>('gitlab.workItemDetails', {
+    await client.call('gitlab.workItemDetails', {
       repo,
       iid: review.number,
       type: 'mr',
@@ -168,7 +168,7 @@ async function readGitLabChecks(
       return gitLabJobTraceToCheckRunDetails(check, '', emptyTrace)
     }
     const trace = (
-      await client.call<{ ok: boolean; trace?: string }>('gitlab.jobTrace', {
+      await client.call('gitlab.jobTrace', {
         repo,
         jobId: check.gitlabJobId,
         projectRef: check.gitlabJobProjectRef ?? projectRef,
@@ -218,7 +218,7 @@ export const PR_AUTOFIX_HANDLERS: Record<string, CommandHandler> = {
       number,
       async (repoId) =>
         (
-          await client.call<HostedReviewProvider>('hostedReview.detectProvider', {
+          await client.call('hostedReview.detectProvider', {
             repo: `id:${repoId}`
           })
         ).result
@@ -237,7 +237,9 @@ export const PR_AUTOFIX_HANDLERS: Record<string, CommandHandler> = {
     }
     const repo = `id:${worktree.repoId}`
     const review = (
-      await client.call<HostedReviewInfo | null>('hostedReview.forBranch', {
+      await client.call<
+        Extract<RpcResultByMethod['hostedReview.forBranch'], HostedReviewInfo | null>
+      >('hostedReview.forBranch', {
         repo,
         branch: worktree.branch,
         force: true,

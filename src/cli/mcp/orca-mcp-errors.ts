@@ -1,4 +1,5 @@
 // Tool failures as text a calling model can act on: the code, the reason, and what to call next.
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import { readableCliErrorMessage } from '../output/cli-error-explanations'
 import { RuntimeClientError, RuntimeRpcFailureError } from '../runtime/connection/types'
@@ -17,8 +18,7 @@ const NEXT_STEP: Readonly<Record<string, string>> = {
     'This is a terminal agent: pass its `terminal` handle from list_chats instead of `chat`.',
   terminal_not_found: 'Get terminal handles from list_chats.',
   terminal_handle_stale: 'Get a current terminal handle from list_chats.',
-  incompatible_runtime: 'Ask the person to update Orca on that host.',
-  method_not_found: 'Ask the person to update Orca on that host.'
+  incompatible_runtime: 'Ask the person to update Orca on that host.'
 }
 
 function nextSteps(data: unknown): string[] {
@@ -41,7 +41,9 @@ export function mcpErrorText(error: unknown): string {
   const hint =
     error.code === 'runtime_unavailable' && error instanceof RuntimeRpcFailureError
       ? 'Orca is starting or busy. Wait a few seconds and call this tool again.'
-      : NEXT_STEP[error.code]
+      : isMethodMissing(error, HOSTS_BEFORE.v1_4_327)
+        ? NEXT_STEP.incompatible_runtime
+        : NEXT_STEP[error.code]
   return [head, ...(hint ? [hint] : []), ...nextSteps(error.data)].join('\n')
 }
 

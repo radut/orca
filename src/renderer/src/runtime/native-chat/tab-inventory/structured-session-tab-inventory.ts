@@ -1,10 +1,10 @@
 import type { RuntimeMobileSessionTabsResult } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import {
   refreshLocalStructuredSessionTabs,
   refreshLocalStructuredSessionWorktreeTabs
 } from '../../local-structured-session-tabs-sync/inventory-refresh'
 import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
-import { hasRuntimeRpcErrorCode } from '#shared/remote-runtime/rpc/runtime-rpc-error-code'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { isSessionTabsListAllResult } from '../../web-session-tabs-sync/tracking/tracking'
 
@@ -49,7 +49,7 @@ export async function readStructuredSessionWorktreeTabs(
     }
     return result
   } catch (error) {
-    if (!hasRuntimeRpcErrorCode(error, 'method_not_found')) {
+    if (!isMethodMissing(error, HOSTS_BEFORE.v1_4_327)) {
       throw error
     }
     const snapshots = await readStructuredSessionTabInventory(target)
