@@ -20,5 +20,6 @@ export const DEFAULT_EXPERIMENTAL_SETTINGS = {
   experimentalOrchestrationPanel: false,
   experimentalShallowCloneRepack: false,
   experimentalFleetDashboard: false,
-  experimentalWorkerFleet: false
+  experimentalWorkerFleet: false,
+  fleetOfferComputerUse: false
 } satisfies Partial<GlobalSettings>
