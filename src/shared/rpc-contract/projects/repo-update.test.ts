@@ -58,6 +58,8 @@ describe('which project fields an update may clear', () => {
           'agentWorkspaceTrust',
           'agentWorktreeVisibility',
           'browserProfileId',
+          'claudeAccountId',
+          'codexAccountId',
           'defaultJiraProject',
           'externalWorktreeDiscoverySuppressedAt',
           'externalWorktreeVisibility',
