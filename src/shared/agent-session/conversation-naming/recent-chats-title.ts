@@ -1,3 +1,4 @@
+import { withoutOrcaPromptOrigin } from '../prompt-origin/orca-prompt-origin'
 import { consumeQuotedFence } from '../view/messages/antigravity-orca-context-blocks'
 
 const RECENT_CHATS = '[Orca: your other chats active in the last 48 h, newest first. `'
@@ -29,6 +30,7 @@ function afterNoLiveWork(text: string, providerTitle: boolean): string {
 }
 
 export function withoutRecentChatsForTitle(text: string, providerTitle = false): string {
+  text = withoutOrcaPromptOrigin(text)
   const hasWarning = text.startsWith(WORKER_WARNING)
   const prompt = hasWarning ? text.slice(WORKER_WARNING.length).trimStart() : text
   // With no other chat to list, the live-work block is sent alone.
