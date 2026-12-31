@@ -19,6 +19,7 @@ import type { ExternalWorktreeImportBase } from '../../worktree/visibility/exter
 import { sanitizeAgentWorkspaceTrustDecision } from '../../agent-launch/permissions/agent-workspace-trust-decision'
 import { sanitizeAgentSandboxPolicy } from '../../agent-launch/sandbox/agent-sandbox-policy'
 import { normalizeProjectDefaultTuiAgent } from '../../agent-launch/choices/default-agent-settings'
+import { normalizeRepoDefaultFolder } from '../../repository/repo-default-folder'
 import { normalizeRepoToolAllowlist } from '../../agent-launch/permissions/agent-tool-allowlist'
 import { editorFormatterSchema } from '../../editor/formatting/editor-formatter'
 import { normalizeGhAccountBinding } from '../../github/accounts/account-binding'
@@ -51,6 +52,7 @@ type ClearedByNull =
   | 'agentWorkspaceTrust'
   | 'agentSandbox'
   | 'defaultTuiAgent'
+  | 'defaultFolder'
   | 'claudeAccountId'
   | 'codexAccountId'
 
@@ -124,6 +126,7 @@ export const REPO_UPDATE_CHECKS = {
   agentWorkspaceTrust: orNull(dropUnless(sanitizeAgentWorkspaceTrustDecision)),
   agentSandbox: orNull(dropUnless(sanitizeAgentSandboxPolicy)),
   defaultTuiAgent: orNull(dropUnless(normalizeProjectDefaultTuiAgent)),
+  defaultFolder: orNull(dropUnless(normalizeRepoDefaultFolder)),
   toolAllowlist: dropUnless(normalizeRepoToolAllowlist),
   externalWorktreeVisibility: clearable(orNull(oneOf(EXTERNAL_WORKTREE_VISIBILITIES))),
   externalWorktreeVisibilityPromptDismissedAt: clearable(finiteNumber),

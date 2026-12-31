@@ -17,9 +17,11 @@ import {
   effectiveExternalWorktreeVisibility,
   isLegacyRepoForExternalWorktreeVisibility
 } from '#shared/worktree/visibility/external-worktree-visibility'
+import { RepositoryDefaultFolderSetting } from './RepositoryDefaultFolderSetting'
 
 type RepositoryWorktreeDefaultsUpdate = Pick<Repo, 'worktreeBasePath' | 'worktreeBaseRef'> & {
   externalWorktreeVisibility?: Repo['externalWorktreeVisibility'] | null
+  defaultFolder?: string | null
 }
 
 type RepositoryWorktreeDefaultsSectionProps = {
@@ -45,7 +47,7 @@ export function RepositoryWorktreeDefaultsSection({
   const hostWorkspaceDirectory = useHostWorkspaceDirectory(repo, settings)
   const editedLocationRepoRef = useRef<string | null>(null)
   const {
-    identity: [externalWorktreesSearch, baseSearch, locationSearch]
+    identity: [externalWorktreesSearch, baseSearch, locationSearch, defaultFolderSearch]
   } = getRepositoryGitWorktreeSearchMetadata(repo, t)
   const isLegacyRepo = isLegacyRepoForExternalWorktreeVisibility(repo)
   const globalVisibility =
@@ -217,6 +219,13 @@ export function RepositoryWorktreeDefaultsSection({
           )}
         </p>
       </SearchableSetting>
+
+      <RepositoryDefaultFolderSetting
+        repo={repo}
+        search={defaultFolderSearch}
+        updateRepo={updateRepo}
+        forceVisible={forceVisible}
+      />
     </>
   )
 }
