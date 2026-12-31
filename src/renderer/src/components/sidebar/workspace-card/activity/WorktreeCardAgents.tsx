@@ -9,6 +9,8 @@ import { useAgentPresentation, useWorktreeAgentRow } from './useWorktreeAgentRow
 import { useHostRootKeys } from './use-worktree-agent-host-roots'
 import { useUnarchivedAgentKeys } from '../../threads/unified/unarchived-agent-rows'
 import { useRowArchive } from '../../threads/unified/use-row-archive'
+import { useWorktreeTabOrderedRoots } from './use-tab-ordered-agent-roots'
+import { SortableAgentRoots } from './SortableAgentRoots'
 import { KeyedSummary } from './worktree-card-agent-keyed-summary'
 import { isAgentRowUnvisited } from './worktree-card-agent-ack-inputs'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
@@ -66,10 +68,7 @@ export default React.memo(function WorktreeCardAgents({
 
 /** The agents a card lists, without the ones they started. */
 export function useCardAgentRoots(worktreeId: string, executionHostId?: ExecutionHostId) {
-  const allRoots = useAgentPresentation(
-    `roots\0${worktreeId}`,
-    useCallback((p) => p.display.roots(worktreeId), [worktreeId])
-  )
+  const allRoots = useWorktreeTabOrderedRoots(worktreeId)
   const roots = useUnarchivedAgentKeys(
     worktreeId,
     useHostRootKeys(worktreeId, executionHostId, allRoots)
@@ -271,7 +270,14 @@ const AgentBranches = React.memo(function AgentBranches({
   timerActive: boolean
   root?: boolean
 }) {
-  return (
+  return root ? (
+    <SortableAgentRoots
+      keys={keysToRender}
+      context={context}
+      timerActive={timerActive}
+      Branch={AgentBranch}
+    />
+  ) : (
     <>
       {keysToRender.map((key) => (
         <AgentBranch
