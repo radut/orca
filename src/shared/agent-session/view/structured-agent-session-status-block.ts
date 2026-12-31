@@ -130,6 +130,7 @@ export function structuredAgentSessionStatusBlock(
           }
         }
       : {}),
+    ...(body.contextHandoff ? { contextHandoff: { ...body.contextHandoff } } : {}),
     ...(body.compaction && presentation === 'compaction'
       ? {
           compaction: {
