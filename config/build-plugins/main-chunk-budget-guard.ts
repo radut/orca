@@ -136,7 +136,8 @@ const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
 > = {
   // About 180 KB of room each: less than node-worker-zodfree, so an import that brings that chunk back fails.
   'runtime-environment-store-worker-entry': 1250 * 1024,
-  'bots-db-worker-entry': 1350 * 1024,
+  // Stack code (fleet bots, remote hosts) adds ~7 KB to the bots DB worker over upstream.
+  'bots-db-worker-entry': 1370 * 1024,
   'foreign-sqlite-reader-entry': 1600 * 1024,
   'journal-sql-worker-entry': 2650 * 1024,
   'journal-sql-reader-entry': 2600 * 1024,
