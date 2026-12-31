@@ -114,3 +114,39 @@ export function isClaudePaneOnAccount(
     account.email.trim().toLowerCase() === host.systemDefaultEmail.trim().toLowerCase()
   )
 }
+
+/** A running Claude pane's login as its host sees it now. Undefined without hook evidence. */
+export type ClaudePaneLogin =
+  | { kind: 'signedIn'; accountId: string | null }
+  /** The pane's saved account needs Sign in again; the pane keeps that account. */
+  | { kind: 'expired'; accountId: string }
+  /** Signed in, but on another account than the host's selection (null is System default). */
+  | { kind: 'wrongAccount'; accountId: string | null; selectedAccountId: string | null }
+  /** Its config folder is none Orca launches (a pinned CLAUDE_CONFIG_DIR) or a removed account's. */
+  | { kind: 'needsRestart' }
+
+/** Classifies a pane from the config folder its transcript names and the host's account list. */
+export function claudePaneLogin(
+  folder: ClaudePaneFolder | undefined,
+  host: ClaudeHostFolders,
+  selectedAccountId: string | null
+): ClaudePaneLogin | undefined {
+  if (!folder) {
+    return undefined
+  }
+  if (folder.kind === 'own-folder') {
+    return { kind: 'needsRestart' }
+  }
+  const accountId = folder.kind === 'account' ? folder.accountId : null
+  const account = accountId ? host.accounts.find((entry) => entry.id === accountId) : undefined
+  if (accountId && !account) {
+    return { kind: 'needsRestart' }
+  }
+  if (accountId && (account?.needsSignIn || account?.mismatchedLogin)) {
+    return { kind: 'expired', accountId }
+  }
+  const launchId = claudeLaunchAccountId(host, selectedAccountId)
+  return isClaudePaneOnAccount(folder, launchId, host)
+    ? { kind: 'signedIn', accountId }
+    : { kind: 'wrongAccount', accountId, selectedAccountId }
+}
