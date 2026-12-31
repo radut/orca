@@ -3654,7 +3654,9 @@
       "computers": "Bilgisayarlar",
       "saving": "Kaydediliyor…",
       "stillSaving": "Hâlâ kaydediliyor…",
-      "clearProjectFilter": "Proje filtresini temizle"
+      "clearProjectFilter": "Proje filtresini temizle",
+      "hideByStatus": "Duruma göre gizle",
+      "hideStatus": "{{status}} çalışma alanlarını gizle"
     },
     "workspaceRenameSheet": {
       "title": "Çalışma alanını yeniden adlandır",
