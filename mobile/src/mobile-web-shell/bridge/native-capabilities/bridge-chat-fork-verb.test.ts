@@ -24,13 +24,21 @@ const request = {
   recaps: { history: 'Recap of the whole chat', current: null }
 }
 
-function read(params: unknown, granted: readonly string[] = ['native.chat.fork']) {
-  return readBridgeNativeVerbCall({ method: 'native.chat.fork', granted, params })
+function read(params: object, granted: readonly string[] = ['native.chat.act']) {
+  return readBridgeNativeVerbCall({
+    method: 'native.chat.act',
+    granted,
+    params: { action: 'fork', ...params }
+  })
 }
 
 describe('the served page asking the app to fork its chat', () => {
   it('is served when the route grants it', () => {
-    expect(read(request)).toEqual({ ok: true, verb: 'native.chat.fork', params: request })
+    expect(read(request)).toEqual({
+      ok: true,
+      verb: 'native.chat.act',
+      params: { action: 'fork', ...request }
+    })
   })
 
   it('refuses a page that names the source host, an unknown agent, or an oversized recap', () => {
