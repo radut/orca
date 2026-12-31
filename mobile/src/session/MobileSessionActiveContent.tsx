@@ -91,7 +91,6 @@ export function MobileSessionActiveContent(props: {
   const { createError, openingLinkPageId: openingPage } = controller.creation
   const { dictationMode, dictationEnabled } = controller.dictationSettings
   const { toast: toastContent } = controller.toastState
-  const { browserScreencastSupported } = controller.hostFeatures
   const { showToast } = controller.feedback
   const { nativeChatSendError, nativeChatOverlayInputLockReason, nativeChatController } =
     controller.nativeChat
@@ -251,11 +250,12 @@ export function MobileSessionActiveContent(props: {
           hostName={executionHost === undefined ? hostTitle : null}
           worktreeId={worktreeId}
           tab={activeBrowserTab}
-          screencastSupported={browserScreencastSupported}
+          screencastSupported={controller.hostFeatures.browserScreencastSupported}
           hostSupport={controller.hostFeatures.browserHostSupport}
           keyboardLift={keyboardLift}
           bottomInset={controller.screenLayout.insets.bottom}
           onToast={showToast}
+          createBrowserRef={controller.selection.handleCreateBrowserRef}
         />
         {toast}
       </View>

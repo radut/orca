@@ -270,21 +270,6 @@ export type BrowserPdfResult = { data: string }
 /** One slice of a print handed to the viewer; the last slice releases it on the host. */
 export type BrowserReadPrintPdfResult = RuntimeFileReadChunkResult
 
-export type BrowserCookie = {
-  name: string
-  value: string
-  domain: string
-  path: string
-  expires: number
-  httpOnly: boolean
-  secure: boolean
-  sameSite: string
-}
-
-export type BrowserCookieGetResult = { cookies: BrowserCookie[] }
-export type BrowserCookieSetResult = { set: boolean }
-export type BrowserCookieDeleteResult = { deleted: boolean }
-
 export type BrowserViewportResult = {
   width: number
   height: number
