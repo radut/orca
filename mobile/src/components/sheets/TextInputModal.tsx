@@ -32,6 +32,8 @@ type SheetProps = {
   keyboardType?: KeyboardTypeOptions
   /** A control in the field, after the text. */
   trailing?: ReactNode
+  /** Hides what is typed, e.g. a secret value. */
+  secureTextEntry?: boolean
   /** Shown under the field; the text stays so the user can retry. */
   error?: string | null
   /** A save in flight: Save is disabled so it can't be sent twice. */
@@ -103,6 +105,7 @@ export function TextInputSheetContent({
   kind = 'code',
   keyboardType,
   trailing,
+  secureTextEntry = false,
   error,
   busy = false,
   notice,
@@ -159,6 +162,7 @@ export function TextInputSheetContent({
         onSelectionChange={selection ? () => setSelection(undefined) : undefined}
         keyboardType={keyboardType}
         trailing={trailing}
+        secureTextEntry={secureTextEntry}
         returnKeyType="done"
         onSubmitEditing={handleSubmit}
         style={groupFieldStyles.underHeader}
