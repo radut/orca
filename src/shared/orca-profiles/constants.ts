@@ -218,6 +218,7 @@ export function getDefaultUIState(): PersistedUIState {
     activityClearedAtByPaneKey: {},
     manuallyUnreadTurnsByPaneKey: {},
     snoozedAtByPaneKey: {},
+    hiddenAtByPaneKey: {},
     setupGuideSidebarDismissed: false,
     setupGuideBrowserMilestoneMigrated: true,
     setupGuideBrowserMilestoneLegacyComplete: false,

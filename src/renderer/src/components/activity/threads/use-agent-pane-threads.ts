@@ -149,10 +149,10 @@ export function useListedAgentPaneThreads(
 ): ActivityThreadSnapshot {
   const snapshot = useAllAgentPaneThreads(options)
   const { storeData, allThreads } = snapshot
-  const { snoozedAtByPaneKey } = storeData
+  const { snoozedAtByPaneKey, hiddenAtByPaneKey } = storeData
   const listed = useMemo(
-    () => withoutSetAsidePanes(allThreads, { snoozedAtByPaneKey }),
-    [allThreads, snoozedAtByPaneKey]
+    () => withoutSetAsidePanes(allThreads, { snoozedAtByPaneKey, hiddenAtByPaneKey }),
+    [allThreads, snoozedAtByPaneKey, hiddenAtByPaneKey]
   )
   return listed === allThreads ? snapshot : { storeData, allThreads: listed }
 }
@@ -257,8 +257,11 @@ export function useAgentPaneThreads(args: {
   const hiddenChildAgentPaneKeys = childAgentClassification.hidden
 
   const setAside = useMemo(
-    () => ({ snoozedAtByPaneKey: storeData.snoozedAtByPaneKey }),
-    [storeData.snoozedAtByPaneKey]
+    () => ({
+      snoozedAtByPaneKey: storeData.snoozedAtByPaneKey,
+      hiddenAtByPaneKey: storeData.hiddenAtByPaneKey
+    }),
+    [storeData.snoozedAtByPaneKey, storeData.hiddenAtByPaneKey]
   )
   // Defer list filtering while typed input updates at full priority.
   const deferredQuery = useDeferredValue(query)

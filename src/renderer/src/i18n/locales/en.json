@@ -22828,7 +22828,8 @@
           "clearMany": "Clear {{count}} Agents from List",
           "markManyRead": "Mark {{count}} Agents Read",
           "markManyUnread": "Mark {{count}} Agents Unread",
-          "snooze": "Snooze Until Next Reply"
+          "snooze": "Snooze Until Next Reply",
+          "hide": "Hide"
         }
       },
       "confirmation": {
@@ -39468,7 +39469,9 @@
       "wokeFrom": "Woke from snooze",
       "quarterHour": "15 minutes"
     },
-    "snoozeUntilReply": "Snooze until next reply"
+    "snoozeUntilReply": "Snooze until next reply",
+    "hide": "Hide",
+    "showHidden": "Show hidden"
   },
   "repoBaseRefPicker": {
     "wslDistroStopped": "WSL distro '{{distro}}' is not running.",
