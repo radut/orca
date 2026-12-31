@@ -346,3 +346,17 @@ describe('terminal_agent_wake_outcome telemetry', () => {
     })
   })
 })
+
+describe('a sleep that is no longer wanted', () => {
+  // A viewer can attach while the resume records are captured, after the first check.
+  it('stops nothing when it turns unwanted during the resume capture', async () => {
+    const server = await headlessServerWithOnePane()
+    let asks = 0
+    const result = await server.runtime.parts.stops.sleepTerminalsForWorktree(`id:${WORKTREE_ID}`, {
+      soleLivePtyId: 'pty-1',
+      stillWanted: () => ++asks === 1
+    })
+    expect(server.stops.requested).toBe(0)
+    expect(result.stoppedPtyIds).toEqual([])
+  })
+})
