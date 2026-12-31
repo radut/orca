@@ -110,7 +110,8 @@ export function sharedModulesToMerge(metafile, entryOutputPath) {
 }
 
 // Small code left over because it imports a chunk too big to merge joins that chunk: every route loading it loads both anyway.
-const ABSORBED_CHUNK_MAX_BYTES = 8 * 1024
+// 11 KiB keeps the D95 stack's page at 256 assets, the most a released phone accepts (8 KiB gave 257).
+const ABSORBED_CHUNK_MAX_BYTES = 11 * 1024
 // Mean bytes per route that absorbing one chunk may add, for routes loading the host but not the chunk.
 const ABSORBED_UNUSED_MAX_BYTES = 1024
 
