@@ -1236,6 +1236,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'orchestration.fleetHostMemory': CALLERS_1,
   'orchestration.fleetHostReclaimApply': CALLERS_1,
   'orchestration.fleetHostReclaimScan': CALLERS_1,
+  'orchestration.fleetHostResourceHistory': CALLERS_1,
   'orchestration.fleetHostStopWorker': CALLERS_1,
   'orchestration.fleetHostUndrain': CALLERS_1,
   'orchestration.fleetHostUseAsWorker': CALLERS_1,

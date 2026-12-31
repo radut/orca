@@ -50,17 +50,16 @@ import {
 } from './tabs/MobileHomeAutomationsTab'
 import { MobileHomeBotsTab } from './tabs/MobileHomeBotsTab'
 import { HomeNewBotSheet } from './bots/HomeNewBotSheet'
-import { homeNewBotComputers, type HomeBotRow } from './bots/home-bot-rows'
-import { botGroupRouteHref } from '../bots/bot-group-room-host'
-import { holdsStoredBotHomeChat } from '../bots/chats/stored-bot-home-chat'
 import { BotOpeningToast } from './bots/BotOpeningToast'
 import { HomeSentTray } from './HomeSentTray'
 import { botLinkPublishGeneration, subscribeToPendingBotLink } from '../bots/links/pending-bot-link'
-import { useOpenBotHome } from '../bots/chats/use-open-bot-home'
+import { homeNewBotComputers } from './bots/home-new-bot-computers'
+import { useHomeOpenBot } from './use-home-open-bot'
 import { MobileHomeFab } from './tabs/MobileHomeFab'
 import { MobileHomeFeedTab } from './tabs/MobileHomeFeedTab'
 import { MobileHomeNavigation } from './tabs/MobileHomeNavigation'
 import { HomeTabBarUnderKeyboard, HomeTabPane } from './tabs/MobileHomeTabBar'
+import { MobileHomeFleetTab } from './tabs/MobileHomeFleetTab'
 import { MobileHomeUsageTab } from './tabs/MobileHomeUsageTab'
 import { MobileHomeWorkspacesTab } from './tabs/MobileHomeWorkspacesTab'
 
@@ -112,7 +111,6 @@ export function MobileHomeScreen() {
   const [confirmRemove, setConfirmRemove] = useRemoveQuestion()
   const [automationTarget, setAutomationTarget] = useState<HomeAutomationTarget | null>(null)
   const [newBotOpen, setNewBotOpen] = useState(false)
-  const openBotHome = useOpenBotHome({ standalone: true })
   const [tabBarHeight, setTabBarHeight] = useState(0)
   const [agentsBarHeight, setAgentsBarHeight] = useState(0)
   const [workspacesBarHeight, setWorkspacesBarHeight] = useState(0)
@@ -236,43 +234,7 @@ export function MobileHomeScreen() {
     [router]
   )
   const openSettings = useCallback(() => router.push('/settings'), [router])
-  const openBot = useCallback(
-    async (row: HomeBotRow, paneKey?: string) => {
-      const tap = ++botTap.current
-      setOpeningBot(false)
-      if (row.kind === 'shared') {
-        // A shared agent opens while its owner's computer is away: its page says so.
-        router.push(
-          `/h/${encodeURIComponent(row.pairedHostId)}/shared/${encodeURIComponent(row.environmentId)}`
-        )
-        return
-      }
-      if (row.offline) {
-        const stored = row.kind === 'bot' && (await holdsStoredBotHomeChat(row, row.bot))
-        if (tap !== botTap.current) {
-          return
-        }
-        if (!stored) {
-          Alert.alert(
-            t('bots.list.cantReach', 'Can’t reach {{host}}. Its bots show when it’s back.', {
-              host: row.hostLabel
-            })
-          )
-          return
-        }
-      }
-      if (row.kind === 'bot') {
-        openBotHome(row, row.bot, {
-          ...(row.offline ? { offline: true } : { paneKey }),
-          onWaiting: setOpeningBot,
-          current: () => tap === botTap.current
-        })
-      } else {
-        router.push(botGroupRouteHref(row.pairedHostId, row.group.id, row.executionHost))
-      }
-    },
-    [openBotHome, router, t]
-  )
+  const openBot = useHomeOpenBot(botTap, setOpeningBot)
   // + shows only when a connected computer takes a new bot; the tab's lines say why not.
   const canCreateBot = useMemo(
     () => homeNewBotComputers(bots, t).some((computer) => computer.refusal === undefined),
@@ -355,6 +317,13 @@ export function MobileHomeScreen() {
                     active={id === tab}
                     onBarHeightChange={setWorkspacesBarHeight}
                     onNewWorkspace={data.connectedHosts.length > 0 ? newWorkspace : undefined}
+                  />
+                ) : id === 'fleet' ? (
+                  <MobileHomeFleetTab
+                    active={id === tab}
+                    hosts={data.sortedHosts}
+                    hostStates={data.hostStates}
+                    bottomInset={spacing.xl}
                   />
                 ) : id === 'usage' ? (
                   <MobileHomeUsageTab
