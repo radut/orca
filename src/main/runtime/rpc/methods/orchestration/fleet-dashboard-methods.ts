@@ -98,7 +98,8 @@ export const ORCHESTRATION_FLEET_DASHBOARD_METHODS = [
           subscribeFleetStream(
             context.runtime.parts.orchestration.getOrchestrationDb(),
             emit,
-            after
+            after,
+            context.runtime
           )
       )
     }
