@@ -20,6 +20,11 @@ import { NativeChatForkWindowHost } from './fork-window/NativeChatForkWindow'
 import { useNativeChatOrcaStopView } from '../notices/native-chat-orca-stop-context'
 import { nativeChatWorktreeForkSourceBranch } from './native-chat-worktree-fork'
 import { useNativeChatWorktreeForkRequest } from './native-chat-worktree-fork-requests'
+import type { NativeChatStructuredComposerTransport } from '@/components/native-chat/composer/submit/native-chat-structured-composer-transport'
+import {
+  NativeChatFollowUpSendContext,
+  useNativeChatFollowUpSend
+} from '../follow-up/native-chat-follow-up-send'
 
 /** The chat tab's title, as a subagent addresses its report. */
 function chatTabLabel(tabId: string, worktreeId: string): string | undefined {
@@ -52,7 +57,10 @@ export function NativeChatRowActionsProvider({
   messages,
   children
 }: {
-  pane: Pick<NativeChatStructuredViewProps, 'tabId' | 'agent' | 'target' | 'sessionId'>
+  /** With the composer's transport: card clicks and other transcript sends go through it. */
+  pane: Pick<NativeChatStructuredViewProps, 'tabId' | 'agent' | 'target' | 'sessionId'> & {
+    transport: NativeChatStructuredComposerTransport
+  }
   chat: {
     rewind: { surface: NativeChatRewindSurface | undefined }
     waitingAgentMail: NativeChatWaitingAgentMail
@@ -69,6 +77,7 @@ export function NativeChatRowActionsProvider({
   // Every Fork window, however it opens, suggests another agent at a usage limit.
   const usageLimited = useNativeChatOrcaStopView().usageLimitTurnItemId !== null
   useNativeChatWorktreeForkRequest(pane.tabId, forks.fork?.openWorktreeForkLatest)
+  const followUp = useNativeChatFollowUpSend(pane.transport, agent)
   // An unreachable host cannot open the source, so its divider shows plain words until it returns.
   const sourceOpenable = useAppStoreWithHostStatuses(
     (state, statuses) =>
@@ -100,7 +109,9 @@ export function NativeChatRowActionsProvider({
           <NativeChatForkedFromContext.Provider value={openSource}>
             <NativeChatWaitingAgentMailContext.Provider value={chat.waitingAgentMail}>
               <NativeChatWaitingAgentMailRowsContext.Provider value={chat.waitingAgentRows}>
-                {children}
+                <NativeChatFollowUpSendContext value={followUp}>
+                  {children}
+                </NativeChatFollowUpSendContext>
               </NativeChatWaitingAgentMailRowsContext.Provider>
             </NativeChatWaitingAgentMailContext.Provider>
             {forks.fork?.worktreeForkDialog && worktreeId && isTuiAgent(agent) ? (
