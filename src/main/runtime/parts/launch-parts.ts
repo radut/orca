@@ -133,6 +133,7 @@ export function createLaunchParts(
     launches,
     resume,
     mobileTerminals,
+    chatHost,
     chatAgentWatchdog: later.chatAgentWatchdog,
     recovery: later.recovery
   })
