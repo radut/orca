@@ -72,6 +72,7 @@ export function createUiTaskActions(set: AppStoreSet, get: AppStoreGet): Partial
     previousViewBeforePlugins: 'terminal',
     previousViewBeforeArtifacts: 'terminal',
     previousViewBeforeFleet: 'terminal',
+    previousViewBeforeAgentWall: 'terminal',
     fleetView: LOCAL_FLEET_VIEW,
     setActiveView: (view) => set({ activeView: view }),
     taskPageData: {},
