@@ -2,6 +2,9 @@ import { translate } from '../../i18n/mobile-i18n'
 
 /** The fork sheet's toasts and progress lines. */
 export const chatForkCopy = {
+  forking: (agent: string) =>
+    translate('chat.fork.sheet.forking', 'Forking the {{agent}} chat…', { agent }),
+  retry: () => translate('chat.fork.retry', 'Retry'),
   copying: (host: string, percent: number) =>
     translate('chat.fork.sheet.copying', 'Copying the chat to {{host}}… {{percent}}%', {
       host,
@@ -56,7 +59,7 @@ export const chatForkCopy = {
   unconfirmed: (agent: string) =>
     translate(
       'chat.fork.unconfirmed',
-      "{{agent}} couldn't confirm the fork. It may have opened anyway; check Session History before forking again.",
+      "{{agent}} couldn't confirm the fork. It may have opened anyway; check Agent history before forking again.",
       { agent }
     ),
   failed: (agent: string, detail: string) =>
