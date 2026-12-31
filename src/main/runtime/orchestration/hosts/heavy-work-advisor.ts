@@ -39,7 +39,7 @@ function specOf(db: OrchestrationDb, values: Values): string {
   if (typeof values.spec === 'string') {
     return values.spec
   }
-  return typeof values.task === 'string' ? (db.getTask(values.task)?.spec ?? '') : ''
+  return typeof values.task === 'string' ? (db.tasks.getTask(values.task)?.spec ?? '') : ''
 }
 
 function repoOf(values: Values): string | null {
