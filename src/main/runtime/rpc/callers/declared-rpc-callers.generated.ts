@@ -1346,6 +1346,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'orchestration.workerTransferDiscard': CALLERS_0,
   'orchestration.workerTransferHaves': CALLERS_0,
   'orchestration.workerTransferList': CALLERS_0,
+  'orchestration.workerTransferNote': CALLERS_0,
   'orchestration.workerTransferPack': CALLERS_0,
   'orchestration.workerTransferRead': CALLERS_0,
   'orchestration.workerTransferReceive': CALLERS_0,
