@@ -173,7 +173,7 @@ overrides:
 pnpmfileChecksum: sha256-YKYPSRJBXMuAT8LA5TRsoetc/EOg37LxVs4xRg2anhQ=
 
 patchedDependencies:
-  '@xterm/addon-search@0.17.0-beta.334': 795e06ed027c3af67c4e2eb0c6f6d0c34d7f4f99d5ea76704dcd57a8ff4f7290
+  '@xterm/addon-search@0.17.0-beta.334': a680341d83b7782db5561faf926a6a643a1c944f085cc27cabc2a8e46ba40590
   '@xterm/addon-webgl@0.20.0-beta.333': faa812df61708f22d551502fb599839db2521c07ab9d7401a554fd6ca2d75383
   '@xterm/xterm@6.1.0-beta.340': d1087c907f53a00d14cb107f98d6822da38b90b293e34f0a953e462f3aa2acda
   expo-router@58.1.0: fab44bb6bffb3c44f12f9d19c485cf36c740adffce5d8bcba0f265af042b2f82
@@ -216,7 +216,7 @@ importers:
         version: 3.31.3
       '@xterm/addon-search':
         specifier: 0.17.0-beta.334
-        version: 0.17.0-beta.334(patch_hash=795e06ed027c3af67c4e2eb0c6f6d0c34d7f4f99d5ea76704dcd57a8ff4f7290)(@xterm/xterm@6.1.0-beta.340(patch_hash=d1087c907f53a00d14cb107f98d6822da38b90b293e34f0a953e462f3aa2acda))
+        version: 0.17.0-beta.334(patch_hash=a680341d83b7782db5561faf926a6a643a1c944f085cc27cabc2a8e46ba40590)(@xterm/xterm@6.1.0-beta.340(patch_hash=d1087c907f53a00d14cb107f98d6822da38b90b293e34f0a953e462f3aa2acda))
       '@xterm/addon-unicode11':
         specifier: 0.10.0-beta.334
         version: 0.10.0-beta.334(@xterm/xterm@6.1.0-beta.340(patch_hash=d1087c907f53a00d14cb107f98d6822da38b90b293e34f0a953e462f3aa2acda))
@@ -10874,7 +10874,7 @@ snapshots:
 
   '@xmldom/xmldom@0.9.12': {}
 
-  '@xterm/addon-search@0.17.0-beta.334(patch_hash=795e06ed027c3af67c4e2eb0c6f6d0c34d7f4f99d5ea76704dcd57a8ff4f7290)(@xterm/xterm@6.1.0-beta.340(patch_hash=d1087c907f53a00d14cb107f98d6822da38b90b293e34f0a953e462f3aa2acda))':
+  '@xterm/addon-search@0.17.0-beta.334(patch_hash=a680341d83b7782db5561faf926a6a643a1c944f085cc27cabc2a8e46ba40590)(@xterm/xterm@6.1.0-beta.340(patch_hash=d1087c907f53a00d14cb107f98d6822da38b90b293e34f0a953e462f3aa2acda))':
     dependencies:
       '@xterm/xterm': 6.1.0-beta.340(patch_hash=d1087c907f53a00d14cb107f98d6822da38b90b293e34f0a953e462f3aa2acda)
 
