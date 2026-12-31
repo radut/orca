@@ -6,7 +6,8 @@ import {
   browserPagePromptAnswerReplySchema,
   browserCertificateProceedReplySchema,
   browserCommandUnreadReplySchema,
-  browserNavigationSettledSchema
+  browserNavigationSettledSchema,
+  browserScreenshotReplySchema
 } from './browser-command-reply-schema'
 
 // Hosted-page commands share refusal policy: raise host message, leave fallback copy at caller; only goto reads payload URL.
@@ -75,4 +76,10 @@ export const browserCertificateProceed = browserPageCommandReading(
   'browser.certificate-proceed',
   'browser.certificate.proceed',
   rpcResultVariant('browser-certificate-proceed', browserCertificateProceedReplySchema)
+)
+
+export const browserPageScreenshot = browserPageCommandReading(
+  'browser.page-screenshot',
+  'browser.screenshot',
+  rpcResultVariant('browser-page-screenshot', browserScreenshotReplySchema)
 )

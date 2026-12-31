@@ -27,7 +27,7 @@ export function useOpenUrlInOrca(
   return useMemo<OpenUrlInOrca | undefined>(
     () =>
       canOpen
-        ? (url, onBusy) => void handleCreateBrowserRef.current?.(url, onBusy, tappedLink)
+        ? (url, onBusy) => void handleCreateBrowserRef.current?.(url, { onBusy, tappedLink })
         : undefined,
     [canOpen, handleCreateBrowserRef, tappedLink]
   )

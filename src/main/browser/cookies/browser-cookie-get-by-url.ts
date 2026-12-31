@@ -1,7 +1,7 @@
 import type {
   BrowserCookie,
   BrowserCookieGetResult
-} from '#shared/browser/runtime/runtime-browser-contracts'
+} from '#shared/browser/runtime/runtime-browser-cookie-contracts'
 import { redactKagiSessionToken } from '#shared/browser/navigation/browser-url'
 import { BrowserError } from '../browser-error'
 import type { CdpCommandSender } from '../cdp/debugger/cdp-command-sender'

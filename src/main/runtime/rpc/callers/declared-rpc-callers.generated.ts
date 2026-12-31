@@ -591,6 +591,10 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'browser.console': CALLERS_17,
   'browser.cookie.delete': CALLERS_17,
   'browser.cookie.get': CALLERS_17,
+  'browser.cookie.import': {
+    phone: 'refused',
+    teammate: { class: 'scoped', hostWindow: 'ownOrShownHostPage', member: false }
+  },
   'browser.cookie.set': CALLERS_17,
   'browser.dblclick': CALLERS_17,
   'browser.dialogAccept': CALLERS_18,
@@ -665,7 +669,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'browser.screencast.ack': CALLERS_21,
   'browser.screencast.reclaimForDesktop': CALLERS_0,
   'browser.screencast.unsubscribe': CALLERS_21,
-  'browser.screenshot': CALLERS_17,
+  'browser.screenshot': CALLERS_18,
   'browser.scroll': CALLERS_17,
   'browser.scrollIntoView': CALLERS_17,
   'browser.select': CALLERS_17,
