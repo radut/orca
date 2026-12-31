@@ -6,7 +6,6 @@
 1 mobile/src/ui/components/Badge.tsx # new phone UI kit, no screen uses it yet
 1 mobile/src/ui/components/Banner.tsx # new phone UI kit, no screen uses it yet
 1 mobile/src/ui/components/Bar.tsx # new phone UI kit, no screen uses it yet
-1 mobile/src/ui/components/Button.tsx # new phone UI kit, no screen uses it yet
 1 mobile/src/ui/components/Dialog.tsx # new phone UI kit, no screen uses it yet
 1 mobile/src/ui/components/EmptyState.tsx # new phone UI kit, no screen uses it yet
 1 mobile/src/ui/components/IconButton.tsx # new phone UI kit, no screen uses it yet
@@ -20,22 +19,15 @@
 1 mobile/src/ui/components/Sheet.tsx # new phone UI kit, no screen uses it yet
 1 mobile/src/ui/components/SheetBar.tsx # new phone UI kit, no screen uses it yet
 1 mobile/src/ui/components/Skeleton.tsx # new phone UI kit, no screen uses it yet
-1 mobile/src/ui/components/Spinner.tsx # new phone UI kit, no screen uses it yet
 1 mobile/src/ui/components/Switch.tsx # new phone UI kit, no screen uses it yet
 1 mobile/src/ui/components/TabBar.tsx # new phone UI kit, no screen uses it yet
-1 mobile/src/ui/components/Text.tsx # new phone UI kit, no screen uses it yet
 1 mobile/src/ui/components/TextAction.tsx # new phone UI kit, no screen uses it yet
 1 mobile/src/ui/components/TextField.tsx # new phone UI kit, no screen uses it yet
 1 mobile/src/ui/components/Toast.tsx # new phone UI kit, no screen uses it yet
 1 mobile/src/ui/components/field-input.ts # new phone UI kit, no screen uses it yet
 1 mobile/src/ui/components/sheet-motion.ts # new phone UI kit, no screen uses it yet
-1 mobile/src/ui/components/text-ancestor.ts # new phone UI kit, no screen uses it yet
 1 mobile/src/ui/components/use-sheet-drag.ts # new phone UI kit, no screen uses it yet
-1 mobile/src/ui/icons/Icon.tsx # new phone UI kit, no screen uses it yet
 1 mobile/src/ui/icons/icon-set.ts # new phone UI kit, no screen uses it yet
-1 mobile/src/ui/motion/press-motion.ts # new phone UI kit, no screen uses it yet
-1 mobile/src/ui/theme/typography-fonts.ts # new phone UI kit, no screen uses it yet
-1 mobile/src/ui/theme/typography.ts # new phone UI kit, no screen uses it yet
 1 src/main/bots/automations/bot-pr-watch-policy.ts # PR #56828 adds the first user
 1 src/main/browser/cdp/commands/cdp-bridge-state.ts # left over after #63993; PR #80334 still changes this group
 1 src/main/browser/cdp/commands/cdp-navigation-operations.ts # left over after #63993; PR #80334 still changes this group
@@ -43,9 +35,6 @@
 1 src/main/browser/cdp/commands/cdp-tab-state.ts # left over after #63993; PR #80334 still changes this group
 1 src/main/browser/cdp/debugger/cdp-debugger-events.ts # left over after #63993; PR #80334 still changes this group
 1 src/main/browser/cdp/debugger/cdp-debugger-lifecycle.ts # left over after #63993; PR #80334 still changes this group
-1 src/main/browser/cdp/snapshots/snapshot-ax-tree-walk.ts # left over after #63993; PR #27269 still uses this group
-1 src/main/browser/cdp/snapshots/snapshot-cursor-interactive-elements.ts # left over after #63993; PR #27269 still uses this group
-1 src/main/browser/cdp/snapshots/snapshot-engine.ts # left over after #63993; PR #27269 still uses this group
 1 src/main/browser/identity/wire-probes/browser-session-ua-cdp-collector.ts # only the user agent probes use it
 1 src/main/daemon/provider-relay/relay-delivery-window.ts # flow control for the provider relay, not wired yet
 1 src/main/native-chat/agent-session-journal/outcomes/journal-state-schema.ts # compile check: every reducer key has a stored form
