@@ -33,6 +33,7 @@ import {
 import { bottomDrawerStylesSheet } from './bottom-drawer-styles'
 import { useSheetContentPullDown } from './sheet-content-pull-down'
 import { HoldTapsContext, useTapHold } from './tap-hold'
+import { useNativeDrawerModalPresence } from './native-drawer-modal-presence'
 import {
   DrawerPageBackContext,
   RevealInDrawerContext,
@@ -180,6 +181,7 @@ export function MountedBottomDrawer({
     lift: keyboardOffset,
     screenHeight: stageHeight
   })
+  useNativeDrawerModalPresence(!insideModalHost)
 
   // Remount on picker handback to heal stale native view binding; unchanged/nudged shared-value writes cannot repaint (device-verified).
   // Pinned sheet holds target progress while covered; seed fresh view from authoritative shared values because swap 166ms precedes enter animation 180ms.
