@@ -1678,6 +1678,8 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'updater.install': CALLERS_1,
   'updater.restartImpact': CALLERS_1,
   'usage.call': CALLERS_0,
+  'vibeKanbanImport.apply': CALLERS_0,
+  'vibeKanbanImport.preview': CALLERS_0,
   'webhooks.call': CALLERS_0,
   'webhooks.calls': CALLERS_8,
   'webhooks.card': CALLERS_8,
