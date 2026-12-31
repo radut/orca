@@ -7,13 +7,13 @@ import { sessionTabCreateTerminal } from '../../../session/tabs/mobile-session-t
 export type MobileSessionTerminalCreateOptions = NewTabAgentLaunchOptions & {
   errorToast?: string
   /** With throughEntryId, a terminal Claude chat's fork cut at that transcript entry. */
-  sourceChatFork?: { sessionId: string; agent: string; throughEntryId?: string }
+  sourceChatFork?: { sessionId: string; agent: string; throughEntryId?: string; name?: string }
   /** One of desktop's Windows shell entries; only sent to hosts that take a shell pick. */
   shell?: string
 }
 
 /** The fork source the host reads: the session, and the transcript cut only when one was picked. */
-export function chatForkRequestSource(fork: { sessionId: string; throughEntryId?: string }): {
+function chatForkRequestSource(fork: { sessionId: string; throughEntryId?: string }): {
   sessionId: string
   throughEntryId?: string
 } {
@@ -33,6 +33,8 @@ export function requestMobileSessionTerminalCreate(args: {
   shell?: string
   sourceChatFork?: { sessionId: string; throughEntryId?: string }
   viewMode?: 'chat'
+  /** A fork's session name, for CLIs that take one. */
+  forkName?: string
 }) {
   const {
     client,
@@ -43,7 +45,8 @@ export function requestMobileSessionTerminalCreate(args: {
     options,
     shell,
     sourceChatFork,
-    viewMode
+    viewMode,
+    forkName
   } = args
   const params = {
     worktree: `id:${worktreeId}`,
@@ -56,8 +59,9 @@ export function requestMobileSessionTerminalCreate(args: {
     ...(options?.agentPrompt ? { agentPrompt: options.agentPrompt } : {}),
     ...(agent ? { agent } : {}),
     ...(shell ? { shell } : {}),
-    ...(sourceChatFork ? { sourceChatFork } : {}),
+    ...(sourceChatFork ? { sourceChatFork: chatForkRequestSource(sourceChatFork) } : {}),
     ...(viewMode ? { viewMode } : {}),
+    ...(sourceChatFork && forkName ? { forkName } : {}),
     activate: false,
     select: true,
     navigation: 'caller' as const
