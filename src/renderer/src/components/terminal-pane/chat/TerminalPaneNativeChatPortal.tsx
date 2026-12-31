@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { createPortal } from 'react-dom'
 import { NativeChatView } from '@/components/native-chat/lazy-native-chat-view'
 import { makePaneKey } from '#shared/workspace-layout/stable-pane-id'
@@ -5,6 +6,7 @@ import type { TerminalPaneGroups } from '../controller/terminal-pane-groups'
 import { useAppStore } from '@/store/index'
 import { resolvePaneAgentSessionId } from '../../../lib/agent-session/identity/pane-agent-session-id'
 import { NativeChatPaneCover } from './NativeChatPaneCover'
+import { nativeChatTerminalScreen } from './native-chat-terminal-screen'
 
 export function TerminalPaneNativeChatPortal({
   tabSurface,
@@ -19,12 +21,7 @@ export function TerminalPaneNativeChatPortal({
 >): React.JSX.Element | null {
   const { isActive, isRendererVisible, tabId } = tabSurface
   const { expandedPaneId } = expansion
-  const {
-    effectiveChatViewMode,
-    readNativeChatTerminalDraft,
-    readNativeChatTerminalScreen,
-    switchNativeChatToTerminal
-  } = chat
+  const { effectiveChatViewMode, readNativeChatTerminalDraft, switchNativeChatToTerminal } = chat
   const { contextMenu } = paneMenu
   const { managedPanes } = activeView
   const {
@@ -39,6 +36,11 @@ export function TerminalPaneNativeChatPortal({
     effectiveChatViewMode && chatPane
       ? resolvePaneAgentSessionId(state, makePaneKey(tabId, chatPane.leafId))
       : null
+  )
+  const terminal = chatPane?.terminal
+  const terminalScreen = useMemo(
+    () => (terminal ? nativeChatTerminalScreen(terminal) : undefined),
+    [terminal]
   )
   if (!effectiveChatViewMode || !chatPane?.container) {
     return null
@@ -76,7 +78,7 @@ export function TerminalPaneNativeChatPortal({
         resolvedAgent={chatPaneResolvedAgent}
         ownsTabWideLaunchDraft={chatPaneOwnsTabWideLaunchDraft}
         onSwitchToTerminal={switchNativeChatToTerminal}
-        readTerminalScreen={readNativeChatTerminalScreen}
+        terminalScreen={terminalScreen}
         readTerminalDraft={readNativeChatTerminalDraft}
         contextMenuActions={contextMenuActions}
       />
