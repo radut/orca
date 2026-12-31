@@ -32,6 +32,11 @@ import {
   ownContextSnapshotRealPath,
   type ClaudeAttachmentReadStore
 } from './claude-attachment-read-access'
+import {
+  AGENT_TOOL_ALLOWLIST_DENIAL,
+  decideAgentToolAllowlist,
+  type AgentToolAllowlistRule
+} from '../../../../shared/agent-launch/permissions/agent-tool-allowlist'
 
 export type ClaudeLiveFullAccess = {
   /** The chat's latest pick (from its pick sequencer); Full access watches stdout from here on. */
@@ -52,6 +57,8 @@ export type ClaudePermissionCallbackDeps = {
   readOnly?: ReadOnlySessionMode | null
   /** Lookup for per-session claimed attachment Reads; defaults to the installed store. */
   attachmentStore?: () => ClaudeAttachmentReadStore | null
+  /** The project's tool allowlist, read at each request that would show a card. */
+  toolAllowlist?: () => AgentToolAllowlistRule | undefined
 }
 
 /** Questions and plan approval need the user's answer, not a permission; Full access never answers them. */
@@ -172,6 +179,15 @@ export function buildClaudePermissionCallbacks(deps: ClaudePermissionCallbackDep
     if (fullAccess && toolName && !needsUserAnswer(toolName, options)) {
       return Promise.resolve({ behavior: 'allow', updatedInput: input, ...echoed })
     }
+    const listed = needsUserAnswer(toolName, options)
+      ? 'ask'
+      : decideAgentToolAllowlist(deps.toolAllowlist?.(), toolName)
+    if (listed === 'allow') {
+      return Promise.resolve({ behavior: 'allow', updatedInput: input, ...echoed })
+    }
+    if (listed === 'deny') {
+      return Promise.resolve({ behavior: 'deny', message: AGENT_TOOL_ALLOWLIST_DENIAL, ...echoed })
+    }
     const promptPerson = (): Promise<PermissionResult | null> =>
       awaitClaudePromptAnswer<PermissionResult>(deps, options.signal, (settle) => {
         const subject = claudePermissionSubject(toolName, input)
@@ -246,8 +262,11 @@ type ClaudeExitHandler = NonNullable<ClaudeStreamJsonConnectionHandlers['onExit'
 /** One process's permission handlers. Only Orca's Full access launch grants auto-allow; Own settings
  *  never does, whatever Claude reports, and no other process's launch or reports carry over. */
 export function claudeLaunchPermissions(
-  deps: Omit<ClaudePermissionCallbackDeps, 'fullAccessAt' | 'readOnly'>,
-  launch: Pick<ClaudeStructuredLaunch, 'options' | 'providerSessionId' | 'readOnly'>,
+  deps: Omit<ClaudePermissionCallbackDeps, 'fullAccessAt' | 'readOnly' | 'toolAllowlist'>,
+  launch: Pick<
+    ClaudeStructuredLaunch,
+    'options' | 'providerSessionId' | 'readOnly' | 'toolAllowlist'
+  >,
   bypassRefused?: () => boolean
 ): {
   handlers: Pick<
@@ -269,6 +288,7 @@ export function claudeLaunchPermissions(
   const callbacks = buildClaudePermissionCallbacks({
     ...deps,
     readOnly: launch.readOnly,
+    ...(launch.toolAllowlist ? { toolAllowlist: launch.toolAllowlist } : {}),
     fullAccessAt: (requestId) => {
       const allowed = (policy ?? live)?.allows(requestId) ?? false
       return allowed && !isAgentFullAccessBlocked()
