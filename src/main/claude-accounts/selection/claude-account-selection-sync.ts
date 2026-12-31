@@ -3,7 +3,7 @@ import { resolveLoginShellEnvironment } from '../../shell-environment/login-shel
 import type { ClaudeAccountRuntime, ClaudeAccountSettings } from './claude-account-selection'
 import type { ClaudeAccountSelectionTarget } from './runtime-selection'
 import type { ClaudeAccountFolderRemoval } from '../runtime-auth/runtime-auth-types'
-import { withManagedAccountDisplayName } from '../../../shared/agent-accounts/managed-account-display-names'
+import { withManagedAccountDisplayName } from '#shared/agent-accounts/managed-account-display-names'
 
 type ClaudeSelectionPointer = Pick<
   ClaudeAccountSettings,
