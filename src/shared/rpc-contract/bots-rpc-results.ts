@@ -62,6 +62,7 @@ import type {
 } from '../connector-bot-slack-contract'
 import type { GoogleSetupBlocker } from '../google/google-setup-blocker'
 import type { GoogleSetupRun } from '../google/google-setup-run'
+import type { HostBotCopyHost } from '../bots/host-bot-copy'
 import type { SkillCloudOperation } from '../skills/sharing/skill-cloud-contract'
 import type { BotOfferSourceState, BotRemoteOfferReceipt } from './bot-remote-offer-params'
 import type { BotItemChatOpenTargetResult } from './bots-items-params'
@@ -205,6 +206,8 @@ export type BotRpcResults = {
   'bots.groups.update': { group: BotGroup }
   'bots.import.done': { message: string }
   'bots.import.plan': { message: string }
+  'bots.hostCopies.list': { hosts: HostBotCopyHost[] }
+  'bots.hostCopies.revive': { bot: { id: string | null; name: string }; on: string | null }
   'bots.import.sources': { sources: BotImportSource[] }
   'bots.items.add': BotItemWriteAnswer
   'bots.items.cancel': BotItemWriteAnswer
