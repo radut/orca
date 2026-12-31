@@ -11,6 +11,7 @@ import type { WorkspaceLookups } from '../../workspaces/catalog/workspace-lookup
 import type { SavedSessions } from '../../workspaces/session-hosts/saved-sessions-contract'
 import type { PtyHost } from '../lifecycle/pty-host-contract'
 import type { PtyRegistry } from '../lifecycle/pty-registry-contract'
+import type { TerminalQueries } from '../query/terminal-queries-contract'
 import type { TerminalRecords } from '../records/terminal-records-contract'
 import type { MainSurfaces } from '../surface/main-surfaces-contract'
 import type { WorkspaceAgentSessionResume } from '../../session-lifecycle/projection/resume-agent-session-in-workspace'
@@ -38,6 +39,7 @@ export type MobileTerminalsDeps = {
   ptyHost: PtyHost
   sessions: SavedSessions
   tabs: SessionTabLists
+  queries: Pick<TerminalQueries, 'renameTerminal'>
   tabEdits: SessionTabEdits
   chats: ChatTabs
   restoredPanes: RestoredPanes
