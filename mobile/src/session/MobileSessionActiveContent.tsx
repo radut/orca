@@ -382,7 +382,9 @@ export function MobileSessionActiveContent(props: {
             />
           )}
         </MountedTerminalPanes>
-        {controller.terminalFind.open && <MobileTerminalFindBar find={controller.terminalFind} />}
+        {!covered && controller.terminalFind.open && (
+          <MobileTerminalFindBar find={controller.terminalFind} />
+        )}
         {covered ? null : (
           <ChatDockHeightContext value={chatDock}>
             <MobileNativeChatDictationPreviewContext.Provider value={chatDictationPreview}>
