@@ -7,14 +7,14 @@ import type {
   AutomaticAccountSwitchResult,
   AutomaticSwitchAdapter,
   HostAutomaticAccountSwitchRequest
-} from '../providers/accounts/automatic-switch-adapter'
+} from '../../providers/accounts/automatic-switch-adapter'
 import {
   earliestAgentLoginReset,
   nextAgentLoginWithUsage,
   type AgentLoginEntry
 } from './agent-login-catalog'
 import type { AgentLoginNotice } from './agent-login-notices'
-import { usesLinkedLogin } from './agent-login-selection-route'
+import { usesLinkedLogin } from '../../agent-login-route/agent-login-selection-route'
 import { withRecord, type AgentLoginSlotService } from './agent-login-slot-service'
 import type { AgentLoginRecord } from './agent-login-state-file'
 

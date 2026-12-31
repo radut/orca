@@ -1,8 +1,8 @@
-import { withLinkedAccountView } from '../../../agent-logins/agent-login-account-view'
+import { withLinkedAccountView } from '../../agent-logins/agent-login-account-view'
 import {
   getAgentLoginSlotRevision,
   subscribeAgentLoginChanges
-} from '../../../agent-logins/agent-login-slot-registry'
+} from '../../agent-logins/agent-login-slot-registry'
 import { hasAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
 import { getManagedDataAccountService } from '../../../managed-data-accounts/service'
 import type { AccountsSnapshot, RuntimeAccountServices } from './runtime-account-services'

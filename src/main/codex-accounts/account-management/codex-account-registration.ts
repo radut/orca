@@ -36,7 +36,7 @@ import { hostSystemDefaultUsageId } from '../../../shared/agent-accounts/host-sy
 import {
   routeAdoptedSelection,
   usesLinkedLogin
-} from '../../agent-logins/agent-login-selection-route'
+} from '../../agent-login-route/agent-login-selection-route'
 
 type CodexAccountRegistrationDependencies = {
   store: Store

@@ -4,7 +4,7 @@ import { provenAccountId } from '../../../runtime/agent-session/records/agent-se
 import { trackIdleAccountReplacement } from '../../../telemetry/automatic-account-switch-telemetry'
 import type { AgentJournalSubmission } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import { effectiveHandoverExecutionOptions } from './structured-agent-session-handover-dispatch'
-import { linkedChatAccount } from '../../../agent-logins/agent-login-chat-account'
+import { linkedChatAccount } from '../../../runtime/agent-logins/agent-login-chat-account'
 import type { StructuredAgentSessionClientDelivery } from '../publication/subscribers/structured-agent-session-client-delivery'
 import type {
   StructuredAgentSessionHostDeps,

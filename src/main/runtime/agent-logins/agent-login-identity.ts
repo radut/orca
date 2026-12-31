@@ -2,8 +2,8 @@
 // is instead of a row of its own. Ids decide where an agent names them; same bytes decide otherwise.
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
-import { resolveClaudeGlobalConfigFileAsync } from '../claude/configuration/claude-folder-trust-file-async'
-import { readCodexAuthIdentity } from '../codex-accounts/credentials/codex-auth-identity'
+import { resolveClaudeGlobalConfigFileAsync } from '../../claude/configuration/claude-folder-trust-file-async'
+import { readCodexAuthIdentity } from '../../codex-accounts/credentials/codex-auth-identity'
 
 export type AgentLoginIdentity = {
   /** The provider's account id (Claude accountUuid, Codex account id). */
