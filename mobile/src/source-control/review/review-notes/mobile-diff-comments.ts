@@ -8,7 +8,7 @@ import { formatDiffComments } from '#shared/file-review/diff-comments-format'
 import { isRecord } from '../../../../../src/shared/validation/record'
 import type { LineRange } from '../diff-state/mobile-diff-line-moves'
 import { isRpcDeliveryUnknown } from '../../../transport/rpc/rpc-delivery-ambiguity'
-import { AiReviewNoteTagSchema } from '../../../../../src/shared/ai-review/ai-review-schema'
+import { AiReviewNoteTagSchema } from '#shared/ai-review/ai-review-schema'
 
 export type NewMobileDiffComment = {
   worktreeId: string
