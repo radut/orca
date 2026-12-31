@@ -31,12 +31,13 @@ import { FleetHistorySection } from './FleetHistorySection'
 import { useFleetHistoryView } from './fleet-history-context'
 import { FleetHostWorkers } from './FleetHostWorkers'
 import type { FleetCoordinator } from './use-fleet-coordinator'
-import { hostAgentsTarget } from './fleet-coordinators'
+import { fleetTargetKey, hostAgentsTarget } from './fleet-coordinators'
 import { useHostAgents } from './use-host-agents'
 import { FleetHostAgentList, useHostAgentsLine } from './FleetHostAgents'
 import { FleetComputerUseBadge } from './FleetComputerUseBadge'
 import { FleetHostRoleMenuItems } from './FleetHostRoleMenuItems'
 import { FleetHostRemoveMenuItem } from './FleetHostRemoveDialog'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 export const FLEET_STATE_DOT: Record<string, string> = {
   live: 'bg-status-success',
@@ -45,6 +46,9 @@ export const FLEET_STATE_DOT: Record<string, string> = {
   left: 'bg-muted-foreground/50',
   lost: 'bg-destructive'
 }
+
+// The last chip-asked reveal the user collapsed, so a remount does not reopen it.
+let dismissedRevealSeq: number | null = null
 
 /** One worker host under its coordinator: state, lease, room and load; expands to its workers. */
 export function FleetWorkerRow({
@@ -57,8 +61,19 @@ export function FleetWorkerRow({
   pairedIds: ReadonlySet<string>
 }): React.JSX.Element {
   const t = useTranslate()
-  const [open, setOpen] = useState(false)
   const { host, joined } = entry
+  // The seq of the open that asked for this row (a host chip), which starts it expanded.
+  const revealSeq = useAppStoreKey('fleetView', (fleetView) =>
+    fleetView.hostId === host.environmentId &&
+    fleetTargetKey(fleetView.target) === coordinator.ref.key
+      ? fleetView.seq
+      : null
+  )
+  const [toggled, setToggled] = useState<{ seq: number | null; open: boolean } | null>(null)
+  const open =
+    toggled && toggled.seq === revealSeq
+      ? toggled.open
+      : revealSeq !== null && revealSeq !== dismissedRevealSeq
   const resources = fleetResourceLine(t, host)
   const target = hostAgentsTarget(coordinator.ref.target, host.environmentId, pairedIds)
   // Read only while expanded; collapsed, the row keeps the snapshot's counts (and any last read).
@@ -85,7 +100,12 @@ export function FleetWorkerRow({
           className="flex min-w-0 flex-1 items-center gap-2 text-left disabled:cursor-default"
           aria-expanded={expandable ? open : undefined}
           disabled={!expandable}
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => {
+            if (open && revealSeq !== null) {
+              dismissedRevealSeq = revealSeq
+            }
+            setToggled({ seq: revealSeq, open: !open })
+          }}
         >
           <ChevronRight
             className={cn(
