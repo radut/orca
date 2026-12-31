@@ -10,9 +10,11 @@ import type {
   ArtifactWriteRequest
 } from '../../shared/artifacts/artifacts'
 import {
+  ArtifactSharingBlockedByManagedPolicyError,
   ArtifactSharingBlockedByTeamError,
   assertArtifactSharingAllowed
 } from '../../shared/artifacts/artifact-sharing-gate'
+import { isManagedFeatureSwitchOn } from '../orca-profiles/managed-policy/managed-policy-state'
 import { ensureActiveOrcaProfile } from '../orca-profiles/profile-index-store'
 import { getOrcaCloudAuthConfig } from '../orca-profiles/cloud-auth/profile-cloud-auth-config'
 import { prepareArtifactCloudUse } from '../orca-profiles/cloud-auth/profile-artifact-cloud-cleanup'
@@ -210,6 +212,9 @@ export class ArtifactCloudService {
     operation: (token: string, apiUrl: string, auth: ArtifactAuthContext) => Promise<T>
   ): Promise<ArtifactCloudOperation<T>> {
     const assertAllowed = (): void => {
+      if (isManagedFeatureSwitchOn('disableArtifactPublishing')) {
+        throw new ArtifactSharingBlockedByManagedPolicyError()
+      }
       if (isTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.artifactSharing)) {
         throw new ArtifactSharingBlockedByTeamError()
       }

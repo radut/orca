@@ -5,6 +5,7 @@ import {
   refreshAfterRejectedAccessToken
 } from '../../../orca-profiles/cloud-session/profile-cloud-session-refresh'
 import type { RelayAuthContext } from './relay-auth-identity'
+import { isManagedFeatureSwitchOn } from '../../../orca-profiles/managed-policy/managed-policy-state'
 
 export async function readRelayAuthContext(
   authConfig: OrcaCloudAuthConfig,
@@ -42,6 +43,8 @@ export async function readRelayAuthContext(
       organizationId: cloud.activeOrgId ?? ''
     },
     accessToken: session.session.accessToken,
-    relayEntitled: session.session.capabilities.flags['relay.use'] === true
+    relayEntitled:
+      session.session.capabilities.flags['relay.use'] === true &&
+      !isManagedFeatureSwitchOn('disableRelay')
   }
 }

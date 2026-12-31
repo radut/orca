@@ -30,6 +30,7 @@ import { formatArtifactListPage, formatArtifactShared } from './artifact-format'
 import { printResult } from '../output/command-result-output'
 import { resolveCallerFilePath } from '../arguments/caller-file-path'
 import { decodeInputText } from '../arguments/flag-or-stdin-payload'
+import { MANAGED_FEATURE_REFUSALS } from '../../shared/orca-profiles/orca-managed-feature-refusals'
 
 function stringFlag(ctx: HandlerContext, name: string): string | undefined {
   const value = ctx.flags.get(name)
@@ -94,12 +95,22 @@ async function readStdinWithinLimit(maxBytes: number): Promise<string> {
 
 // Check before reading a large body; only explicit false denies, preserving older-host compatibility.
 async function preflightPublishCapability(ctx: HandlerContext): Promise<void> {
-  let settings: { artifactSharingEnabled?: boolean; artifactSharingBlockedByTeam?: boolean }
+  let settings: {
+    artifactSharingEnabled?: boolean
+    artifactSharingBlockedByTeam?: boolean
+    artifactSharingManagedByOrganization?: boolean
+  }
   try {
     const response = await ctx.client.call('settings.get')
     settings = response.result?.settings ?? {}
   } catch {
     return
+  }
+  if (settings.artifactSharingManagedByOrganization === true) {
+    throw new RuntimeClientError(
+      ARTIFACT_SHARING_DISABLED_CODE,
+      MANAGED_FEATURE_REFUSALS.disableArtifactPublishing
+    )
   }
   // A team block locks the switch, so pointing at it would not help.
   if (settings.artifactSharingBlockedByTeam === true) {
