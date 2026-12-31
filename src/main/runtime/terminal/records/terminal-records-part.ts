@@ -181,6 +181,15 @@ export class TerminalRecordsPart implements Records {
     this.panes.livePtyIdIn(paneKey, context)
   readonly hasLiveTerminalForPaneKey: Records['hasLiveTerminalForPaneKey'] = (paneKey, context) =>
     this.panes.livePtyIdIn(paneKey, context) !== null
+  hasRunningAccountTerminal(agent: 'claude' | 'codex'): boolean {
+    return Array.from(this.ptysById.values()).some(
+      (pty) =>
+        pty.connected &&
+        !pty.connectionId &&
+        !pty.isWsl &&
+        (pty.launchAgent ?? pty.foregroundAgent) === agent
+    )
+  }
   readonly getTerminalHandleForPaneKey: Records['getTerminalHandleForPaneKey'] = (...args) =>
     this.panes.handleIn(...args)
   readonly getTerminalWorktreeIdForPaneKey: Records['getTerminalWorktreeIdForPaneKey'] = (

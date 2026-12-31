@@ -1,4 +1,5 @@
 import type { CodexAccountSelectionTarget } from '#shared/agent-accounts/codex/codex-selection-lane'
+import { usesLinkedLogin } from '../../../agent-logins/agent-login-selection-route'
 import {
   getOrcaManagedCodexHomePath,
   getSystemCodexHomePath,
@@ -89,6 +90,9 @@ export class LaunchHomePreparation {
       })
     }
     if (target?.runtime !== 'wsl') {
+      if (usesLinkedLogin('codex')) {
+        return null
+      }
       await prepareHostAccountHistoryForLaunch({
         assertHome: options?.assertHome,
         getSelfContainedAccount: () => selection.getSelfContainedAccount(),
@@ -168,6 +172,9 @@ export class LaunchHomePreparation {
       void syncWslConfigAndGlobalInstructionsForLaunch(wslTarget, homePath)
       void wslHistory.prepare(wslTarget, homePath)
       return homePath
+    }
+    if (usesLinkedLogin('codex')) {
+      return null
     }
     const hadSelfContainedAccount =
       Boolean(initialStableHome?.selfContained) || selection.getSelfContainedAccount() !== null

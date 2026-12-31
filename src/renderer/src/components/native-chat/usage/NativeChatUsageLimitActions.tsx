@@ -19,6 +19,8 @@ import { AntigravityChatSwitcherMenu } from '@/components/status-bar/accounts/An
 import { ProviderAccountChatButton } from '@/components/status-bar/accounts/ProviderAccountChatButton'
 import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import { isWslUncPath } from '#shared/file-access/wsl-paths'
+import { useAgentLoginSlots } from '@/components/settings/accounts/login-slots/agent-login-slots-client'
+import { AgentLoginUsageLimitPicker } from '@/components/settings/accounts/login-slots/AgentLoginUsageLimitPicker'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import { executionHostIdForStructuredTarget } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
 import { NativeChatOrcaStopContext } from '@/components/native-chat/messages/notices/native-chat-orca-stop-context'
@@ -168,7 +170,7 @@ export function NativeChatUsageLimitActionsProvider({
     },
     [active, pane.sessionId, pane.target]
   )
-  const account = useMemo<ReactNode>(() => {
+  const providerAccount = useMemo<ReactNode>(() => {
     if (
       pane.agent === 'antigravity' &&
       hasUsageLimitStop &&
@@ -222,6 +224,26 @@ export function NativeChatUsageLimitActionsProvider({
     recovery.canSwitchAntigravityAccount,
     stillSwitchable
   ])
+  // A converted agent switches its one login link: pick the login here, then continue.
+  const loginSlot = useAgentLoginSlots(pane.target, {
+    enabled: active,
+    poll: false
+  }).state?.slots.find((slot) => slot.agent === pane.agent && slot.adopted)
+  const account = useMemo<ReactNode>(
+    () =>
+      loginSlot && active && pane.isVisible ? (
+        loginSlot.autoSwitch ? null : (
+          <AgentLoginUsageLimitPicker
+            slot={loginSlot}
+            target={pane.target}
+            onSwitched={() => view.continueUsageLimit()}
+          />
+        )
+      ) : (
+        providerAccount
+      ),
+    [active, loginSlot, pane.isVisible, pane.target, providerAccount, view]
+  )
   const openHandOff = useCallback(async (): Promise<void> => {
     const usageLimitTurnItemId = view.usageLimitTurnItemId
     if (

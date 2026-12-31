@@ -9,7 +9,7 @@ import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/ru
 import {
   renameClaudeProviderAccount,
   renameCodexProviderAccount
-} from '@/runtime/provider-accounts/observations/runtime-provider-accounts-client'
+} from '@/runtime/provider-accounts/observations/provider-account-rename'
 import {
   getClaudeAccountErrorDescription,
   getCodexAccountErrorDescription

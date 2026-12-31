@@ -238,6 +238,7 @@ export type StructuredAgentSessionHostDeps = {
   /** Read when a turn ends and again before compacting, so a settings change applies at once. */
   idleCompaction?: { enabled: () => boolean }
   usageLimitAutoContinue?: usageLimitAccounts.UsageLimitAccountSwitching & {
+    /** With a provider: whether that agent's chats continue on their own (a converted login does). */
     isEnabled: (provider?: string) => boolean
     isAccountSwitchingEnabled?: () => boolean
     subscribe: (changed: () => void) => () => void

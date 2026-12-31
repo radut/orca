@@ -278,7 +278,7 @@ export async function activateBackendRuntime(
         }
       )
     : {
-        accountLaunch: createAccounts(),
+        accountLaunch: await createAccounts(),
         desktopTerminal: host.desktopTerminal
       }
   const { loadAgentSessionClaimSigner } =

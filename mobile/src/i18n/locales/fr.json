@@ -142,6 +142,17 @@
     },
     "cliLogin": {
       "name": "Connexion {{agent}} CLI"
+    },
+    "loginSlots": {
+      "notSignedIn": "Pas encore connecté",
+      "exhaustedUntil": "Usage épuisé jusqu’à {{time}}",
+      "exhausted": "Usage épuisé",
+      "convert": "Laisser Orca changer le compte {{agent}}",
+      "autoSwitch": "Changer de compte quand l’usage est épuisé",
+      "failed": "Impossible de changer de compte",
+      "header": "Changement de compte {{agent}}",
+      "accountNumber": "Compte {{n}}",
+      "convertHelp": "Les chats passent au compte sélectionné ; les terminaux l’utilisent au redémarrage de l’agent."
     }
   },
   "agentHistory": {

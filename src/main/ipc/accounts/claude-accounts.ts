@@ -1,3 +1,4 @@
+import { withLinkedAccountView } from '../../agent-logins/agent-login-account-view'
 import type { ClaudeAccountService } from '../../claude-accounts/service'
 import type { ClaudeAccountSelectionTarget } from '../../claude-accounts/selection/runtime-selection'
 import type { ClaudeHostRunningSessionsMove } from '../../../shared/agent-accounts/managed-account-types'
@@ -15,7 +16,9 @@ export function registerClaudeAccountIpcHandlers(
   moveUnheldSessions: MoveUnheldClaudeSessions,
   ipc: IpcHandleRegistrar
 ): void {
-  ipc.handle('claudeAccounts:list', () => claudeAccounts.listAccountsAsync())
+  ipc.handle('claudeAccounts:list', async () =>
+    withLinkedAccountView('claude', await claudeAccounts.listAccountsAsync())
+  )
   ipc.handle(
     'claudeAccounts:add',
     (_event, args?: ClaudeAccountSelectionTarget & { copyLink?: boolean }) =>
@@ -41,9 +44,10 @@ export function registerClaudeAccountIpcHandlers(
   ipc.handle(
     'claudeAccounts:select',
     (_event, args: { accountId: string | null } & ClaudeAccountSelectionTarget) =>
-      args.runtime
+      (args.runtime
         ? claudeAccounts.selectAccountForTarget(args.accountId, args)
         : claudeAccounts.selectAccount(args.accountId)
+      ).then((state) => withLinkedAccountView('claude', state))
   )
   ipc.handle(
     'claudeAccounts:moveUnheldRunningSessions',
