@@ -200,3 +200,33 @@ function fleetMoveText(t: FleetTranslate, event: FleetEvent, here: string): stri
         turn: event.turn
       })
 }
+
+/** A trust tier's name and what it lets the coordinator do there, for the trust choice. */
+export function fleetTrustChoice(
+  t: FleetTranslate,
+  tier: 'owner' | 'restricted' | 'none'
+): { label: string; help: string } {
+  switch (tier) {
+    case 'owner':
+      return {
+        label: t('fleet.trustDialog.owner', 'Owner'),
+        help: t(
+          'fleet.trustDialog.ownerHelp',
+          'Full access: runs workers, gets lent logins and takes every move.'
+        )
+      }
+    case 'restricted':
+      return {
+        label: t('fleet.trustDialog.restricted', 'Restricted'),
+        help: t(
+          'fleet.trustDialog.restrictedHelp',
+          'Runs workers, but gets no lent logins and no moves that need more trust.'
+        )
+      }
+    case 'none':
+      return {
+        label: t('fleet.trustDialog.none', 'None'),
+        help: t('fleet.trustDialog.noneHelp', 'No work goes there until trust is raised.')
+      }
+  }
+}

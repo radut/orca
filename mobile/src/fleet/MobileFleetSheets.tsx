@@ -6,6 +6,7 @@ import {
   MemoryStick,
   PauseCircle,
   PlayCircle,
+  ShieldCheck,
   ArrowUpRight,
   Users,
   UserMinus,
@@ -22,6 +23,7 @@ import type {
   FleetHost,
   FleetHostWorker
 } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+import { fleetTrustChoice } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-text'
 import type { BudgetField, MobileFleetActions } from './use-mobile-fleet-actions'
 import type { FleetUsageHost } from './use-mobile-fleet-host-memory'
 
@@ -120,6 +122,13 @@ export function MobileFleetSheets({
                   icon: MemoryStick,
                   closeBeforePress: true,
                   onPress: () => setSheet({ kind: 'budget', host: hostSheet })
+                },
+                {
+                  label: t('fleet.action.trust', 'Trust…'),
+                  icon: ShieldCheck,
+                  status: fleetTrustChoice(t, hostSheet.trust).label,
+                  closeBeforePress: true,
+                  onPress: () => setSheet({ kind: 'trust', host: hostSheet })
                 },
                 ...roleActions(t, hostSheet, setSheet)
               ]
