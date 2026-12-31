@@ -42,7 +42,9 @@ function settleStopping(
  * next listing sees it remote without a sweep of its own.
  */
 export function resolveHostRoles(
-  runtime: WorkerFleetHost & { getOrchestrationDb(): OrchestrationDb },
+  runtime: WorkerFleetHost & {
+    parts: { orchestration: { getOrchestrationDb(): OrchestrationDb } }
+  },
   servers: readonly Server[],
   loads: ReadonlyMap<string, number>
 ): Map<string, HostRoleView> {

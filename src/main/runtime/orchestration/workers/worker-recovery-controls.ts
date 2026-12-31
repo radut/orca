@@ -184,7 +184,12 @@ function createRestartResume(deps: WorkerRecoveryDeps) {
         return null
       }
       const db = deps.orchestration.getExistingOrchestrationDb()
-      return db ? awaitHomeAnswer({ getOrchestrationDb: () => db }, dispatchId) : null
+      return db
+        ? awaitHomeAnswer(
+            { parts: { orchestration: { getOrchestrationDb: () => db } } },
+            dispatchId
+          )
+        : null
     },
     // A headless worker host has no one to accept an offer: its operator turns resume on by env.
     resumeWorkOnRestart: () =>

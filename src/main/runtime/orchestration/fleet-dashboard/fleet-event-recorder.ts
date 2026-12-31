@@ -18,9 +18,9 @@ import { noteFleetChanged, recordFleetEvent } from './fleet-event-bus'
 import { isFleetDashboardOn } from './fleet-dashboard-switch'
 
 type RecorderRuntime = Parameters<typeof isFleetDashboardOn>[0] & {
-  getOrchestrationDb(): OrchestrationDb
   parts: {
     orchestration: {
+      getOrchestrationDb(): OrchestrationDb
       getFederationLeases(): {
         subscribe(listener: (event: FederationLeaseEvent) => void): () => void
       }

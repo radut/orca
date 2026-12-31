@@ -1,11 +1,18 @@
 import type { OrcaRuntimeService } from '../../../orca-runtime'
+import type { AgentMailPart } from '../../mailbox/agent-mail-part'
 import type { QueuedMove } from '../../db/fleet/queued-move-store'
 import { fleetReason } from '../../db/fleet/fleet-event-store'
 import { recordFleetEvent } from '../fleet-event-bus'
 
 /** A queued move that did not run: a fleet event (the app toasts it) and a note to the Task's Run. */
 export function noticeQueuedMoveFailed(
-  runtime: Pick<OrcaRuntimeService, 'parts'>,
+  runtime: {
+    parts: {
+      orchestration: Pick<OrcaRuntimeService['parts']['orchestration'], 'getOrchestrationDb'>
+    }
+  } & {
+    parts: { mail: Pick<AgentMailPart, 'notifyMessageArrived'> }
+  },
   move: QueuedMove,
   source: { environmentId: string | null; name: string | null },
   reason: string

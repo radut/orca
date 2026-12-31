@@ -14,8 +14,8 @@ import type {
 import { putWorkerAccountGrant, readStoredGrant } from './worker-account-grant-store'
 
 type SwitchRuntime = {
-  getOrchestrationDb: () => OrchestrationDb
   parts: {
+    orchestration: { getOrchestrationDb: () => OrchestrationDb }
     tabClose: { closeTerminal: (handle: string) => Promise<unknown> }
     recovery: {
       resumeWorkerOnSwitchedAccount: (
