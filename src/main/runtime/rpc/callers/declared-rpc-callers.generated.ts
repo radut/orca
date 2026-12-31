@@ -1285,6 +1285,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'orchestration.runShow': CALLERS_0,
   'orchestration.runStop': CALLERS_0,
   'orchestration.runUse': CALLERS_0,
+  'orchestration.runsOnChoices': CALLERS_1,
   'orchestration.send': CALLERS_0,
   'orchestration.serverLeaseConfirmLost': CALLERS_0,
   'orchestration.serverLeaseLeave': CALLERS_0,
