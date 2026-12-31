@@ -37,7 +37,7 @@ export function buildManagedWorktreeCreateArgs(
   }
 ): RuntimeManagedWorktreeCreateArgs {
   // Refused before anything is created, as worktree.set refuses the same pin.
-  assertHostAccountPinUpdates(params)
+  assertHostAccountPinUpdates(params, {})
   const viewerSupported = origin && terminalImageViewerSupported(origin)
   const launchSource = callerLaunchSource(origin ?? {}, params.launchSource)
   // Why: another owner's provenance is a label only; this host's create policy stays as before.
