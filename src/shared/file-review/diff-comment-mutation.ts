@@ -82,6 +82,38 @@ export function filterRevisionsStillListed<T extends DiffCommentDeliverySnapshot
   return revisions.filter((revision) => listed.has(revision))
 }
 
+function noteFields(note: DiffComment): (keyof DiffComment)[] {
+  return Object.keys(note).filter((key): key is keyof DiffComment => key in note)
+}
+
+function copyField<K extends keyof DiffComment>(
+  target: DiffComment,
+  source: DiffComment,
+  key: K
+): void {
+  target[key] = source[key]
+}
+
+// Both sides changed the note: the writer's changed fields win, fields only another device changed stay.
+function mergeNoteFields(
+  before: DiffComment,
+  current: DiffComment,
+  after: DiffComment
+): DiffComment {
+  const merged: DiffComment = { ...current }
+  // A write that keeps the wording must not mark sent a note another client reworded.
+  const rewordedElsewhere = after.body === before.body && current.body !== before.body
+  for (const key of new Set([...noteFields(before), ...noteFields(after)])) {
+    if (rewordedElsewhere && key === 'sentAt') {
+      continue
+    }
+    if (JSON.stringify(before[key]) !== JSON.stringify(after[key])) {
+      copyField(merged, after, key)
+    }
+  }
+  return merged
+}
+
 // Why: a writer's list can predate another device's edits, so apply only what it changed since its base.
 export function mergeDiffCommentMutation(
   base: readonly DiffComment[],
@@ -99,13 +131,13 @@ export function mergeDiffCommentMutation(
     if (!after) {
       return []
     }
-    // Moving a file changes only the path, so the move and another window's edit both stay.
-    const edited = JSON.stringify({ ...before, filePath: after.filePath }) !== JSON.stringify(after)
-    // A write that keeps the wording, like a sent mark, must not undo another client's rewording.
-    const rewordedElsewhere = after.body === before.body && comment.body !== before.body
-    const next = edited && !rewordedElsewhere ? after : comment
-    const filePath = after.filePath === before.filePath ? comment.filePath : after.filePath
-    return [next.filePath === filePath ? next : { ...next, filePath }]
+    const beforeJson = JSON.stringify(before)
+    if (beforeJson === JSON.stringify(after)) {
+      return [comment]
+    }
+    return [
+      beforeJson === JSON.stringify(comment) ? after : mergeNoteFields(before, comment, after)
+    ]
   })
   const currentIds = new Set(current.map((comment) => comment.id))
   const added = requested.filter(
