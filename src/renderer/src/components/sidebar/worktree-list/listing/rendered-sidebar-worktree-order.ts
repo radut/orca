@@ -126,6 +126,8 @@ export function computeRenderedSidebarRows(
   visibility?: {
     readonly hasFilters: boolean
     readonly hideWorkspacesFromOtherDevices: boolean
+    readonly hideWorkspacesByStatus?: boolean
+    readonly hiddenWorkspaceStatusIds?: readonly string[]
     readonly botListedWorktreeIdentities?: ReadonlySet<string>
     readonly relayedWslCopies?: RelayedWslCopies
     readonly pairedDeviceIdsByEnvironment?: ReadonlyMap<string, string>
@@ -230,7 +232,8 @@ export function computeRenderedSidebarRows(
     visibleHostIdSet,
     defaultHostId,
     visibility?.botListedWorktreeIdentities,
-    hiddenDevices
+    hiddenDevices,
+    visibility && { ...visibility, workspaceStatuses: state.workspaceStatuses }
   )
   const foldersHere = withoutPoppedOutFolderWorkspaces(
     hostFolders,
