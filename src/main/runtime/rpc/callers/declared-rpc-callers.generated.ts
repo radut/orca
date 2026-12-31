@@ -1627,6 +1627,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'terminal.close': CALLERS_8,
   'terminal.closeAll': CALLERS_8,
   'terminal.closeTab': CALLERS_8,
+  'terminal.codeBlockRunStarted': CALLERS_1,
   'terminal.codeBlockRunSupport': CALLERS_1,
   'terminal.create': CALLERS_4,
   'terminal.createAgentSession': CALLERS_4,
