@@ -12,7 +12,10 @@ import type { Bot } from '../../../../../shared/bot-types'
 import type { BotUpdateParams } from '../../../../../shared/rpc-contract/bots-params'
 import { runsOnChoiceOf } from '../../../../../shared/automations/automation-runs-on'
 import { useRunsOnChoices } from '../../automations/authoring/use-runs-on-choices'
-import { runsOnChoiceLabel } from '../../automations/authoring/AutomationRunsOnField'
+import {
+  runsOnChoiceLabel,
+  runsOnMissingHint
+} from '../../automations/authoring/AutomationRunsOnField'
 import { SettingsInsetGroup, SettingsInsetRow } from './BotSettingsRows'
 
 const HERE = 'here'
@@ -40,10 +43,14 @@ export function BotRunsOnSettingsGroup({
         icon={<Server />}
         title={title}
         wrapDetail
-        detail={t(
-          'bots.settingsView.runsOn.description',
-          'Where its automations’ runs in a new conversation go. An automation’s own choice wins; chats stay on this computer.'
-        )}
+        detail={
+          current.missing
+            ? runsOnMissingHint(current, t)
+            : t(
+                'bots.settingsView.runsOn.description',
+                'Where its automations’ runs in a new conversation go. An automation’s own choice wins; chats stay on this computer.'
+              )
+        }
         end={
           <Select
             value={current.on ?? HERE}
