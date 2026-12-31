@@ -316,7 +316,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                           pane={{ ...activeProps, transport }}
                           chat={submits.rows}
                           // Read here: the stop context's provider sits inside this one.
-                          usageLimited={continuation.view.usageLimitTurnItemId !== null}
+                          usageLimited={continuation.view.usageLimitCut != null}
                           {...{
                             forks,
                             handOff,
