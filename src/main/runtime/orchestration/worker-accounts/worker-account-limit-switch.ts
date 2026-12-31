@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import {
@@ -9,8 +9,8 @@ import {
 import {
   bindGatewayLaunchBranch,
   getCredentialGateway
-} from '../../../credential-gateway/credential-gateway-runtime'
-import { deleteStoredGatewayLaunches } from '../../../credential-gateway/credential-gateway-launch-store'
+} from '../hosts/credential-gateway/credential-gateway-runtime'
+import { deleteStoredGatewayLaunches } from '../hosts/credential-gateway/credential-gateway-launch-store'
 import { grantIdFor } from './worker-account-grant-send'
 import { startGatewayGrantIds } from './worker-review-grants'
 import { allWorkerAccountHandoutGrantIds } from './worker-account-handouts'

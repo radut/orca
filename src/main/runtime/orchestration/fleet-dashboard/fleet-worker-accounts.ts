@@ -2,9 +2,9 @@ import type { AccountsSnapshot } from '../../agent-session/environment/runtime-a
 import type {
   FleetHostWorker,
   FleetWorkerAccount
-} from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
-import { isWorkerAccountAgent } from '../../../../shared/orchestration/worker-accounts/worker-account-grant'
-import { getCredentialGateway } from '../../../credential-gateway/credential-gateway-runtime'
+} from '#shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+import { isWorkerAccountAgent } from '#shared/orchestration/worker-accounts/worker-account-grant'
+import { getCredentialGateway } from '../hosts/credential-gateway/credential-gateway-runtime'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import { getRemoteDispatch } from '../db/remote-owned/remote-dispatch-records'
 import { grantIdFor } from '../worker-accounts/worker-account-grant-send'
