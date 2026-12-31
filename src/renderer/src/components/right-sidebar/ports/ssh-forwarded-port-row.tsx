@@ -1,5 +1,5 @@
 import React, { useCallback, useState } from 'react'
-import { Copy, ExternalLink, Pencil, Trash2 } from 'lucide-react'
+import { Copy, ExternalLink, Link2, Pencil, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
@@ -15,17 +15,26 @@ import type { PortForwardEntry } from '#shared/remote-runtime/ssh/ssh-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { copyPortText } from './copy-port-text'
 import { removePortForward, type PortForwardOwner } from './port-forward-owner'
+import type { PortShare } from '../../../../../shared/workspace/ports/port-share-link'
+import { PortShareStatus } from './port-share-controls'
 
 export function SshForwardedPortRow({
   owner,
   entry,
   onEdit,
-  onOpenInBrowser
+  onOpenInBrowser,
+  share,
+  onShare,
+  onRevokeShare
 }: {
   owner: PortForwardOwner
   entry: PortForwardEntry
   onEdit: () => void
   onOpenInBrowser: (event?: React.MouseEvent<HTMLButtonElement>) => void
+  share?: PortShare
+  /** Shares this forward's local port, which reaches the SSH host's port; absent where it can't. */
+  onShare?: () => void
+  onRevokeShare?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const [removing, setRemoving] = useState(false)
@@ -112,6 +121,9 @@ export function SshForwardedPortRow({
     value0: forwardedAddress
   })
   const editLabel = t('auto.components.right.sidebar.PortsPanel.b3548e59f4', 'Edit')
+  const shareLabel = share
+    ? t('workspacePorts.share.copyAgain', 'Copy Share Link')
+    : t('workspacePorts.share.create', 'Share Link')
   const removeLabel = t('auto.components.right.sidebar.PortsPanel.e740075063', 'Remove')
 
   return (
@@ -137,6 +149,7 @@ export function SshForwardedPortRow({
             })}
           </div>
         )}
+        {share && <PortShareStatus share={share} onRevoke={() => onRevokeShare?.()} />}
       </div>
       <TooltipProvider>
         <div className="flex items-center gap-0.5 can-hover:opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
@@ -172,6 +185,29 @@ export function SshForwardedPortRow({
               {copyLabel}
             </TooltipContent>
           </Tooltip>
+          {onShare && (
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost-muted"
+                  size="icon-xs"
+                  onClick={(event) => {
+                    onShare()
+                    if (event.detail > 0) {
+                      event.currentTarget.blur()
+                    }
+                  }}
+                  aria-label={shareLabel}
+                >
+                  <Link2 size={13} />
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side="top" sideOffset={4}>
+                {shareLabel}
+              </TooltipContent>
+            </Tooltip>
+          )}
           <Tooltip>
             <TooltipTrigger asChild>
               <Button

@@ -26,6 +26,7 @@ import { isConnectorSetupOpen } from '@/lib/connector-setup-open'
 import { botHostTarget } from '@/lib/bot-hosts'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { readTeamSharingOffered } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
+import { openPortShareLink } from '@/lib/workspace-ports/port-share-actions'
 
 export function openBotLink(outcome: BotDeepLinkOutcome): void {
   if (outcome.kind === 'chat' || outcome.kind === 'home' || outcome.kind === 'bot-item') {
@@ -70,6 +71,8 @@ export function openBotLink(outcome: BotDeepLinkOutcome): void {
     void openAccessRequestLink(outcome.token)
   } else if (outcome.kind === 'account-link') {
     void openAccountLink(outcome.source, outcome.pressed)
+  } else if (outcome.kind === 'port-share') {
+    void openPortShareLink(outcome.port, outcome.environmentId)
   } else if (outcome.kind === 'connector-link') {
     // The "Open Orca" fallback of a connect trip: redeemed at once; an open setup dialog carries on.
     const { source, token } = outcome

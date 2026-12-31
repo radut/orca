@@ -17,6 +17,11 @@ import {
 } from '../../shared/skills/sharing/skill-share-link'
 import { formatConnectorLinkDeepLink, parseConnectorLinkDeepLink } from './connector-link-deep-link'
 import { PendingDeepLinkState } from './open-routing/skill-share-deep-link-state'
+import {
+  formatPortShareLink,
+  parsePortShareLink,
+  type PortShareLink
+} from '../../shared/workspace/ports/port-share-link'
 
 export type DeepLink =
   | { kind: 'skill-share'; shareId: string }
@@ -25,8 +30,13 @@ export type DeepLink =
   | { kind: 'connector-link'; link: ConnectorLinkDeepLink }
   | { kind: 'access-request'; link: BotAccessRequestDeepLink }
   | { kind: 'account-link'; link: AccountLinkDeepLink }
+  | { kind: 'port-share'; link: PortShareLink }
 
 function deepLinkOf(value: string): DeepLink | null {
+  const portShare = parsePortShareLink(value)
+  if (portShare) {
+    return { kind: 'port-share', link: portShare }
+  }
   const accessRequest = parseBotAccessRequestDeepLink(value)
   if (accessRequest) {
     return { kind: 'access-request', link: accessRequest }
@@ -61,6 +71,7 @@ export class DeepLinkState {
   private readonly pendingConnectorLinks = new Map<ConnectorLinkSource, ConnectorLinkDeepLink>()
   private pendingAccessRequest: BotAccessRequestDeepLink | null = null
   private pendingAccountLink: AccountLinkDeepLink | null = null
+  private pendingPortShare: PortShareLink | null = null
 
   constructor(now?: () => number) {
     this.skillShares = new PendingDeepLinkState(([shareId]) => shareId ?? null, now)
@@ -90,6 +101,8 @@ export class DeepLinkState {
         this.pendingAccessRequest = link.link
       } else if (link.kind === 'account-link') {
         this.pendingAccountLink = link.link
+      } else if (link.kind === 'port-share') {
+        this.pendingPortShare = link.link
       } else {
         this.pendingConnectorLinks.set(link.link.source, link.link)
       }
@@ -134,6 +147,12 @@ export class DeepLinkState {
     return link
   }
 
+  consumePortShare(): PortShareLink | null {
+    const link = this.pendingPortShare
+    this.pendingPortShare = null
+    return link
+  }
+
   /** Bots off: links that act on the account's bots are dropped. */
   discardConnectorLinks(): void {
     this.pendingConnectorLinks.clear()
@@ -151,13 +170,15 @@ export class DeepLinkState {
     const accessRequest = this.consumeAccessRequest()
     const accountLink = this.consumeAccountLink()
     const botShareId = this.consumeBotShare()
+    const portShare = this.consumePortShare()
     return [
       ...(shareId ? [`orca://skills/share/${shareId}`] : []),
       ...(bot ? [formatBotDeepLink(bot)] : []),
       ...connectorLinks.map(formatConnectorLinkDeepLink),
       ...(accessRequest ? [formatBotAccessRequestDeepLink(accessRequest)] : []),
       ...(accountLink ? [formatAccountLinkDeepLink(accountLink)] : []),
-      ...(botShareId ? [`orca://bots/share/${botShareId}`] : [])
+      ...(botShareId ? [`orca://bots/share/${botShareId}`] : []),
+      ...(portShare ? [formatPortShareLink(portShare)] : [])
     ]
   }
 }
