@@ -30,6 +30,8 @@ export type DirectSocketFraming = {
   sendText: (plaintext: string) => boolean
   getTranscriptHashB64?: () => string | null
   getAuthKind?: () => 'token' | 'device-key'
+  // Same contract as sendText, for browser tunnel frames.
+  sendBinary: (plaintext: Uint8Array) => boolean
   dispose: () => void
 }
 
@@ -96,6 +98,7 @@ function createV2Framing(args: Parameters<typeof createDirectSocketFraming>[0]) 
     sendText: (plaintext: string) => channel.sendText(plaintext),
     getTranscriptHashB64: () => channel.getTranscriptHashB64(),
     getAuthKind: () => channel.getAuthKind(),
+    sendBinary: (plaintext: Uint8Array) => channel.sendBinary(plaintext),
     dispose: () => channel.dispose()
   }
 }
@@ -122,6 +125,14 @@ function createLegacyFraming(args: Parameters<typeof createDirectSocketFraming>[
     } catch {
       events.onProtocolError(new Error('Socket write failed'))
     }
+    return true
+  }
+
+  const sendBinary = (plaintext: Uint8Array): boolean => {
+    if (!keyed || disposed || !authenticated) {
+      return false
+    }
+    socket.send(handshake.channel.sealBinary(plaintext))
     return true
   }
 
@@ -266,6 +277,7 @@ function createLegacyFraming(args: Parameters<typeof createDirectSocketFraming>[
     },
     handleInbound,
     sendText,
+    sendBinary,
     dispose: () => {
       disposed = true
       pendingQueue = null
