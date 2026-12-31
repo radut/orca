@@ -52,7 +52,9 @@ function openDispatchMailboxes(db: OrchestrationDb, column: string, ids: string[
 export async function readQuestionPartyFacts(
   db: OrchestrationDb,
   reads: QuestionPartyReads,
-  parties: Iterable<string>
+  parties: Iterable<string>,
+  /** The party checked its mail recently, or is in a check now. */
+  checking: (party: string) => boolean = () => false
 ): Promise<QuestionPartyFacts> {
   const running = new Map<string, boolean>()
   const awaitingPerson = new Map<string, ReadonlySet<string>>()
@@ -97,7 +99,13 @@ export async function readQuestionPartyFacts(
     } else if (party.startsWith('terminal:')) {
       const handle = party.slice('terminal:'.length)
       const terminal = reads.terminal(handle)
-      running.set(party, terminal?.working === true || reads.shellOpen(handle))
+      // A script coordinator's terminal may be closed, or never typed into: its checks show it reads.
+      running.set(
+        party,
+        terminal?.working === true ||
+          reads.shellOpen(handle) ||
+          (terminal?.takesInput !== true && checking(party))
+      )
       const takesMail = terminal !== null && !terminal.asking && terminal.takesInput
       if (terminal && (terminal.awaitsPerson || takesMail)) {
         const ownedMailboxes = [
@@ -114,6 +122,8 @@ export async function readQuestionPartyFacts(
           mailboxes.set(party, [handle, ...ownedMailboxes])
         }
       }
+    } else if (party === 'shell') {
+      running.set(party, checking(party))
     }
   }
   return {
