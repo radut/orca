@@ -300,6 +300,20 @@ export class AgentTransitionDetector {
     isHostListAgentPane(paneKey, worktreeId) &&
     (this.isOwnerWorkPane?.(paneKey, worktreeId) ?? true)
 
+  /** Whether `row` belongs to the owner's host lists, using the same rule as `subscribeHostLists`. */
+  isHostListRow(
+    row: Pick<AgentStatusIpcPayload, 'paneKey' | 'worktreeId' | 'orchestration' | 'connectionId'>
+  ): boolean {
+    return this.isHostListPane(row.paneKey, this.worktreeIdOf(row))
+  }
+
+  /** The workspace the host lists file `row` under, from its tab when the row names none. */
+  worktreeIdOf(
+    row: Pick<AgentStatusIpcPayload, 'paneKey' | 'worktreeId' | 'orchestration' | 'connectionId'>
+  ): string | null {
+    return resolveAgentStatusWorktreeId(row, { get: this.deps.resolveTabWorktreeId })
+  }
+
   private emit(change: AgentPaneChange, row?: AgentStatusIpcPayload | null): void {
     // Evaluate ownership only on phase changes that can notify, never on renewals or row removal.
     const checkOwnership =
