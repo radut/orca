@@ -204,6 +204,11 @@ export async function sendQueuedStructuredAgentMessage(
         if (error instanceof consumeError.QueuedMessageNotConsumableError) {
           return invalid('The queued message changed underneath this Send; try again.')
         }
+        // The guard said this card may never go, as the automatic claim's withdrawal does.
+        if (error instanceof consumeError.QueuedMessageWithdrawnError) {
+          await ctx.journal.queuedMessages.withdraw([messageId])
+          return invalid(error.message)
+        }
         // Typed reasons, so desktop and phone say what happened: one notice, never this prose.
         if (error instanceof consumeError.QueuedMessageNotOwedError) {
           if (error.owed === 'unavailable') {
