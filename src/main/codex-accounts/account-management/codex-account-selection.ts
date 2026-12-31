@@ -53,7 +53,8 @@ type CodexAccountSelectionDependencies = {
     expectedAccountId: string,
     validate?: (auth: string) => boolean
   ) => ResolvedCodexIdentity
-  readIdentityFromHome: removal.ReadCodexHomeIdentity
+  /** Ownership-checked reads of any home, WSL included, for a confirmed removal. */
+  removalHome: removal.CodexRemovalHome
   removeManagedHome: removal.RemoveCodexHome
   discardResetAttempts: (accountId: string) => Promise<void>
 }
@@ -100,25 +101,21 @@ export class CodexAccountSelection {
     await this.assertRemovalEmail(accountId, ...expected)
     const account = this.requireAccount(accountId)
     let settings!: GlobalSettings
-    // Saved before the home is deleted, so a stop cannot bring back a row without its login.
+    // The selection is saved before the home is deleted, so a stop cannot leave it on a missing login.
     await this.dependencies.store.updateSettingsAndFlush(
       {},
       {
         notifyListeners: true,
         deriveUpdates: (current) => {
           settings = current
-          const { codexManagedAccounts, managedAccountDisplayNames: display } = current
           const next = removeCodexAccountIdFromSelection(
             normalizeCodexRuntimeSelection(current),
             accountId
           )
-          const names = withManagedAccountDisplayName(display, 'codex', accountId, null)
           return {
             activeCodexManagedAccountId:
               current.activeCodexManagedAccountId === accountId ? null : next.host,
-            activeCodexManagedAccountIdsByRuntime: next,
-            codexManagedAccounts: codexManagedAccounts.filter((entry) => entry.id !== accountId),
-            ...(names ? { managedAccountDisplayNames: names } : {})
+            activeCodexManagedAccountIdsByRuntime: next
           }
         }
       }
@@ -135,7 +132,22 @@ export class CodexAccountSelection {
       this.dependencies.lifecycle.onHostSystemDefaultSelected?.()
     }
 
+    // The row goes only after its home's cleanup ran, so an interrupted removal can be retried.
     const homeRemoval = await removal.removeCodexHome(this.dependencies, account)
+    // Flushed too, so a stop after the cleanup cannot bring back a row without its login.
+    await this.dependencies.store.updateSettingsAndFlush(
+      {},
+      {
+        notifyListeners: true,
+        deriveUpdates: ({ codexManagedAccounts, managedAccountDisplayNames: display }) => {
+          const names = withManagedAccountDisplayName(display, 'codex', accountId, null)
+          return {
+            codexManagedAccounts: codexManagedAccounts.filter((entry) => entry.id !== accountId),
+            ...(names ? { managedAccountDisplayNames: names } : {})
+          }
+        }
+      }
+    )
     this.dependencies.rateLimits.evictInactiveCodexCache(accountId)
     this.dependencies.rateLimits.deleteAccountReadings?.('codex', accountId)
     try {
