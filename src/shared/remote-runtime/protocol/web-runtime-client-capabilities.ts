@@ -38,6 +38,7 @@ import {
   ITEM_WAIT_ENDED_CAPABILITY
 } from '../../bot-runtime-capabilities'
 import { LINEAR_REFUSED_WORKSPACES_CLIENT_CAPABILITY } from '../../linear/linear-client-capabilities'
+import { FLEET_TRIGGERS_RUNTIME_CAPABILITY } from '../../automation-fleet-triggers'
 import { ORCHESTRATION_PERSON_APPROVALS_CLIENT_CAPABILITY } from '../../orchestration/orchestration-runtime-capabilities'
 
 /** What the browser client advertises in its handshake with the host it is paired to. */
@@ -64,6 +65,7 @@ export const WEB_RUNTIME_CLIENT_CAPABILITIES = [
   // Same renderer as the desktop: a restored, unconfirmed agent row shows as identity only.
   AGENT_STATUS_RESTORED_UNCONFIRMED_RUNTIME_CAPABILITY,
   GOOGLE_TRIGGERS_RUNTIME_CAPABILITY,
+  FLEET_TRIGGERS_RUNTIME_CAPABILITY,
   AUTOMATION_CHAT_APP_MESSAGES_RUNTIME_CAPABILITY,
   AUTOMATION_TELEGRAM_MESSAGES_RUNTIME_CAPABILITY,
   AUTOMATION_TEAMS_MESSAGES_RUNTIME_CAPABILITY,
