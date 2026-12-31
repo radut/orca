@@ -36,16 +36,20 @@ export const CHAT_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['chat', 'close'],
-    summary: 'Close a chat tab',
-    rootHelp: { section: 'Chats', summary: 'Close a chat tab (history stays)' },
-    usage: 'orca chat close --session <id> [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'session'],
+    summary: 'Close a finished chat tab; its history stays',
+    rootHelp: { section: 'Chats' },
+    usage: 'orca chat close <session> [--force] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'session', 'force'],
+    booleanFlags: ['force'],
+    positionalArgs: ['session'],
+    destructive: true,
     notes: [
-      '--session takes the chat session id `orca agent launch` or `orca agent list` prints; it never defaults to the chat this runs in.',
-      'The same as closing the tab by hand: a running agent stops and the tab goes; the chat stays in Session History and can be reopened. A bot chat keeps working in the bot.'
+      'Takes the same chat ids as `orca chat rename`, such as the session id `orca agent launch` or `orca agent list` prints. It never defaults to the chat it runs in.',
+      'Closing is the same as closing the tab by hand: the agent stops, the chat stays in Session History and opens again from there. A bot chat keeps working in the bot.',
+      'A chat that is working or waits for an answer stays open, and so does the chat you run this from; --force closes either.'
     ],
     examples: [
-      'orca chat close --session <sessionId>',
+      'orca chat close orca_session_id:2f9e...',
       'orca chat close --session <sessionId> --json'
     ]
   },
