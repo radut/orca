@@ -163,6 +163,7 @@ export function useMobileSessionAttachments(
     threadGoal: nativeChatController.nativeChatThreadGoal,
     mcpPanel: nativeChatController.nativeChatMcpPanel,
     accountUsage: nativeChatController.nativeChatAccountUsage,
+    skillReload: nativeChatController.nativeChatSkillReload,
     onCommandNotice: nativeChatSendError.show
   })
 
