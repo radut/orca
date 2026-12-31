@@ -182,7 +182,9 @@ export function AgentSessionContinuationDialog({
       availableAgents: pickable,
       automaticAgents: pickable.filter((agent) => detectedIds?.includes(agent)),
       sourceAgent: request?.avoidSourceAgent ? null : (request?.source.sourceAgent ?? null),
-      defaultAgent: agentPreferences.defaultTuiAgent
+      defaultAgent: request?.keepSourceAgent
+        ? request.source.sourceAgent
+        : agentPreferences.defaultTuiAgent
     })
   const selection = observation.selectionFor(selectedAgent, currentPick?.surface)
 

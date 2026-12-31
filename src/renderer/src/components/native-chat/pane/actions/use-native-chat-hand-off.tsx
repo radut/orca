@@ -25,6 +25,8 @@ export type NativeChatHandOff = {
   available: boolean
   preparing: boolean
   open: () => void
+  /** The same dialog with this chat's own agent picked, e.g. to start fresh on a full context. */
+  openSameAgent: () => void
   /** Drops a pending or open hand-off, e.g. when the conversation it describes moves on. */
   reset: () => void
   dialog: ReactNode
@@ -55,6 +57,7 @@ export function useNativeChatHandOff({
     directory
   ])
   const operationSerial = useRef(0)
+  const sameAgent = useRef(false)
   type Attempt = { key: string; operation: number } & (
     | { phase: 'preparing' }
     | { phase: 'prepared'; request: AgentSessionContinuationRequest }
@@ -95,6 +98,7 @@ export function useNativeChatHandOff({
     if (active.current) {
       return
     }
+    const keepSourceAgent = sameAgent.current
     const current: Attempt = {
       key: intentKey,
       operation: ++operationSerial.current,
@@ -151,7 +155,8 @@ export function useNativeChatHandOff({
         request: {
           source,
           ...nativeChatHandOffWorkspace(directory, pane.tabId, pane.groupId),
-          launchSource: 'native_chat'
+          launchSource: 'native_chat',
+          ...(keepSourceAgent ? { keepSourceAgent } : {})
         }
       }
       active.current = prepared
@@ -183,12 +188,18 @@ export function useNativeChatHandOff({
     messages
   ])
   const open = useCallback(() => {
+    sameAgent.current = false
+    void prepare()
+  }, [prepare])
+  const openSameAgent = useCallback(() => {
+    sameAgent.current = true
     void prepare()
   }, [prepare])
   return {
     available,
     preparing: currentAttempt?.phase === 'preparing',
     open,
+    openSameAgent,
     reset: retire,
     dialog: currentAttempt ? (
       <AgentSessionContinuationDialog
