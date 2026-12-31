@@ -17,6 +17,7 @@ import type { ComputerRpcResults } from './computer/computer-rpc-results'
 import type { ConnectorRpcResults } from './connectors/connector-rpc-results'
 import type { EmulatorRpcResults } from './emulator/emulator-rpc-results'
 import type { FileRpcResults } from './filesystem/file-rpc-results'
+import type { FleetRpcResults } from './orchestration/fleet-rpc-results'
 import type { GitHubRpcResults } from './github/github-rpc-results'
 import type { GoogleRpcResults } from './google-rpc-results'
 import type { AgentCliUpdateRpcResults } from './host-management/agent-cli-update-rpc-results'
@@ -84,6 +85,7 @@ export type RpcResultByMethod = AccountRpcResults &
   EmulatorRpcResults &
   EnvironmentRpcResults &
   FileRpcResults &
+  FleetRpcResults &
   GitHubRpcResults &
   GitLabRpcResults &
   GitRpcResults &
