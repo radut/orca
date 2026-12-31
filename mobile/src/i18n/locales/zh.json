@@ -79,7 +79,8 @@
       "failed": "无法更换账户",
       "header": "{{agent}} 账户切换",
       "accountNumber": "账户 {{n}}",
-      "convertHelp": "聊天会改用所选账号；终端在代理重启后使用所选账号。"
+      "convertHelp": "聊天会改用所选账号；终端在代理重启后使用所选账号。",
+      "convertHelpClaude": "聊天会切换到所选账户，正在运行的终端从下一次请求起使用它。Claude Code 显示的账户会在重启后更新。"
     }
   },
   "agentHistory": {
