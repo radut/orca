@@ -134,7 +134,7 @@ export async function dismissStartupNotices(
   return result
 }
 
-function waitForOutputOrDelay(
+export function waitForOutputOrDelay(
   output: Pick<TerminalOutputPart, 'subscribeToTerminalData'>,
   ptyId: string | null,
   maxWaitMs: number,
