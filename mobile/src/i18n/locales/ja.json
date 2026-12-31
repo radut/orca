@@ -11027,6 +11027,26 @@
     "commandNotStarted": "コマンドはまだ開始されていません。",
     "piDialogTooLarge": "Pi が要求したダイアログが大きすぎるか、同時に開けるダイアログの上限を超えたため、Orca がキャンセルしました。"
   },
+  "hostRunLocation": {
+    "kind": {
+      "local": "このコンピューター",
+      "coordinator": "コーディネーター",
+      "paired": "ペアリング済みホスト",
+      "vm": "仮想マシン",
+      "pod": "一時的な Pod",
+      "ssh": "SSH ホスト"
+    },
+    "trust": {
+      "owner": "オーナー",
+      "restricted": "制限付き",
+      "none": "なし"
+    },
+    "runsOn": "{{name}} で実行中",
+    "kindLine": "種類: {{kind}}",
+    "poolLine": "プール: {{pool}}",
+    "trustLine": "信頼: {{trust}}",
+    "openInFleetHint": "Fleet で表示します"
+  },
   "workspaceRepos": {
     "defaults": "プロジェクトのデフォルト",
     "load": "リポジトリを読み込めませんでした。作成時にはプロジェクトのデフォルトが使用されます。",

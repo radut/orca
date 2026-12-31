@@ -16,6 +16,7 @@ import {
 import { mobileSessionHeaderMenuScopeKey } from './mobile-header-menu-target'
 import { mobileAgentViewSwitch } from './native-chat/conversation/mobile-native-chat-toggle-action'
 import { MobileSessionTitleBlock, sessionTitleTabMark } from './MobileSessionTitleBlock'
+import { MobileHostRunChip } from '../fleet/MobileHostRunChip'
 import { MobileSessionTabsButton } from './tabs/MobileSessionTabsButton'
 import { isForkedChatTab } from './tabs/mobile-session-tab-rows'
 import { useMobileWorkerLabelPlace } from './tabs/mobile-worker-auto-close'
@@ -235,6 +236,7 @@ export function MobileSessionHeader({
       leading={sessionTitleTabMark(active, routeBot?.avatar)}
       swipeBotAvatar={routeBot?.avatar}
       subtitle={tabSubtitle}
+      hostChip={connectionIssue || !hostId ? undefined : <MobileHostRunChip hostId={hostId} />}
       status={connectionIssue ? statusDot : null}
       accessibilityLabel={[
         isForkedChatTab(active.tab) ? mobileForkAccessibleName(active.title, t) : active.title,
