@@ -203,6 +203,11 @@ const COPY: RunFailureCopy = {
         distro
       })
     ),
+  endpointProfileClosedToAutomations: () =>
+    translate(
+      'automations.runFailures.endpointProfileClosedToAutomations',
+      EN.endpointProfileClosedToAutomations
+    ),
   botsOff: () => translate('automations.runFailures.botsOff', EN.botsOff),
   botsOffByTeam: () => translate('automations.runFailures.botsOffByTeam', EN.botsOffByTeam),
   botMissing: () => translate('automations.runFailures.botMissing', EN.botMissing),
