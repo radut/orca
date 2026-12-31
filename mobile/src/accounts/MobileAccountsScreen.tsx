@@ -8,7 +8,6 @@ import { useFocusEffect, useLocalSearchParams } from 'expo-router'
 import { ChevronLeft, RefreshCw } from 'lucide-react-native'
 import { loadHosts, peekHosts } from '../host-catalog/host-store'
 import { useHostClient } from '../transport/connection/host-client-hooks'
-import { hostRpcErrorText } from '../transport/rpc/rpc-refusal-message'
 import { useHostConnectionInputs } from '../transport/connection/client-context-connection-metrics'
 import { classifyConnection, isConnectionOutage } from '../transport/connection/connection-health'
 import {
@@ -50,7 +49,6 @@ import { accountPlace, accountPlaceNames, systemDefaultPlace } from './account-p
 import { useMobileAccountsSnapshot } from './use-mobile-accounts-snapshot'
 import { antigravityBusyId } from './antigravity-account-section'
 import { ProviderAccountSections } from './provider-account-sections'
-import { requestProviderAccountSelect } from './provider-account-select'
 import { cliLoginLabel } from '../../../src/shared/agent-accounts/cli-login-label'
 import {
   getManagedAccountInlineLabel,
@@ -62,9 +60,10 @@ import {
 } from '../../../src/shared/agent-accounts/codex-account-display-label'
 import { useThemedStyles } from '../theme/themed-styles'
 import { ManageOnDesktopHint, useAccountsScreenSignIn } from './sign-in/use-accounts-screen-sign-in'
-import { triggerError } from '../platform/haptics/haptics'
 import { LoadedContent } from '../components/motion/LoadedContent'
-import { useSavedAccountRemoval } from './use-saved-account-removal'
+import { useAccountManageSheet } from './manage/use-account-manage-sheet'
+import { useSelectProviderAccount } from './use-select-provider-account'
+import { AccountManageFooter } from './manage/AccountManageFooter'
 
 type AccountsNotice = { title: string; message: string }
 
@@ -135,15 +134,21 @@ export function MobileAccountsScreen() {
     earlier,
     onSignedIn: () => void refresh()
   })
+  // Rename, sign in again, reorder and remove a saved account; automatic switching stays desktop-only.
   // A slow switch, except where the row itself spins.
   const switching =
     busyAccountId !== null && !switched && !busyAccountId.startsWith(antigravityBusyId(''))
-  const removal = useSavedAccountRemoval({
-    ...accountHost,
-    blocked: busyAccountId !== null || !live,
+  const manage = useAccountManageSheet({
+    client,
+    connected: connState === 'connected',
+    live,
+    canSignIn: signIn.supported && live,
+    orderWritable: accounts.orderState?.orderWritable === true,
+    onSignIn: (provider, accountId) => signIn.start({ provider, accountId }),
     onBusyAccountId: setBusyAccountId,
-    onRemoved: refresh,
-    onNotice: setNotice
+    onChanged: refresh,
+    onNotice: setNotice,
+    onToast: showToast
   })
   // Stored accounts wait on the stream's first answer for their usage.
   const showRefreshLine = useRefreshHint(
@@ -197,27 +202,13 @@ export function MobileAccountsScreen() {
     }
   }, [hostId, t])
 
-  const selectAccount = useCallback(
-    async (provider: ProviderKey, accountId: string | null) => {
-      const codexTarget = provider === 'codex' ? snapshot?.rateLimits.codexTarget : null
-      if (!client || (provider === 'codex' && !codexTarget)) {
-        return
-      }
-      setBusyAccountId(accountId ?? `${provider}:default`)
-      const title = t('accounts.screen.switchFailed', 'Could not switch account')
-      try {
-        await requestProviderAccountSelect(client, snapshot, provider, accountId)
-        // Refresh optimistically so disconnected subscription cannot delay feedback.
-        await showSwitched()
-      } catch (e) {
-        triggerError()
-        setNotice({ title, message: hostRpcErrorText(e, t) })
-      } finally {
-        setBusyAccountId(null)
-      }
-    },
-    [client, showSwitched, snapshot, t]
-  )
+  const selectAccount = useSelectProviderAccount({
+    client,
+    snapshot,
+    refresh: showSwitched,
+    onBusyAccountId: setBusyAccountId,
+    onNotice: setNotice
+  })
 
   const renderProviderSection = (provider: ProviderKey) => {
     if (!snapshot) {
@@ -247,6 +238,9 @@ export function MobileAccountsScreen() {
       activeAccountId === null && (defaultPlace?.runtime === 'host' || !!defaultPlace?.wslDistro)
     // Stored rows may name a selection or Codex target the desktop has since changed.
     const switchBlocked = busyAccountId !== null || resettingCodex || !live
+    const orderedIds = accounts.orderedAccounts[provider].map((account) => account.id)
+    const paused = new Set(accounts.orderState?.paused[provider] ?? [])
+    const manageBlocked = busyAccountId !== null || resettingCodex
     return (
       <View>
         <SectionHeader
@@ -309,13 +303,17 @@ export function MobileAccountsScreen() {
                 title={title}
                 titleEllipsis="email"
                 subtitle={
-                  [title === account.email ? null : account.email, detail, signedOutRow.note]
+                  [
+                    title === account.email ? null : account.email,
+                    detail,
+                    signedOutRow.note,
+                    paused.has(account.id) ? t('accounts.manage.paused', 'Paused') : null
+                  ]
                     .filter(Boolean)
                     .join(' · ') || undefined
                 }
                 {...signedOutRow.props}
                 accessibilityLabel={signedOutRow.label(inlineLabel)}
-                {...removal.rowProps(provider, account.id, inlineLabel)}
                 // A signed-out account has no usage to show until it signs in again.
                 detail={
                   signedOut ? undefined : (
@@ -330,6 +328,7 @@ export function MobileAccountsScreen() {
                       ? undefined
                       : () => void selectAccount(provider, account.id)
                 }
+                {...manage.rowProps({ provider, account, orderedIds }, manageBlocked)}
               />
             )
           })}
@@ -414,6 +413,10 @@ export function MobileAccountsScreen() {
               <HostOfflineBanner hostName={hostName} state={offlineBanner} />
               {renderProviderSection('claude')}
               {renderProviderSection('codex')}
+              <AccountManageFooter
+                hint={manage.available}
+                automaticSwitching={accounts.orderState?.automaticSwitching ?? null}
+              />
               <ProviderAccountSections
                 client={client}
                 live={live}
@@ -438,7 +441,7 @@ export function MobileAccountsScreen() {
         )}
       </ScrollView>
       {signIn.overlay}
-      {removal.overlay}
+      {manage.overlay}
       <ConfirmModal
         visible={codexResetConfirmation !== null}
         title={codexResetConfirmation?.title ?? ''}
