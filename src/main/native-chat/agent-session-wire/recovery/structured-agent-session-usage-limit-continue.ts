@@ -3,10 +3,8 @@ import {
   publishScheduledUsageLimits,
   subscribeUsageLimitSettings
 } from './structured-agent-session-usage-limit-schedule'
-import type {
-  AccountSwitchVerdict,
-  UsageLimitSweepDeps
-} from './structured-agent-session-host-background'
+import type { UsageLimitSweepDeps } from './structured-agent-session-host-background'
+import type { AccountSwitchVerdict } from './structured-agent-session-switch-verdicts'
 import {
   usageLimitContinueIdentity as identity,
   type HostUsageLimitCut
