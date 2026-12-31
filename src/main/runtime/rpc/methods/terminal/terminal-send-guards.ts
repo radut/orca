@@ -1,5 +1,5 @@
 import type { OrcaRuntimeService } from '../../../orca-runtime'
-import { writeUnverifiable } from '../../../../../shared/terminal/pty/lifecycle/pty-write-settlement'
+import { writeUnverifiable } from '#shared/terminal/pty/lifecycle/pty-write-settlement'
 
 /** A chat send's check again at each write: the agent can leave while the send waits for focus or between chunks. */
 export function chatAgentPresenceGuard(
