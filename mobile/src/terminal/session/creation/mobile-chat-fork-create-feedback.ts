@@ -8,6 +8,10 @@ import {
   SESSION_TABS_CHAT_FORK_CLI_RUNTIME_CAPABILITY
 } from '#shared/remote-runtime/protocol/session-tabs-runtime-capabilities'
 import type { RpcResponse } from '../../../transport/rpc/rpc-wire-types'
+import {
+  chatForkSourceReason,
+  type ChatForkSourceReason
+} from '../../../../../src/shared/ai-vault/fork-transfer/chat-fork-source-reason'
 import { createdTerminalDesktopWarning } from '../mobile-session-terminal-reply-schema'
 
 export function hostSupportsMobileChatFork(
@@ -28,7 +32,7 @@ export function mobileChatForkCreateReplyMessage(
   response: RpcResponse
 ): string | null {
   if (!response.ok) {
-    return mobileChatForkRefusalMessage(agentName, response.error.code)
+    return mobileChatForkRefusalMessage(agentName, response.error.code, response.error.data)
   }
   return createdTerminalDesktopWarning(response.result)
     ? translate(
@@ -39,9 +43,15 @@ export function mobileChatForkCreateReplyMessage(
     : null
 }
 
-export function mobileChatForkRefusalMessage(agentName: string, code: string): string {
-  const guidance =
-    code === 'chat_fork_anchor_changed'
+export function mobileChatForkRefusalMessage(
+  agentName: string,
+  code: string,
+  data?: unknown
+): string {
+  const reason = code === 'chat_fork_source_unavailable' ? chatForkSourceReason(data) : null
+  const guidance = reason
+    ? chatForkSourceGuidance(reason)
+    : code === 'chat_fork_anchor_changed'
       ? translate('session.chatForkFeedback.anchorChanged', 'Select a tab and try again.')
       : code === 'chat_fork_runtime_incompatible'
         ? translate(
@@ -67,6 +77,77 @@ export function mobileChatForkRefusalMessage(agentName: string, code: string): s
     'Could not open {{agentName}} in a new CLI. {{guidance}}',
     { agentName, guidance }
   )
+}
+
+/** The host's reason for refusing the fork's source, in the phone's language. */
+function chatForkSourceGuidance(reason: ChatForkSourceReason): string {
+  switch (reason) {
+    case 'transcript-missing':
+      return translate(
+        'session.chatForkFeedback.reason.transcriptMissing',
+        "The host can't find this chat's saved conversation. Open the chat on the host and try again."
+      )
+    case 'message-missing':
+      return translate(
+        'session.chatForkFeedback.reason.messageMissing',
+        'The saved chat no longer has this message. Open the chat again and fork from a newer reply.'
+      )
+    case 'cut-unsupported':
+      return translate(
+        'session.chatForkFeedback.reason.cutUnsupported',
+        "This chat can't be forked at that message. Open the chat again and try again."
+      )
+    case 'copy-failed':
+      return translate(
+        'session.chatForkFeedback.reason.copyFailed',
+        'The host could not copy the saved chat. Try again.'
+      )
+    case 'no-conversation':
+      return translate(
+        'session.chatForkFeedback.reason.noConversation',
+        'This chat has no saved conversation yet. Send a message, then try again.'
+      )
+    case 'save-unconfirmed':
+      return translate(
+        'session.chatForkFeedback.reason.saveUnconfirmed',
+        "The host couldn't confirm this conversation was saved. Try again after the agent responds."
+      )
+    case 'not-on-host':
+      return translate(
+        'session.chatForkFeedback.reason.notOnHost',
+        "This chat's saved conversation isn't on this host. Fork it from the host that runs it."
+      )
+    case 'after-rewind':
+      return translate(
+        'session.chatForkFeedback.reason.afterRewind',
+        'Send a message after rewinding this chat, then try again.'
+      )
+    case 'chat-moved':
+      return translate(
+        'session.chatForkFeedback.reason.chatMoved',
+        'The chat moved or closed while the fork was being prepared. Open it again and try again.'
+      )
+    case 'not-own-chat':
+      return translate(
+        'session.chatForkFeedback.reason.notOwnChat',
+        'Only chats in your own tabs can be forked here.'
+      )
+    case 'agent-unsupported':
+      return translate(
+        'session.chatForkFeedback.reason.agentUnsupported',
+        "This chat's agent can't open in a CLI."
+      )
+    case 'cli-start-unavailable':
+      return translate(
+        'session.chatForkFeedback.reason.cliStartUnavailable',
+        "The host couldn't build the CLI command for this chat. Review the agent's command and settings on the host, then try again."
+      )
+    case 'import-missing':
+      return translate(
+        'session.chatForkFeedback.reason.importMissing',
+        'The copied chat is no longer on the host. Fork it again.'
+      )
+  }
 }
 
 export function mobileChatForkRequestFailureMessage(agentName: string, error: unknown): string {

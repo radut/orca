@@ -4586,6 +4586,21 @@
       "reconnectCheckTabs": "Reconnect and check open tabs on the host before retrying.",
       "runtimeIncompatible": "Open the chat in a native workspace on its host and try again.",
       "runtimeRepairRequired": "Review Project Runtime settings on the host and restore native Windows execution for this chat, then try again.",
+      "reason": {
+        "afterRewind": "Send a message after rewinding this chat, then try again.",
+        "agentUnsupported": "This chat's agent can't open in a CLI.",
+        "chatMoved": "The chat moved or closed while the fork was being prepared. Open it again and try again.",
+        "cliStartUnavailable": "The host couldn't build the CLI command for this chat. Review the agent's command and settings on the host, then try again.",
+        "copyFailed": "The host could not copy the saved chat. Try again.",
+        "cutUnsupported": "This chat can't be forked at that message. Open the chat again and try again.",
+        "importMissing": "The copied chat is no longer on the host. Fork it again.",
+        "messageMissing": "The saved chat no longer has this message. Open the chat again and fork from a newer reply.",
+        "noConversation": "This chat has no saved conversation yet. Send a message, then try again.",
+        "notOnHost": "This chat's saved conversation isn't on this host. Fork it from the host that runs it.",
+        "notOwnChat": "Only chats in your own tabs can be forked here.",
+        "saveUnconfirmed": "The host couldn't confirm this conversation was saved. Try again after the agent responds.",
+        "transcriptMissing": "The host can't find this chat's saved conversation. Open the chat on the host and try again."
+      },
       "sourceUnavailable": "Check that the chat has a saved conversation and review the agent's command and settings on the host, then try again."
     },
     "terminalSelection": {
