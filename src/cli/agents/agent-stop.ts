@@ -1,3 +1,4 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { getRequiredStringFlag } from '../arguments/flags'
 import { printResult } from '../output/command-result-output'
@@ -15,9 +16,9 @@ export async function callAgentStop(
   signal?: AbortSignal
 ): Promise<RuntimeRpcSuccess<AgentStopResult>> {
   return client
-    .call<AgentStopResult>('agent.stop', { id: normalizeAgentReference(id) }, { signal })
+    .call('agent.stop', { id: normalizeAgentReference(id) }, { signal })
     .catch((error: unknown) => {
-      throw error instanceof RuntimeClientError && error.code === 'method_not_found'
+      throw isMethodMissing(error, HOSTS_BEFORE.v1_4_327)
         ? new RuntimeClientError(
             'incompatible_runtime',
             `This Orca host doesn't have \`orca agent stop\` yet. Update Orca on ${client.environmentSelector ?? 'this computer'}.`

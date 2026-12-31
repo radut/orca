@@ -1,4 +1,5 @@
 import type { ChatMoveFile, ChatMoveAnswer, ChatMoveIdentity } from '../chat-move/chat-move-params'
+import type { AgentSessionTurnUndoResult } from '../../agent-session/lifecycle/turn-undo/agent-session-turn-undo'
 import type { AgentSessionResurrection } from '../../agent-session/lifecycle/agent-session-resurrection'
 import type {
   AgentSessionAttachResult,
@@ -189,6 +190,7 @@ export type AgentSessionRpcResults = {
   'agentSession.signInEnv': AgentSessionSignInEnv
   'agentSession.skipAsyncQuestions': { ok: true }
   'agentSession.threadGoal': AgentSessionMutationResult<AgentSessionThreadGoalResult>
+  'agentSession.turnUndo': AgentSessionTurnUndoResult
   'agentSession.workflowAgentTranscript': AgentSessionWorkflowAgentTranscript
   'agentSession.writeCardState': AgentSessionWriteCardStateResult
   'agentSessionAttachment.read': RuntimeFilePreviewResult

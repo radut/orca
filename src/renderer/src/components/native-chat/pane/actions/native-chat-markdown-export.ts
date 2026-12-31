@@ -8,7 +8,6 @@ import { structuredAgentSessionTargetForTab } from '@/runtime/native-chat/sessio
 import { formatAgentTypeLabel } from '#shared/agent-status/presentation/agent-type-label'
 import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import { resolveUnifiedTabLabel } from '#shared/workspace-layout/tab-groups/tab-title-resolution'
-import type { AgentSessionHistoryResult } from '#shared/agent-session/agent-session-wire'
 import type { NativeChatMarkdownCopy } from '#shared/native-chat/transcript/export/native-chat-markdown-export'
 import { nativeChatMarkdownFromHistory } from '#shared/native-chat/transcript/export/native-chat-markdown-from-history'
 
@@ -62,12 +61,7 @@ async function readNativeChatMarkdown(
   const title = resolveUnifiedTabLabel(tab, state.settings?.tabAutoGenerateTitle === true)
   const markdown = await nativeChatMarkdownFromHistory({
     sessionId: subject.sessionId,
-    readPage: (request) =>
-      callStructuredAgentSession<AgentSessionHistoryResult>(
-        target,
-        'agentSession.history',
-        request
-      ),
+    readPage: (request) => callStructuredAgentSession(target, 'agentSession.history', request),
     title: title || translate('components.native-chat.markdownExport.untitled', 'Chat'),
     agentLabel: agent
       ? isTuiAgent(agent)

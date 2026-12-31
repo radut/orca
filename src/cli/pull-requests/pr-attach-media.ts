@@ -1,7 +1,6 @@
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import { readFile, stat } from 'node:fs/promises'
 import { basename } from 'node:path'
-import type { GitHubWorkItemDetails } from '#shared/github/work-items/work-item-types'
 import {
   assertGitHubImage,
   GITHUB_IMAGE_MAX_BYTES
@@ -104,7 +103,7 @@ async function uploadFile(
   assertGitHubImage(contentType, size)
   const base64 = (await readFile(path)).toString('base64')
   const { client } = ctx
-  const started = await client.call<{ uploadId: string }>('clipboard.startImageUpload', {
+  const started = await client.call('clipboard.startImageUpload', {
     expectedBase64Length: base64.length,
     fileName: name
   })
@@ -121,7 +120,7 @@ async function uploadFile(
         contentBase64: base64.slice(offset, offset + CLIPBOARD_IMAGE_UPLOAD_CHUNK_BASE64_CHARS)
       })
     }
-    const uploaded = await client.call<{ url: string }>(
+    const uploaded = await client.call(
       'github.uploadAttachment',
       {
         uploadId,
@@ -146,7 +145,7 @@ const attachMedia: CommandHandler = async (ctx) => {
     throw new RuntimeClientError('invalid_argument', 'Pass at least one file or URL.')
   }
   const repo = await resolveRepoSelector(ctx)
-  const details = await client.call<GitHubWorkItemDetails | null>('github.workItemDetails', {
+  const details = await client.call('github.workItemDetails', {
     repo,
     number: pr.number,
     type: 'pr',
@@ -181,15 +180,12 @@ const attachMedia: CommandHandler = async (ctx) => {
   const body = upsertVerificationBlock(item.body, media)
   const updated = body !== item.body
   if (updated) {
-    const saved = await client.call<{ ok: true } | { ok: false; error: string }>(
-      'github.updatePR',
-      {
-        repo,
-        prNumber: pr.number,
-        updates: { body },
-        prRepo
-      }
-    )
+    const saved = await client.call('github.updatePR', {
+      repo,
+      prNumber: pr.number,
+      updates: { body },
+      prRepo
+    })
     if (!saved.result.ok) {
       throw new RuntimeClientError('runtime_error', saved.result.error)
     }

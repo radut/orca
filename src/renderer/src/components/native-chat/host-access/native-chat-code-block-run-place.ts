@@ -1,8 +1,8 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import { useEffect, useState } from 'react'
 import { useAppStore } from '@/store/index'
 import { getRuntimeEnvironmentDisplayName } from '@/store/repos/owner-routing'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
 import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { useNativeChatHostShell } from './native-chat-host-shell'
 
@@ -32,8 +32,7 @@ function askHost(
   ).then(
     (result): RunSupport => (result?.supported === true ? 'supported' : 'unsupported'),
     // Offline or refused stays hidden; only an older build is worth telling.
-    (error: unknown) =>
-      error instanceof RuntimeRpcCallError && error.code === 'method_not_found' ? 'outdated' : null
+    (error: unknown) => (isMethodMissing(error, HOSTS_BEFORE.v1_4_327) ? 'outdated' : null)
   )
   asked.set(key, { at: Date.now(), answer })
   return answer

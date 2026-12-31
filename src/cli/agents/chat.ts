@@ -20,8 +20,6 @@ import {
   type ChatHeartbeatSetResult
 } from '#shared/native-chat/chat-heartbeat/chat-heartbeat-contract'
 
-type ChatCloseResult = { ok: true }
-
 export const CHAT_HANDLERS: Record<string, CommandHandler> = {
   'chat attach': async ({ flags, client, json }) => {
     if (json) {
@@ -71,7 +69,7 @@ export const CHAT_HANDLERS: Record<string, CommandHandler> = {
     // Never this chat by default: an agent must not close itself by leaving a flag out.
     const sessionId = getRequiredStringFlag(flags, 'session')
     const result = await client
-      .call<ChatCloseResult>('agentSession.close', { sessionId })
+      .call('agentSession.close', { sessionId })
       .catch((error: unknown) => {
         throw explainChatRefusal(error, sessionId, 'close')
       })

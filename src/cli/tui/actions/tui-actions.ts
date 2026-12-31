@@ -4,7 +4,6 @@ import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-metho
 import type { RuntimeClient } from '../../runtime/client'
 import type { TuiDialog } from '../model/tui-state'
 import type { TuiNode, TuiTree } from '../model/tui-tree'
-import type { AgentSendResult } from '#shared/agent-conversations/agent-conversation-contracts'
 import { ORCA_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/orca-session-address-prefix'
 import { listEnabledAgents } from '../../agents/installed-agents'
 import {
@@ -197,7 +196,7 @@ export function sendMessage(host: TuiActionHost, node: TuiNode): void {
       }
       void host
         .client()
-        .call<AgentSendResult>('agent.send', {
+        .call('agent.send', {
           id: `${ORCA_SESSION_ADDRESS_PREFIX}${orcaSessionId}`,
           text
         })
