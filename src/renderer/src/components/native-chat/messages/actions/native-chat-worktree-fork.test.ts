@@ -48,7 +48,11 @@ vi.mock('sonner', () => ({
   toast: { error: mocks.toastError, message: vi.fn(), loading: vi.fn(), dismiss: vi.fn() }
 }))
 
-import { nativeChatWorktreeForkPlan, runNativeChatWorktreeFork } from './native-chat-worktree-fork'
+import {
+  nativeChatWorktreeForkPlan,
+  nativeChatWorktreeForkSource,
+  runNativeChatWorktreeFork
+} from './native-chat-worktree-fork'
 
 describe('runNativeChatWorktreeFork', () => {
   beforeEach(() => {
@@ -71,6 +75,7 @@ describe('runNativeChatWorktreeFork', () => {
       await expect(
         runNativeChatWorktreeFork({
           sourceWorktreeId: 'repo::/work/feature',
+          source: nativeChatWorktreeForkSource('repo::/work/feature'),
           base,
           agent: 'claude',
           throughItemId: 'reply-1',
@@ -96,6 +101,7 @@ describe('runNativeChatWorktreeFork', () => {
     await expect(
       runNativeChatWorktreeFork({
         sourceWorktreeId: 'repo::/work/feature',
+        source: nativeChatWorktreeForkSource('repo::/work/feature'),
         base: 'main',
         agent: 'claude',
         throughItemId: 'reply-1',
@@ -108,6 +114,7 @@ describe('runNativeChatWorktreeFork', () => {
   it('says so when the worktree exists but the chat fork never started', async () => {
     await runNativeChatWorktreeFork({
       sourceWorktreeId: 'repo::/work/feature',
+      source: nativeChatWorktreeForkSource('repo::/work/feature'),
       base: 'main',
       agent: 'claude',
       throughItemId: 'reply-1',
@@ -119,12 +126,15 @@ describe('runNativeChatWorktreeFork', () => {
   })
 
   it('names a second fork Fork 2 and nests every fork under its source', async () => {
-    expect(nativeChatWorktreeForkPlan('repo::/work/feature')).toEqual({
+    expect(
+      nativeChatWorktreeForkPlan(nativeChatWorktreeForkSource('repo::/work/feature')!)
+    ).toEqual({
       name: 'login-fork-2',
       displayName: 'Fork 2 of Login'
     })
     await runNativeChatWorktreeFork({
       sourceWorktreeId: 'repo::/work/feature',
+      source: nativeChatWorktreeForkSource('repo::/work/feature'),
       base: 'main',
       agent: 'claude',
       throughItemId: 'reply-1',
@@ -141,6 +151,7 @@ describe('runNativeChatWorktreeFork', () => {
     const request = vi.fn().mockResolvedValue({})
     await runNativeChatWorktreeFork({
       sourceWorktreeId: 'repo::/work/feature',
+      source: nativeChatWorktreeForkSource('repo::/work/feature'),
       base: 'main',
       agent: 'claude',
       throughItemId: 'reply-1',
@@ -164,6 +175,7 @@ describe('runNativeChatWorktreeFork', () => {
     const request = vi.fn().mockResolvedValue({})
     await runNativeChatWorktreeFork({
       sourceWorktreeId: 'repo::/work/feature',
+      source: nativeChatWorktreeForkSource('repo::/work/feature'),
       base: 'main',
       agent: 'claude',
       throughItemId: 'reply-before-message',
