@@ -133,6 +133,7 @@ export function usageLimitCutContinuable(
     // Imported turns have no local owner. Only a new limit here can restart a moved chat.
     !(cut.fence === 0 && 'movedFrom' in record) &&
     !cutPredatesProviderSwitch(record, cut) &&
+    (selected || host.usageLimitAutoContinue?.isEnabled(record.provider) === true) &&
     record.location.executionHostId === host.store.hostId &&
     !usageLimitAsleep(host.usageLimitAutoContinue, record) &&
     host.usageLimitAutoContinue?.isSupersededRun?.(id, cut.turnEndedAt) !== true &&
