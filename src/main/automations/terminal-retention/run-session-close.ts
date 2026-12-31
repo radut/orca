@@ -1,5 +1,5 @@
-import type { Automation } from '../../../shared/automations/automation-definition'
-import type { AutomationRun } from '../../../shared/automations/history/automation-run'
+import type { Automation } from '#shared/automations/automation-definition'
+import type { AutomationRun } from '#shared/automations/history/automation-run'
 import {
   closesPreviousRunSessions,
   decideRunSessionClose,
@@ -10,7 +10,7 @@ import {
   type AutomationRunSessionState,
   type ObservedRunSession,
   type RunSessionCloseDefaults
-} from '../../../shared/automations/history/automation-run-session'
+} from '#shared/automations/history/automation-run-session'
 
 export type RunSessionCloseDeps = {
   findAutomation: (automationId: string) => Automation | undefined

@@ -1,6 +1,6 @@
 import { useSubmitAttempt } from '@/components/ui/field-error'
 import type { AutomationAuthorityRef } from '../../../../../shared/automations/ownership/automation-owner-ref'
-import type { AutomationRunSessionClose } from '../../../../../shared/automations/history/automation-run-session'
+import type { AutomationRunSessionClose } from '#shared/automations/history/automation-run-session'
 import type { AutomationRunsOn } from '../../../../../shared/automations/automation-runs-on'
 import React from 'react'
 import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
