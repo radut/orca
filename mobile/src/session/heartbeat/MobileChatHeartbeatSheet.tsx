@@ -18,6 +18,7 @@ import {
   type ChatHeartbeatList,
   type ChatHeartbeatSetInput
 } from '../../../../src/shared/native-chat/chat-heartbeat/chat-heartbeat-contract'
+import { errorMessage } from '../../../../src/shared/errors/error-message'
 
 /** A chat by its session ID, or a terminal by its handle: the host names the agent in it. */
 export type MobileChatHeartbeatTarget = { chat: string; title: string }
@@ -108,7 +109,7 @@ function HeartbeatForm({
       .then(onClose)
       .catch((failure: unknown) => {
         setBusy(false)
-        setError(failure instanceof Error ? failure.message : String(failure))
+        setError(errorMessage(failure))
       })
   }
 
