@@ -249,6 +249,8 @@ export type PersistedUIState = {
   activityClearedAtByPaneKey?: Record<string, number>
   /** Renderer ui:set explicit unread turn stamps survive restart alongside acknowledgments and cutoffs. */
   manuallyUnreadTurnsByPaneKey?: Record<string, number>
+  /** When each pane was snoozed; the host drops the stamp when the agent next finishes or asks for input. */
+  snoozedAtByPaneKey?: Record<string, number>
   /** Each workspace teammate's own three Activity marks above, by Orca account; the owner's stay above. */
   teammateActivityMarks?: Record<
     string,
@@ -256,6 +258,7 @@ export type PersistedUIState = {
       acknowledgedAgentsByPaneKey?: Record<string, number>
       activityClearedAtByPaneKey?: Record<string, number>
       manuallyUnreadTurnsByPaneKey?: Record<string, number>
+      snoozedAtByPaneKey?: Record<string, number>
     }
   >
   /** Legacy sidebar dismissal used to migrate browser milestone progress. */

@@ -101,6 +101,7 @@ export function mergeHostWebUIState(
     activityInboxStatusFilter: local.activityInboxStatusFilter,
     activityClearedAtByPaneKey: local.activityClearedAtByPaneKey,
     manuallyUnreadTurnsByPaneKey: local.manuallyUnreadTurnsByPaneKey,
+    snoozedAtByPaneKey: local.snoozedAtByPaneKey,
     teammateActivityMarks: local.teammateActivityMarks,
     threadNotificationSnoozes: local.threadNotificationSnoozes,
     threadRecords: local.threadRecords,

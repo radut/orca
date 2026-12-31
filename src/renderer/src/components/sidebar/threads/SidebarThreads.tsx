@@ -19,6 +19,7 @@ import { ThreadRow } from './ThreadRow'
 import { useBotWorkspaceCheck } from './use-bot-workspace-check'
 import { useDeleteThread } from './use-delete-thread'
 import { useFrontThreadKeys } from './use-front-thread-keys'
+import { useWithoutSetAsideThreads } from './use-without-set-aside-threads'
 import { useThreadMoveFocus } from './use-thread-move-focus'
 import { useThreadOpening } from './use-thread-opening'
 
@@ -64,7 +65,7 @@ export default function SidebarThreads({
     [allThreads, orchestration]
   )
   const history = useThreadHistory(live, storeData, isBotWorkspace, workers)
-  const { threads, doneThreads } = history
+  const { threads, doneThreads } = useWithoutSetAsideThreads(history, storeData.snoozedAtByPaneKey)
   const { listRef, restoreFocusAfterMove } = useThreadMoveFocus(threads, doneThreads)
   const toggleFold = useCallback(() => appStoreActions.toggleCollapsedGroup(FOLD_KEY), [])
   const { busy, launch, open, cancelReopen } = useThreadOpening({
@@ -151,6 +152,7 @@ export default function SidebarThreads({
                 done={Boolean(record?.done || record?.archived)}
                 editable={editable}
                 canToggle={editable && !record?.pendingClose}
+                canSnooze={!thread.saved && thread.paneKey !== `launch-${thread.tab.id}`}
                 deleteDisabled={!!deleting}
                 open={open}
                 setDone={setDone}
