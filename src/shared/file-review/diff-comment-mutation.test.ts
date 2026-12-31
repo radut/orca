@@ -178,6 +178,56 @@ describe('mergeDiffCommentMutation', () => {
     expect([merged.body, merged.aiReview?.also]).toEqual(['my words', [c]])
   })
 
+  it('keeps a finding withdrawn on the host out of a writer’s replaced tag', () => {
+    const tag: AiReviewNoteTag = {
+      runId: 'r',
+      reviewerId: 'x',
+      reviewerLabel: 'X',
+      severity: 'nit',
+      title: 't'
+    }
+    const joined = (reviewerId: string) =>
+      ({
+        reviewerId,
+        reviewerLabel: reviewerId,
+        severity: 'nit',
+        title: 'u',
+        body: reviewerId
+      }) as const
+    const base = [note({ aiReview: { ...tag, also: [joined('y'), joined('z')] } })]
+    const host = [note({ aiReview: { ...tag, also: [joined('z')] } })]
+    const requested = [
+      note({ body: 'my words', updatedAt: 5, aiReview: { ...tag, also: [joined('y')] } })
+    ]
+    const [merged] = mergeDiffCommentMutation(base, host, requested)
+    expect([merged.body, merged.aiReview]).toEqual(['my words', tag])
+  })
+
+  it('keeps only the host’s rerun of a reviewer a writer’s stale tag still carries', () => {
+    const tag: AiReviewNoteTag = {
+      runId: 'r',
+      reviewerId: 'x',
+      reviewerLabel: 'X',
+      severity: 'nit',
+      title: 't'
+    }
+    const run = (runId: string) =>
+      ({
+        reviewerId: 'y',
+        reviewerLabel: 'Y',
+        severity: 'nit',
+        title: 'u',
+        body: 'b',
+        runId
+      }) as const
+    const other = { ...run('r'), reviewerId: 'z', reviewerLabel: 'Z' }
+    const base = [note({ aiReview: { ...tag, also: [run('r1'), other] } })]
+    const host = [note({ aiReview: { ...tag, also: [run('r2'), other] } })]
+    const requested = [note({ aiReview: { ...tag, also: [run('r1')] } })]
+    const [merged] = mergeDiffCommentMutation(base, host, requested)
+    expect(merged.aiReview?.also).toEqual([run('r2')])
+  })
+
   it('keeps no finding twice when a changed source stays next to its successor', () => {
     const joined = (reviewerId: string) => ({
       reviewerId,
@@ -230,6 +280,40 @@ describe('mergeDiffCommentMutation', () => {
     expect(
       mergeDiffCommentMutation([note()], [note({ aiReview: { ...tag, also: [] } })], [])
     ).toEqual([])
+  })
+
+  it('gives each note of one chain a tagless removal hands over its own successor id', () => {
+    const joined = (reviewerId: string) => ({
+      reviewerId,
+      reviewerLabel: reviewerId,
+      severity: 'nit' as const,
+      title: reviewerId,
+      body: reviewerId
+    })
+    const tag: AiReviewNoteTag = {
+      runId: 'r',
+      reviewerId: 'x',
+      reviewerLabel: 'X',
+      severity: 'nit',
+      title: 't'
+    }
+    const source = note({ aiReview: { ...tag, also: [joined('w')] } })
+    const successor = note({
+      id: 'n:1',
+      body: 'y',
+      aiReview: {
+        ...tag,
+        reviewerId: 'y',
+        title: 'y',
+        also: [joined('z')],
+        handOver: { root: 'n', from: 'n', count: 1, reviewerIds: ['y'] }
+      }
+    })
+    const merged = mergeDiffCommentMutation([note(), note({ id: 'n:1' })], [source, successor], [])
+    expect(merged.map((n) => [n.id, n.aiReview?.reviewerId])).toEqual([
+      ['n:2', 'w'],
+      ['n:3', 'z']
+    ])
   })
 
   it('keeps the host’s tag on a successor a teammate’s tagless removal hands over', () => {

@@ -124,21 +124,31 @@ function mergeNoteFields(
   return { ...merged, sentAt }
 }
 
-// A writer replacing the tag keeps the findings another device joined since its base.
+// A writer replacing the tag keeps the findings another device joined since its base, and drops
+// the base findings another device withdrew since; the writer's own additions stay.
 function withConcurrentContributions(
   before: DiffComment,
   current: DiffComment,
   after: DiffComment,
   tag: DiffComment['aiReview']
 ): DiffComment['aiReview'] {
-  if (!tag || tag === current.aiReview || !current.aiReview?.also?.length) {
+  if (!tag || tag === current.aiReview || !current.aiReview) {
     return tag
   }
-  const known = new Set([...contributionKeys(before), ...contributionKeys(after)])
-  const joined = current.aiReview.also.filter(
+  const base = new Set(contributionKeys(before))
+  const listed = new Set(contributionKeys(current))
+  const known = new Set([...base, ...contributionKeys(after)])
+  const joined = (current.aiReview.also ?? []).filter(
     (entry) => !known.has(contributionKey(entry, current))
   )
-  return joined.length ? withAlso(tag, [...(tag.also ?? []), ...joined]) : tag
+  // A note holds one finding per reviewer, so a rerun joined on the host replaces the writer's older one.
+  const rerun = new Set(joined.map((entry) => entry.reviewerId))
+  const also = tag.also ?? []
+  const kept = also.filter((entry) => {
+    const key = contributionKey(entry, after)
+    return !rerun.has(entry.reviewerId) && (listed.has(key) || !base.has(key))
+  })
+  return joined.length || kept.length < also.length ? withAlso(tag, [...kept, ...joined]) : tag
 }
 
 // A kept old note no longer carries a reviewer that a tagged newer note of its chain was handed over to.
