@@ -98,6 +98,7 @@ export function terminalPaneMenuAgentIdProps(
     sessionId: string | null
     agentIdAvailable: boolean
     chatMovePaneKey?: string | null
+    resumeTakesShortcut?: boolean
   },
   worktreeId?: string
 ): {
@@ -105,6 +106,7 @@ export function terminalPaneMenuAgentIdProps(
   onCopyAgentSessionId: () => void
   agentIdCopy?: TerminalPaneAgentIdCopy
   chatMove?: { paneKey: string; worktreeId: string }
+  resumeInNewNativeChatTakesShortcut: boolean
 } {
   return {
     canCopyAgentSessionId: menuAgentIds.sessionId !== null,
@@ -112,6 +114,7 @@ export function terminalPaneMenuAgentIdProps(
     ...(menuAgentIds.agentIdAvailable ? { agentIdCopy: contextMenu.agentIdCopy } : {}),
     ...(menuAgentIds.chatMovePaneKey && worktreeId
       ? { chatMove: { paneKey: menuAgentIds.chatMovePaneKey, worktreeId } }
-      : {})
+      : {}),
+    resumeInNewNativeChatTakesShortcut: menuAgentIds.resumeTakesShortcut === true
   }
 }
