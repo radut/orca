@@ -254,6 +254,11 @@ const COPY: Record<
     t('automations.runFailures.mailSenderNotConfirmed', EN.mailSenderNotConfirmed),
   chatMoveInProgress: (_params, t) =>
     t('automations.runFailures.chatMoveInProgress', EN.chatMoveInProgress),
+  endpointProfileClosedToAutomations: (_params, t) =>
+    t(
+      'automations.runFailures.endpointProfileClosedToAutomations',
+      EN.endpointProfileClosedToAutomations
+    ),
   precheckDidNotExit: (params, t) =>
     withSeconds(params, (seconds) =>
       t('automations.runFailures.precheckDidNotExit', EN.precheckDidNotExit, { seconds })
