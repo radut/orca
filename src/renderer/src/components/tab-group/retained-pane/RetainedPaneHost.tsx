@@ -113,6 +113,8 @@ export function RetainedPaneHost({
             height: `anchor-size(${anchorName} height, 0px)`,
             display: isVisible || measureWhileHidden ? 'flex' : 'none',
             opacity: isVisible ? 1 : 0,
+            // Opacity alone can leak stale WebGL pixels from a measurable hidden xterm on Windows.
+            visibility: isVisible ? 'visible' : 'hidden',
             pointerEvents: isVisible ? 'auto' : 'none'
           }
         : anchorName
@@ -125,6 +127,7 @@ export function RetainedPaneHost({
               height: measuredFallbackRect?.height ?? 'calc(100% - 32px)',
               display: isVisible || measureWhileHidden ? 'flex' : 'none',
               opacity: isVisible ? 1 : 0,
+              visibility: isVisible ? 'visible' : 'hidden',
               pointerEvents: isVisible ? 'auto' : 'none'
             }
           : {
