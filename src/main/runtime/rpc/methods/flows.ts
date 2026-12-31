@@ -9,7 +9,7 @@ import {
   FlowSaveParams
 } from '#shared/rpc-contract/flows/flow-params'
 import type { FlowSummary } from '#shared/flows/flow-run-types'
-import { flowServices } from '../../../flows/flow-runtime'
+import { flowServices } from '../../flows/flow-runtime'
 
 export const FLOW_METHODS = [
   defineMethod({

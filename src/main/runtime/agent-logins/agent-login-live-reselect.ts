@@ -1,7 +1,7 @@
 // Saving the agents' own files can select another account (a running session refreshed the login of
 // the account it started on, or a sign-in outside Orca): say so, since the person didn't pick it.
 import { englishTranslate } from '#shared/i18n/english-translate'
-import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
+import { getRuntimeDesktopSurface } from '../construction/runtime-desktop-surface'
 import { agentLoginNotice } from './agent-login-notices'
 import type { AgentLoginSlotService } from './agent-login-slot-service'
 

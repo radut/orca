@@ -9,9 +9,9 @@ import {
   AgentLoginSwitchParams
 } from '#shared/rpc-contract/accounts/agent-login-slot-params'
 import type { AgentLoginSlotsState } from '#shared/agent-logins/agent-login-slot-types'
-import { getAgentLoginSlots } from '../../../../agent-logins/agent-login-slot-registry'
-import type { AgentLoginSlotService } from '../../../../agent-logins/agent-login-slot-service'
-import { agentLoginSlotsView } from '../../../../agent-logins/agent-login-slot-view'
+import { getAgentLoginSlots } from '../../../agent-logins/agent-login-slot-registry'
+import type { AgentLoginSlotService } from '../../../agent-logins/agent-login-slot-service'
+import { agentLoginSlotsView } from '../../../agent-logins/agent-login-slot-view'
 import {
   addAgentLogin,
   addCustomAgentLogin,
@@ -20,7 +20,7 @@ import {
   removeCustomAgentLogin,
   revertAgentLogins,
   setAgentLoginAutoSwitch
-} from '../../../../agent-logins/agent-login-slot-edits'
+} from '../../../agent-logins/agent-login-slot-edits'
 
 // Each host converts and switches its own agents' login files; a paired client asks that host.
 function slots(): AgentLoginSlotService {

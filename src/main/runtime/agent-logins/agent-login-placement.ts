@@ -3,7 +3,7 @@
 import { randomUUID } from 'node:crypto'
 import { access, lstat, mkdir, readFile, rename, stat } from 'node:fs/promises'
 import { basename, join } from 'node:path'
-import { durableWriteTempPath, writeFileDurable } from '../filesystem/durable-file-write'
+import { durableWriteTempPath, writeFileDurable } from '../../filesystem/durable-file-write'
 import { storedLoginFile } from './agent-login-catalog'
 import {
   isSameAgentLogin,
