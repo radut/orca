@@ -459,7 +459,7 @@ describe('a server that updates itself', () => {
   afterEach(() => vi.useRealTimers())
 
   /** Runs the server's own schedule on a fast clock; its file work stays real. */
-  async function scheduled(overrides: Partial<OrcadRemoteUpdaterSetupOptions> = {}) {
+  async function scheduled(overrides: Partial<OrcadRemoteUpdaterSetupOptions> = {}, delayDays = 0) {
     vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
     const server = await makeServer(overrides)
     cleanups.push(() => server.updater.close())
@@ -467,7 +467,7 @@ describe('a server that updates itself', () => {
     server.updater.startSchedule({
       checksEnabled: () => true,
       installsEnabled: () => true,
-      delayDays: () => 0,
+      delayDays: () => delayDays,
       hasWork: () => work.running || work.startsAtCommit,
       isQuiet: async () => !work.running
     })
@@ -524,5 +524,21 @@ describe('a server that updates itself', () => {
     await restarted.look(4)
     expect(restarted.state()).toBe('available')
     expect(restarted.host.stops).toEqual([])
+  })
+
+  it('never moves an own build onto an aged public release by itself', async () => {
+    const aged = [{ tag_name: 'v1.4.301', published_at: '2026-01-01T00:00:00Z', draft: false }]
+    const server = await scheduled(
+      {
+        getAppVersion: () => '1.4.300+own.1',
+        fetch: async (url) =>
+          new Response(JSON.stringify(String(url).includes('/releases?') ? aged : null))
+      },
+      2
+    )
+    await server.look(4)
+    expect(server.state()).not.toBe('available')
+    expect(server.state()).not.toBe('downloaded')
+    expect(server.host.stops).toEqual([])
   })
 })
