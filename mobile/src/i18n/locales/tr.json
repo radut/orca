@@ -139,7 +139,8 @@
       "loading": "Ajan ileti dizileri yükleniyor…",
       "showAllAgents": "Tüm ajanları göster",
       "showAllSessions": "Tüm ileti dizisi türlerini göster",
-      "needsNewerOrca": "Ajan geçmişi için daha yeni bir sürüm gerekiyor."
+      "needsNewerOrca": "Ajan geçmişi için daha yeni bir sürüm gerekiyor.",
+      "waitingForHost": "Sunucu bekleniyor…"
     },
     "resumeTarget": {
       "differentHost": "Bu ileti dizisi farklı bir sunucuya ait. Devam ettirmek için aynı sunucuda bir çalışma alanı açın.",

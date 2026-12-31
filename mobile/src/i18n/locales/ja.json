@@ -211,7 +211,8 @@
       "skipped_other": "{{count}} 件のトランスクリプトをスキップしました",
       "title": "Agent 履歴",
       "unknownHostPlatform": "ホストのプラットフォームを判別できません。",
-      "workspace": "ワークスペース"
+      "workspace": "ワークスペース",
+      "waitingForHost": "ホストの接続待ち…"
     },
     "resumeTarget": {
       "differentHost": "このスレッドは別のホストに属しています。再開するには同じホスト上のワークスペースを開いてください。",

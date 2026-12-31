@@ -984,7 +984,8 @@
       "loading": "Loading agent threads…",
       "showAllAgents": "Show all agents",
       "showAllSessions": "Show all thread types",
-      "needsNewerOrca": "Agent history needs a newer version."
+      "needsNewerOrca": "Agent history needs a newer version.",
+      "waitingForHost": "Waiting for host..."
     },
     "resumeTarget": {
       "runtimeUnavailable": "Resume from history is not available in runtime-hosted workspaces.",
@@ -10628,7 +10629,6 @@
       "endpointProfileClosedToAutomations": "The endpoint profile this chat runs on no longer allows automations, so Orca withdrew this queued prompt.",
       "mailSenderNotConfirmed": "A new email matched this rule, but Orca could not confirm its sender from Gmail's checks, so it was skipped.",
       "chatMoveInProgress": "This chat is being moved. No message was sent.",
-      "endpointProfileClosedToAutomations": "The endpoint profile this chat runs on no longer allows automations, so Orca withdrew this queued prompt.",
       "sessionBusy": "Session busy",
       "precheckDidNotExit": "Precheck did not exit within {{seconds}} s.",
       "newWorkspaceDidNotStart": "The new workspace and its agent did not start within {{seconds}} s.",

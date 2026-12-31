@@ -212,7 +212,8 @@
       "loading": "Carregando threads do agente…",
       "showAllAgents": "Mostrar todos os agentes",
       "showAllSessions": "Mostrar todos os tipos de thread",
-      "needsNewerOrca": "O histórico de agentes requer uma versão mais recente."
+      "needsNewerOrca": "O histórico de agentes requer uma versão mais recente.",
+      "waitingForHost": "Aguardando host…"
     },
     "resumeTarget": {
       "differentHost": "Esta thread pertence a um host diferente. Abra um espaço de trabalho no mesmo host para retomá-la.",

@@ -1,5 +1,5 @@
 import { getCalendars, getLocales } from 'expo-localization'
-import type { OsDateTimeRegion } from '../../../src/shared/i18n/regional-date-time-format'
+import type { OsDateTimeRegion } from '#shared/i18n/regional-date-time-format'
 
 // The phone's Region setting and 12/24-hour clock, which it keeps apart from the app language.
 export function readDeviceDateTimeRegion(): OsDateTimeRegion {

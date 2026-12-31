@@ -139,7 +139,8 @@
       "title": "智能体历史记录",
       "unknownHostPlatform": "无法确定主机平台",
       "workspace": "工作区",
-      "showAllSessions": "显示所有对话类型"
+      "showAllSessions": "显示所有对话类型",
+      "waitingForHost": "正在等待主机…"
     },
     "resumeTarget": {
       "differentHost": "此对话属于其他主机。请打开同一主机上的工作区以恢复它",
