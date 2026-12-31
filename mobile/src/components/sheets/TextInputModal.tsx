@@ -34,6 +34,8 @@ type SheetProps = {
   trailing?: ReactNode
   /** Hides what is typed, e.g. a secret value. */
   secureTextEntry?: boolean
+  /** Submits the text as typed instead of trimmed, e.g. an environment value. */
+  keepWhitespace?: boolean
   /** Shown under the field; the text stays so the user can retry. */
   error?: string | null
   /** A save in flight: Save is disabled so it can't be sent twice. */
@@ -106,6 +108,7 @@ export function TextInputSheetContent({
   keyboardType,
   trailing,
   secureTextEntry = false,
+  keepWhitespace = false,
   error,
   busy = false,
   notice,
@@ -127,7 +130,7 @@ export function TextInputSheetContent({
 
   function handleSubmit() {
     if (canSubmit) {
-      onSubmit(value.trim())
+      onSubmit(keepWhitespace ? value : value.trim())
     }
   }
 
