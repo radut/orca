@@ -15,6 +15,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
 import { unnestWorktrees } from '../../../sidebar/workspace-actions/parenting/worktree-unnest'
 import { useIsSourceControlCard, useSourceControlScopeOwner } from './worktree-scope'
+import { ActiveWorkspaceBringChangesInMenuItem } from '../../../sidebar/workspace-actions/bring-changes-in/BringChangesInMenuItem'
 
 export type SourceControlPanelActions = {
   sourceControlViewMode: SourceControlViewMode
@@ -96,6 +97,7 @@ export function SourceControlHeaderOverflowMenu({
                 'Refresh branch compare'
               )}
             </DropdownMenuItem>
+            <ActiveWorkspaceBringChangesInMenuItem />
             {panelActions.diffCommentCount > 0 ? (
               <>
                 <DropdownMenuSeparator />
