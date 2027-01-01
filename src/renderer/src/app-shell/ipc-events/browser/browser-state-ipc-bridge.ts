@@ -158,13 +158,17 @@ export function registerBrowserStateIpcBridge(unsubs: (() => void)[]): void {
   unsubs.push(
     window.api.browser.onNavigationUpdate(({ browserPageId, url, title }) => {
       const store = useAppStore.getState()
-      // The redacted live registry must precede the raw persisted store update.
-      rememberLiveBrowserUrl(browserPageId, redactKagiSessionToken(url))
-      const existing = findPage(store.browserPagesByWorkspace, browserPageId)
-      if (existing && existing.url === url && existing.title === title && !existing.loading) {
+      const page = findPage(store.browserPagesByWorkspace, browserPageId)
+      // A queued automation update can arrive after page teardown cleared its URL.
+      if (!page) {
         return
       }
-      if (!existing || existing.url !== url) {
+      // The redacted live registry must precede the raw persisted store update.
+      rememberLiveBrowserUrl(browserPageId, redactKagiSessionToken(url))
+      if (page.url === url && page.title === title && !page.loading) {
+        return
+      }
+      if (page.url !== url) {
         store.setBrowserPageUrl(browserPageId, url)
       }
       store.updateBrowserPageState(browserPageId, { title, loading: false })
