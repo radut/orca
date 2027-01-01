@@ -70,6 +70,7 @@ import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { useTranslate } from '@/i18n/use-translate'
 import { AgentWorkspaceTrustSetting } from './behavior/AgentWorkspaceTrustSetting'
+import { SharedInstructionsSetting } from './behavior/SharedInstructionsSetting'
 import { ClaudeSettingsSection } from './claude-settings/ClaudeSettingsSection'
 
 type AgentSettingProps = {
@@ -197,6 +198,7 @@ export function AgentsPane({
         onSave={customCli.saveAgent}
       />
       <ClaudeSettingsSection hostScope={hostScope} />
+      <SharedInstructionsSetting {...{ settings, updateSettings, hostScope }} />
       <SettingsGroup>
         <SearchableSetting
           className="@container"
