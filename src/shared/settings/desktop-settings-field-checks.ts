@@ -372,7 +372,12 @@ export const PROT_CHECKS = {
     spec('state:candidate|new', { version: lit(1) }),
     spec('state:=new', { version: lit(2) })
   ),
-  agentCliAutoUpdateDefault: or(lit('on'), spec('installedVersion:s startsAt:n'))
+  agentCliAutoUpdateDefault: or(lit('on'), spec('installedVersion:s startsAt:n')),
+  // Main writes it when a profile is picked; settings writes never carry it.
+  activeEndpointProfileIds: rec(
+    V.isOneOf(ENDPOINT_PROFILE_AGENTS),
+    opt((v) => isStr(v) && ENDPOINT_PROFILE_ID_PATTERN.test(v))
+  )
 } as const satisfies Partial<Record<keyof GlobalSettings, Check>>
 
 export const DESK_CHECKS = {
@@ -392,10 +397,6 @@ export const DESK_CHECKS = {
   managedAccountDisplayNames: rec((k) => ATOMS.op(k, false), opt(ATOMS.sm)),
   monthlySpendCapsUsd: rec(V.isOneOf(MONTHLY_SPEND_CAP_PROVIDERS), opt(ATOMS.m)),
   monthlySpendCapWarnings: rec(V.isOneOf(MONTHLY_SPEND_CAP_PROVIDERS), opt(isStr)),
-  activeEndpointProfileIds: rec(
-    V.isOneOf(ENDPOINT_PROFILE_AGENTS),
-    opt((v) => isStr(v) && ENDPOINT_PROFILE_ID_PATTERN.test(v))
-  ),
   terminalQuickCommands: arr(
     (v, s, st) =>
       V.isActualPlainObject(v) && (v.action === 'agent-prompt' ? isAgentCmd : isShellCmd)(v, s, st)
