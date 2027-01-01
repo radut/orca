@@ -5,6 +5,7 @@ import { registerAppMenu, rebuildAppMenu } from '../../menu/register-app-menu'
 import { isAppearanceSettingVisible } from '#shared/settings/appearance-menu'
 import { toggleAppearanceSetting } from '../../persistence/applying-settings/toggle-appearance-setting'
 import { createBackendDesktopCoreCalls } from '../../ipc/runtime-client/backend-core-calls'
+import { getOsDateTimeRegion } from '../../i18n/os-date-time-region'
 import { scheduleRebuildAppMenu } from '../../menu/app-menu-rebuild-scheduler'
 import { syncAppWindowMenuFocusState } from '../../menu/app-menu-window'
 import {
@@ -106,6 +107,8 @@ export async function initializeMainProcessI18nAndMenu(): Promise<void> {
     throw new Error('Store must be initialized before menu')
   }
   await setMainUiLanguage(settingsSource.getSettings().uiLanguage)
+  // Main's own dates (serve output, notifications) follow the OS clock before any window asks.
+  getOsDateTimeRegion()
   logStartupMilestone('i18n-ready')
   wireWindowMenuRegistrySync()
   registerAppMenu({

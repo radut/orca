@@ -7,6 +7,7 @@ import type {
   BridgeUiLocale
 } from '../protocol/bridge-envelope'
 import type { BridgeAppFacts } from '../app-page/bridge-app-page'
+import type { BridgeDateTimeRegion } from '../protocol/bridge-ui-locale-region'
 import type { BridgeInitRoute } from '../protocol/bridge-init-route'
 import {
   ZERO_SAFE_AREA_INSETS,
@@ -42,6 +43,8 @@ export type BridgeShellSession = {
   terminalKeyRail: BridgeTerminalKeyRail
   // Null means an older shell sent no language; the page then follows the WebView's languages.
   uiLocale: BridgeUiLocale | null
+  // Null when the shell is too old to send it or the phone names no region; dates keep the language's format.
+  dateTimeRegion: BridgeDateTimeRegion | null
   /** Null for a shell too old to name it; the page's own `loadHosts()` then answers with nothing. */
   host: BridgeInitHost | null
   /** Null for a page that belongs to one computer. */
@@ -77,6 +80,7 @@ export function readShellSession(
     colorScheme: message.colorScheme ?? 'dark',
     fontScale: message.fontScale ?? 1,
     uiLocale: message.uiLocale ?? null,
+    dateTimeRegion: message.dateTimeRegion ?? null,
     host: message.host ?? null,
     app: message.app ?? null,
     storage: message.storage ?? {},
