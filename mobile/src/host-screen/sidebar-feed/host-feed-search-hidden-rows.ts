@@ -17,19 +17,8 @@ import {
   type MobileViewState
 } from '../../worktree/workspace-list/workspace-view-settings'
 
-export type HostFeedSearchHiddenRows = {
-  /** Fed to the row plan as forced rows, so a search lists matches the filters hide. */
-  forcedIdentities: readonly string[] | undefined
-  /** The same identities; their rows get the Hidden tag. */
-  filterHiddenIdentities: ReadonlySet<string>
-}
-
-const NONE: HostFeedSearchHiddenRows = {
-  forcedIdentities: undefined,
-  filterHiddenIdentities: new Set()
-}
-
-/** Search matches only the filters hide, by the rule the legacy list and desktop Cmd+J use. */
+/** Search matches only the filters hide, by the rule the legacy list and desktop Cmd+J use; fed to
+ *  the row plan as forced rows, which decides which of them the filters really hide. */
 export function findHostFeedSearchHiddenRows(args: {
   rows: Worktree[]
   view: MobileViewState
@@ -38,9 +27,9 @@ export function findHostFeedSearchHiddenRows(args: {
   hiddenProjects: HiddenProjects
   /** Rows the Bots section lists instead of their project; never forced into Projects. */
   botListedIdentities: ReadonlySet<string>
-}): HostFeedSearchHiddenRows {
+}): readonly string[] | undefined {
   if (!args.search.trim()) {
-    return NONE
+    return undefined
   }
   const { rows, filterHiddenIdentities } = filterWorktreesForSearch(
     args.rows,
@@ -58,7 +47,7 @@ export function findHostFeedSearchHiddenRows(args: {
       continue
     }
     const hostId = resolveWorktreeHostId(row, args.repoHostIdByRepoId)
-    // A local feed row may keep a hostless identity (`|id`); force and tag both spellings.
+    // A local feed row may keep a hostless identity (`|id`); force both spellings.
     const spellings = [composeWorktreeHostIdentity(hostId, row.worktreeId)]
     if (hostId === LOCAL_EXECUTION_HOST_ID) {
       spellings.push(composeWorktreeHostIdentity(undefined, row.worktreeId))
@@ -67,15 +56,13 @@ export function findHostFeedSearchHiddenRows(args: {
       spellings.forEach((identity) => identities.add(identity))
     }
   }
-  return identities.size > 0
-    ? { forcedIdentities: [...identities], filterHiddenIdentities: identities }
-    : NONE
+  return identities.size > 0 ? [...identities] : undefined
 }
 
 // The phone keeps nesting by an older server's edges without instance ids, as it always has.
 const PHONE_FEED_LINEAGE = { acceptLegacyLineage: true }
 
-/** The phone's row plan extras: legacy lineage, bot-listed rows, and search matches the filters hide. */
+/** The phone's row plan extras: legacy lineage, bot-listed rows, and search matches to force in. */
 export function useHostFeedExtras(
   rows: Worktree[],
   state: Pick<HostScreenState, 'view' | 'search' | 'repoHostIdByRepoId'>,
@@ -84,7 +71,7 @@ export function useHostFeedExtras(
 ) {
   const { view, search, repoHostIdByRepoId } = state
   return useMemo(() => {
-    const searchHidden = findHostFeedSearchHiddenRows({
+    const forced = findHostFeedSearchHiddenRows({
       rows,
       view,
       search,
@@ -95,8 +82,7 @@ export function useHostFeedExtras(
     return {
       ...PHONE_FEED_LINEAGE,
       botListedWorktreeIdentities: botListedIdentities,
-      forcedVisibleWorktreeIdentities: searchHidden.forcedIdentities,
-      filterHiddenIdentities: searchHidden.filterHiddenIdentities
+      forcedVisibleWorktreeIdentities: forced
     }
   }, [rows, view, search, repoHostIdByRepoId, catalog.repos, botListedIdentities])
 }
