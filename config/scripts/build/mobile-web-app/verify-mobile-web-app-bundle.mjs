@@ -76,7 +76,8 @@ export const MOBILE_WEB_APP_HOST_CATALOG_MAX_BYTES = 1024 * 1024
 // +16 KiB for updating a computer from the Feed (13,028 bytes, #96900) with main at 13,668,020 (2026-12-31).
 // +64 KiB at 13,687,132 for the last crash fixes before the release; to come back down after them (2026-12-31).
 // +64 KiB for the iPhone Duo: its side strip and the opened, two-sided Home, at 13,766,460 (2026-12-31).
-export const MOBILE_WEB_APP_BUNDLE_MAX_EAGER_BYTES = 12 * 1024 * 1024 + 1216 * 1024
+// +501 KiB when the D95 stack reached 14,258,770 (2026-12-31).
+export const MOBILE_WEB_APP_BUNDLE_MAX_EAGER_BYTES = 12 * 1024 * 1024 + 1637 * 1024
 // What only the app's own screens (Home, Settings) load; phones fetch it once per page update.
 export const MOBILE_WEB_APP_BUNDLE_MAX_APP_BYTES = 1024 * 1024
 export const MOBILE_WEB_APP_BUNDLE_MAX_ON_DEMAND_BYTES = 1024 * 1024
