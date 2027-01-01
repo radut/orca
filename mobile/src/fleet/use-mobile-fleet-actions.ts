@@ -1,0 +1,140 @@
+import { useCallback, useState } from 'react'
+import type { RpcClient } from '../transport/rpc/rpc-client-contract'
+import type {
+  FleetHost,
+  FleetHostWorker,
+  FleetPool,
+  FleetProjectLimit
+} from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+import {
+  fleetHostAway,
+  fleetHostDrain,
+  fleetHostSet,
+  fleetHostUndrain,
+  fleetPoolSuspendIdle,
+  fleetProjectLimitSet,
+  fleetWorkerMove
+} from './fleet-operations'
+
+export type DrainPlan = {
+  plan: { dispatchId: string; title: string | null; to: string | null; why: string | null }[]
+  jobs: { jobId: string; command: string }[]
+}
+
+/** The host budget field one input edits. */
+export type BudgetField = 'workerRamMib' | 'workerCpu' | 'maxWorkers'
+
+/** The sheet open now; destructive actions always pass through a confirm. */
+export type FleetSheet =
+  | { kind: 'host'; host: FleetHost }
+  | { kind: 'drain'; host: FleetHost; plan: DrainPlan | null }
+  | { kind: 'worker'; host: FleetHost; worker: FleetHostWorker }
+  | { kind: 'move'; host: FleetHost; worker: FleetHostWorker }
+  | { kind: 'budget'; host: FleetHost }
+  | { kind: 'budgetField'; host: FleetHost; field: BudgetField }
+  | { kind: 'suspend'; pool: FleetPool }
+  | { kind: 'project'; project: FleetProjectLimit }
+
+function budgetParams(host: string, field: BudgetField, value: number | null) {
+  switch (field) {
+    case 'workerRamMib':
+      return { host, workerRamMib: value === null ? null : Math.round(value) }
+    case 'workerCpu':
+      return { host, workerCpu: value }
+    case 'maxWorkers':
+      return { host, maxWorkers: value === null ? null : Math.round(value) }
+  }
+}
+
+export type MobileFleetActions = ReturnType<typeof useMobileFleetActions>
+
+/** Owner actions from the phone; the coordinator refuses them from anyone but a person. */
+export function useMobileFleetActions(
+  client: RpcClient | null,
+  reload: () => void,
+  showToast: (message: string) => void
+) {
+  const [sheet, setSheet] = useState<FleetSheet | null>(null)
+  const [busy, setBusy] = useState(false)
+  const run = useCallback(
+    async (call: (client: RpcClient) => Promise<unknown>): Promise<boolean> => {
+      if (!client) {
+        return false
+      }
+      setBusy(true)
+      try {
+        await call(client)
+        return true
+      } catch (error) {
+        showToast(error instanceof Error ? error.message : String(error))
+        return false
+      } finally {
+        setBusy(false)
+        reload()
+      }
+    },
+    [client, reload, showToast]
+  )
+  const close = useCallback(() => setSheet(null), [])
+  const askDrain = useCallback(
+    (host: FleetHost) => {
+      setSheet({ kind: 'drain', host, plan: null })
+      if (!client) {
+        return
+      }
+      void fleetHostDrain
+        .request(client, { host: host.environmentId, dryRun: true })
+        .then((response) => fleetHostDrain.interpret(response))
+        .then(
+          (plan) => setSheet((s) => (s?.kind === 'drain' ? { ...s, plan } : s)),
+          () => setSheet((s) => (s?.kind === 'drain' ? { ...s, plan: { plan: [], jobs: [] } } : s))
+        )
+    },
+    [client]
+  )
+  return {
+    sheet,
+    setSheet,
+    close,
+    busy,
+    askDrain,
+    drain: (host: FleetHost) =>
+      run(async (c) =>
+        fleetHostDrain.interpret(await fleetHostDrain.request(c, { host: host.environmentId }))
+      ),
+    undrain: (host: FleetHost) =>
+      run(async (c) =>
+        fleetHostUndrain.interpret(await fleetHostUndrain.request(c, { host: host.environmentId }))
+      ),
+    setAway: (host: FleetHost, expected: boolean) =>
+      run(async (c) =>
+        fleetHostAway.interpret(
+          await fleetHostAway.request(c, { host: host.environmentId, expected })
+        )
+      ),
+    move: (worker: FleetHostWorker, to: string) =>
+      run(async (c) =>
+        fleetWorkerMove.interpret(
+          await fleetWorkerMove.request(c, { dispatch: worker.dispatchId, to })
+        )
+      ),
+    suspendIdle: (pool: FleetPool) =>
+      run(async (c) =>
+        fleetPoolSuspendIdle.interpret(
+          await fleetPoolSuspendIdle.request(c, { pool: pool.pool.name })
+        )
+      ),
+    setBudget: (host: FleetHost, field: BudgetField, value: number | null) =>
+      run(async (c) =>
+        fleetHostSet.interpret(
+          await fleetHostSet.request(c, budgetParams(host.environmentId, field, value))
+        )
+      ),
+    setProjectLimit: (project: FleetProjectLimit, maxWorkers: number | null) =>
+      run(async (c) =>
+        fleetProjectLimitSet.interpret(
+          await fleetProjectLimitSet.request(c, { repo: project.projectKey, maxWorkers })
+        )
+      )
+  }
+}

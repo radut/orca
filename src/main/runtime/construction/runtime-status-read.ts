@@ -5,8 +5,8 @@ import {
 import type { AddedReplyField } from '#shared/rpc-contract/added-reply-field'
 import type { HostStatusReply } from '#shared/rpc-contract/host-management/status-rpc-results'
 import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
-import { resolveAvailableWindowsTerminalShell } from '#shared/shell/launch/windows-terminal-shell'
-import { readCachedGitBashAvailability } from '../../pty/shell-startup/git-bash'
+import { windowsTerminalShellStatus } from '../hosts/runtime-status-windows-shell'
+import { fleetDashboardOn } from '../hosts/runtime-status-fleet'
 import { agentCliConsentOwner } from '../host-runtime-capabilities'
 import {
   hostBrowserUnavailableCause,
@@ -51,7 +51,8 @@ export function readRuntimeStatus(
     hasOffscreen,
     hasUsageRateLimits: host.accounts.usageRateLimits() !== null,
     floatingWorkspaceEnabled,
-    consent: agentCliConsentOwner(service) !== undefined
+    consent: agentCliConsentOwner(service) !== undefined,
+    fleetDashboard: fleetDashboardOn(settings)
   })
   const degradations = buildRuntimeStatusDegradations(
     service,
@@ -60,13 +61,6 @@ export function readRuntimeStatus(
     // A window on the same process brings WSL hosts with it.
     window.headlessServer && !hasRenderer ? serveWslProjectsDegradation(host.store) : null
   )
-  const gitBashAvailable =
-    process.platform === 'win32' ? readCachedGitBashAvailability() : undefined
-  const terminalWindowsShell =
-    resolveAvailableWindowsTerminalShell(
-      settings?.terminalWindowsShell ?? null,
-      gitBashAvailable
-    ) ?? null
   const peerFingerprint = deps.agents().agentProjections.readPeerFingerprint()
   return {
     runtimeId: host.runtimeId,
@@ -95,10 +89,7 @@ export function readRuntimeStatus(
     ...(peerFingerprint
       ? ({ peerFingerprint } satisfies AddedReplyField<HostStatusReply, 'peerFingerprint'>)
       : {}),
-    terminalWindowsShell,
-    ...(gitBashAvailable !== undefined
-      ? ({ gitBashAvailable } satisfies AddedReplyField<HostStatusReply, 'gitBashAvailable'>)
-      : {}),
+    ...windowsTerminalShellStatus(settings?.terminalWindowsShell ?? null),
     floatingWorkspaceEnabled,
     protocolVersion: RUNTIME_PROTOCOL_VERSION,
     minCompatibleMobileVersion: MIN_COMPATIBLE_RUNTIME_CLIENT_VERSION
