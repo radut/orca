@@ -30,7 +30,11 @@ export const ON_DEMAND_DEFAULT_WAIT_MS = 10 * 60_000
 
 /** The on-demand joinable pool a `pool=<name>` selector names, if any. */
 export function selectorOnDemandPool(
-  runtime: Pick<OrcaRuntimeService, 'parts'>,
+  runtime: {
+    parts: {
+      orchestration: Pick<OrcaRuntimeService['parts']['orchestration'], 'getOrchestrationDb'>
+    }
+  },
   selector: HostSelector
 ): JoinablePool | null {
   if (selector.kind !== 'match') {
@@ -86,7 +90,9 @@ export function askOnDemandPod(
  * On-demand pools as a spread plan may grow them: each new pod is a member of the size a start of
  * that weight gets, within the pool's max pods and its CPU and memory totals.
  */
-export function onDemandPlanPools(runtime: Pick<OrcaRuntimeService, 'parts'>): PlanPool[] {
+export function onDemandPlanPools(runtime: {
+  parts: { orchestration: Pick<OrcaRuntimeService['parts']['orchestration'], 'getOrchestrationDb'> }
+}): PlanPool[] {
   return listJoinablePools(runtime.parts.orchestration.getOrchestrationDb())
     .filter((pool) => poolMode(pool) === 'on-demand')
     .map((pool) => {
@@ -176,7 +182,11 @@ const WAKE_POLL_MS = 2_000
  * up to 5 min; a host on temporary disk cannot come back and is left as it is.
  */
 export async function wakeOnDemandMember(
-  runtime: Pick<OrcaRuntimeService, 'parts'>,
+  runtime: {
+    parts: {
+      orchestration: Pick<OrcaRuntimeService['parts']['orchestration'], 'getOrchestrationDb'>
+    }
+  },
   environmentId: string,
   isConnected: (tunnelId: string) => boolean
 ): Promise<void> {

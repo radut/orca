@@ -17,7 +17,14 @@ import { archivedRepoSelector } from './session-archive-relay'
 import { sourceHost, startRepoOf, type MoveSource } from './worker-move-plan'
 
 export async function resolveMoveRepo(
-  runtime: Pick<OrcaRuntimeService, 'showRepo' | 'parts'>,
+  runtime: Pick<OrcaRuntimeService, 'showRepo'> & {
+    parts: {
+      orchestration: Pick<
+        OrcaRuntimeService['parts']['orchestration'],
+        'getOrchestrationDb' | 'callOrchestrationWorkerServer'
+      >
+    }
+  },
   source: MoveSource,
   archived: string | null | undefined,
   sourceReachable: boolean

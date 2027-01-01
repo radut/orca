@@ -14,7 +14,7 @@ import {
 import { isWorkerFleetOn } from '../worker-fleet-switch'
 
 type LeaseRuntime = {
-  getOrchestrationDb(): OrchestrationDb
+  parts: { orchestration: { getOrchestrationDb(): OrchestrationDb } }
 }
 
 /** Starts liveness: leases on the servers running this Orca's work, the freeze of work remote homes

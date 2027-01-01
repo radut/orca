@@ -7,7 +7,14 @@ export function projectNameSelector(displayName: string | undefined): string | n
 }
 
 export async function resolveHostRepoSelector(
-  runtime: Pick<OrcaRuntimeService, 'parts'>,
+  runtime: {
+    parts: {
+      orchestration: Pick<
+        OrcaRuntimeService['parts']['orchestration'],
+        'callOrchestrationWorkerServer'
+      >
+    }
+  },
   environmentId: string,
   selector: string
 ): Promise<string | null> {
