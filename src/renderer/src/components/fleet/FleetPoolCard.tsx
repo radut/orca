@@ -3,6 +3,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { formatMib } from '../../../../shared/orchestration/hosts/host-resources-contract'
 import {
   fleetPoolMemberView,
+  fleetPoolRequested,
   type FleetPoolMemberView
 } from '../../../../shared/orchestration/fleet-dashboard/fleet-pool-members'
 import type {
@@ -33,22 +34,6 @@ function memberLabel(t: FleetTranslate, view: FleetPoolMemberView): string {
   }
 }
 
-/** What the pool's running members ask for together, from their size classes. */
-function budgetUse(pool: FleetPool): { cpu: number; memoryMib: number; pods: number } {
-  const live = pool.members.filter((m) => m.state !== 'suspended' && m.state !== 'failed')
-  return live.reduce(
-    (sum, member) => {
-      const size = member.sizeClass ? pool.pool.sizes?.[member.sizeClass] : undefined
-      return {
-        cpu: sum.cpu + (size?.cpu ?? 0),
-        memoryMib: sum.memoryMib + (size?.memoryMib ?? 0),
-        pods: sum.pods + 1
-      }
-    },
-    { cpu: 0, memoryMib: 0, pods: 0 }
-  )
-}
-
 export function FleetPoolCard({
   pool,
   hosts,
@@ -63,7 +48,7 @@ export function FleetPoolCard({
   const t = useTranslate()
   const na = t('fleet.notAvailable', 'not available')
   const budget = pool.pool.budget
-  const use = budgetUse(pool)
+  const use = fleetPoolRequested(pool)
   const room = pool.headroom
   const sizes = Object.entries(pool.pool.sizes ?? {})
   return (
