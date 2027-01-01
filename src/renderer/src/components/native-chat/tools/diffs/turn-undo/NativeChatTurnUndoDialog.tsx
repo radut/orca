@@ -41,11 +41,13 @@ function callTurnUndo(
   mode: AgentSessionTurnUndoMode,
   apply: boolean
 ): Promise<AgentSessionTurnUndoResult> {
-  return callStructuredAgentSession<AgentSessionTurnUndoResult>(
-    surface.target,
-    'agentSession.turnUndo',
-    { sessionId: surface.sessionId, itemId: request.itemId, files: request.files, mode, apply }
-  )
+  return callStructuredAgentSession(surface.target, 'agentSession.turnUndo', {
+    sessionId: surface.sessionId,
+    itemId: request.itemId,
+    files: request.files,
+    mode,
+    apply
+  })
 }
 
 /** Apply Undo or Redo and say what happened; a toast offers Redo after an Undo that wrote. */

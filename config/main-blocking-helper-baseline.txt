@@ -1616,7 +1616,7 @@
 7 src/main/runtime/rpc/methods/orchestration/worker/worker-keep-open.ts
 3 src/main/runtime/rpc/methods/orchestration/worker/worker-list-method.ts # +1 stack: counted since #82326
 8 src/main/runtime/rpc/methods/orchestration/worker/worker-release.ts
-7 src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts # +1 stack: counted since #82326
+8 src/main/runtime/rpc/methods/orchestration/worker/worker-start-method.ts # +1: the handoff a new worker is for, read once per start; +1 stack: prepareAttachedStart, read once per attached start
 3 src/main/runtime/rpc/methods/orchestration/worker/worker-stop.ts
 3 src/main/runtime/rpc/methods/orchestration/worker/worker-transcript.ts
 2 src/main/runtime/rpc/methods/orchestration/workspace/move/workspace-archive-restore.ts # stack: counted since #82326

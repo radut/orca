@@ -57,7 +57,7 @@ export function useNativeChatResurrectNow({ sessionId, target }: NativeChatResur
   const resurrectNow = useCallback(() => {
     setPending(true)
     setResult(null)
-    void callStructuredAgentSession<{ ok?: boolean }>(target, 'agentSession.resurrect', {
+    void callStructuredAgentSession(target, 'agentSession.resurrect', {
       sessionId
     })
       .then(

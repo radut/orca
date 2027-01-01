@@ -24,7 +24,7 @@ export const GIT_BRING_CHANGES_IN_METHODS = [
     params: WorktreeSelector,
     handler: async (params, context) => {
       callerId(context)
-      return context.runtime.bringChangesInRuntimeGit({
+      return context.runtime.parts.commands.gitCommands.bringChangesInRuntimeGit({
         action: 'preview',
         worktree: params.worktree
       })
@@ -37,7 +37,7 @@ export const GIT_BRING_CHANGES_IN_METHODS = [
     callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none', member: false } },
     params: GitBringChangesInApply,
     handler: async (params, context) =>
-      context.runtime.bringChangesInRuntimeGit({
+      context.runtime.parts.commands.gitCommands.bringChangesInRuntimeGit({
         action: 'apply',
         callerId: callerId(context),
         ...params
@@ -50,7 +50,7 @@ export const GIT_BRING_CHANGES_IN_METHODS = [
     callers: { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none', member: false } },
     params: GitBringChangesInUndo,
     handler: async (params, context) =>
-      context.runtime.bringChangesInRuntimeGit({
+      context.runtime.parts.commands.gitCommands.bringChangesInRuntimeGit({
         action: 'undo',
         callerId: callerId(context),
         ...params

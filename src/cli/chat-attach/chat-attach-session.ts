@@ -1,6 +1,5 @@
 import type { RuntimeClient } from '../runtime/client'
 import { isFinalAgentSessionReadRefusal } from '#shared/agent-session/failures/structured-agent-session-read-refusal'
-import type { AgentSessionCurrentRequestsPiece } from '#shared/agent-session/requests/agent-session-current-requests-wire'
 import {
   legacyAgentSessionSelectedOptionId,
   type AgentSessionQuestionAnswer
@@ -119,8 +118,7 @@ export function createChatAttachSession(args: {
       setShown: async () => {}
     },
     readCurrentRequests: async (req) =>
-      (await client.call<AgentSessionCurrentRequestsPiece>('agentSession.currentRequests', req))
-        .result,
+      (await client.call('agentSession.currentRequests', req)).result,
     subscribeRetryNow: noopUnsub,
     getCursor: () => state.cursor,
     applyEvent: (event, options) => {

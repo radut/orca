@@ -1,7 +1,7 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import type { RuntimeClient } from '../runtime/client'
-import { RuntimeClientError, RuntimeRpcFailureError } from '../runtime/connection/types'
+import { RuntimeClientError } from '../runtime/connection/types'
 import { normalizeAgentReference } from '../tab-reference/copied-tab-reference'
-import type { AgentShowResult } from '#shared/agent-conversations/agent-conversation-contracts'
 import type {
   AgentSessionAwaitedQuestion,
   AgentSessionStatusEvent,
@@ -27,7 +27,6 @@ import type {
   AgentJournalSubmission
 } from '#shared/agent-session/journal/agent-session-journal-types'
 import { isDeliveredNativeChatUserMessage } from '#shared/native-chat/input/questions/native-chat-ask-answer'
-import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 import { chatPaneKeySessionId } from '#shared/agent-session/view/chat-pane-address'
 import type { StructuredAgentSessionState } from '#shared/agent-session/view/live-read/structured-agent-session-reducer'
 import { ANSI, sanitizeTerminalText } from './chat-attach-ansi'
@@ -50,9 +49,9 @@ export async function resolveChatAttachTarget(
 ): Promise<ChatAttachTarget> {
   const [response, statusRes] = await Promise.all([
     client
-      .call<AgentShowResult>('agent.show', { id: normalizeAgentReference(rawSessionId) })
+      .call('agent.show', { id: normalizeAgentReference(rawSessionId) })
       .catch((error: unknown) => {
-        if (error instanceof RuntimeClientError && error.code === 'method_not_found') {
+        if (isMethodMissing(error, HOSTS_BEFORE.v1_4_327)) {
           throw new RuntimeClientError(
             'incompatible_runtime',
             'Update Orca on this host for `orca chat attach`.'
@@ -60,11 +59,8 @@ export async function resolveChatAttachTarget(
         }
         throw error
       }),
-    client.call<RuntimeStatus>('status.get', undefined).catch((error: unknown) => {
-      if (
-        (error instanceof RuntimeClientError || error instanceof RuntimeRpcFailureError) &&
-        error.code === 'method_not_found'
-      ) {
+    client.call('status.get', undefined).catch((error: unknown) => {
+      if (isMethodMissing(error, HOSTS_BEFORE.v1_4_327)) {
         return null
       }
       throw error

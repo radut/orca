@@ -58,7 +58,8 @@ export const BROWSER_EXTRA_METHODS = [
       teammate: { class: 'scoped', hostWindow: 'ownOrShownHostPage', member: false }
     },
     params: CookieImport,
-    handler: async (params, { runtime }) => runtime.browserCookieImport(params)
+    handler: async (params, { runtime }) =>
+      runtime.parts.browser.edgeCommands.browserCookieImport(params)
   }),
   defineMethod({
     name: 'browser.cookie.delete',
