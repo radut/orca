@@ -12,14 +12,23 @@ import {
 import { probeAgentProcessPresence } from '../../../../shared/agent-status/process/agent-process-presence-probe'
 import { readHostAgentProcess } from '../../../agent-hooks/server/exits/windows-hook-agent-process'
 import type { ChatAgentWatchdogDeps } from './chat-agent-watchdog-contract'
+import { agentProcessStartedBefore, type StopMoment } from './agent-process-start-order'
 
 /** `fg`'s start mark comes before the job takes the terminal, so a read that misses it looks once more. */
 const FG_REREAD_MS = 1_000
 
 /** `process`: the stopped agent's own process (pid and start time) its hooks reported, which alone tells stopped,
  *  running again and gone apart. Without one (SSH, WSL, a hookless agent) marks and names decide:
- *  `commandSince` says a command started after the stop, so an exit proven now is no longer the stop's own mark. */
-type StoppedAgent = { agent: TuiAgent; process: AgentProcessIdentity | null; commandSince: boolean }
+ *  `commandSince` says a command started after the stop, so an exit proven now is no longer the stop's own mark.
+ *  `stoppedAt`: when its finish mark reached noteCommandFinished, before any foreground read held it. That can trail
+ *  the real stop by the stream's delay: a same-type agent started in between merges with a stop that has no process. */
+type StoppedAgent = {
+  agent: TuiAgent
+  process: AgentProcessIdentity | null
+  commandSince: boolean
+  stoppedAt: StopMoment
+}
+type PaneAgent = Omit<StoppedAgent, 'stoppedAt'>
 
 type AgentSuspensionsDeps = Pick<
   ChatAgentWatchdogDeps,
@@ -38,7 +47,7 @@ export class AgentSuspensions {
    *  named it, and a second agent stopped in the same shell must not release the first one's hold. */
   private readonly suspendedAgents = new Map<string, StoppedAgent[]>()
   /** The agent a finish mark found, read before the mark retires its launch. */
-  private readonly agentAtFinish = new Map<string, StoppedAgent | null>()
+  private readonly agentAtFinish = new Map<string, PaneAgent | null>()
 
   constructor(private readonly deps: AgentSuspensionsDeps) {}
 
@@ -47,13 +56,14 @@ export class AgentSuspensions {
     this.agentAtFinish.set(ptyId, this.agentOfPty(ptyId))
   }
 
-  noteFinished(ptyId: string, exitCode: number | null): void {
+  noteFinished(ptyId: string, exitCode: number | null, markedAt: StopMoment): void {
     const agent = this.agentAtFinish.get(ptyId) ?? this.agentOfPty(ptyId)
     this.agentAtFinish.delete(ptyId)
     if (agent && isChatAgentSuspension(exitCode)) {
       // The same job stopped again (`fg`, then Ctrl+Z before any read) replaces its own record.
-      const others = this.stoppedJobs(ptyId).filter((job) => !isSameJob(job, agent))
-      this.suspendedAgents.set(ptyId, [...others, agent])
+      const stopped = { ...agent, stoppedAt: markedAt }
+      const others = this.stoppedJobs(ptyId).filter((job) => !isSameJob(job, stopped))
+      this.suspendedAgents.set(ptyId, [...others, stopped])
     }
   }
 
@@ -197,7 +207,7 @@ export class AgentSuspensions {
   /** The agent Orca launched in this local terminal, or the one a live status row names: an exited agent's
    *  resume-only row must not make a later command's Ctrl+Z look like the agent's. With it, the process this
    *  host's hooks reported for it. */
-  private agentOfPty(ptyId: string): StoppedAgent | null {
+  private agentOfPty(ptyId: string): PaneAgent | null {
     const pty = isRemoteRuntimePtyId(ptyId) ? undefined : this.deps.records.ptysById.get(ptyId)
     if (!pty) {
       return null
@@ -222,9 +232,15 @@ export class AgentSuspensions {
   }
 }
 
-/** Its own process tells a job apart; without one, an agent stopped again is taken for the same job. */
-function isSameJob(a: StoppedAgent, b: StoppedAgent): boolean {
-  return a.process && b.process
-    ? isSameAgentProcess(a.process, b.process)
-    : !a.process && !b.process && a.agent === b.agent
+/** Its own process tells a job apart. An earlier record without one is the same agent stopped again, which may
+ *  now name its process, only if that process already ran when it stopped: a later one is another job. */
+function isSameJob(earlier: StoppedAgent, later: StoppedAgent): boolean {
+  if (earlier.process && later.process) {
+    return isSameAgentProcess(earlier.process, later.process)
+  }
+  return (
+    !earlier.process &&
+    earlier.agent === later.agent &&
+    (!later.process || agentProcessStartedBefore(later.process, earlier.stoppedAt))
+  )
 }
