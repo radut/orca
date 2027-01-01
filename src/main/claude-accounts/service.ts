@@ -120,6 +120,7 @@ export class ClaudeAccountService {
         }),
       router.systemDefaultLoginAsync()
     ])
+    await this.selection.recordObservedRelogins()
     return this.withSystemDefaultSignInStatus(this.selection.list())
   }
 
