@@ -1,4 +1,4 @@
-import { ArrowUpRight, Copy, Eye, EyeOff, Folder, Trash2, X } from 'lucide-react-native'
+import { AlarmClock, ArrowUpRight, Copy, Eye, EyeOff, Folder, Trash2, X } from 'lucide-react-native'
 import { useCallback, useMemo, useState } from 'react'
 import { Alert } from 'react-native'
 import { ActionSheetModal, type ActionSheetAction } from '../components/sheets/ActionSheetModal'
@@ -18,7 +18,7 @@ import { failToast } from '../components/feedback/fail-toast'
 
 /**
  * Tap opens the agent's tab and marks it read; long-press offers it, its workspace, its title and
- * the desktop's read and clear. Shared by Feed and Agents.
+ * the desktop's read, clear and snooze. Shared by Feed and Agents.
  */
 export function useAgentListRowActions(
   {
@@ -168,13 +168,21 @@ export function useAgentListRowActions(
         )
       }
     }
+    const snooze: ActionSheetAction = {
+      id: 'snooze',
+      label: t('agents.actions.snooze', 'Snooze until next reply'),
+      icon: AlarmClock,
+      disabled: row.offline,
+      hint: offlineHint,
+      onPress: () => change([row], { setAside: 'snooze' })
+    }
     const subject = held?.asThread ? rowThreadSubject(row) : null
     if (subject) {
       const inGroup = (group: string, rows: ActionSheetAction[]) =>
         rows.map((action) => ({ ...action, group }))
       return [
         ...inGroup('thread', [
-          ...(row.place === 'open' ? read : []),
+          ...(row.place === 'open' ? [...read, snooze] : []),
           ...threadMenuActions(subject, handlers.thread, t, row.offline)
         ]),
         ...inGroup('open', [...openRows, copy]),
@@ -196,6 +204,7 @@ export function useAgentListRowActions(
       ...openRows,
       ...read,
       copy,
+      snooze,
       ...(row.clearable
         ? [
             {
