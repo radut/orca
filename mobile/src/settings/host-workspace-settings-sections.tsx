@@ -14,11 +14,32 @@ import { SettingsNote, SettingsSection } from './settings-screen-frame'
 import type { HostChatSettingKey, HostChatSettings } from './host-chat-settings-model'
 
 type BranchPrefix = HostOwnedSettings['branchPrefix']
-type DeletionKey =
-  | 'deleteOrcaChatsWithWorkspace'
-  | 'deleteAgentTranscriptsWithWorkspace'
-  | 'deleteChatHistoryWithWorkspace'
-type Write = <K extends HostChatSettingKey>(key: K, value: HostChatSettings[K]) => void
+const DELETION_KEYS = [
+  'deleteOrcaChatsWithWorkspace',
+  'deleteAgentTranscriptsWithWorkspace',
+  'deleteChatHistoryWithWorkspace'
+] as const
+type DeletionKey = (typeof DELETION_KEYS)[number]
+
+/** Turning a history cleanup switch off. */
+export function isCleanupOptOut(key: HostChatSettingKey, value: unknown): boolean {
+  return value === false && DELETION_KEYS.some((deletionKey) => deletionKey === key)
+}
+
+/** Whether a write reply holds a chosen value; a combined cleanup choice also covers the parts a newer host reports. */
+export function replyKeeps(
+  reply: HostChatSettings,
+  key: HostChatSettingKey,
+  value: unknown
+): boolean {
+  const covered: readonly HostChatSettingKey[] =
+    key === 'deleteChatHistoryWithWorkspace' ? DELETION_KEYS : [key]
+  return covered.every(
+    (name) => reply[name] === value || (name !== key && reply[name] === undefined)
+  )
+}
+
+type Write = (change: Partial<HostChatSettings>) => void
 
 const BRANCH_PREFIXES: readonly BranchPrefix[] = ['git-username', 'custom', 'none']
 
@@ -93,7 +114,7 @@ function deletionCopy(key: DeletionKey, t: Translate): DeletionCopy {
 }
 
 /** An older host has only the combined switch; show it so it can still be turned off. */
-function deletionKeys(settings: HostChatSettings): DeletionKey[] {
+export function deletionKeys(settings: HostChatSettings): DeletionKey[] {
   const split: DeletionKey[] = []
   if (settings.deleteOrcaChatsWithWorkspace !== undefined) {
     split.push('deleteOrcaChatsWithWorkspace')
@@ -111,6 +132,7 @@ function SwitchSection({
   title,
   footer,
   value,
+  disabled,
   onChange,
   testID
 }: {
@@ -118,6 +140,7 @@ function SwitchSection({
   title: string
   footer: string
   value: boolean
+  disabled: boolean
   onChange: (next: boolean) => void
   testID: string
 }) {
@@ -130,6 +153,7 @@ function SwitchSection({
           <MobileSwitch
             accessibilityLabel={title}
             value={value}
+            disabled={disabled}
             onValueChange={onChange}
             testID={testID}
           />
@@ -143,18 +167,34 @@ function SwitchSection({
 export function useHostWorkspaceSettingsSections({
   settings,
   write,
+  connected,
+  saving,
   hostName,
   t
 }: {
   settings: HostChatSettings | null
   write: Write
+  /** Overlays close when the computer disconnects, so a pick can't go nowhere. */
+  connected: boolean
+  /** Rows stay disabled while a write is pending or unverified. */
+  saving: boolean
   hostName: string | undefined
   t: Translate
 }): { hasRows: boolean; sections: ReactNode; overlays: ReactNode } {
   const [prefixPickerOpen, setPrefixPickerOpen] = useState(false)
-  const [customPrefixOpen, setCustomPrefixOpen] = useState(false)
+  // 'choose' is a Custom pick with no saved prefix: the mode is written only once one is entered.
+  const [customPrefixOpen, setCustomPrefixOpen] = useState<false | 'edit' | 'choose'>(false)
   const [invalidPrefix, setInvalidPrefix] = useState(false)
   const [confirming, setConfirming] = useState<DeletionKey | null>(null)
+  const [wasConnected, setWasConnected] = useState(connected)
+  if (connected !== wasConnected) {
+    setWasConnected(connected)
+    if (!connected) {
+      setPrefixPickerOpen(false)
+      setCustomPrefixOpen(false)
+      setConfirming(null)
+    }
+  }
 
   const nest = settings?.nestWorkspaces
   const refreshBase = settings?.refreshLocalBaseRefOnWorktreeCreate
@@ -181,7 +221,8 @@ export function useHostWorkspaceSettingsSections({
             'Create workspaces inside a repo-named subfolder.'
           )}
           value={nest}
-          onChange={(next) => write('nestWorkspaces', next)}
+          disabled={saving}
+          onChange={(next) => write({ nestWorkspaces: next })}
           testID="host-workspace-nestWorkspaces"
         />
       ) : null}
@@ -198,7 +239,8 @@ export function useHostWorkspaceSettingsSections({
             'When you create a workspace, Orca refreshes the remote base and safely fast-forwards your matching local branch, such as main or master. Orca skips the update if that branch has uncommitted changes or local-only commits.'
           )}
           value={refreshBase}
-          onChange={(next) => write('refreshLocalBaseRefOnWorktreeCreate', next)}
+          disabled={saving}
+          onChange={(next) => write({ refreshLocalBaseRefOnWorktreeCreate: next })}
           testID="host-workspace-refreshLocalBaseRefOnWorktreeCreate"
         />
       ) : null}
@@ -233,6 +275,7 @@ export function useHostWorkspaceSettingsSections({
             title={prefixTitle}
             value={branchPrefixLabel(prefix, t)}
             picker
+            disabled={saving}
             onPress={() => setPrefixPickerOpen(true)}
             testID="host-workspace-branch-prefix"
           />
@@ -241,7 +284,8 @@ export function useHostWorkspaceSettingsSections({
               title={customTitle}
               value={customPrefix}
               navigates
-              onPress={() => setCustomPrefixOpen(true)}
+              disabled={saving}
+              onPress={() => setCustomPrefixOpen('edit')}
               testID="host-workspace-branch-prefix-custom"
             />
           ) : null}
@@ -260,8 +304,9 @@ export function useHostWorkspaceSettingsSections({
             title={copy.title}
             footer={copy.footer}
             value={settings?.[key] === true}
+            disabled={saving}
             // Turning it on deletes history from workspaces deleted before now, so it asks first.
-            onChange={(next) => (next ? setConfirming(key) : write(key, false))}
+            onChange={(next) => (next ? setConfirming(key) : write({ [key]: false }))}
             testID={`host-workspace-${key}`}
           />
         )
@@ -272,7 +317,7 @@ export function useHostWorkspaceSettingsSections({
   const overlays = (
     <>
       <PickerModal<BranchPrefix>
-        visible={prefixPickerOpen && prefixEditable}
+        visible={connected && prefixPickerOpen && prefixEditable}
         title={prefixTitle}
         subtitle={hostName}
         options={BRANCH_PREFIXES.map((value): PickerOption<BranchPrefix> => ({
@@ -282,15 +327,16 @@ export function useHostWorkspaceSettingsSections({
         selected={prefix ?? 'git-username'}
         onSelect={(value) => {
           setInvalidPrefix(false)
-          write('branchPrefix', value)
           if (value === 'custom' && !customPrefix) {
-            setCustomPrefixOpen(true)
+            setCustomPrefixOpen('choose')
+            return
           }
+          write({ branchPrefix: value })
         }}
         onClose={() => setPrefixPickerOpen(false)}
       />
       <TextInputModal
-        visible={customPrefixOpen}
+        visible={connected && customPrefixOpen !== false}
         title={customTitle}
         subtitle={hostName}
         message={t(
@@ -304,21 +350,27 @@ export function useHostWorkspaceSettingsSections({
           setCustomPrefixOpen(false)
           const invalid = getBranchPrefixIssue(value) !== null
           setInvalidPrefix(invalid)
-          if (!invalid) {
-            write('branchPrefixCustom', value)
+          if (invalid || (customPrefixOpen === 'choose' && !normalizeBranchPrefix(value))) {
+            return
           }
+          // One update, so the host never keeps Custom without the prefix.
+          write(
+            customPrefixOpen === 'choose'
+              ? { branchPrefixCustom: value, branchPrefix: 'custom' }
+              : { branchPrefixCustom: value }
+          )
         }}
         onCancel={() => setCustomPrefixOpen(false)}
       />
       <ConfirmModal
-        visible={confirmCopy !== null}
+        visible={connected && confirmCopy !== null}
         title={confirmCopy?.confirmTitle ?? ''}
         message={confirmCopy?.confirmMessage}
         confirmLabel={t('settings.hostWorkspaceSettings.turnOn', 'Turn on')}
         destructive
         onConfirm={() => {
           if (confirming) {
-            write(confirming, true)
+            write({ [confirming]: true })
           }
           setConfirming(null)
         }}
