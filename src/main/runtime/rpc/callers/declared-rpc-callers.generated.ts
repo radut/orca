@@ -1742,8 +1742,10 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'workspaceSpace.analyze': CALLERS_0,
   'workspaceSpace.analyzeStream': CALLERS_0,
   'workspaceSpace.cancel': CALLERS_0,
+  'workspaceSpace.freeReinstallableFolders': CALLERS_0,
   'workspaceSpace.getAnalysisPage': CALLERS_0,
   'workspaceSpace.getCachedAnalysis': CALLERS_0,
+  'workspaceSpace.listReinstallableFolders': CALLERS_0,
   'workspaceSpace.reclaimApply': CALLERS_0,
   'workspaceSpace.reclaimScan': CALLERS_0,
   'worktree.activate': {

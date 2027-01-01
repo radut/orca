@@ -2,6 +2,7 @@ import type { useWorkspaceSpaceManagerPanel } from './manager/use-workspace-spac
 import { WorkspaceSpaceManagerOverview } from './overview/workspace-space-manager-overview'
 import { WorkspaceSpaceManagerToolbar } from './workspace-space-manager-toolbar'
 import { WorkspaceSpaceManagerTable } from './table/workspace-space-manager-table'
+import { ReinstallableFoldersDialogHost } from './reinstallable/reinstallable-folders-dialog'
 
 type WorkspaceSpaceManagerModel = ReturnType<typeof useWorkspaceSpaceManagerPanel>
 
@@ -15,6 +16,7 @@ export function WorkspaceSpaceManagerView({
       <WorkspaceSpaceManagerOverview model={model} />
       <WorkspaceSpaceManagerToolbar model={model} />
       <WorkspaceSpaceManagerTable model={model} />
+      <ReinstallableFoldersDialogHost />
     </div>
   )
 }
