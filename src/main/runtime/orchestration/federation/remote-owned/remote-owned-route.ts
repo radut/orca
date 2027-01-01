@@ -51,7 +51,7 @@ import {
 import { abandonRemoteWorker, stopRemoteWorker } from './remote-owned-stop'
 import { routeStartByPlacement, startOn, type HostRouted } from '../../hosts/host-start-routing'
 import { runsOnThisOrca } from '../../transfer/worker-transfer-coordinator-calls'
-import { forwardWorkerMail } from './remote-worker-reply'
+import { forwardedCaller, forwardWorkerMail } from './remote-worker-reply'
 import { remoteSubject, type RemoteSubject } from './remote-owned-subject'
 
 const LOCAL: HostRouted = { handled: false }
@@ -113,12 +113,14 @@ export async function routeRemoteOwnedCall(
     request.orchestrationRequestId
   )
   if (request.method === 'orchestration.workerStop' && subject.dispatchId) {
+    // Checked before it is owed; every send of an owed stop goes under one key, as the Run's debt.
     return {
       handled: true,
       result: await stopRemoteWorker(runtime, subject.link, subject.dispatchId, forward)
     }
   }
   if (request.method === 'orchestration.workerAbandon' && record) {
+    const caller = forwardedCaller(runtime, ctx, request.method, subject, undefined)
     return {
       handled: true,
       result: await abandonRemoteWorker(
@@ -126,7 +128,16 @@ export async function routeRemoteOwnedCall(
         subject.link,
         record,
         forward,
-        (method, sent, sentAs) => forwardToLink(runtime, subject, method, access, sent, sentAs)
+        // The abandon names who asks, so the server checks that caller as it does a local one.
+        (method, sent, sentAs) =>
+          forwardToLink(
+            runtime,
+            subject,
+            method,
+            access,
+            method === 'orchestration.workerAbandon' ? { ...sent, ...caller } : sent,
+            sentAs
+          )
       )
     }
   }
