@@ -122,7 +122,10 @@ import {
   disposeBridgePortPair
 } from '../../mobile-web-shell/bridge/test-support/bridge-port-pair-test-harness'
 import { BridgeHostDisposedError } from '../../mobile-web-shell/host-bridge/bridge-host-errors'
-import { routeViewOf } from '../../mobile-web-shell/routing/page-route-policy'
+import {
+  holdsGrantsForLocalHop,
+  routeViewOf
+} from '../../mobile-web-shell/routing/page-route-policy'
 import { clientFrame } from '../../mobile-web-shell/test-support/bridge-host-test-fakes'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { FileShareRefusedError, type FileSharer } from './file-sharer-contract'
@@ -283,6 +286,14 @@ describe('who can save a video', () => {
     // The docked Files panel opens a preview in the session's document only while the session holds all of its grants.
     const preview = shown.pageRouteGrants.find(({ pathname }) => pathname.includes('/preview/'))
     expect(preview?.grants.filter((grant) => !shown.routeGrants.includes(grant))).toEqual([])
+    // The session leaves out the side strip to fit its grants; other routes ask for it and still open in place.
+    expect(shown.routeGrants).not.toContain('sideStrip')
+    const tasks = shown.pageRouteGrants.find(({ pathname }) => pathname === '/h/[hostId]/tasks')
+    expect(tasks?.grants).toContain('sideStrip')
+    expect(holdsGrantsForLocalHop(tasks?.grants ?? [], shown.routeGrants)).toBe(true)
+    expect(
+      holdsGrantsForLocalHop([...shown.routeGrants, 'native.app.act'], shown.routeGrants)
+    ).toBe(false)
 
     const saving = newSaver().serve(open('a.mp4'))
     if (supported) {

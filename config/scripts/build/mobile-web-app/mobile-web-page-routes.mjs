@@ -286,8 +286,13 @@ export const MOBILE_WEB_PAGE_ROUTES = DECLARED_PAGE_ROUTES.map((route) => ({
     ANNOUNCE_GRANT,
     BACK_SWIPE_PROGRESS_GRANT,
     // The launcher is a see-through sheet over another screen, whose rail stays in view beside it.
-    // The stack's native.chat.act fills the session's 16th slot, so its buttons stay in the bar there.
-    ...(['/h/[hostId]/new-workspace', '/h/[hostId]/session/[worktreeId]'].includes(route.pathname)
+    // The stack's native.chat.act fills the session's 16th slot, so its buttons stay in the bar there,
+    // and the Files preview it docks goes without too: a docked route may hold no grant the session lacks.
+    ...([
+      '/h/[hostId]/new-workspace',
+      '/h/[hostId]/session/[worktreeId]',
+      '/h/[hostId]/files/preview/[worktreeId]'
+    ].includes(route.pathname)
       ? []
       : [SIDE_STRIP_GRANT])
   ]
