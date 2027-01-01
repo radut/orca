@@ -98,6 +98,9 @@ type NavBarProps = {
   fileTitle?: boolean
   /** Before the title, as a chat's avatar is. */
   titleLeading?: ReactNode
+  /** Makes the plain title a button, e.g. a host's name that opens its Fleet. */
+  onTitlePress?: () => void
+  titleAccessibilityHint?: string
   /** One short line under the title: host, workspace, or a status. */
   subtitle?: ReactNode
   /** Replaces the title block, e.g. the session title that opens its details card. */
@@ -123,6 +126,8 @@ export function NavBar({
   title,
   fileTitle = false,
   titleLeading,
+  onTitlePress,
+  titleAccessibilityHint,
   subtitle,
   center,
   trailing: others,
@@ -206,6 +211,18 @@ export function NavBar({
                   </View>
                 ) : title !== undefined && fileTitle ? (
                   <NavBarFileTitle title={title} />
+                ) : title !== undefined && onTitlePress ? (
+                  <Pressable
+                    onPress={onTitlePress}
+                    accessibilityRole="button"
+                    accessibilityLabel={title}
+                    accessibilityHint={titleAccessibilityHint}
+                    style={({ pressed }) => pressed && pressedStyle}
+                  >
+                    <Text style={styles.title} numberOfLines={1}>
+                      {title}
+                    </Text>
+                  </Pressable>
                 ) : title !== undefined ? (
                   <Text style={styles.title} numberOfLines={1} accessibilityRole="header">
                     {title}
