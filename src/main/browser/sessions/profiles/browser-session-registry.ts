@@ -61,7 +61,8 @@ export type BrowserSessionRegistryProfileOptions = {
 // This registry supplies the partition allowlist used by will-attach-webview.
 
 class BrowserSessionRegistry {
-  private readonly profiles = new BrowserSessionProfileMap()
+  // Load here's in-memory profiles join it directly (browser-ephemeral-profiles); `listed()` leaves them out.
+  readonly profiles = new BrowserSessionProfileMap()
   private readonly lazyInit = new BrowserSessionLazyInitializer(this.profiles)
   private activeOrcaProfileId = DEFAULT_LOCAL_ORCA_PROFILE_ID
   private metadataPathOverride: string | null = null
@@ -267,7 +268,7 @@ class BrowserSessionRegistry {
     setDefaultBrowserSessionProfile(this.lifecycleContext(), profileId)
   getProfile = (profileId: string): BrowserSessionProfile | null =>
     this.profiles.get(profileId) ?? null
-  listProfiles = (): BrowserSessionProfile[] => [...this.profiles.values()]
+  listProfiles = (): BrowserSessionProfile[] => this.profiles.listed()
 
   listMaterializedProfiles(): BrowserSessionProfile[] {
     return [...this.profiles.values()].filter(

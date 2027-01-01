@@ -18,6 +18,8 @@ import type { MobileSessionTab } from './tabs/mobile-session-tabs'
 import { dropPendingTab, lostTabDeadline } from './tabs/pending-new-tab'
 import { useCreateMarkdownNote } from './use-create-markdown-note'
 import { failToast } from '../components/feedback/fail-toast'
+import { markLoadHerePage, moveLoadHerePage } from '../browser/load-here/mobile-load-here-pages'
+import type { MobileBrowserLoadFrom } from './mobile-browser-create-types'
 
 const PENDING_BROWSER_FOCUS_TIMEOUT_MS = 15_000
 
@@ -102,6 +104,7 @@ export function useMobileSessionContentCreateActions(
   async function handleCreateBrowser(
     rawUrl?: string,
     profileId?: string,
+    loadFrom?: MobileBrowserLoadFrom,
     tappedLink = false
   ): Promise<boolean> {
     const route = currentBrowserRoute()
@@ -132,6 +135,9 @@ export function useMobileSessionContentCreateActions(
     // Mark a preallocated id before sending so snapshots arriving before the reply mount in mobile view.
     const provisionalPageId = createBrowserPageId()
     markPhoneOpenedBrowserPage(worktreeId, provisionalPageId)
+    if (loadFrom) {
+      markLoadHerePage(worktreeId, provisionalPageId)
+    }
     // The renderer can publish a link tab long before its guest registers. A blank tab needs address focus.
     const isLink = !isBlankBrowserUrl(url)
     const blankSwitchSeq = isLink ? null : ++tabSwitchSeqRef.current
@@ -166,7 +172,8 @@ export function useMobileSessionContentCreateActions(
           ...(useHomePage ? { useHomePage: true } : {}),
           activate: true,
           waitForRegistration: true,
-          ...(profileId ? { profileId } : {})
+          ...(profileId ? { profileId } : {}),
+          ...(loadFrom ? { cookiesFromPage: loadFrom.browserPageId } : {})
         },
         { timeoutMs: 30_000 }
       )
@@ -178,12 +185,14 @@ export function useMobileSessionContentCreateActions(
         () => sessionBrowserTabCreate.interpret(response),
         ''
       )
+      loadFrom?.onCookies(created.cookiesCopied ?? null)
       // Reconcile module-level mobile origin marks even if the screen unmounted while create was in flight.
       if (created.browserPageId) {
         if (created.browserPageId !== provisionalPageId) {
           // Older hosts drop tabCreate.page and mint their own id.
           unmarkPhoneOpenedBrowserPage(worktreeId, provisionalPageId)
           markPhoneOpenedBrowserPage(worktreeId, created.browserPageId)
+          moveLoadHerePage(worktreeId, provisionalPageId, created.browserPageId)
         }
       } else {
         unmarkPhoneOpenedBrowserPage(worktreeId, provisionalPageId)
@@ -285,15 +294,15 @@ export function useMobileSessionContentCreateActions(
       setCreatingBrowser(null)
     }
   }
-  handleCreateBrowserRef.current = (url, onBusy, tappedLink) => {
-    if (creatingPageIdRef.current && onBusy) {
-      onBusy(
+  handleCreateBrowserRef.current = (url, options) => {
+    if (creatingPageIdRef.current && options?.onBusy) {
+      options.onBusy(
         new Promise((release) => {
           waitingForBrowser.current.push(release)
         })
       )
     }
-    return handleCreateBrowser(url, undefined, tappedLink)
+    return handleCreateBrowser(url, options?.profileId, options?.loadFrom, options?.tappedLink)
   }
 
   async function handleBrowserHardReload(tab: Extract<MobileSessionTab, { type: 'browser' }>) {

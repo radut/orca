@@ -27,6 +27,7 @@ import { MobileTerminalDiagnostics } from './mobile-terminal-diagnostics'
 import { useMobileTerminalInventoryRecoveryBridge } from './inventory/use-mobile-terminal-inventory-recovery'
 import type { MobileSessionTab, MobileSessionTabType } from '../../session/tabs/mobile-session-tabs'
 import type { TerminalGestureInputBucket, TerminalGestureInputQueue } from './mobile-terminal-model'
+import type { MobileCreateBrowserRef } from '../../session/mobile-browser-create-types'
 
 export function useMobileSessionTerminalRuntime(
   scope: Pick<
@@ -100,14 +101,7 @@ export function useMobileSessionTerminalRuntime(
     ((tab: MobileSessionTab, options?: SwitchSessionTabOptions) => void) | null
   >(null)
   const pendingTerminalActivationAttemptRef = useRef<{ readonly key: string } | null>(null)
-  const handleCreateBrowserRef = useRef<
-    | ((
-        rawUrl?: string,
-        onBusy?: (ready: Promise<boolean>) => void,
-        tappedLink?: boolean
-      ) => Promise<boolean>)
-    | null
-  >(null)
+  const handleCreateBrowserRef = useRef<MobileCreateBrowserRef | null>(null)
   // The page a tapped link is opening; while it is the one awaiting focus, its tab saves a way back.
   const linkTabRef = useRef<{ pageId: string | null; onShow: ((tabId: string) => void) | null }>({
     pageId: null,
