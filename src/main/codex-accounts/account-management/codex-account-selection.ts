@@ -92,12 +92,12 @@ export class CodexAccountSelection {
     return account
   }
 
-  /** Rejects a confirmed removal whose row vanished or now signs in another email. */
-  readonly assertRemovalEmail = async (accountId: string, email?: string): Promise<void> =>
-    removal.assertCodexRemovalEmail(this.dependencies, this.requireAccount(accountId), email)
+  /** Rejects a confirmed removal whose row vanished or now signs in another email or workspace. */
+  readonly assertRemovalEmail = async (id: string, ...expected: removal.CodexRemovalExpected) =>
+    removal.assertCodexRemovalLogin(this.dependencies, this.requireAccount(id), ...expected)
 
-  async remove(accountId: string, expectedEmail?: string): Promise<CodexRateLimitAccountsState> {
-    await this.assertRemovalEmail(accountId, expectedEmail)
+  async remove(accountId: string, ...expected: removal.CodexRemovalExpected) {
+    await this.assertRemovalEmail(accountId, ...expected)
     const account = this.requireAccount(accountId)
     let settings!: GlobalSettings
     // Saved before the home is deleted, so a stop cannot bring back a row without its login.
