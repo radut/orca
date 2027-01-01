@@ -53,7 +53,7 @@ type SheetProps = {
 
 type Props = Omit<
   SheetProps,
-  'value' | 'onChangeText' | 'error' | 'busy' | 'notice' | 'submitBlocked' | 'readFirst'
+  'value' | 'onChangeText' | 'busy' | 'notice' | 'submitBlocked' | 'readFirst'
 > & {
   visible: boolean
   defaultValue?: string
