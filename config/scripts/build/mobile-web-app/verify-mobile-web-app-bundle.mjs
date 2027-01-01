@@ -66,7 +66,8 @@ export const MOBILE_WEB_APP_HOST_CATALOG_MAX_BYTES = 1024 * 1024
 // +16 KiB for main's growth since, 94 merges touching mobile code, to 12,699,706 (2026-11-28);
 // +240 KiB of room at 12,700,609 while the compiler's memo-cache cost is trimmed (2026-11-28);
 // +32 KiB when main reached 12,960,875 after message replies (#42650) crossed the 12,959,744 fence (2026-12-04);
-// +128 KiB for the teammate shared-agent screens (~70 KB) on top of that.
+// +128 KiB for the teammate shared-agent screens (~70 KB) on top of that;
+// +64 KiB for native chat cards (the A2UI core and its React Native components) (2026-12-05).
 // +64 KiB when main reached 13,137,419, ~20 KB more than two hours before (2026-12-30).
 // +256 KiB when main crossed it at 13,191,402, with ~35 phone fixes of ~4 KB each in review (2026-12-30).
 // +96 KiB at 13,395,633 for the last ~15 of those fixes; to come back down to the real size after them.
