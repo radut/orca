@@ -4684,6 +4684,12 @@
       }
     }
   },
+  "tabStrip": {
+    "waitingChipEnd": "Show the waiting tab on the right",
+    "waitingChipStart": "Show the waiting tab on the left",
+    "waitingChip_one": "{{count}} waiting",
+    "waitingChip_other": "{{count}} waiting"
+  },
   "tabWindow": {
     "chip_one": "{{count}} tab in {{window}}",
     "chip_other": "{{count}} tabs in {{window}}"
