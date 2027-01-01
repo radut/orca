@@ -16,6 +16,7 @@ import {
   agentLoginReachText,
   agentLoginUsageSummary
 } from './agent-login-slot-words'
+import { errorMessage } from '../../../../../../shared/errors/error-message'
 
 /** Inside the Claude or Codex accounts card: Convert before, and after it the accounts kept only
  *  here (not saved ones), automatic switching and Convert back. The card's rows switch. */
@@ -37,9 +38,7 @@ export function AgentLoginCardControls({
   const run = (method: LoginSlotsMethod, params: Record<string, unknown> = {}): void => {
     setBusy(true)
     void changeAgentLoginSlots(target, method, { agent, ...params })
-      .catch((cause: unknown) =>
-        toast.error(cause instanceof Error ? cause.message : String(cause))
-      )
+      .catch((cause: unknown) => toast.error(errorMessage(cause)))
       .finally(() => setBusy(false))
   }
   if (!slot.adopted) {

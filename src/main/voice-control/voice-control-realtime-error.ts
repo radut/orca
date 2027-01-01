@@ -3,6 +3,7 @@ import {
   classifyOpenAiFetchError,
   classifyOpenAiHttpStatus
 } from './openai-realtime-error-classification'
+import { errorMessage } from '../../shared/errors/error-message'
 
 /** The voice control's one error type: always carries a renderer-actionable kind. */
 export class VoiceControlRealtimeError extends Error {
@@ -17,7 +18,7 @@ export class VoiceControlRealtimeError extends Error {
 
   static fromFetchFailure(error: unknown): VoiceControlRealtimeError {
     const kind = classifyOpenAiFetchError(error)
-    const detail = error instanceof Error ? error.message : String(error)
+    const detail = errorMessage(error)
     return new VoiceControlRealtimeError(kind, detail, { cause: error })
   }
 
