@@ -9,7 +9,7 @@ import { chatProviderAgents } from '@/runtime/native-chat/agent-catalogs/chat-pr
 import { isTuiAgentEnabled } from '#shared/agent-launch/catalog/tui-agent-selection'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import type { ExecutionHostId } from '../../../../../../../shared/execution-host/execution-host'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 
 export type NativeChatForkAgents = {
   /** The chat's own agent first, then the enabled agents the workspace's host can start. */
