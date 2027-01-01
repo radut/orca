@@ -23,13 +23,28 @@ import {
   ChatForkSourceError,
   ChatForkSourceUnavailableError
 } from './fork-transfer/chat-fork-source-error'
+import { wslAutomountRootFor } from '../wsl/filesystem/wsl-automount-roots'
 
 /** A chat saved inside WSL resumes under its distro's Linux path, so its bucket is named from that path. */
-function claudeCwdForSource(filePath: string, cwd: string | undefined): string | undefined {
+async function claudeCwdForSource(
+  filePath: string,
+  cwd: string | undefined
+): Promise<string | undefined> {
   const distro = parseWslUncPath(filePath)?.distro
-  return distro && cwd !== undefined
-    ? (wslUncPathToLinux(cwd, distro) ?? windowsDrivePathToLinux(cwd) ?? cwd)
-    : cwd
+  if (!distro || cwd === undefined) {
+    return cwd
+  }
+  const inDistro = wslUncPathToLinux(cwd, distro)
+  if (inDistro) {
+    return inDistro
+  }
+  if (process.platform === 'win32' && /^[a-z]:[/\\]/i.test(cwd)) {
+    // The terminal's cd uses the distro's own drive root. Unread, the copy could land in a bucket
+    // Claude never reads, so a failed read stops the fork with the read's own message.
+    const { settleWslAutomountRoot } = await import('../wsl/filesystem/wsl-automount-root')
+    await settleWslAutomountRoot(distro)
+  }
+  return windowsDrivePathToLinux(cwd, wslAutomountRootFor(distro)) ?? cwd
 }
 
 /** A terminal Claude chat's fork: a new conversation ending at one transcript entry, placed in the
@@ -56,7 +71,7 @@ export async function copyTerminalChatForkCut(
   // Sessions sit in <home>/projects/<bucket>/<id>.jsonl; the copy goes where the new terminal's
   // Claude resumes from: the launch's home and the destination worktree's bucket.
   const bucket =
-    claudeDestinationBucket(claudeCwdForSource(args.filePath, args.destinationCwd)) ??
+    claudeDestinationBucket(await claudeCwdForSource(args.filePath, args.destinationCwd)) ??
     basename(dirname(sourcePath))
   const destinationDirectory = join(await claudeTerminalLaunchProjectsDir(sourcePath), bucket)
   await mkdir(destinationDirectory, { recursive: true })

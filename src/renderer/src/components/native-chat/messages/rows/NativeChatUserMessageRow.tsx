@@ -138,6 +138,7 @@ export function NativeChatUserMessageRow({
   pendingStagedScope,
   structuredAttachments = false,
   rewind,
+  opensTurn = false,
   deliveryNotice
 }: {
   message: NativeChatMessage
@@ -149,6 +150,7 @@ export function NativeChatUserMessageRow({
   runtimeContext?: RuntimeFileOperationArgs | null
   pendingStagedScope?: string
   rewind?: NativeChatRewindSurface
+  opensTurn?: boolean
   deliveryNotice?: NativeChatDeliveryNotice
 }): React.JSX.Element {
   const t = useTranslate()
@@ -300,7 +302,9 @@ export function NativeChatUserMessageRow({
           timestamp={message.timestamp}
           replyable={replyable}
           {...(rewindAction ? { rewind: rewindAction } : {})}
-          {...(message.source === 'transcript' && !sending ? { forkItemId: message.id } : {})}
+          {...(opensTurn && message.source === 'transcript' && !sending
+            ? { forkItemId: message.id }
+            : {})}
         />
       ) : null}
       {from ? null : <NativeChatSlackMirrorPostLine itemId={message.id} post={slackPost} />}
