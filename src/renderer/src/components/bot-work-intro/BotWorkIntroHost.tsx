@@ -10,6 +10,10 @@ import { useUnifiedIntroShowing } from '@/components/sidebar/unified-intro/launc
 import { readBots, useBotsEnabled, useBotWorkIntros } from '@/lib/bot-catalog'
 import { botHostTarget } from '@/lib/bot-hosts'
 import { openBotWorkSettings } from '@/lib/bots/settings/bot-settings-open'
+import {
+  takeAnnouncementSession,
+  useAnnouncementSessionFree
+} from '@/lib/notifications/announcement-session-turn'
 import { useNotificationCardStackOccupied } from '@/lib/notifications/notification-card-layout-vars'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
@@ -27,6 +31,13 @@ import {
 const BotWorkIntroCard = lazy(() =>
   import('./BotWorkIntroCard').then((module) => ({ default: module.BotWorkIntroCard }))
 )
+
+/** Whether the card is owed on this person's computers, open or still waiting for its turn. */
+export function useBotWorkIntroDue(): boolean {
+  const intros = useBotWorkIntros()
+  const botsEnabled = useBotsEnabled()
+  return mergeBotWorkIntros(intros).card && botsEnabled && !isPairedWebClientWindow()
+}
 
 // A failed write leaves the card owed, so it is offered again at the next start.
 function saveIntro(hostId: ExecutionHostId, botWorkIntro: BotWorkIntro): void {
@@ -50,6 +61,7 @@ export function BotWorkIntroHost({
   const [hadTurn, setHadTurn] = useState(false)
   const stackOccupied = useNotificationCardStackOccupied()
   const unifiedIntro = useUnifiedIntroShowing()
+  const sessionFree = useAnnouncementSessionFree('bots')
   const blocked = useAppStoreFields(
     [...SIDEBAR_SECTIONS_INTRO_BLOCKERS, 'settings'],
     (state) =>
@@ -80,10 +92,15 @@ export function BotWorkIntroHost({
     onboarded &&
     !unifiedIntro &&
     !blocked &&
-    (hadTurn || !(noticeDue || stackOccupied))
+    (hadTurn || (sessionFree && !(noticeDue || stackOccupied)))
   if (open && !hadTurn) {
     setHadTurn(true)
   }
+  useEffect(() => {
+    if (hadTurn) {
+      takeAnnouncementSession('bots')
+    }
+  }, [hadTurn])
   if (!open) {
     return null
   }

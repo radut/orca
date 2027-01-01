@@ -7893,7 +7893,9 @@
       "unreachable": "Can’t reach {{host}}.",
       "template": "Template",
       "removeTemplate": "Remove template",
-      "changeTemplate": "Change template, {{name}}"
+      "changeTemplate": "Change template, {{name}}",
+      "fleetHost": "Fleet host",
+      "fleetHostMessage": "Where its automations’ runs go."
     },
     "connectorOffer": {
       "paused": "Paused until {{host}} signs in to Orca.",

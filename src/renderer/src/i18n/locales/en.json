@@ -39569,6 +39569,12 @@
     "workerLimit": {
       "label": "Limit workers",
       "hint": "Off: no limit. Work goes here while its RAM, CPU and disk have room for it."
+    },
+    "runsOnIntro": {
+      "eyebrow": "New in Fleet",
+      "title": "Bots can work on a chosen host",
+      "body": "Pick a host, servers or a pool for each bot, and runs that lose their worker are placed again.",
+      "choices": "Or any host, servers or a pool"
     }
   },
   "hostRunLocation": {

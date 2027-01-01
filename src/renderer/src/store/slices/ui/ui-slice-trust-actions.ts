@@ -214,6 +214,15 @@ export function createUiTrustActions(set: AppStoreSet, get: AppStoreGet): Partia
         }
         window.api.ui.set({ claudeDiffPanelNoticeSeen: true }).catch(console.error)
         return { claudeDiffPanelNoticeSeen: true }
+      }),
+    fleetRunsOnIntroSeen: true,
+    markFleetRunsOnIntroSeen: () =>
+      set((s) => {
+        if (s.fleetRunsOnIntroSeen) {
+          return s
+        }
+        window.api.ui.set({ fleetRunsOnIntroSeen: true }).catch(console.error)
+        return { fleetRunsOnIntroSeen: true }
       })
   }
 }
