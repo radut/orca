@@ -13,7 +13,9 @@ import {
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import type { HelloPayloadValue } from './worker-tunnel-handshake'
 
-export type JoinRuntime = Pick<OrcaRuntimeService, 'parts'>
+export type JoinRuntime = Pick<OrcaRuntimeService, 'parts'> & {
+  getFederationLeases?: () => unknown
+}
 
 export type JoinHello = Extract<HelloPayloadValue, { mode: 'join' }>
 

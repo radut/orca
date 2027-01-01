@@ -457,6 +457,7 @@ export function HostWorkspaceList({
         </ArrivalFade>
       )}
       <SearchScroll query={state.search} list={activeWorktreeScroll.sectionListRef} />
+      {bots.sheets}
     </>
   )
 }
