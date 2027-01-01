@@ -2,6 +2,7 @@
 // in the phone's browser, then paste its code back (Claude) or enter the shown code there (Codex).
 // The desktop's HostAccountSignInPrompt.
 import { useEffect, useState } from 'react'
+import ClipboardPasteIcon from '@hugeicons/core-free-icons/ClipboardPasteIcon'
 import { Text, View } from 'react-native'
 import { ArrowUpRight, CircleAlert, ClipboardPaste, Copy } from 'lucide-react-native'
 import {
@@ -25,6 +26,7 @@ import { SettingsNote, SettingsSection } from '../../settings/settings-screen-fr
 import { spacing, typography } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
+import { Button } from '../../ui/components/Button'
 import type { HostAccountSignInTarget, HostAccountSignInView } from './use-host-account-sign-in'
 
 // The host takes codes up to this long, as the desktop's field does.
@@ -223,6 +225,17 @@ function PastedCodeSteps(props: {
           editable={!busy}
           returnKeyType="go"
           onSubmitEditing={submit}
+          trailing={
+            <Button
+              variant="secondary"
+              size="sm"
+              label={t('accounts.hostSignIn.paste', 'Paste')}
+              icon={ClipboardPasteIcon}
+              disabled={busy}
+              loading={pasting}
+              onPress={() => void paste()}
+            />
+          }
           style={groupFieldStyles.line}
         />
       </SettingsSection>
