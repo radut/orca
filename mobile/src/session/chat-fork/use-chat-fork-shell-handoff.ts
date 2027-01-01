@@ -16,6 +16,7 @@ import {
   type ChatForkRunHere
 } from './chat-fork-shell-answer'
 import { useShellChatForkHandoff } from './shell-chat-fork-handoff'
+import { callBridgeChatFork } from '../../mobile-web-shell/bridge/native-capabilities/bridge-chat-fork-verb'
 
 /** In the served page, opens the app's Fork sheet instead of the page's; null where the page's own
  *  sheet serves (the app itself, or a shell without the verb). */
@@ -40,7 +41,11 @@ export function useChatForkShellHandoff(input: {
         message,
         async (_agent, forkFrom, retry) => {
           try {
-            const answer = await call(chatForkShellParams(source, preset, forkFrom, recap))
+            const answer = await callBridgeChatFork(
+              call,
+              chatForkShellParams(source, preset, forkFrom, recap),
+              chatForkCopy.olderAppNewWorktree()
+            )
             await settleShellAnswer(answer, source, forkFrom, {
               copyOffered: fork.copyOffered,
               runHere,
