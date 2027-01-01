@@ -17,6 +17,14 @@ export function formatDiffComment(c: DiffComment): string {
       : c.startLine !== undefined && c.startLine !== c.lineNumber
         ? `Lines: ${c.startLine}-${c.lineNumber}`
         : `Line: ${c.lineNumber}`
+  if (c.aiReview) {
+    return [
+      `File: ${c.filePath}`,
+      locationLabel,
+      `Review finding (${formatAiReviewers(c.aiReview)}): ${c.aiReview.title}`,
+      `Details: "${escaped}"`
+    ].join('\n')
+  }
   // Line numbers go stale once the file is edited; the text the note was left on still locates it.
   const excerpt = c.selectedText?.trimEnd()
   const comment = `User comment: "${escaped}"`
@@ -37,6 +45,12 @@ export function formatDiffComment(c: DiffComment): string {
     comment,
     ...(excerpt ? ['Excerpt:', fenceCodeExcerpt(excerpt)] : [])
   ].join('\n')
+}
+
+function formatAiReviewers(tag: NonNullable<DiffComment['aiReview']>): string {
+  return [tag, ...(tag.also ?? [])]
+    .map((entry) => `${entry.reviewerLabel}, ${entry.severity}`)
+    .join('; ')
 }
 
 export function quoteMarkdownNoteExcerpt(text: string): string {
