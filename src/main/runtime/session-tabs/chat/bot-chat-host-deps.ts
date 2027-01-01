@@ -15,6 +15,7 @@ import { createChatOrcaSessionIdResolver } from '../../orchestration/addressing/
 import { listeningClients } from '../../orchestration/federation/client-asks/client-ask-listeners'
 import { botsHearBotsInTeams, listsTeams } from '#shared/connector-cloud-features'
 import type { StructuredChatHostDeps } from './structured-chat-host-contract'
+import { assertQueuedAutomationPromptAllowed } from '../../../automations/launch/automation-queued-prompt-access'
 
 type BotWiring = typeof botStructuredSessionWiring
 
@@ -44,8 +45,10 @@ export function botChatHostDeps(
         path: () => orchestration.orchestrationDbPath()
       })
     },
-    assertQueuedMessageAllowed: (sessionId: string, messageId: string) =>
-      mail.assertStructuredQueuedMessageAllowed(sessionId, messageId),
+    assertQueuedMessageAllowed: (sessionId: string, messageId: string) => {
+      mail.assertStructuredQueuedMessageAllowed(sessionId, messageId)
+      assertQueuedAutomationPromptAllowed(sessionId, messageId)
+    },
     chatPaused: (sessionId: string, founding?: AgentSessionConversationView) =>
       chatPaused(host.service, sessionId, founding),
     restartContinued: () => chats().structuredAgentSessionLaunchContinuation.done,

@@ -7,7 +7,12 @@ import type {
   EndpointProfile,
   EndpointProfileActiveIds
 } from '#shared/endpoint-profiles/endpoint-profile-types'
-import { bindEndpointProfileSession } from './endpoint-profile-session-binding'
+import {
+  bindEndpointProfileSession,
+  noteEndpointProfileSessionLaunch,
+  readEndpointProfileSessionBinding,
+  terminalEndpointProfileBindingKey
+} from './endpoint-profile-session-binding'
 import { endpointProfilePicker, type EndpointProfilePicker } from './endpoint-profile-model-picker'
 import {
   prepareQwenEndpointProfileHome,
@@ -191,5 +196,33 @@ export async function chatEndpointProfileEnv(
   if (notice) {
     options.logger?.warn(notice, { scope: 'endpoint-profiles', agent })
   }
+  if (options.sessionId) {
+    await noteEndpointProfileSessionLaunch(options.sessionId, Object.keys(env).length > 0)
+  }
   return env
+}
+
+/** Whether the chat's running process holds the key of a profile its owner has since closed to
+ *  automations (or removed), so an automation must not send it a prompt. */
+export function chatHoldsProfileClosedToAutomations(sessionId: string): Promise<boolean> {
+  return bindingHoldsProfileClosedToAutomations(sessionId)
+}
+
+/** The same for a terminal, by the profile its spawn env got. */
+export function terminalHoldsProfileClosedToAutomations(ptyId: string): Promise<boolean> {
+  return bindingHoldsProfileClosedToAutomations(terminalEndpointProfileBindingKey(ptyId))
+}
+
+async function bindingHoldsProfileClosedToAutomations(key: string): Promise<boolean> {
+  try {
+    const binding = await readEndpointProfileSessionBinding(key)
+    const id = binding?.keyed ? binding.profileId : null
+    if (!id) {
+      return false
+    }
+    const profile = (await readEndpointProfiles()).find((candidate) => candidate.id === id)
+    return profile?.allowAutomations !== true
+  } catch {
+    return true
+  }
 }
