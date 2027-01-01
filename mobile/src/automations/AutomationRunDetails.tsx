@@ -31,6 +31,7 @@ import {
   automationRunStatusLabel,
   runMatchesOutcome
 } from './automation-run-presentation'
+import { automationRunRanOnText } from './automation-run-fleet-failure-copy'
 import { canOpenAutomationRunAgent } from './automation-run-agent'
 import type { MobileAutomationRun } from './automation-reply-schema'
 import type { AutomationRunObservation } from './use-automation-runs'
@@ -76,6 +77,7 @@ export function AutomationRunDetails(props: {
   const startedAt = automationRunStartedAt(run)
   const runError = automationRunErrorText(run, t)
   const now = useNow(60_000)
+  const ranOnText = automationRunRanOnText((history.selected ?? props.run).ranOn, t)
   // The history row carries session updates; the fetched full run is cached.
   const sessionText = mobileRunSessionText(
     (history.selected ?? props.run).session,
@@ -240,6 +242,13 @@ export function AutomationRunDetails(props: {
           ) : null}
           {workspace ? (
             <ListRow title={t('automations.mobile.workspace', 'Workspace')} value={workspace} />
+          ) : null}
+          {ranOnText ? (
+            <ListRow
+              title={t('automations.mobile.ranOn', 'Ran on')}
+              subtitle={ranOnText}
+              subtitleLines={3}
+            />
           ) : null}
         </SettingsSection>
         {output === runError ? null : (
