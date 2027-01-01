@@ -9,7 +9,6 @@ import type { WorktreeCreationRequest } from '@/lib/workspace/creation/pending-w
 import { reportAgentWorkspaceActivation } from '@/lib/workspace/activation/worktree-activation-outcome'
 import { activateAndRevealWorkspaceWithOutcome } from '@/lib/workspace/activation/worktree-activation'
 import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
-import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import type { LaunchSource } from '#shared/telemetry/schemas/telemetry-property-schemas'
 
@@ -48,7 +47,7 @@ export function startInExistingWorkspace({
   launchInputs
 }: {
   workspace: ExistingWorkspaceRef
-  agent: TuiAgent | null
+  agent: string | null
   prompt: string
   promptDelivery: 'auto-submit' | 'draft'
   launchSource: LaunchSource

@@ -123,7 +123,7 @@ const HostNotificationSettingsUpdate = lazyZodSchema(() =>
     .strict()
 )
 
-export const SettingsUpdate = lazyZodSchema(() =>
+export const SettingsUpdateObject = lazyZodSchema(() =>
   z
     .object({
       ...HOST_OWNED_SETTING_UPDATE_SHAPE,
@@ -190,5 +190,6 @@ export const SettingsUpdate = lazyZodSchema(() =>
       floatingTerminalNewTabMenuLayout: z.unknown().transform(normalizeNewTabMenuLayout).optional()
     })
     .strict()
-    .default({})
 )
+
+export const SettingsUpdate = lazyZodSchema(() => SettingsUpdateObject.default({}))

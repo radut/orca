@@ -8,6 +8,7 @@ import { useMobileNativeChatItemNavigation } from './transcript/viewport/use-mob
 import { MobileStateView } from '../../components/feedback/MobileStateView'
 import { useCallback, useContext, useMemo } from 'react'
 import { MobileNativeChatBotIdentityContext } from './mobile-native-chat-bot-identity'
+import { MobileBotPausedContext } from './use-mobile-paused-bot'
 import { nativeChatTaskListPredecessors } from '#shared/native-chat/input/task-lists/native-chat-task-list-history'
 import {
   MobileNativeChatDisclosureContext,
@@ -22,6 +23,7 @@ import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { MobileNativeChatInputLockStatus } from './composer/field/MobileNativeChatInputLockStatus'
 import { stylesSheet } from './mobile-native-chat-view-styles'
 import { MobileNativeChatRidingColumn } from './composer/menus/MobileNativeChatRidingColumn'
+import * as Install from './install/MobileNativeChatInstall'
 import { MobileNativeChatEmptyStateView } from './transcript/viewport/MobileNativeChatEmptyStateView'
 import { mobileNativeChatListFooter } from './transcript/viewport/mobile-native-chat-list-footer'
 import { mobileNativeChatListHeader } from './transcript/viewport/mobile-native-chat-list-header'
@@ -128,6 +130,7 @@ export function MobileNativeChatView({
   onMicPressOut,
   inputLockReason,
   hostOutage = null,
+  agentInstall = null,
   agentNotice = null,
   agentExited = false,
   sendErrorMessage,
@@ -271,6 +274,7 @@ export function MobileNativeChatView({
   const onScroll = useMobileNativeChatScrollLoadEarlier(loadEarlierNearTop, tail)
 
   const turnBot = useContext(MobileNativeChatBotIdentityContext)
+  const botPaused = useContext(MobileBotPausedContext)
   const drawsChangedFilesCard = showsTurnDiffs && turnBot === null
   const firstScreen = useMobileBotFirstScreen(
     messages,
@@ -368,9 +372,11 @@ export function MobileNativeChatView({
     t,
     turnIndicator?.afterStop
   )
-  const emptyStateView = emptyState ? (
+  const emptyStateView = !emptyState ? null : agentInstall && status === 'ready' ? (
+    <Install.MobileNativeChatInstallHero install={agentInstall} />
+  ) : (
     <MobileNativeChatEmptyStateView copy={emptyState} onRetry={onRetryRead} />
-  ) : null
+  )
 
   // The queue sits above a shown prompt card in a closed box, rather than tucking into the composer.
   const lowerContent = (
@@ -398,9 +404,10 @@ export function MobileNativeChatView({
         {...{ permission, onRespondPermission, question, onAnswerQuestion, onCollapsePrompt }}
         {...{ questionAttachTo, onAnswerInTerminal, notice, collapsedPrompt: collapsed }}
       />
+      <Install.MobileNativeChatInstallStrip install={agentInstall} emptyChat={data.length === 0} />
       <MobileNativeChatComposerSlot
-        hidden={promptOwnsInput || offlineQueue.composerHidden}
-        readOnly={member}
+        {...{ hidden: promptOwnsInput || offlineQueue.composerHidden, readOnly: member }}
+        dimmed={agentInstall !== null}
       >
         {questionAnswer.strip}
         <MobileNativeChatDraftComposer
@@ -409,12 +416,12 @@ export function MobileNativeChatView({
           {...{ draftKey, sendSurfaceId, readOnly: member }}
           {...{ onChangeText: onComposerTextChange, onSend: questionAnswer.send }}
           {...{ getSendCompletionGeneration, getComposerEditGeneration, inputRef, sendFollowUp }}
-          steerHead={tray.steerHead}
-          {...{ agent, sessionOptions, contextUsage, dictationMode, onMicPressIn, onMicPressOut }}
+          {...{ steerHead: tray.steerHead, agent, sessionOptions, contextUsage }}
           {...{ onAttachImages, onPasteImages, onAttachFiles, attachments, onRemoveAttachment }}
           {...{ isAttaching, onMicPress, micActive, micStarting, micProcessing }}
-          {...offlineQueue.composerLock}
-          sendDisabled={!structuredActivityUi && hasPrompt}
+          {...{ dictationMode, onMicPressIn, onMicPressOut }}
+          {...{ ...offlineQueue.composerLock, ...Install.mobileInstallComposerLock(agentInstall) }}
+          sendDisabled={botPaused || (!structuredActivityUi && hasPrompt)}
           placeholder={questionAnswer.placeholder ?? composerPlaceholder}
           promptSuggestion={hasPrompt || offlineQueue.sends.length ? null : promptSuggestion}
           {...{ filePaths, onNeedFiles, fileReference, skillDiscovery, onNeedSkills }}
@@ -471,12 +478,6 @@ export function MobileNativeChatView({
       </View>
     )
 
-  const body = (
-    <MobileNativeChatDeliveryContext.Provider value={delivery}>
-      {transcript}
-    </MobileNativeChatDeliveryContext.Provider>
-  )
-
   return (
     <MobileNativeChatOpenFileContext value={onOpenFile}>
       <GestureHandlerRootView style={styles.gestureRoot}>
@@ -491,7 +492,9 @@ export function MobileNativeChatView({
             emptyStateView
           ) : (
             <>
-              {body}
+              <MobileNativeChatDeliveryContext.Provider value={delivery}>
+                {transcript}
+              </MobileNativeChatDeliveryContext.Provider>
               <MobileNativeChatDockMotion
                 scope={sendSurfaceId}
                 dock={dockKey}

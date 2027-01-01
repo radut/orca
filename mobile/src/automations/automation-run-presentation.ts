@@ -260,7 +260,7 @@ const COPY: Record<
       'automations.runFailures.endpointProfileClosedToAutomations',
       EN.endpointProfileClosedToAutomations
     ),
-  gitIndexLocked: (_params, t) => t('chat.rewind.gitIndexLocked', EN.gitIndexLocked),
+  gitIndexLocked: (_params, t) => t('automations.runFailures.gitIndexLocked', EN.gitIndexLocked),
   precheckDidNotExit: (params, t) =>
     withSeconds(params, (seconds) =>
       t('automations.runFailures.precheckDidNotExit', EN.precheckDidNotExit, { seconds })

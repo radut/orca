@@ -16,21 +16,6 @@ export function chatAgentPresenceGuard(
   }
 }
 
-/** Checked right before the bytes go out: the card's keys are aimed from the screen it was read off. */
-export function startupDialogGuard(
-  runtime: Pick<OrcaRuntimeService, 'parts'>,
-  { requireStartupDialog }: { requireStartupDialog?: string }
-): ((ptyId?: string) => void) | undefined {
-  if (requireStartupDialog === undefined) {
-    return undefined
-  }
-  return (ptyId) => {
-    if (!ptyId || !runtime.parts.agents.claimStartupDialogChoice(ptyId, requireStartupDialog)) {
-      throw new Error('terminal_guard_not_writable')
-    }
-  }
-}
-
 /** A send that failed after some of its bytes went out: what arrived is unknown, so it is never reported as refused. */
 export function partiallyWrittenSend(handle: string) {
   return {

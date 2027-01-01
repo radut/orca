@@ -225,8 +225,7 @@ const COPY: RunFailureCopy = {
     translate('automations.runFailures.mailSenderNotConfirmed', EN.mailSenderNotConfirmed),
   chatMoveInProgress: () =>
     translate('automations.runFailures.chatMoveInProgress', EN.chatMoveInProgress),
-  gitIndexLocked: () =>
-    translate('components.native-chat.rewind.gitIndexLocked', EN.gitIndexLocked),
+  gitIndexLocked: () => translate('automations.runFailures.gitIndexLocked', EN.gitIndexLocked),
   precheckDidNotExit: (params) =>
     withSeconds(params, (seconds) =>
       translate('automations.runFailures.precheckDidNotExit', EN.precheckDidNotExit, { seconds })

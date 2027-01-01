@@ -1,4 +1,5 @@
 import type { AppState } from '@/store/types'
+import { conversationAgentOf } from '#shared/agent-session/lifecycle/resume/custom-agent-resume'
 import type { AgentProviderSessionMetadata } from '#shared/agent-session/lifecycle/agent-session-resume'
 import { agentProviderSessionsEqual } from '#shared/agent-session/lifecycle/resume/agent-provider-session-equality'
 import { parsePaneKey } from '#shared/workspace-layout/stable-pane-id'
@@ -20,7 +21,7 @@ export function findLiveProviderSessionPaneKey(
     const pane = entry.paneKey === exceptPaneKey ? null : parsePaneKey(entry.paneKey)
     if (
       pane !== null &&
-      entry.agentType === agent &&
+      conversationAgentOf(entry.agentType) === agent &&
       agentProviderSessionsEqual(agent, entry.providerSession, providerSession) &&
       stablePaneHasLivePty(
         pane.tabId,

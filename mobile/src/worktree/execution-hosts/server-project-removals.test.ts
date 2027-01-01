@@ -11,7 +11,7 @@ it('filters an older read’s late answer even after a newer read settled the re
   const host = { hostId: 'runtime:a', label: 'a', health: 'available', relay: 'ready' } as const
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: settling reads only hostId and repoId.
   const row = { hostId: 'runtime:a', repoId: 'repo-1', worktreeId: 'wt-1' } as unknown as Worktree
-  const answer = { hosts: [host], rows: [[row]], hiddenHostIds: [] }
+  const answer = { writesSeen: 0, hosts: [host], rows: [[row]], hiddenHostIds: [] }
 
   const olderRead = serverReadMark()
   recordServerProjectRemoval('runtime:a', 'repo-1')

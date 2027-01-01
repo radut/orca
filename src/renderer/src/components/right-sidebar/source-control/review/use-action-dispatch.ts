@@ -24,6 +24,7 @@ export function useSourceControlActionDispatch({
   hostedReviewCreation,
   isCreatePrIntentInFlight,
   isCreatingPr,
+  openCreateBranchForReview,
   primaryAction,
   prGenerating,
   runCompoundCommitAction,
@@ -40,6 +41,7 @@ export function useSourceControlActionDispatch({
   hostedReviewCreation: HostedReviewCreationEligibility | null | undefined
   isCreatePrIntentInFlight: boolean
   isCreatingPr: boolean
+  openCreateBranchForReview: () => void
   primaryAction: SourceControlActionModel['primaryAction']
   prGenerating: boolean
   runCompoundCommitAction: SourceControlCommitFlows['runCompoundCommitAction']
@@ -152,10 +154,14 @@ export function useSourceControlActionDispatch({
       void handleCreatePullRequest()
       return
     }
+    if (createPrHeaderAction.createsBranch) {
+      openCreateBranchForReview()
+      return
+    }
     if (createPrHeaderAction.kind === 'create_pr_intent') {
       void runCreatePrIntent()
     }
-  }, [createPrHeaderAction, handleCreatePullRequest, runCreatePrIntent])
+  }, [createPrHeaderAction, handleCreatePullRequest, openCreateBranchForReview, runCreatePrIntent])
 
   return {
     handleActionInvoke,

@@ -50,7 +50,7 @@ export function useComposerAsyncState(
     selectedRepo,
     selectedRepoExecutionHostId
   } = groups.runtimeTargetSelection
-  const { initialLinkedWorkItemSeed, name, note, setName } = groups.sourceContextState
+  const { initialLinkedWorkItemSeed, name, note, setName, setNote } = groups.sourceContextState
 
   const [creating, setCreating] = useState(false)
 
@@ -169,6 +169,16 @@ export function useComposerAsyncState(
     noteRef.current = note
   }, [name, note])
 
+  /** The refs keep the old text, so a source picked in the same tick can still replace it. */
+  const clearAutoFilledText = useCallback((): void => {
+    if (nameRef.current === lastAutoNameRef.current) {
+      setName('')
+    }
+    if (noteRef.current === lastAutoNoteRef.current) {
+      setNote('')
+    }
+  }, [setName, setNote])
+
   // Retain PR checkout intent while async refs resolve; lazy state accepts null without repeatedly seeding during render.
   const [initialSmartGitHubPrStartPointSelection] =
     useState<SmartGitHubPrStartPointSelection | null>(() =>
@@ -219,6 +229,7 @@ export function useComposerAsyncState(
     stopForSetupChoice,
     hasStoppedForSetup,
     clearSetupChoiceReveal,
+    clearAutoFilledText,
     lastAutoNameRef,
     branchAutoNameRef,
     lastAutoNoteRef,

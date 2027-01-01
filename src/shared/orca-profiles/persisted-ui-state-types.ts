@@ -176,8 +176,10 @@ export type PersistedUIState = {
   workspaceStatuses?: WorkspaceStatusDefinition[]
   workspaceBoardOpacity?: number
   workspaceBoardColumnWidth?: number
-  /** Dragged cap on the sidebar Bots section in px; absent or null keeps the default 40% cap. */
+  /** Dragged size of the sidebar Bots section in px; absent or null keeps the default 40% cap. */
   sidebarBotsHeight?: number | null
+  /** The Bots height is the section's real height; absent or false means it is only a maximum. */
+  sidebarBotsHeightIsExact?: boolean
   sidebarThreadsHeight?: number | null
   /** The Threads height was dragged with the Projects list out of view, so it must leave that list room. */
   sidebarThreadsSizedWithoutProjects?: boolean
@@ -304,6 +306,8 @@ export type PersistedUIState = {
   appRailIntroSeen?: boolean
   /** One-shot pane banner explaining Claude Code's own diff panel; set when the user closes it. */
   claudeDiffPanelNoticeSeen?: boolean
+  /** One-shot "New in Fleet" card on a bot's Runs on choice; set when closed or followed. */
+  fleetRunsOnIntroSeen?: boolean
   /** URL for new browser tabs; null = blank tab. */
   browserDefaultUrl?: string | null
   browserDefaultSearchEngine?: 'google' | 'duckduckgo' | 'bing' | 'kagi' | null

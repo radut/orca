@@ -1655,6 +1655,7 @@
       "chatMoveInProgress": "This chat is being moved. No message was sent.",
       "destinationChanged": "The automation destination changed before this run could launch.",
       "earlierRunQueued": "An earlier scheduled run was still waiting to start, so Orca skipped this one.",
+      "gitIndexLocked": "Git's index.lock file is blocking this workspace, so Orca skipped this run. Wait for Git to finish. If no Git command is running here, delete the file and try again. To find it, run this in the workspace: git rev-parse --git-path index.lock",
       "fleetNeedsProject": "Runs on a fleet worker need a project to work in. Bind the bot to a project, or run it on this computer.",
       "fleetNotPlaced": "No fleet worker took this run: {{reason}}",
       "fleetWorkerFailed": "The run on {{host}} failed: {{reason}}",
@@ -2989,9 +2990,6 @@
         "resolver": "Answered on {{device}}",
         "unavailable": "Selected answer unavailable"
       },
-      "rewind": {
-        "gitIndexLocked": "Git is busy in this workspace (.git/index.lock is held). Wait for the other Git operation to finish and try again."
-      },
       "reloadCommand": {
         "failed": "Couldn’t reload skills. Try /reload again.",
         "nextMessage": "Changes apply from your next message. Plugins, hooks and MCP servers aren’t reloaded; they change when the agent restarts.",
@@ -3265,6 +3263,7 @@
         "answerFirst": "Answer the question or approval first.",
         "attachmentExpired": "This attachment expired.",
         "backgroundTasksRunning": "Background tasks are still running.",
+        "botPaused": "This bot is paused.",
         "cancelNotSaved": "Couldn't cancel this question or approval.",
         "cannotRunHere": "Orca can't run this agent in a chat here.",
         "capacity": "Orca on the computer running this chat has hit a request limit. Update Orca there, then try again.",
@@ -3914,6 +3913,14 @@
       "selected_other": "{{count}} of {{total}}"
     }
   },
+  "notifications": {
+    "diskFill": {
+      "body": "{{free}} free, down {{drop}} in the last 5 minutes. Agents working here: {{workspaces}}.",
+      "dropTitle": "Disk filling up fast",
+      "lowBody": "{{free}} free. Agents working here: {{workspaces}}.",
+      "lowTitle": "Disk almost full"
+    }
+  },
   "perfNotices": {
     "hiddenTabs": {
       "descriptionOneHour_one": "You have {{count}} tab you haven't viewed in over an hour. Turn on Memory Saver to free up its memory.",
@@ -3984,6 +3991,11 @@
     "error": {
       "tooLargeCount_one": "This view has {{count}} item — too large to render in Orca. Narrow the view's filter on GitHub.",
       "tooLargeCount_other": "This view has {{count}} items — too large to render in Orca. Narrow the view's filter on GitHub."
+    }
+  },
+  "relayedWsl": {
+    "errors": {
+      "computerDisconnected": "The computer this WSL host runs on is disconnected."
     }
   },
   "resourceManager": {

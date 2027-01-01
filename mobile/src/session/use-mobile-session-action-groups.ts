@@ -89,8 +89,7 @@ export function useMobileSessionActionGroups(
     terminalSubscriber,
     terminalList,
     tabApplication,
-    tabReconciliation,
-    tabSwitching
+    tabReconciliation
   })
   useMobileLoadHereTabClose({
     worktreeId: route.worktreeId,

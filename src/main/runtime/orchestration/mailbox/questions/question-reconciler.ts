@@ -1,7 +1,8 @@
 // Decides agent questions on every edge that can change them: takes, mail leaving a waited-on mailbox,
-// delivery passes, typed pointers, Dispatch or worker start changes, passed-on requests, chat status,
-// terminal agent phases and the database opening, with fresh facts, one decision per taker at a time.
-// The one timer: a taker with no agent (a script) holds its questions while it checks mail.
+// delivery passes, typed pointers, Dispatch or worker start changes, passed-on requests, chat status
+// and background work, terminal agent phases and a start bringing takers back, with fresh facts, one
+// decision per taker at a time. The one timer: a taker with no agent (a script) holds its questions
+// while it checks mail.
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { listenForQuestionEdges, type QuestionEdge } from '../../db/messages/question-edges'
 import { QuestionCheckLeases } from './question-check-lease'
@@ -26,6 +27,8 @@ import { QuestionTakerHolds } from './question-taker-holds'
 
 export type QuestionReconcilerDeps = {
   reads: QuestionPartyReads
+  /** False while a start still brings takers back, and once Orca stops: they would read as stopped. */
+  readable(): boolean
   /** The notice writer for these questions, with any wording facts read first. */
   notices(taker: string, messageIds: readonly string[]): Promise<QuestionNoticeWriter>
   /** The taker key of a chat or terminal agent, from a live session id or a pty. */
@@ -76,7 +79,8 @@ export class QuestionReconciler {
     }
   }
 
-  /** Every taker still awaiting: at open, when a chat host installs, and on pause or delete. */
+  /** Every taker still awaiting: once a start brought them back, when a chat host installs, and on
+   *  pause or delete. */
   decideAll(decide: (taker: string) => boolean = () => true): void {
     for (const taker of awaitingTakers(this.db)) {
       if (decide(taker)) {
@@ -310,7 +314,7 @@ export class QuestionReconciler {
   }
 
   private async decide(taker: string): Promise<void> {
-    if (this.holds.defer(taker)) {
+    if (!this.deps.readable() || this.holds.defer(taker)) {
       return
     }
     const awaiting = awaitingQuestions(this.db, taker)
@@ -340,6 +344,9 @@ export class QuestionReconciler {
       facts = await readQuestionPartyFacts(this.db, this.deps.reads, parties, this.leases.reading)
     } finally {
       this.changing.delete(changes)
+    }
+    if (!this.deps.readable()) {
+      return
     }
     if (this.holds.defer(taker)) {
       this.record(taker, parties, facts, questions)

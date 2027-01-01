@@ -1,6 +1,7 @@
 import {
   isShortPasswordName,
   redactCredentialAssignments,
+  redactCredentialFlags,
   redactShortPasswordAssignments
 } from './credential-assignment-redaction'
 import { redactEnvironmentLines } from './environment-line-redaction'
@@ -56,7 +57,9 @@ function shouldDropAttributeKey(key: string, mode: RedactorMode): boolean {
   if (
     isShortPasswordName(key) ||
     /\b(api[-_]?key|token|secret|password|bearer|authorization|private[-_]?key)\b/i.test(key) ||
-    /(apikey|token|secret|password|authorization|bearer|privkey|privatekey)/.test(normalized)
+    /(apikey|token|secret|password|passphrase|authorization|bearer|privkey|privatekey)/.test(
+      normalized
+    )
   ) {
     return true
   }
@@ -96,7 +99,9 @@ export function redactString(input: string, mode: RedactorMode = 'client'): stri
   out = redactShortPasswordAssignments(redactEnvironmentLines(out))
 
   // Last, so no rewrite above can leave a remembered value rebuilt from its mask.
-  return redactRebuiltKnownSecrets(mode === 'server' ? redactServerPaths(out) : out)
+  return redactRebuiltKnownSecrets(
+    redactCredentialFlags(mode === 'server' ? redactServerPaths(out) : out)
+  )
 }
 
 /** Recurse through containers with cycle protection for error payloads. */

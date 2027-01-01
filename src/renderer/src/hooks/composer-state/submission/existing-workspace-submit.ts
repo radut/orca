@@ -2,7 +2,7 @@ import { useCallback } from 'react'
 import { toast } from 'sonner'
 import type { ComposerGroups } from '../composer-groups'
 import type { QuickSubmitOptions } from './quick-creation-request'
-import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import { isTuiAgentEnabled } from '#shared/agent-launch/catalog/tui-agent-selection'
 import { resolveQuickCreateLinkedWorkItemPrompt } from '@/lib/work-items/linked-work-item-context'
 import { settleComposerSubmit } from '@/lib/workspace/creation/composer-submit-cancellation'
@@ -17,7 +17,7 @@ import {
 
 type ExistingWorkspaceStartInput = {
   workspace: ExistingWorkspaceRef
-  requestedAgent: TuiAgent | null
+  requestedAgent: string | null
   options?: QuickSubmitOptions
   isSubmissionCancelled: () => boolean
   resolvePendingSmartGitHubSubmit: ComposerGroups['githubSubmitResolution']['resolvePendingSmartGitHubSubmit']
@@ -42,7 +42,8 @@ async function runExistingWorkspaceStart(input: ExistingWorkspaceStartInput): Pr
     const resolution = settlement.value
     const workItem = resolution.kind === 'none' ? input.linkedWorkItem : resolution.linkedWorkItem
     const agent =
-      requestedAgent && isTuiAgentEnabled(requestedAgent, input.disabledTuiAgents)
+      requestedAgent &&
+      (!isTuiAgent(requestedAgent) || isTuiAgentEnabled(requestedAgent, input.disabledTuiAgents))
         ? requestedAgent
         : null
     const note = input.note.trim()
@@ -102,7 +103,7 @@ export function useExistingWorkspaceSubmit(
   const submitExistingWorkspace = useCallback(
     async (
       workspace: ExistingWorkspaceRef,
-      requestedAgent: TuiAgent | null,
+      requestedAgent: string | null,
       options?: QuickSubmitOptions
     ): Promise<void> => {
       const blocked = isProjectGroupTarget

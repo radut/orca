@@ -137,6 +137,8 @@ export type WorktreeApi = {
     allowUnverifiedPtyStop?: boolean
     discardSubmoduleWork?: boolean
     skipArchive?: boolean
+    // Hash of the shared archive script the user approved; any other content is refused.
+    approvedArchiveHash?: string
     // Waives a failed hook, unlike skipArchive; force does not imply this approval.
     allowFailedArchiveHook?: boolean
     snapshotPruneBatchId?: string
@@ -253,6 +255,7 @@ export type FolderWorkspacesApi = {
   delete: (args: {
     folderWorkspaceId: string
     runHooks?: boolean
+    approvedArchiveHash?: string
     allowFailedArchiveHook?: boolean
     deletingGroupId?: string
     /** Unsaved texts the user confirmed discarding; main refuses while it holds any other. */

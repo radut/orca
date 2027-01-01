@@ -1,4 +1,5 @@
 // Bot settings: where its automations' runs go while the worker fleet is on.
+import { useEffect, useRef } from 'react'
 import { Server } from 'lucide-react'
 import {
   Select,
@@ -8,6 +9,7 @@ import {
   SelectValue
 } from '@/components/ui/select'
 import { useTranslate } from '@/i18n/use-translate'
+import { useLitBotWorkPlace } from '@/lib/bots/settings/bot-settings-place'
 import type { Bot } from '#shared/bot-types'
 import type { BotUpdateParams } from '#shared/rpc-contract/bots-params'
 import { runsOnChoiceOf } from '#shared/automations/automation-runs-on'
@@ -29,6 +31,13 @@ export function BotRunsOnSettingsGroup({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const choices = useRunsOnChoices()
+  const lit = useLitBotWorkPlace(bot)?.lit === 'runsOn'
+  const row = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (lit) {
+      row.current?.scrollIntoView({ block: 'nearest' })
+    }
+  }, [lit, choices])
   if (!choices) {
     return null
   }
@@ -40,6 +49,8 @@ export function BotRunsOnSettingsGroup({
   return (
     <SettingsInsetGroup title={t('bots.settingsView.runsOn.group', 'Fleet')}>
       <SettingsInsetRow
+        ref={lit ? row : undefined}
+        className={lit ? 'settings-target-highlight' : undefined}
         icon={<Server />}
         title={title}
         wrapDetail

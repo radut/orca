@@ -9,7 +9,6 @@ import {
   type NativeScrollEvent,
   type NativeSyntheticEvent
 } from 'react-native'
-import { useHoldFoldingRows } from '../../components/bottom-drawer/second-tap-guard'
 import Animated, { useAnimatedRef, useSharedValue } from 'react-native-reanimated'
 import { moveMobileSessionTab } from './mobile-session-tab-move'
 import type { DragReorderMove } from '../../components/reorder/drag-reorder-positions'
@@ -147,7 +146,6 @@ export function MobileSessionSidebar({
     [hostId, worktreeId]
   )
   const onStopTabs = useCallback((stop: MobileSessionTabStop) => latest.current.ask(stop), [])
-  const [rowsHeld, holdRows] = useHoldFoldingRows()
   const createDisabled = createTabBusy || presentedConnState !== 'connected'
   const pillBottom = insets.bottom + spacing.md
   const reduceMotion = useReduceMotion()
@@ -255,7 +253,7 @@ export function MobileSessionSidebar({
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <View ref={contentRef} pointerEvents={rowsHeld ? 'none' : undefined}>
+        <View ref={contentRef}>
           <MobileSessionSidebarPlaces controller={controller} sidebar={sidebar} />
           <MobileSessionSidebarStatusClient.Provider
             value={connState === 'connected' ? client : null}
@@ -269,7 +267,6 @@ export function MobileSessionSidebar({
               onMoveTab={onMoveTab}
               onPick={onPick}
               onStopTabs={onStopTabs}
-              onRowClosing={holdRows}
               keepsRunningOnClose={keepsRunningOnClose}
               holdsUnsent={holdsUnsent}
               onCurrentLayout={revealCurrent}

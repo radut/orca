@@ -1,7 +1,7 @@
 import { getIntlLocale, translate } from '@/i18n/i18n'
+import { formatOneDecimal, uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import type { Translate } from '@/i18n/use-translate'
 import { formatUsd } from '@/lib/usd-format'
-import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import { DATE_TIME_NUMERIC, SHORT_MONTH_DAY_TIME } from '#shared/i18n/regional-date-time-format'
 
 const TOKEN_UNITS_BELOW_BILLION = [
@@ -17,11 +17,11 @@ export function formatTokens(value: number, intlLocale: string = getIntlLocale()
   for (const { divisor, suffix } of TOKEN_UNITS_BELOW_BILLION) {
     const tenths = Math.round(value / (divisor / 10))
     if (tenths < 10_000) {
-      return `${(tenths / 10).toFixed(1)}${suffix}`
+      return `${formatOneDecimal(tenths / 10, intlLocale)}${suffix}`
     }
   }
   const billionTenths = Math.round(value / 100_000_000)
-  return `${(billionTenths / 10).toFixed(1)}B`
+  return `${formatOneDecimal(billionTenths / 10, intlLocale)}B`
 }
 
 export function formatCost(value: number | null, intlLocale: string): string {

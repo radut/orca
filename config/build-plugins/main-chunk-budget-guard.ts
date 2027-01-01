@@ -83,8 +83,8 @@ const LIGHTWEIGHT_WORKER_CLOSURE_BUDGETS: Readonly<
   'utility-worker-host-entry': 64 * 1024,
   'worker-thread-child-process-entry': 128 * 1024,
   'workspace-space-scan-worker-entry': 264 * 1024,
-  // Stack code puts the page metadata worker at 264,817 bytes at the D94 tip.
-  'page-metadata-worker-entry': 259 * 1024,
+  // Main had 1.5 KB free before the Windows helper's log redirect and pipe messages added 1.4 KB to shared worker code.
+  'page-metadata-worker-entry': 264 * 1024,
   // Stack code puts the port scan worker at 263,513 bytes at the D93 tip.
   'port-scan-command-worker-entry': 258 * 1024,
   'browser-extension-manifest-worker-entry': 256 * 1024,
@@ -94,8 +94,8 @@ const LIGHTWEIGHT_WORKER_CLOSURE_BUDGETS: Readonly<
 const WATCHDOG_WORKER_CLOSURE_BUDGETS: Readonly<
   Record<(typeof WATCHDOG_WORKER_ENTRY_NAMES)[number], number>
 > = {
-  // Stack code puts the hang watchdog at 100,115 bytes at the D95 tip.
-  'main-thread-hang-watchdog-entry': 98 * 1024
+  // Stack code puts the hang watchdog at 102,202 bytes at the D96 tip.
+  'main-thread-hang-watchdog-entry': 100 * 1024
 }
 
 const SESSION_SCANNER_CLOSURE_BUDGETS: Readonly<
@@ -105,7 +105,8 @@ const SESSION_SCANNER_CLOSURE_BUDGETS: Readonly<
     number
   >
 > = {
-  'session-scanner-service-entry': 1024 * 1024,
+  // Stack code puts the session scanner at 1,048,577 bytes at the D96 tip, 1 byte over upstream's 1024 KiB.
+  'session-scanner-service-entry': 1025 * 1024,
   'session-search-worker-entry': 1024 * 1024,
   'imessage-worker-entry': 1024 * 1024,
   'agent-identity-worker-entry': 1024 * 1024,
@@ -115,8 +116,8 @@ const SESSION_SCANNER_CLOSURE_BUDGETS: Readonly<
   // (#60825: 2.86 s of sync SQLite off main), then past 1040 KB with multi-window ownership code;
   // splitting that bucket per consumer is the real lever.
   'profile-state-writer-worker-entry': 1048 * 1024,
-  // Shares the packed-worker-zodfree bucket that multi-window ownership code grew by ~1 KB.
-  'codex-project-trust-worker-entry': 1032 * 1024,
+  // Shares packed-worker-zodfree, which grew ~1 KB for multi-window ownership and ~1.4 KB for the Windows helper.
+  'codex-project-trust-worker-entry': 1040 * 1024,
   'codex-history-disk-usage-worker-entry': 1024 * 1024,
   'codex-rollout-history-references-worker-entry': 1024 * 1024,
   'computer-sidecar': 1024 * 1024,

@@ -28,6 +28,7 @@ import {
   ensureUnsupportedTerminalPromptReceipt,
   observeReplayedTerminalPrompt
 } from './terminal-prompt-receipt'
+import { answeredPromptAssertion } from './terminal-send-answered-prompt'
 import { observeQuestionAnswerSend } from './terminal-send-question-answered'
 import {
   TERMINAL_INPUT_SESSION_METHOD,
@@ -168,7 +169,7 @@ export const TERMINAL_SEND_METHODS = [
             return refusedSend(params.terminal, refusedReason)
           }
         }
-        const assertStartupDialogCurrent = guards.startupDialogGuard(runtime, params)
+        const assertPromptCurrent = answeredPromptAssertion(params, runtime)
         const assertCodeBlockRunGoing = runtime.parts.output.codeBlockRuns.writeGuard(
           leaf?.ptyId ?? undefined
         )
@@ -180,14 +181,14 @@ export const TERMINAL_SEND_METHODS = [
           assertSendPreconditions ||
           assertCodeBlockRunGoing ||
           assertChatAgentPresent ||
-          assertStartupDialogCurrent ||
+          assertPromptCurrent ||
           (orchestrationMutation && params.agentPrompt === true)
             ? async (ptyId?: string): Promise<void> => {
                 assertSequenceBinding?.(ptyId)
                 await assertSendPreconditions?.(ptyId)
                 await assertChatAgentPresent?.()
                 assertSequenceBinding?.(ptyId)
-                assertStartupDialogCurrent?.(ptyId)
+                assertPromptCurrent?.(ptyId)
                 assertCodeBlockRunGoing?.(ptyId)
                 if (orchestrationMutation && params.agentPrompt === true) {
                   markMutationEffectPossible?.()
@@ -206,8 +207,9 @@ export const TERMINAL_SEND_METHODS = [
           params.inputKind !== 'query-reply' && leaf?.ptyId && mobileFloorClientId
             ? (ptyId: string): void => {
                 const claim = runtime.parts.views.beginMobileInputFloor(ptyId, mobileFloorClientId)
-                // A send that names no client only borrowed the floor, so it finishes after that phone leaves.
-                if (!claim && canonicalClient) {
+                // A send that names no client only borrowed the floor, and one asked for whole
+                // outlives its page, so both finish after that phone leaves.
+                if (!claim && canonicalClient && !params.clearInput && !params.precedingWrites) {
                   throw new Error('mobile_input_floor_unavailable')
                 }
                 mobileFloorClaim.current = claim

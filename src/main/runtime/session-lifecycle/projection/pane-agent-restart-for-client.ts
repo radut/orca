@@ -33,6 +33,7 @@ export const HOST_RESTART_REFUSALS: Record<AgentPaneRestartRefusal, PaneAgentRes
   superseded: 'held_elsewhere',
   resume_conflict: 'held_elsewhere',
   busy: 'held_elsewhere',
+  unsent_input: 'held_elsewhere',
   preflight_failed: 'failed',
   history_unavailable: 'failed',
   foreground_unverified: 'failed',

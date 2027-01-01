@@ -117,6 +117,9 @@ export function runsOnChoiceOf(
   if (on === 'class=server') {
     return { kind: 'servers', on }
   }
+  if (on === 'any') {
+    return { kind: 'any', on }
+  }
   if (on.startsWith('pool=') && !on.includes(',')) {
     return { kind: 'pool', on, name: on.slice('pool='.length), missing: true }
   }

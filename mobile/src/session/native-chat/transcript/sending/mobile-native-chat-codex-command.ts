@@ -11,7 +11,8 @@ export async function typeMobileNativeChatCodexCommand(
   client: RpcClient,
   terminal: string,
   deviceToken: string | null,
-  command: string
+  command: string,
+  whole: boolean
 ): Promise<MobileNativeChatSendOutcome> {
   const deadline = openMobileNativeChatSendBudget()
   const mobileClient = deviceToken ? { id: deviceToken, type: 'mobile' as const } : undefined
@@ -23,6 +24,7 @@ export async function typeMobileNativeChatCodexCommand(
     terminal,
     command,
     ...(mobileClient ? { mobileClient } : {}),
+    whole,
     deadline
   })
 }

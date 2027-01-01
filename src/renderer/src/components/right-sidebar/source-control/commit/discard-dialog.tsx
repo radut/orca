@@ -17,6 +17,7 @@ import {
   getDiscardAreaConfirmationCopy,
   getDiscardEntryConfirmationCopy
 } from './discard-confirmation'
+import { useDialogFocusReturn } from '@/components/dismiss/use-dialog-focus-return'
 import { useTranslate } from '@/i18n/use-translate'
 
 export type PendingDiscardConfirmation =
@@ -33,6 +34,7 @@ export function SourceControlDiscardDialog({
   onConfirm: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const returnFocus = useDialogFocusReturn(pendingDiscard !== null)
   const confirmButtonRef = useRef<HTMLButtonElement>(null)
   const pendingDiscardCopy = useMemo(() => {
     if (!pendingDiscard) {
@@ -57,6 +59,7 @@ export function SourceControlDiscardDialog({
       <DialogContent
         className="max-w-md"
         onOpenAutoFocus={(event) => focusDialogConfirmButton(event, confirmButtonRef.current)}
+        onCloseAutoFocus={returnFocus}
       >
         <DialogHeader>
           <DialogTitle className="text-sm">

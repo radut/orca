@@ -1,7 +1,7 @@
 import { MobileNativeChatLiveSheetProvider } from './input/live-rail/mobile-native-chat-live-sheet-context'
 import { MobileNativeChatLaunchedTasksProvider } from './transcript/tool-results/mobile-native-chat-launched-tasks'
 import type { ChatAccountSignIn } from '../../accounts/sign-in/use-chat-account-sign-in'
-import { slackPeopleOf } from '../../../../src/shared/connectors/slack-mention-tokens'
+import { chatPeopleSeed, slackPeopleOf } from '#shared/connectors/slack-mention-tokens'
 import { MobileQueuedMessageComposerContext } from './input/queued-messages/mobile-queued-message-composer-context'
 import { MobileMarkdownSlackPeopleContext } from '../../components/markdown/parsing/mobile-markdown-mentions'
 import { useContext, useLayoutEffect, useMemo } from 'react'
@@ -36,6 +36,7 @@ import { useMobileChatAccountSheets } from './transcript/notices/MobileChatProvi
 import type { MobileNativeChatImageSource } from './visual/mobile-native-chat-image-preview'
 import type { MobileNativeChatHostOutage } from './status/mobile-native-chat-host-outage'
 import { MobileMarkdownLinksContext } from '../../components/markdown/links/mobile-markdown-links-context'
+import type { MobileAgentInstall } from './install/use-mobile-agent-install'
 import type { ConnectionState } from '../../transport/connection/connection-state'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useChatOverlayStatus } from './status/use-mobile-chat-overlay-status'
@@ -85,6 +86,7 @@ export type MobileNativeChatOverlayProps = {
   /** Opens a host terminal tab in this chat's workspace running `command`. */
   onRunInTerminal: (command: string) => void
   hostOutage?: MobileNativeChatHostOutage | null
+  agentInstall?: MobileAgentInstall | null
 }
 
 export function MobileNativeChatOverlayContent({
@@ -118,6 +120,7 @@ export function MobileNativeChatOverlayContent({
   linkOpenMode,
   onRunInTerminal,
   hostOutage = null,
+  agentInstall = null,
   onOpenAccounts,
   accountSignIn,
   onToast
@@ -129,7 +132,8 @@ export function MobileNativeChatOverlayContent({
     session.messages,
     controller.nativeChatItemSource
   )
-  const slackPeople = useMemo(() => slackPeopleOf(session.messages), [session.messages])
+  const seed = useMemo(() => chatPeopleSeed(session.askers), [session.askers])
+  const slackPeople = useMemo(() => slackPeopleOf(session.messages, seed), [session.messages, seed])
   const folded = useMobileNativeChatProjection(
     fullContent.messages,
     agent,
@@ -375,6 +379,7 @@ export function MobileNativeChatOverlayContent({
                       onMicPressOut={onMicPressOut}
                       inputLockReason={inputLockReason}
                       hostOutage={hostOutage}
+                      agentInstall={agentInstall}
                       agentNotice={agentNotice}
                       agentExited={controller.nativeChatAgentPresence?.presence.exit != null}
                       sendErrorMessage={

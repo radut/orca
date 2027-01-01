@@ -12,6 +12,7 @@ import { endStoreSnoozesOnReply } from '../client/activity-marks/snooze-reveal'
 import { watchManualAccountSwitches } from '../agent-session/installation/manual-switch-limited-agents'
 import { publishNativeChatPreferenceChanges } from '../agent-session/launch/runtime-native-chat-preference-events'
 import { followAgentChanges } from '../agent-session/status/follow-agent-changes'
+import { startDiskFillGuard } from '../disk-space/disk-fill-guard'
 import { publishSettingsChanges } from '../client/settings/runtime-settings-change-events'
 import { publishWorkspaceViewChanges } from '../client/settings/runtime-workspace-view-change-events'
 import * as BotHosts from '../construction/lazy-bot-runtime-hosts'
@@ -46,6 +47,7 @@ export function startRuntimeSubscriptions(parts: RuntimeParts): void {
     () => parts.bots.getConnectorCloud()?.cloudFeatures() ?? null
   )
   followAgentChanges(parts)
+  startDiskFillGuard(parts)
   parts.threads.start()
   publishHostChanges(parts)
   connectWindowOwnership(parts, () => BotHosts.localBotGroupsForOwnership(parts.host.service))

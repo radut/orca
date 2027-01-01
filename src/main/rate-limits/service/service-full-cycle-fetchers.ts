@@ -110,9 +110,7 @@ export type StartFullCycleProviderFetchesArgs = {
   codexHome: { readingAccount?: UsageReadingAccount; backendUsageOnly?: boolean }
   missingWslCodexHome: ProviderRateLimits | null
   opencodeSkipped: boolean
-  openCodeGoApiKey: string
-  openCodeGoCookie: string
-  openCodeGoWorkspaceIdOverride: string
+  openCodeGoConfig: OpenCodeGoResolvedConfig
   onOpenCodeGoApiKeyResolved: (resolution: OpenCodeGoApiKeyResolution) => void
   kimiDisabled: boolean
   fetchKimi: (signal: AbortSignal) => Promise<ProviderRateLimits>
@@ -249,11 +247,12 @@ export function startFullCycleProviderFetches(
             opencodeSignal.aborted
               ? providerDisabledUsageSnapshot('opencode-go')
               : fetchOpenCodeGoUsage({
-                  settingsApiKey: args.openCodeGoApiKey,
+                  settingsApiKey: args.openCodeGoConfig.apiKey,
+                  isAgentEnabled: args.openCodeGoConfig.isAgentEnabled,
                   onApiKeyResolved: args.onOpenCodeGoApiKeyResolved,
-                  cookie: args.openCodeGoCookie,
+                  cookie: args.openCodeGoConfig.sessionCookie,
                   force: args.force,
-                  workspaceIdOverride: args.openCodeGoWorkspaceIdOverride || undefined,
+                  workspaceIdOverride: args.openCodeGoConfig.workspaceIdOverride || undefined,
                   networkProxySettings: args.networkProxySettings,
                   signal: opencodeSignal
                 })

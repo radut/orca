@@ -25,6 +25,8 @@ export type RemoveWorktreeArgs = {
   /** Explicit Force Delete only; the saved always-force preference must not lose submodule commits. */
   discardSubmoduleWork?: boolean
   skipArchive?: boolean
+  /** Hash of the shared archive script the user approved; any other content is refused. */
+  approvedArchiveHash?: string
   /** Explicit failed-archive waiver; skipArchive bypasses execution, and force grants neither permission. */
   allowFailedArchiveHook?: boolean
   snapshotPruneBatchId?: string

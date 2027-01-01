@@ -34,6 +34,7 @@ type StructuredLaunchInput = StructuredCodexLaunchHomeInput
 
 type OrcadAccountServices = {
   services: RuntimeAccountServices
+  claudeRuntimeAuth: Awaited<ReturnType<typeof createProviderAccountServices>>['claudeRuntimeAuth']
   codexRuntimeHome: CodexRuntimeHomeService
   prepareCodexHome: ReturnType<typeof createCodexRuntimeHomeLaunchPreparation>
   /** A terminal's Codex home: a pin saved on this host, else the client's, else the host's. */
@@ -114,6 +115,7 @@ export async function createOrcadAccountServices(args: {
   }
   return {
     services: accountServices,
+    claudeRuntimeAuth: services.claudeRuntimeAuth,
     codexRuntimeHome,
     prepareCodexHome,
     prepareCodexTerminalHome: async (target, launchEnv, context) =>

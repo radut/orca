@@ -12,7 +12,10 @@ import {
   BRIDGE_SESSION_PANE_RETURN_GRANT
 } from '../mobile-web-shell/bridge/protocol/bridge-frame-fields'
 import { readPageComputers } from '../mobile-web-shell/bridge/app-page/page-computers'
-import { matchesRoutePattern } from '../mobile-web-shell/routing/page-route-policy'
+import {
+  holdsGrantsForLocalHop,
+  matchesRoutePattern
+} from '../mobile-web-shell/routing/page-route-policy'
 import type { BridgeRpcClient } from '../mobile-web-shell/bridge/client-state/bridge-rpc-client-contract'
 import { usePageBridgeClient } from '../transport/connection/client-context.web'
 import { forgetLastPush, repeatsLastPush } from './repeated-push'
@@ -102,7 +105,7 @@ export function servedHere(client: BridgeRpcClient, target: string): boolean {
     return false
   }
   const held = session?.grants.native ?? []
-  return declared.grants.every((grant) => held.includes(grant))
+  return holdsGrantsForLocalHop(declared.grants, held)
 }
 
 // 'local' leaves the navigation to the caller; anything else has already gone to the shell or been refused.

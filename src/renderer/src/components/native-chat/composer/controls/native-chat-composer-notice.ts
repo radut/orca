@@ -22,6 +22,7 @@ export type NativeChatComposerNotice = NativeChatComposerNoticeContent & {
     onClick: () => void
     disabled?: boolean
     primary?: boolean
+    wraps?: boolean
     /** Shown before the button, e.g. a failed run's chip. */
     status?: React.ReactNode
   }
@@ -31,7 +32,7 @@ export type NativeChatComposerNotice = NativeChatComposerNoticeContent & {
   /** The host's fuller words under a sign-in notice, collapsed so the notice stays one line. */
   signInDetails?: string
 } & (
-    | { kind: 'error' | 'attachment' | 'device' | 'hidden-characters' | 'context' }
+    | { kind: 'error' | 'attachment' | 'device' | 'hidden-characters' | 'move' | 'context' }
     | { kind: 'host'; tone: 'warning' | 'muted' }
   )
 

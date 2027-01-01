@@ -40,10 +40,14 @@ export type RemoveManagedWorktreeOptions = {
   force?: boolean
   deleteBranch?: boolean
   runHooks?: boolean
+  /** Hash of the shared archive script the user approved; any other content is refused. */
+  approvedArchiveHash?: string
   /** Waives proof that every PTY stopped (#11960). Set by explicit Force Delete only. */
   allowUnverifiedPtyStop?: boolean
   /** Set for a phone: it always forces, but never lists a multi-repo workspace's other changes. */
   keepCompanionChanges?: boolean
+  /** The person was shown no changes in this checkout: refuse, before any hook, if it has some. */
+  keepUncommittedChanges?: boolean
   /** Discards unpushed submodule commits; explicit Force Delete only, never the saved always-force preference. */
   discardSubmoduleWork?: boolean
   /** Waives a FAILED archive hook (#19334). Never implied by `force`, never by `runHooks`. */
@@ -76,6 +80,7 @@ export type RemovalPtyStopOptions = Pick<
 export function localRemovalBranchPolicy(options: RemoveManagedWorktreeOptions) {
   return {
     isArchive: Boolean(options.archive),
+    approvedArchiveHash: options.approvedArchiveHash,
     // Only unattended cleanup supplies the idle veto. Manual removals keep the full proof budget.
     backgroundBranchProof: Boolean(options.beforePtyStop && !options.archive),
     verifiedMergedBranch: options.archive ? undefined : options.verifiedMergedBranch
@@ -87,10 +92,12 @@ export function getRuntimeWorktreeRemovalOptionsKey(
     RemoveManagedWorktreeOptions,
     | 'force'
     | 'runHooks'
+    | 'approvedArchiveHash'
     | 'allowUnverifiedPtyStop'
     | 'discardSubmoduleWork'
     | 'allowFailedArchiveHook'
     | 'keepCompanionChanges'
+    | 'keepUncommittedChanges'
     | 'deleteBranch'
     | 'archive'
     | 'requireMissingCheckout'
@@ -103,15 +110,18 @@ export function getRuntimeWorktreeRemovalOptionsKey(
   const ptyKey = options.allowUnverifiedPtyStop ? 'allow-unverified-pty' : 'require-pty-stop'
   // Archive-waiver retries must not inherit an in-flight attempt's hook refusal.
   const archiveKey = options.allowFailedArchiveHook ? 'allow-failed-archive' : 'require-archive'
-  const hooksKey = options.runHooks ? 'run-hooks' : 'skip-hooks'
+  const hooksKey = options.runHooks
+    ? `run-hooks=${options.approvedArchiveHash ?? ''}`
+    : 'skip-hooks'
   const branchKey =
     options.deleteBranch === undefined
       ? 'legacy-branch'
       : options.deleteBranch
         ? 'delete-branch'
         : 'keep-branch'
-  // A forced delete must not inherit a phone's refusal over another repository's changes.
+  // A forced delete must not inherit a phone's refusal over changes its sheet did not show.
   const companionKey = options.keepCompanionChanges ? ':keep-companion-changes' : ''
+  const uncommittedKey = options.keepUncommittedChanges ? ':keep-uncommitted-changes' : ''
   const missingKey = options.requireMissingCheckout ? ':require-missing' : ''
   // A removal that keeps submodule commits must not join one that discards them.
   const submoduleKey = options.discardSubmoduleWork ? ':discard-submodules' : ''
@@ -122,7 +132,7 @@ export function getRuntimeWorktreeRemovalOptionsKey(
   const vetoKey = options.beforePtyStop ? ':idle-veto' : ''
   // A removal that answers its caller early must not share a reply that never does, nor the reverse.
   const callerKey = options.beforeCallerStop ? ':reply-before-caller-stop' : ''
-  const removalKey = `${options.force ? 'force' : 'normal'}:${hooksKey}:${ptyKey}:${archiveKey}:${branchKey}${missingKey}${submoduleKey}${companionKey}${mergedKey}${vetoKey}${callerKey}`
+  const removalKey = `${options.force ? 'force' : 'normal'}:${hooksKey}:${ptyKey}:${archiveKey}:${branchKey}${missingKey}${submoduleKey}${companionKey}${uncommittedKey}${mergedKey}${vetoKey}${callerKey}`
   // An archive keeps the metadata a plain delete purges; they must never share one reply.
   return options.archive ? `archive:${removalKey}` : removalKey
 }

@@ -251,6 +251,8 @@ export type UISliceContextual = {
   setWorktreeCardsIntroKeptHintOpen: (open: boolean) => void
   claudeDiffPanelNoticeSeen: boolean
   markClaudeDiffPanelNoticeSeen: () => void
+  fleetRunsOnIntroSeen: boolean
+  markFleetRunsOnIntroSeen: () => void
   wslMovedSectionCollapsed: boolean
   setWslMovedSectionCollapsed: (collapsed: boolean) => void
   /** `wslMovedProjectKey`s of moved-project entries hidden from the sidebar. */

@@ -16,6 +16,8 @@ const DIRECT_PAIRINGS_GRANT = 'native.pairings.installations'
 const ANNOUNCE_GRANT = 'native.a11y.announce'
 // Every route follows the iOS edge swipe and goes Back itself; an older or Android shell sends `back`.
 const BACK_SWIPE_PROGRESS_GRANT = 'backSwipeProgress'
+// The screen's buttons stand in the iPhone Duo's side strip; without it (an older app) they stay in its bar.
+const SIDE_STRIP_GRANT = 'sideStrip'
 
 // What an app page asks the app itself to do.
 const APP_GRANTS = ['navigate', 'storage', 'externalLink', 'haptics', 'native.app.act']
@@ -34,8 +36,7 @@ export const MOBILE_WEB_APP_PAGE_ROUTES = [
       'native.media.release',
       'native.link.open',
       ANNOUNCE_GRANT,
-      // The tab bar stands in the iPhone Duo's side strip.
-      'sideStrip',
+      SIDE_STRIP_GRANT,
       DIRECT_PAIRINGS_GRANT
     ]
   },
@@ -52,7 +53,11 @@ export const MOBILE_WEB_APP_PAGE_ROUTES = [
     '/notifications',
     '/voice-settings',
     '/about'
-  ].map((pathname) => ({ pathname, grants: APP_GRANTS, optionalGrants: ['native.link.open'] }))
+  ].map((pathname) => ({
+    pathname,
+    grants: APP_GRANTS,
+    optionalGrants: ['native.link.open', SIDE_STRIP_GRANT]
+  }))
 ]
 
 const DECLARED_PAGE_ROUTES = [
@@ -279,6 +284,16 @@ export const MOBILE_WEB_PAGE_ROUTES = DECLARED_PAGE_ROUTES.map((route) => ({
     ...(route.optionalGrants ?? []),
     DIRECT_PAIRINGS_GRANT,
     ANNOUNCE_GRANT,
-    BACK_SWIPE_PROGRESS_GRANT
+    BACK_SWIPE_PROGRESS_GRANT,
+    // The launcher is a see-through sheet over another screen, whose rail stays in view beside it.
+    // The stack's native.chat.act fills the session's 16th slot, so its buttons stay in the bar there,
+    // and the Files preview it docks goes without too: a docked route may hold no grant the session lacks.
+    ...([
+      '/h/[hostId]/new-workspace',
+      '/h/[hostId]/session/[worktreeId]',
+      '/h/[hostId]/files/preview/[worktreeId]'
+    ].includes(route.pathname)
+      ? []
+      : [SIDE_STRIP_GRANT])
   ]
 }))

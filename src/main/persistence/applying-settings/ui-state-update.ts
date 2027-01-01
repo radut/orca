@@ -180,6 +180,9 @@ export function updatePersistedUI(
           ? sanitizedUpdates.sidebarBotsHeight
           : operations.state.ui?.sidebarBotsHeight
       ) ?? undefined,
+    sidebarBotsHeightIsExact:
+      (sanitizedUpdates.sidebarBotsHeightIsExact ??
+        operations.state.ui?.sidebarBotsHeightIsExact) === true,
     sidebarThreadsHeight:
       normalizeSidebarBotsHeight(
         sanitizedUpdates.sidebarThreadsHeight !== undefined

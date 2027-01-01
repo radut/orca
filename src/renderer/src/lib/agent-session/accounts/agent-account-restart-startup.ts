@@ -17,6 +17,10 @@ import { getIndexedReposById } from '@/store/repos/repository-catalog-index'
 import { repoMatchesHostIdentity } from '@/store/repos/repo-host-identity'
 import { isSessionHeldByAnotherPane } from '@/lib/agent-session/identity/claude-session-pane-holders'
 import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
+import {
+  conversationAgentOf,
+  savedLaunchConfigOf
+} from '#shared/agent-session/lifecycle/resume/custom-agent-resume'
 import { normalizeAgentProviderSession } from '../../../../../shared/agent-session/lifecycle/agent-session-resume'
 import type {
   AgentProviderSessionMetadata,
@@ -100,7 +104,7 @@ export function resolveAgentAccountRestartResumeStartup(
   const paneKey = makePaneKey(args.tabId, args.leafId)
   const entry = state.agentStatusByPaneKey.get(paneKey)
   const sleeping = state.sleepingAgentSessionsByPaneKey[paneKey]
-  const agentType = entry?.agentType ?? sleeping?.agent
+  const agentType = conversationAgentOf(entry?.agentType ?? sleeping?.agent)
   if (agentType !== agent) {
     return null
   }
@@ -124,7 +128,7 @@ export function resolveAgentAccountRestartResumeStartup(
   }
   // A live invocation takes the one decision's answer, none included.
   const launchConfig = entry
-    ? state.getAgentLaunchConfigForStatusEntry(entry)
+    ? savedLaunchConfigOf(entry.agentType, state.getAgentLaunchConfigForStatusEntry(entry))
     : sleeping?.agent === agent
       ? sleeping.launchConfig
       : undefined

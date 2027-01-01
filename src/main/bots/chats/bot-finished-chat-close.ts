@@ -68,7 +68,8 @@ export const sideChatOwesNothingSync = (
   runtime: OrcaRuntimeService,
   botId: string,
   fromIds: readonly OrcaSessionId[],
-  matchIds: ReadonlySet<string>
+  matchIds: ReadonlySet<string>,
+  only?: 'unfinished'
 ): boolean => {
   const db = runtime.parts.orchestration.getExistingOrchestrationDb()
   return sideChatOwesNoRunsOrAutomations(
@@ -76,7 +77,8 @@ export const sideChatOwesNothingSync = (
     runtime.parts.commands.automations.list(),
     botId,
     fromIds,
-    matchIds
+    matchIds,
+    only
   )
 }
 

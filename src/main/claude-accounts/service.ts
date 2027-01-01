@@ -26,13 +26,15 @@ import {
   markManagedAccountSignedOut
 } from '../providers/accounts/host-account-mutation-queue'
 import type { NetworkProxySettings } from '../../shared/network/network-proxy'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import type { ClaudeSelectionOutcome } from './selection/claude-account-selection-sync'
 import { createSignInTracker } from '../telemetry/account-sign-in-telemetry'
 import { routeAdoptedSelection } from '../agent-login-route/agent-login-selection-route'
 
-// Sign-in only reads the proxy, so selection and registration never see network fields.
 type ClaudeAccountServiceStore = Omit<ClaudeAccountStore, 'getSettings'> & {
-  getSettings: () => ClaudeAccountSettings & NetworkProxySettings
+  getSettings: () => ClaudeAccountSettings &
+    NetworkProxySettings &
+    Partial<Pick<GlobalSettings, 'agentCmdOverrides'>>
 }
 
 export class ClaudeAccountService {
@@ -91,7 +93,8 @@ export class ClaudeAccountService {
     (args, config, timeoutMs, options) =>
       this.runLoginCommand(args, config, timeoutMs, {
         ...options,
-        resolveBaseEnvironment: this.resolveBaseEnvironment
+        resolveBaseEnvironment: this.resolveBaseEnvironment,
+        configuredCommand: this.store.getSettings().agentCmdOverrides?.claude
       }),
     () => this.store.getSettings()
   )
@@ -152,14 +155,22 @@ export class ClaudeAccountService {
     channel: HostAccountSignInChannel,
     accountId?: string
   ): Promise<ClaudeRateLimitAccountsState> {
-    this.supersedePendingLogin(true)
+    const attempt = this.signIn.begin()
     const req: ClaudeSignInRequest = accountId ? { accountId } : { runtime: 'host' }
-    return this.mutateAccounts(() => {
-      const done = this.registration.signIn(req, (f) =>
-        runClaudePastedCodeLogin(f, this.runProxiedLoginCommand, channel, this.signIn.setCancel)
-      )
-      return this.signIn.watch('pasted_code', req, done, channel)
+    const queued = this.mutateAccounts(() => {
+      const done = () =>
+        this.registration.signIn(req, (f) => {
+          attempt.check()
+          return runClaudePastedCodeLogin(
+            f,
+            this.runProxiedLoginCommand,
+            channel,
+            attempt.setCancel
+          )
+        })
+      return attempt.watch('pasted_code', req, done, channel)
     })
+    return queued.finally(attempt.end)
   }
 
   waitForSignInLink(): Promise<string | null> {
@@ -192,15 +203,15 @@ export class ClaudeAccountService {
 
   removeAccount(accountId: string, expectedEmail?: string): Promise<ClaudeRateLimitAccountsState> {
     // A refused removal must not cancel a pending re-auth, and a login started later is not ours to cancel.
-    const pendingCancel = this.signIn.pendingCancel()
-    return this.registration.assertRemovalEmail(accountId, expectedEmail).then(() => {
-      this.supersedePendingLogin(false, pendingCancel)
-      return this.mutateAccounts(() =>
-        this.trackSelection(() =>
-          this.registration.removeWithStagedCleanup(accountId, expectedEmail)
+    return this.signIn
+      .supersedeAfter(this.registration.assertRemovalEmail(accountId, expectedEmail))
+      .then(() =>
+        this.mutateAccounts(() =>
+          this.trackSelection(() =>
+            this.registration.removeWithStagedCleanup(accountId, expectedEmail)
+          )
         )
       )
-    })
   }
 
   // Outside the mutation queue: a pending sign-in can hold it for minutes, and this
@@ -332,29 +343,31 @@ export class ClaudeAccountService {
     request: ClaudeSignInRequest,
     copyLink: boolean
   ): Promise<ClaudeRateLimitAccountsState> {
-    this.supersedePendingLogin(true)
+    const attempt = this.signIn.begin()
     // Expose the link promise before queueing so the renderer can request it immediately.
     const signInLink = copyLink ? Promise.withResolvers<string | null>() : null
     this.pendingSignInLink = signInLink?.promise ?? null
-    return this.mutateAccounts(async () => {
-      try {
-        const done = this.registration.signIn(request, (folder) =>
-          runClaudeLoginSession(
+    const queued = this.mutateAccounts(() => {
+      const done = () =>
+        this.registration.signIn(request, (folder) => {
+          attempt.check()
+          return runClaudeLoginSession(
             folder,
             {
               runCommand: this.runProxiedLoginCommand,
-              setCancel: this.signIn.setCancel,
+              setCancel: attempt.setCancel,
               openWslSignInLink: this.openWslSignInLink
             },
             signInLink?.resolve
           )
-        )
-        return await this.signIn.watch(copyLink ? 'copy_link' : 'browser', request, done)
-      } finally {
-        signInLink?.resolve(null)
-        if (signInLink && this.pendingSignInLink === signInLink.promise) {
-          this.pendingSignInLink = null
-        }
+        })
+      return attempt.watch(copyLink ? 'copy_link' : 'browser', request, done)
+    })
+    return queued.finally(() => {
+      attempt.end()
+      signInLink?.resolve(null)
+      if (signInLink && this.pendingSignInLink === signInLink.promise) {
+        this.pendingSignInLink = null
       }
     })
   }

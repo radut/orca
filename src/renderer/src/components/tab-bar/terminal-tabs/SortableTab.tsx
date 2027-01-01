@@ -55,6 +55,7 @@ import { sortableTabHoverAlert } from './sortable-tab-hover-alert'
 
 export default function SortableTab({
   tab,
+  executionHostId,
   titleIsUserNamed = false,
   signalTitle,
   agent: tabAgent,
@@ -177,7 +178,8 @@ export default function SortableTab({
     shell: shellForIcon,
     showUnreadActivity,
     progress: programProgress,
-    identity: identityIcon
+    identity: identityIcon,
+    executionHostId
   }
   // Why: carry the tab's resolved leading icon into the drag overlay so dragged tabs match their resting avatar and status.
   const { attributes, listeners, setNodeRef } = useSortableTabDrag(tab.id, {

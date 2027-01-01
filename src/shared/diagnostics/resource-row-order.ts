@@ -1,4 +1,5 @@
 import { compareCodeUnits } from '../text/compare-code-units'
+import { compareNumericLocaleText } from '../i18n/locale-text-collators'
 
 /** The resource lists' sort: heaviest first by memory or CPU, or by name. */
 export type ResourceSortOption = 'memory' | 'cpu' | 'name'
@@ -42,7 +43,7 @@ export function sortResourceRows<T>(
           ? compareMetricDesc(a.memory, b.memory)
           : sort === 'cpu'
             ? compareMetricDesc(a.cpu, b.cpu)
-            : a.name.localeCompare(b.name)
+            : compareNumericLocaleText(a.name, b.name)
       return byOption || compareCodeUnits(a.id, b.id)
     })
     .map(({ item }) => item)

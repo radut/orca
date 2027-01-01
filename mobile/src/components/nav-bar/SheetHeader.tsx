@@ -30,6 +30,7 @@ import {
   NavBarButtonGroup,
   NavBarButtonOnSheetContext
 } from './NavBarButton'
+import { SheetBarGround } from './SheetBarGround'
 import {
   HeaderAction,
   sheetHeaderActionStylesSheet,
@@ -123,11 +124,13 @@ export function SheetHeader({
         style={
           bar && [
             styles.bar,
+            !bar.onGlass && styles.barSolid,
             PINNED,
             { marginHorizontal: -bar.inset, paddingHorizontal: bar.inset }
           ]
         }
       >
+        {bar?.onGlass ? <SheetBarGround /> : null}
         {stacked ? (
           <View style={styles.heading}>
             <Text
@@ -338,7 +341,8 @@ const PINNED: StyleProp<ViewStyle> = Platform.select({
 })
 
 const stylesSheet = themedStyleSheet((colors) => ({
-  bar: { zIndex: 1, backgroundColor: colors.sheetSurface },
+  bar: { zIndex: 1 },
+  barSolid: { backgroundColor: colors.sheetSurface },
   divider: {
     position: 'absolute',
     left: 0,

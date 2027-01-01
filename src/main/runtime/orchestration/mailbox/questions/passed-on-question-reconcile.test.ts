@@ -114,6 +114,7 @@ class Harness {
       shellOpen: () => false
     }
     this.reconciler = new QuestionReconciler(this.db, {
+      readable: () => true,
       reads,
       notices: (taker, messageIds) =>
         botQuestionNotices(this.runtime(), taker, messageIds, async (sessionId) => {

@@ -32,6 +32,7 @@ describe('a question a script coordinator takes by checking mail', () => {
         shellOpen: () => false,
         botDeleted: () => false
       },
+      readable: () => true,
       notices: async () => (notice) => {
         told.push(notice.messageId)
         db.botRequestOutcomes.recordBotRequestOutcome(notice.messageId, 'unanswered')

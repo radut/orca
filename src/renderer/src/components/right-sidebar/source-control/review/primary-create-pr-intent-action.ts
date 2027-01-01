@@ -221,6 +221,46 @@ function resolveCreatePrIntentPrimaryAction(
   }
 }
 
+/** On the default branch with work to ship, move that work to a new branch first. */
+function resolveCreateBranchForReviewAction(
+  inputs: PrimaryActionInputs,
+  t: Translate = translate
+): PrimaryAction | null {
+  const { hostedReviewCreation } = inputs
+  const hasWork =
+    inputs.stagedCount > 0 ||
+    inputs.hasStageableChanges ||
+    (inputs.branchCommitsAhead ?? 0) > 0 ||
+    (inputs.upstreamStatus?.ahead ?? 0) > 0
+  if (
+    !hasWork ||
+    inputs.hasCurrentBranch === false ||
+    hostedReviewCreation?.blockedReason !== 'default_branch' ||
+    !supportsHostedReviewCreation(hostedReviewCreation.provider)
+  ) {
+    return null
+  }
+  const copy = localizedHostedReviewCopy(
+    resolveSupportedHostedReviewCopyProvider(hostedReviewCreation.provider),
+    t
+  )
+  return {
+    kind: 'create_pr_intent',
+    createsBranch: true,
+    label: t(
+      'auto.components.right.sidebar.source.control.primary.action.createBranchForReview',
+      'Branch and open {{value0}}',
+      { value0: copy.shortLabel }
+    ),
+    title: t(
+      'auto.components.right.sidebar.source.control.primary.action.createBranchForReviewTitle',
+      'Create a branch with this work and open a {{value0}}',
+      { value0: copy.reviewLabel }
+    ),
+    disabled: false
+  }
+}
+
 function resolveLoadingCreatePrHeaderAction(
   hostedReviewCreation: HostedReviewCreationEligibility,
   t: Translate = translate
@@ -281,7 +321,8 @@ export function resolveCreatePrHeaderAction(
     }
   }
 
-  const createPrIntent = resolveCreatePrIntentPrimaryAction(inputs, t)
+  const createPrIntent =
+    resolveCreatePrIntentPrimaryAction(inputs, t) ?? resolveCreateBranchForReviewAction(inputs, t)
   if (createPrIntent) {
     return createPrIntent
   }

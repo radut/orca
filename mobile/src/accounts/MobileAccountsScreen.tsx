@@ -47,8 +47,9 @@ import { ListGroup, SectionHeader, ListRow } from '../components/list/ListGroup'
 import { useRouteHandoff } from '../navigation/route-handoff'
 import { accountPlace, accountPlaceNames, systemDefaultPlace } from './account-place'
 import { useMobileAccountsSnapshot } from './use-mobile-accounts-snapshot'
-import { antigravityBusyId } from './antigravity-account-section'
 import { ProviderAccountSections } from './provider-account-sections'
+import { requestProviderAccountSelect } from './provider-account-select'
+import { useAccountPicks } from './use-account-picks'
 import { cliLoginLabel } from '../../../src/shared/agent-accounts/cli-login-label'
 import {
   getManagedAccountInlineLabel,
@@ -62,7 +63,6 @@ import { useThemedStyles } from '../theme/themed-styles'
 import { ManageOnDesktopHint, useAccountsScreenSignIn } from './sign-in/use-accounts-screen-sign-in'
 import { LoadedContent } from '../components/motion/LoadedContent'
 import { useAccountManageSheet } from './manage/use-account-manage-sheet'
-import { useSelectProviderAccount } from './use-select-provider-account'
 import { AccountManageFooter } from './manage/AccountManageFooter'
 
 type AccountsNotice = { title: string; message: string }
@@ -83,9 +83,10 @@ export function MobileAccountsScreen() {
     () => peekHosts()?.find((host) => host.id === hostId)?.name ?? ''
   )
   const [hostError, setHostError] = useState<string | null>(null)
-  const [busyAccountId, setBusyAccountId] = useState<string | null>(null)
   // The computer took the switch, and the accounts are being read again.
   const [switched, setSwitched] = useState(false)
+  // The saved account a manage action is changing; it keeps the tick where it is, unlike a tapped switch.
+  const [managingId, setManagingId] = useState<string | null>(null)
   const [clockEnabled, setClockEnabled] = useState(false)
   const [notice, setNotice] = useState<AccountsNotice | null>(null)
   const { message: toastMessage, showToast } = useTransientToast()
@@ -108,6 +109,7 @@ export function MobileAccountsScreen() {
     await refresh()
     setSwitched(false)
   }, [refresh])
+  const { picks, pick } = useAccountPicks(client, showSwitched, setNotice)
   const [pulling, pull] = useAskedRefresh(refresh)
   const [asked, ask] = useAskedRefresh(refresh)
   const error = accounts.error ?? hostError
@@ -136,8 +138,7 @@ export function MobileAccountsScreen() {
   })
   // Rename, sign in again, reorder and remove a saved account; automatic switching stays desktop-only.
   // A slow switch, except where the row itself spins.
-  const switching =
-    busyAccountId !== null && !switched && !busyAccountId.startsWith(antigravityBusyId(''))
+  const switching = !switched && [...picks.keys()].some((provider) => provider !== 'antigravity')
   const manage = useAccountManageSheet({
     client,
     connected: connState === 'connected',
@@ -146,7 +147,7 @@ export function MobileAccountsScreen() {
     orderWritable: accounts.orderState?.orderWritable === true,
     orderedIds: (provider) => accounts.orderedAccounts[provider].map((account) => account.id),
     onSignIn: (provider, accountId) => signIn.start({ provider, accountId }),
-    onBusyAccountId: setBusyAccountId,
+    onBusyAccountId: setManagingId,
     onChanged: refresh,
     onNotice: setNotice,
     onToast: showToast
@@ -168,7 +169,7 @@ export function MobileAccountsScreen() {
     client,
     connected: connState === 'connected',
     snapshot,
-    accountMutationBusy: busyAccountId !== null,
+    accountMutationBusy: picks.size > 0 || managingId !== null,
     onSnapshot: acceptSnapshot,
     onNotice: setNotice
   })
@@ -203,13 +204,13 @@ export function MobileAccountsScreen() {
     }
   }, [hostId, t])
 
-  const selectAccount = useSelectProviderAccount({
-    client,
-    snapshot,
-    refresh: showSwitched,
-    onBusyAccountId: setBusyAccountId,
-    onNotice: setNotice
-  })
+  const selectAccount = (provider: ProviderKey, accountId: string | null) => {
+    if (provider !== 'codex' || snapshot?.rateLimits.codexTarget) {
+      pick(provider, accountId, (rpc) =>
+        requestProviderAccountSelect(rpc, snapshot, provider, accountId)
+      )
+    }
+  }
 
   const renderProviderSection = (provider: ProviderKey) => {
     if (!snapshot) {
@@ -221,10 +222,8 @@ export function MobileAccountsScreen() {
         ? getActiveCodexAccountIdForRateLimitTarget(snapshot)
         : state.activeAccountId
     // The tapped account takes the tick at once, and gives it back if the switch fails.
-    const tickedId =
-      busyAccountId === `${provider}:default`
-        ? null
-        : (state.accounts.find((account) => account.id === busyAccountId)?.id ?? activeAccountId)
+    const picked = picks.get(provider)
+    const tickedId = picked === undefined ? activeAccountId : picked
     const activeUsage = getActiveProviderRateLimits(snapshot, provider)
     const readingFor = getAccountUsageReadings(snapshot, provider)
     const sysUsage = getSystemDefaultProviderUsage(snapshot, provider, activeAccountId, readingFor)
@@ -236,10 +235,11 @@ export function MobileAccountsScreen() {
     const defaultPlace = systemDefaultPlace(snapshot, provider)
     // Without a named place, a null account doesn't prove the host uses System default.
     const defaultInUse =
-      activeAccountId === null && (defaultPlace?.runtime === 'host' || !!defaultPlace?.wslDistro)
+      picked === null ||
+      (tickedId === null && (defaultPlace?.runtime === 'host' || !!defaultPlace?.wslDistro))
     // Stored rows may name a selection or Codex target the desktop has since changed.
-    const switchBlocked = busyAccountId !== null || resettingCodex || !live
-    const manageBlocked = busyAccountId !== null || resettingCodex
+    const switchBlocked = resettingCodex || managingId !== null || !live
+    const manageBlocked = picks.size > 0 || managingId !== null || resettingCodex
     const paused = new Set(accounts.orderState?.paused[provider] ?? [])
     return (
       <View>
@@ -263,7 +263,7 @@ export function MobileAccountsScreen() {
                 : () => {
                     // The picked row keeps its press so screen readers still hear it as selected.
                     if (!defaultInUse) {
-                      void selectAccount(provider, null)
+                      selectAccount(provider, null)
                     }
                   }
             }
@@ -327,9 +327,9 @@ export function MobileAccountsScreen() {
                 onPress={
                   offerSignIn && live
                     ? () => signIn.start({ provider, accountId: account.id })
-                    : switchBlocked || isActive || signedOut
+                    : switchBlocked || tickedId === account.id || signedOut
                       ? undefined
-                      : () => void selectAccount(provider, account.id)
+                      : () => selectAccount(provider, account.id)
                 }
                 {...manage.rowProps({ provider, account }, manageBlocked)}
               />
@@ -352,7 +352,7 @@ export function MobileAccountsScreen() {
               summary={resetCredit}
               scopeLabel={resetScopeLabel}
               busy={resettingCodex}
-              disabled={resettingCodex || busyAccountId !== null || earlier}
+              disabled={resettingCodex || picks.size > 0 || earlier}
               onPress={() => live && confirmCodexReset()}
             />
           ) : null}
@@ -426,11 +426,9 @@ export function MobileAccountsScreen() {
                 snapshot={snapshot}
                 now={now}
                 reloadKey={providerAccountsReload}
-                busyAccountId={busyAccountId}
-                switchBlocked={busyAccountId !== null || resettingCodex || !live}
-                onBusyAccountId={setBusyAccountId}
-                onSwitched={showSwitched}
-                onNotice={setNotice}
+                picks={picks}
+                switchBlocked={resettingCodex || managingId !== null || !live}
+                onPick={pick}
                 onToast={showToast}
               />
               <AgentLoginSlotsSection
