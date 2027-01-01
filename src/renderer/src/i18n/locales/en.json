@@ -15437,7 +15437,9 @@
                   "statusUnavailable": "Unavailable",
                   "statusNotInstalled": "Not installed",
                   "statusNotAuthenticated": "Not authenticated",
-                  "scopeFollowsWorkspace": "Checked with the CLI on the host that runs the open workspace."
+                  "scopeFollowsWorkspace": "Checked with the CLI on the host that runs the open workspace.",
+                  "glabConnectedHosts": "Connected to {{hosts}}",
+                  "glabFailedHosts": "Sign-in failed for {{hosts}}"
                 }
               }
             }

@@ -6,7 +6,11 @@ import type {
   PreflightStatus,
   ProviderCliStatus
 } from '#shared/rpc-contract/preflight/preflight-rpc-results'
-import { probeGhAuthentication, isGlabAuthenticated } from './hosted-cli-auth-probe'
+import {
+  probeGhAuthentication,
+  isGlabAuthenticated,
+  type HostedCliAuthResult
+} from './hosted-cli-auth-probe'
 
 type HostedCliCommand = 'gh' | 'glab'
 type NativeHostedCliStatus = Pick<PreflightStatus, 'gh' | 'glab'>
@@ -14,7 +18,7 @@ type HostedCliFullEntry = { result: NativeHostedCliStatus; expiresAt: number }
 
 const AUTH_PROBES = { gh: probeGhAuthentication, glab: isGlabAuthenticated } satisfies Record<
   HostedCliCommand,
-  (probe: { wslTarget: WslPreflightTarget }) => ReturnType<typeof probeGhAuthentication>
+  (probe: { wslTarget: WslPreflightTarget }) => Promise<HostedCliAuthResult>
 >
 
 // Cache per distro and CLI; a short TTL recovers unreachable distros whose failures appear as missing tooling.

@@ -13,6 +13,8 @@ export type ProviderCliStatus = {
   fromWslCache?: boolean
   authRetryAt?: number
   authTimedOut?: boolean
+  /** glab only: the hosts its auth status reports, never the account or token. Absent from older hosts. */
+  hosts?: { host: string; signedIn: boolean }[]
 }
 
 export type PreflightStatus = {
