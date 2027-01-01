@@ -144,22 +144,23 @@ export async function routeRemoteOwnedCall(
     }
   }
   const person = request.method === 'orchestration.approvalAnswer' && isPersonCaller(ctx)
+  // As the access check settled the caller: a restart-resumed worker by its terminal now.
+  const sent = scoped && typeof scoped === 'object' ? { ...scoped } : values
   const res = await forwardWorkerMail(
     runtime,
     ctx,
     request.method,
     subject,
-    // As the access check settled the caller: a restart-resumed worker by its terminal now.
-    scoped && typeof scoped === 'object' ? { ...scoped } : values,
+    sent,
     (method, params) => forwardToLink(runtime, subject, method, access, params, forward, person)
   )
   // Neither a reply nor a send runs this Orca's own method, so what it does to a question is recorded here.
   const isReply = request.method === 'orchestration.reply'
-  const isMail = request.method === 'orchestration.send' && values.type !== 'question'
-  const about = isReply ? subject.questionId : isMail ? stringField(values, 'threadId') : undefined
+  const isMail = request.method === 'orchestration.send' && sent.type !== 'question'
+  const about = isReply ? subject.questionId : isMail ? stringField(sent, 'threadId') : undefined
   if (about) {
-    const sent = { dispatchId: subject.dispatchId, from: stringField(values, 'from') }
-    recordRemoteAskMail(db, about, isReply ? undefined : sent)
+    const mail = { dispatchId: subject.dispatchId, from: stringField(sent, 'from') }
+    recordRemoteAskMail(db, about, isReply ? undefined : mail)
   }
   const forQuestion =
     request.method === 'orchestration.send' ? stringField(values, 'forQuestion') : undefined
