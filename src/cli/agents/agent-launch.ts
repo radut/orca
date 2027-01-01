@@ -15,7 +15,7 @@ import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import { AGENT_LAUNCH_CUSTOM_CLI_RUNTIME_CAPABILITY } from '#shared/agent-launch/contracts/agent-launch-runtime-capability'
 import { getRequiredStringFlag } from '../arguments/flags'
 import { printResult } from '../output/command-result-output'
-import { RuntimeClientError } from '../runtime/connection/types'
+import { RuntimeClientError, RuntimeRpcFailureError } from '../runtime/connection/types'
 import {
   getRequiredWorktreeSelector,
   resolveCurrentWorktreeSelector
@@ -89,9 +89,11 @@ export const AGENT_LAUNCH_HANDLERS: Record<string, CommandHandler> = {
       ? await resolveCurrentWorktreeSelector(cwd, client, { agent: launch.agent })
       : await getRequiredWorktreeSelector(flags, 'worktree', cwd, client)
     const capabilities = await getAgentLaunchCapabilities(client)
-    const accountPin = capabilities
-      ? await readWorkspaceAccountPinFlag(ctx, launch.agent)
-      : undefined
+    // A replay neither saves nor sends the pin, so it must not need the account to still exist.
+    const accountPin =
+      capabilities && !launch.operationId
+        ? await readWorkspaceAccountPinFlag(ctx, launch.agent)
+        : undefined
     if (!capabilities) {
       if (launch.operationId) {
         throw new RuntimeClientError(
@@ -104,7 +106,8 @@ export const AGENT_LAUNCH_HANDLERS: Record<string, CommandHandler> = {
         'This Orca host cannot start agents from the CLI. Update Orca on the execution host.'
       )
     }
-    if (accountPin && !launch.operationId) {
+    const savesPin = Boolean(accountPin && !launch.operationId)
+    if (accountPin && savesPin) {
       await saveWorkspaceAccountPin(client, worktree, accountPin)
     }
     const result = await callAgentLaunch(
@@ -116,7 +119,23 @@ export const AGENT_LAUNCH_HANDLERS: Record<string, CommandHandler> = {
       },
       capabilities,
       rawArgs
-    )
+    ).catch((error: unknown) => {
+      // The pin was its own request, so a failed launch leaves it saved; say so.
+      if (!savesPin || !(error instanceof Error)) {
+        throw error
+      }
+      const note = ` The workspace's --account choice was saved before the launch and stays in effect.`
+      if (error instanceof RuntimeRpcFailureError) {
+        // --json renders the response, so the note must reach it with the code and recovery data.
+        const { response } = error
+        throw new RuntimeRpcFailureError({
+          ...response,
+          error: { ...response.error, message: response.error.message + note }
+        })
+      }
+      error.message += note
+      throw error
+    })
     printResult(result, json, formatAgentLaunch)
   }
 }

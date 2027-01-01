@@ -21,7 +21,7 @@ export class HostLaunchHomeLookup {
       | 'resolveHome'
       | 'resolveHomeAsync'
     >,
-    private readonly pinned: Pick<PinnedHostHome, 'getAccount' | 'resolveHome'>
+    private readonly pinned: Pick<PinnedHostHome, 'resolveReadOnly'>
   ) {}
 
   /** Resolve the launch home without side effects for catalog reads; null means real ~/.codex. */
@@ -29,9 +29,9 @@ export class HostLaunchHomeLookup {
     launchEnv?: NodeJS.ProcessEnv,
     pinTarget?: CodexAccountSelectionTarget
   ): string | null {
-    const pinned = this.pinned.getAccount(pinTarget)
-    if (pinned) {
-      return this.pinned.resolveHome(pinned)
+    const pinnedHome = this.pinned.resolveReadOnly(pinTarget)
+    if (pinnedHome !== undefined) {
+      return pinnedHome
     }
     if (usesLinkedLogin('codex')) {
       return null
@@ -56,9 +56,9 @@ export class HostLaunchHomeLookup {
     launchEnv?: NodeJS.ProcessEnv,
     pinTarget?: CodexAccountSelectionTarget
   ): string | null | Promise<string | null> {
-    const pinned = this.pinned.getAccount(pinTarget)
-    if (pinned) {
-      return this.pinned.resolveHome(pinned)
+    const pinnedHome = this.pinned.resolveReadOnly(pinTarget)
+    if (pinnedHome !== undefined) {
+      return pinnedHome
     }
     if (usesLinkedLogin('codex')) {
       return null
@@ -71,13 +71,8 @@ export class HostLaunchHomeLookup {
 
   resolveLaunchHomeAsync(
     launchEnv?: NodeJS.ProcessEnv,
-    failOnDrift = false,
-    pinTarget?: CodexAccountSelectionTarget
+    failOnDrift = false
   ): Promise<ResolvedHostLaunchHome> {
-    const pinned = this.pinned.getAccount(pinTarget)
-    if (pinned) {
-      return Promise.resolve({ homePath: this.pinned.resolveHome(pinned), selfContained: null })
-    }
     if (usesLinkedLogin('codex')) {
       return Promise.resolve({ homePath: null, selfContained: null })
     }

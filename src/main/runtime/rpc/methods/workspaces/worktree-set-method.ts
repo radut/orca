@@ -7,6 +7,7 @@ import {
 import { ownsHostReadMarks } from '../../../../bots/team-share/teammate-rules'
 import { defineMethod } from '../../core'
 import { readWorkspaceAgents } from './agent-activity-methods'
+import { assertHostAccountPinUpdates } from '../../../../providers/accounts/workspace-account-pin'
 
 export const WORKTREE_SET_METHOD = defineMethod({
   name: 'worktree.set',
@@ -16,6 +17,7 @@ export const WORKTREE_SET_METHOD = defineMethod({
   params: WorktreeSet,
   handler: async (params, { runtime, callerScope, pairedDeviceId }) => {
     const readAt = Date.now()
+    assertHostAccountPinUpdates(params)
     const acknowledgement =
       params.acknowledgeAttention === true && params.isUnread === false
         ? await runtime.parts.chats.workspaceChatRecords
