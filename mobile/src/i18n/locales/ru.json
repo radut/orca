@@ -7523,6 +7523,23 @@
       "needsNewerOrca": "Нужно, чтобы запускать здесь автоматизации",
       "agentVerificationNeedsNewerOrca": "Для проверки агентов этого проекта нужна более новая версия.",
       "once": "Однократно",
+      "runSession": {
+        "never": "Никогда",
+        "idleTimer": "Простой {{elapsed}} / {{limit}}",
+        "waitingTimer": "Ждёт вас {{elapsed}} / {{limit}}",
+        "idleElapsed": "Простой {{elapsed}}",
+        "waitingElapsed": "Ждёт вас {{elapsed}}",
+        "interactive": "Не закрывается: вы в ней печатали",
+        "closedNextRun": "Сессия закрыта при запуске следующего прогона",
+        "closedWaiting": "Сессия закрыта после ожидания вас",
+        "closedIdle": "Сессия закрыта после простоя",
+        "settingsDefault": "Из настроек",
+        "idlePolicy": "Простой: {{value}}",
+        "waitingPolicy": "Ждёт вас: {{value}}",
+        "keepsPrevious": "оставляет терминал или чат предыдущего прогона",
+        "row": "Сессия",
+        "policyRow": "Закрывать сессию прогона"
+      },
       "runsWhenBack": "Запуски появятся, когда {{host}} снова будет на связи"
     },
     "orphanIssues": {
