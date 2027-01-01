@@ -92,12 +92,20 @@ export function useAutomationRunsDashboard({
   }, [state])
   // A session-only run write leaves the automation's updatedAt, so the key alone would miss it.
   const [runWrites, setRunWrites] = useState(0)
+  // A write during a load refreshes once it commits, so a busy automation can't keep restarting it.
+  const loadingRef = useRef(false)
+  const writtenWhileLoadingRef = useRef(false)
   useEffect(() => {
     if (!enabled) {
       return
     }
     return subscribeAutomationHostInvalidation((event) => {
-      if (event.reason === 'run') {
+      if (event.reason !== 'run') {
+        return
+      }
+      if (loadingRef.current) {
+        writtenWhileLoadingRef.current = true
+      } else {
         setRunWrites((count) => count + 1)
       }
     })
@@ -119,9 +127,13 @@ export function useAutomationRunsDashboard({
       committedRef.current = null
       // Why: re-entry shows these entries until its reload starts; they must not count as loaded.
       setState((current) => (current.loading ? current : { ...current, loading: true }))
+      loadingRef.current = false
       return
     }
     const input = inputRef.current
+    // This load reads every shown page afresh, so writes before it need no refresh of their own.
+    loadingRef.current = true
+    writtenWhileLoadingRef.current = false
     let cancelled = false
     const committed = committedRef.current
     const sameQuery =
@@ -206,6 +218,11 @@ export function useAutomationRunsDashboard({
       if (!cancelled) {
         // The page clock ticks once a minute; summary counts would skip runs newer than its last tick.
         setRelativeNow(Date.now())
+        loadingRef.current = false
+        if (writtenWhileLoadingRef.current) {
+          writtenWhileLoadingRef.current = false
+          setRunWrites((count) => count + 1)
+        }
         committedRef.current = { queryKey, reloadToken, loadMoreToken, pagesByRowKey }
         setState({
           entries: buildAutomationRunsDashboardEntries(input.rows, runsByRowKey),
