@@ -11,10 +11,7 @@ import { feedback, pressedStyle } from '../theme/mobile-theme'
 import { useThemedStyles } from '../theme/themed-styles'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import type { DocumentEditDraftOffer } from './use-document-edit-draft'
-import {
-  CLOCK_TIME,
-  SHORT_MONTH_DAY_TIME
-} from '../../../src/shared/i18n/regional-date-time-format'
+import { CLOCK_TIME, SHORT_MONTH_DAY_TIME } from '#shared/i18n/regional-date-time-format'
 
 function savedAtLabel(savedAt: number, intlLocale: string): string {
   const saved = new Date(savedAt)

@@ -2,8 +2,8 @@
 // person's edits saved on the chat's host (when it can), and card files read like visuals.
 
 import { useMemo } from 'react'
-import type { NativeChatMessage } from '../../../../../src/shared/native-chat/native-chat-types'
-import type { OrcaUiCardHost } from '../../../../../src/shared/native-chat/cards/use-orca-ui-chat-cards'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
+import type { OrcaUiCardHost } from '#shared/native-chat/cards/use-orca-ui-chat-cards'
 import {
   cachedMobileNativeChatVisual,
   readMobileNativeChatVisual,

@@ -1,10 +1,7 @@
 import * as z from 'zod'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../transport/rpc/rpc-operation'
 import { rpcResultVariant } from '../transport/rpc/rpc-operation-result-reader'
-import {
-  HOST_CLASSES,
-  HOST_TRUST_TIERS
-} from '../../../src/shared/orchestration/hosts/host-registry-contract'
+import { HOST_CLASSES, HOST_TRUST_TIERS } from '#shared/orchestration/hosts/host-registry-contract'
 
 // The coordinator's own contract; parseFleetSnapshot reads its rows.
 export const fleetSnapshotRead = bindDeferredRpcOperation(

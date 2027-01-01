@@ -2,7 +2,7 @@ import type { Translate } from '../i18n/mobile-i18n'
 import type {
   HostTerminalPreferenceKey,
   HostTerminalPreferenceValue
-} from '../../../src/shared/settings/host-terminal-preferences'
+} from '#shared/settings/host-terminal-preferences'
 import type { HostTerminalThemeSettings } from './host-terminal-theme-model'
 import type { HostSettingRow } from './host-setting-rows'
 import { hostTerminalPreferenceTitle } from './host-terminal-preference-copy'

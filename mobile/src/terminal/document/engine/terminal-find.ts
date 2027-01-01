@@ -1,5 +1,5 @@
-import { buildTerminalSearchOptions } from '../../../../../src/shared/terminal/search/terminal-search-options'
-import { safeFind } from '../../../../../src/shared/terminal/search/terminal-search-safe-find'
+import { buildTerminalSearchOptions } from '#shared/terminal/search/terminal-search-options'
+import { safeFind } from '#shared/terminal/search/terminal-search-safe-find'
 import { notify } from '../host-bridge/host-notify'
 import { cancelSelect } from '../selection/selection-mode'
 import type { TerminalDocumentScope } from '../document-scope'

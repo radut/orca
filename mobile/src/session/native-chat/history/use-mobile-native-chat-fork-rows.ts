@@ -1,15 +1,15 @@
 import { useMemo } from 'react'
-import { latestAgentSessionContextClearSequence } from '../../../../../src/shared/agent-session/conversation-context/agent-session-context-clear'
+import { latestAgentSessionContextClearSequence } from '#shared/agent-session/conversation-context/agent-session-context-clear'
 import {
   projectionBesideStreamedText,
   rowsBesideStreamedText
-} from '../../../../../src/shared/agent-session/view/structured-agent-session-streamed-text-rows'
-import { nativeChatForkInventory } from '../../../../../src/shared/native-chat/transcript/turns/native-chat-fork-offer'
-import type { NativeChatMessage } from '../../../../../src/shared/native-chat/native-chat-types'
+} from '#shared/agent-session/view/structured-agent-session-streamed-text-rows'
+import { nativeChatForkInventory } from '#shared/native-chat/transcript/turns/native-chat-fork-offer'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import {
   nativeChatTurnMembership,
   type NativeChatTurnJournal
-} from '../../../../../src/shared/native-chat/transcript/turns/native-chat-turn-membership'
+} from '#shared/native-chat/transcript/turns/native-chat-turn-membership'
 
 /** The chat rows' turn keys and fork inventory, read beside streamed text so a token changes none. */
 export function useMobileNativeChatForkRows(

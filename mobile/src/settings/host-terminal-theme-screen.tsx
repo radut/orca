@@ -25,7 +25,7 @@ import { useHostSettingSections } from './host-setting-rows'
 import type {
   HostTerminalPreferenceKey,
   HostTerminalPreferenceValue
-} from '../../../src/shared/settings/host-terminal-preferences'
+} from '#shared/settings/host-terminal-preferences'
 
 type ThemeSlot = 'terminalThemeDark' | 'terminalThemeLight'
 

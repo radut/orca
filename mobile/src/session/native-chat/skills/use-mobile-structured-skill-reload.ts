@@ -1,10 +1,10 @@
 import { useCallback, useMemo } from 'react'
-import { AGENT_SESSION_RELOAD_SKILLS_METHOD } from '../../../../../src/shared/agent-session/options/protocol/agent-session-skill-reload'
-import { AGENT_SESSION_RELOAD_SKILLS_RUNTIME_CAPABILITY } from '../../../../../src/shared/agent-session/capabilities/agent-session-runtime-capabilities'
+import { AGENT_SESSION_RELOAD_SKILLS_METHOD } from '#shared/agent-session/options/protocol/agent-session-skill-reload'
+import { AGENT_SESSION_RELOAD_SKILLS_RUNTIME_CAPABILITY } from '#shared/agent-session/capabilities/agent-session-runtime-capabilities'
 import {
   agentSessionSkillReloadFailedNotice,
   agentSessionSkillReloadNotice
-} from '../../../../../src/shared/agent-session/view/agent-session-skill-reload-notice'
+} from '#shared/agent-session/view/agent-session-skill-reload-notice'
 import { translate } from '../../../i18n/mobile-i18n'
 import { useRouteRelaysCapability } from '../../../worktree/execution-hosts/workspace-server-context'
 import type { MobileStructuredAgentSessionArgs } from '../agent-session/mobile-structured-agent-session-contract'

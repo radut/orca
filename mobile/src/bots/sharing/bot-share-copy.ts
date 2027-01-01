@@ -6,10 +6,7 @@ import { translate, type Translate } from '../../i18n/mobile-i18n'
 import { missingMethodText } from '../../transport/rpc/mobile-method-unavailable'
 import { uiDateTimeFormat } from '../../i18n/ui-intl-locale'
 import { botShareErrorCode } from './bot-share-operations'
-import {
-  SHORT_MONTH_DAY,
-  SHORT_MONTH_DAY_TIME
-} from '../../../../src/shared/i18n/regional-date-time-format'
+import { SHORT_MONTH_DAY, SHORT_MONTH_DAY_TIME } from '#shared/i18n/regional-date-time-format'
 
 function copyFor(code: BotShareErrorCode): string {
   switch (code) {

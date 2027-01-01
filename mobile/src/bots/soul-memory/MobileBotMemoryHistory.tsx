@@ -37,7 +37,7 @@ import { MobileBotTextButton } from '../core/MobileBotTextButton'
 import { botMemoryHistory, botMemoryUndo } from './bot-memory-operations'
 import type { MemoryActions } from './MobileBotMemory'
 import { DisclosureChevron } from '../../components/list/DisclosureChevron'
-import { CLOCK_TIME, SHORT_MONTH_DAY } from '../../../../src/shared/i18n/regional-date-time-format'
+import { CLOCK_TIME, SHORT_MONTH_DAY } from '#shared/i18n/regional-date-time-format'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 

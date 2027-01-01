@@ -1,8 +1,5 @@
-import {
-  nameSearchMatches,
-  type NameSearchQuery
-} from '../../../../src/shared/palette-match/name-search-match'
-import { isRepoHidden } from '../../../../src/shared/project/catalog/hidden-projects'
+import { nameSearchMatches, type NameSearchQuery } from '#shared/palette-match/name-search-match'
+import { isRepoHidden } from '#shared/project/catalog/hidden-projects'
 import type { SectionRepo } from './workspace-list-types'
 
 /** Catalog projects without listed rows that the filters and search still admit, shown as empty sections. */

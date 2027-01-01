@@ -1,4 +1,4 @@
-import { normalizeProjectDefaultTuiAgent } from '../../../../src/shared/agent-launch/choices/default-agent-settings'
+import { normalizeProjectDefaultTuiAgent } from '#shared/agent-launch/choices/default-agent-settings'
 import * as z from 'zod'
 import type { TuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-agent-config'

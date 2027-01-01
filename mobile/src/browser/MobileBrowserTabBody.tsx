@@ -4,7 +4,7 @@ import { MobileBrowserSurface } from './MobileBrowserSurface'
 import { MobileBrowserClientHostState } from './pane-view/MobileBrowserClientHostState'
 import type { MobileCreateBrowserRef } from '../session/mobile-browser-create-types'
 import { useRouteRelaysCapability } from '../worktree/execution-hosts/workspace-server-context'
-import { BROWSER_CLIENT_PAGE_PHONE_SCREENSHOT_RUNTIME_CAPABILITY } from '../../../src/shared/browser/runtime/browser-runtime-capabilities'
+import { BROWSER_CLIENT_PAGE_PHONE_SCREENSHOT_RUNTIME_CAPABILITY } from '#shared/browser/runtime/browser-runtime-capabilities'
 
 type Props = ComponentProps<typeof MobileBrowserPane> & {
   // Given, the phone may draw the page itself through this host instead of streaming it.

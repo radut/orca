@@ -1,4 +1,4 @@
-import type { AgentSessionWriteNoticeSentence } from '../../../../../src/shared/agent-session/failures/agent-session-write-notice-copy'
+import type { AgentSessionWriteNoticeSentence } from '#shared/agent-session/failures/agent-session-write-notice-copy'
 import type { Translate } from '../../../i18n/mobile-i18n'
 
 /** Every write-notice sentence's phone copy. */

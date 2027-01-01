@@ -1,6 +1,6 @@
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type { StructuredAgentSessionForkSource } from '#shared/agent-session/lifecycle/operations/structured-agent-session-create'
-import { relayChatForkTranscript } from '../../../../src/shared/rpc-contract/ai-vault/chat-fork-transcript-relay'
+import { relayChatForkTranscript } from '#shared/rpc-contract/ai-vault/chat-fork-transcript-relay'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { randomV4Uuid } from '../../platform/random-v4-uuid'
 import { RpcIncompatibleReplyError } from '../../transport/rpc/rpc-incompatible-reply-error'

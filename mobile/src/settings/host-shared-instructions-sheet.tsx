@@ -10,7 +10,7 @@ import { SettingsNote } from './settings-screen-frame'
 import {
   normalizeSharedInstructions,
   SHARED_INSTRUCTIONS_MAX_LENGTH
-} from '../../../src/shared/agent-instructions/shared-instructions'
+} from '#shared/agent-instructions/shared-instructions'
 
 const LINES = { min: 6, max: 12 }
 
