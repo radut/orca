@@ -1,9 +1,12 @@
 import type { AgentUsageLimitsPart } from '../../runtime/agent-session/agent-usage-limits-part'
+import type { RuntimeMobileNotificationController } from '../../runtime/push/notifications/runtime-mobile-notification-controller'
+import type { TerminalRecords } from '../../runtime/terminal/records/terminal-records-contract'
 import { launchAccountFencedError } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import type { RuntimeConstructionDependencies } from '../../runtime/construction/runtime-construction-dependencies'
 import type { RuntimeAccountServices } from '../../runtime/agent-session/environment/runtime-account-services'
 import type { Store } from '../../persistence/loading-store/store'
 import type { RuntimeAccountController } from '../../runtime/agent-session/environment/runtime-account-controller'
+import { bindAgentLoginNotices } from '../../agent-logins/agent-login-slot-registry'
 import type {
   GetSelectedCodexHomePath,
   PrepareClaudeAuth,
@@ -35,7 +38,7 @@ type StructuredLaunchInput = Parameters<
 
 type OrcadAccountServices = {
   services: RuntimeAccountServices
-  claudeRuntimeAuth: ReturnType<typeof createProviderAccountServices>['claudeRuntimeAuth']
+  claudeRuntimeAuth: Awaited<ReturnType<typeof createProviderAccountServices>>['claudeRuntimeAuth']
   codexRuntimeHome: CodexRuntimeHomeService
   prepareCodexHome: ReturnType<typeof createCodexRuntimeHomeLaunchPreparation>
   prepareClaudeAuth: PrepareClaudeAuth
@@ -59,12 +62,16 @@ type OrcadAccountServices = {
         accounts: Pick<RuntimeAccountController, 'setServices' | 'setCommitMessageAgentEnvironment'>
       }
       usageLimits: Pick<AgentUsageLimitsPart, 'getAutomaticSwitchRuntime'>
+      records: Pick<TerminalRecords, 'hasRunningAccountTerminal'>
+      events: {
+        mobileNotifications: Pick<RuntimeMobileNotificationController, 'dispatchOwnerNotice'>
+      }
     }
   }) => void
 }
 
 /** WSL accounts remain desktop-owned, including pushed CODEX_HOME and structured launch selection. */
-export function createOrcadAccountServices(args: {
+export async function createOrcadAccountServices(args: {
   store: Store
   setClaudeStatusLineListener: (
     listener: ((event: ClaudeStatusLineRateLimits) => void) | null
@@ -78,12 +85,12 @@ export function createOrcadAccountServices(args: {
   desktopOptions?: ReturnType<typeof desktopAccountOptions>
   statusBarVisibility?: ProviderAccountStatusBarVisibilitySource
   isWslHost?: () => boolean
-}): OrcadAccountServices | null {
+}): Promise<OrcadAccountServices | null> {
   if ((args.isWslHost ?? isWslHostOrcadProcess)()) {
     return null
   }
   const { store, clientCodexHomes } = args
-  const services = createProviderAccountServices(store, {
+  const services = await createProviderAccountServices(store, {
     ...args.desktopOptions,
     resolveBaseEnvironment: () => resolveHostAgentBaseEnvironment(store.getSettings()),
     setClaudeStatusLineListener: args.setClaudeStatusLineListener,
@@ -179,6 +186,14 @@ export function createOrcadAccountServices(args: {
         prepareForClaudeLaunch: prepareClaudeAuth,
         resolveBaseEnvironment: () => resolveHostAgentBaseEnvironment(store.getSettings())
       })
+      bindAgentLoginNotices(
+        (notice) =>
+          runtime.parts.events.mobileNotifications.dispatchOwnerNotice(
+            notice,
+            store.getSettings().notifications
+          ),
+        (agent) => runtime.parts.records.hasRunningAccountTerminal(agent)
+      )
     }
   }
 }
