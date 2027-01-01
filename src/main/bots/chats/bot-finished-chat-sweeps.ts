@@ -16,6 +16,7 @@ import {
   conversationRecordReader
 } from '../../runtime/orchestration/addressing/session-lineage/structured-session-lineage'
 import {
+  botChatAutoCloseEnabled,
   botChatLastActivityAt,
   botKeepsFinishedChats,
   closeableBotChat,
@@ -72,6 +73,7 @@ const createOrphanSweeper = (
     QUIET_BOT_CHAT_CLOSE_MS,
     {
       lastActivityAt: botChatLastActivityAt,
+      autoCloseEnabled: () => botChatAutoCloseEnabled(runtime),
       isThreadLinked: (ids) => isThreadLinkedChat(runtime, ids),
       owesNothing: (fromIds, matchIds) => sideChatOwesNothingSync(runtime, '', fromIds, matchIds)
     },
@@ -198,7 +200,7 @@ export async function closeFinishedBotChatsOnStart(
   botsRoot?: string | null
 ): Promise<number> {
   const host = getStructuredAgentSessionHost()
-  if (!host || host.deps.store.readOnly) {
+  if (!host || host.deps.store.readOnly || !botChatAutoCloseEnabled(runtime)) {
     return 0
   }
   const bots = runtime.parts.bots.records.list()
@@ -262,7 +264,7 @@ export async function closeQuietBotChats(
   botsRoot?: string | null
 ): Promise<number> {
   const host = getStructuredAgentSessionHost()
-  if (!host || host.deps.store.readOnly) {
+  if (!host || host.deps.store.readOnly || !botChatAutoCloseEnabled(runtime)) {
     return 0
   }
   const bots = runtime.parts.bots.records.list()

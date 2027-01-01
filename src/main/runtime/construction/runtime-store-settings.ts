@@ -4,7 +4,9 @@ import type { HostOwnedSettings } from '../../../shared/settings/host-owned-sett
 import type { RuntimeStoreFleetSettings } from './runtime-store-fleet-settings'
 
 /** The settings the runtime reads through RuntimeStore.getSettings(). */
-export type RuntimeStoreSettings = Partial<Pick<GlobalSettings, 'uiLanguage'>> & {
+export type RuntimeStoreSettings = Partial<
+  Pick<GlobalSettings, 'uiLanguage' | 'botAutoCloseFinishedChats'>
+> & {
   terminalEqualizeSplits?: boolean
   terminalEqualizeSplitsNoticePending?: boolean
   agentCliUpdateMode?: GlobalSettings['agentCliUpdateMode']

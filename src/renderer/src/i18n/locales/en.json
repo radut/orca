@@ -3040,7 +3040,9 @@
       "defaultSaveFailed": "Couldn’t save this setting for your bots.",
       "trackTasksDescription": "Bots list them under Needs you and In progress. When off, they are only in the chat.",
       "onlyForBot": "Only for {{name}}",
-      "permissionDefaultTooltipTeamDisabled": "{{configured}} is turned off by your team, so it starts in {{mode}}."
+      "permissionDefaultTooltipTeamDisabled": "{{configured}} is turned off by your team, so it starts in {{mode}}.",
+      "autoCloseFinishedChats": "Automatically close finished side chats",
+      "autoCloseFinishedChatsDescription": "Close a side chat once all its items are Done or Canceled, or after 7 quiet days. Chats open in a tab stay open."
     },
     "windowMaterial": {
       "description": "What shows behind translucent terminals. Requires restart.",
