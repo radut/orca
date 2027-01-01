@@ -3,9 +3,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { translate } from '@/i18n/i18n'
 import { cn } from '@/lib/class-names'
 import type { VoiceControlState } from '#shared/voice-control-types'
-import { STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS } from '../status-bar/composition/status-bar-context-menu-policy'
-import { dispatchVoiceControlAction } from './voice-control-events'
-import { useVoiceControlState } from './voice-control-store'
+import { STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS } from './composition/status-bar-context-menu-policy'
+import { dispatchVoiceControlAction } from '../voice-control/voice-control-events'
+import { useVoiceControlState } from '../voice-control/voice-control-store'
 
 // Why: the floating pill can be missed; this segment is the always-visible honest
 // open-mic affordance while any control session is non-idle.

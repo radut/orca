@@ -25,38 +25,10 @@ import {
   withProjectDefaultTuiAgent
 } from './host-agent-launch-preferences-resource'
 import { normalizeProjectDefaultTuiAgent } from '#shared/agent-launch/choices/default-agent-settings'
-import { getRepoIdFromWorktreeId } from '#shared/worktree/id'
-import type { Repo } from '#shared/repository/repo-types'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
-import {
-  findIndexedRepoOwner,
-  findIndexedRepoOwnerForHost
-} from '@/lib/workspace/ownership/repo-owner-index'
+import { projectRepoForWorkspace } from '@/lib/agent-session/launch/routing/project-repo-for-workspace'
 
 const cancelled = (): DOMException => new DOMException('Agent preferences cancelled', 'AbortError')
-
-/** The workspace's project row on its own host; a folder group or floating terminal has none. */
-function projectRepoForWorkspace(
-  state: Pick<AppState, 'repos'>,
-  workspace: ProspectiveWorkspace,
-  executionHostId: string
-): Repo | null {
-  const repoId =
-    workspace.repoId ??
-    (workspace.worktreeId ? getRepoIdFromWorktreeId(workspace.worktreeId) : undefined)
-  if (!repoId || workspace.kind === 'floating') {
-    return null
-  }
-  const host = parseExecutionHostId(executionHostId)
-  const onHost = host && findIndexedRepoOwnerForHost(state.repos, repoId, host.id)
-  if (onHost) {
-    return onHost
-  }
-  // Why: only an unambiguous id may stand in when the owner host's row isn't known yet.
-  return findIndexedRepoOwner(state.repos, repoId)
-    ? (state.repos.find((repo) => repo.id === repoId) ?? null)
-    : null
-}
 
 /** The project's saved default agent, read through the same owner the launch routes to. */
 export function readProjectDefaultTuiAgent(

@@ -66,7 +66,7 @@ import { NativeChatStructuredComposerTrayStack } from '@/components/native-chat/
 import { nativeChatPaneHeader } from '@/components/native-chat/pane/actions/NativeChatPaneHeader'
 import { NativeChatWorkerAutoCloseBanner } from '@/components/native-chat/worker-lifetime/NativeChatWorkerAutoCloseBanner'
 import { structuredAgentSessionReadFailureNotice } from '@/components/native-chat/messages/notices/structured-agent-session-read-failure-notice'
-import { useStructuredChatFailureNotices } from '../../lib/agent-session/messaging/structured-delivery/use-structured-chat-failure-notices'
+import { useStructuredChatFailureNotices } from './session/structured/delivery/use-structured-chat-failure-notices'
 import { useNativeChatHostOutage } from '@/components/native-chat/host-access/use-native-chat-host-outage'
 import { useNativeChatHostOutageNotice } from '@/components/native-chat/host-access/use-native-chat-host-outage-notice'
 import { usePausedBotSendHold } from '@/components/native-chat/host-access/use-paused-bot-send-hold'
