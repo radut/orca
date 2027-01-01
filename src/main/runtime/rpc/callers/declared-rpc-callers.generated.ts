@@ -1251,6 +1251,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'orchestration.fleetRefresh': CALLERS_1,
   'orchestration.fleetSnapshot': CALLERS_1,
   'orchestration.fleetSubscribe': CALLERS_1,
+  'orchestration.fleetWorkerContinueOn': CALLERS_1,
   'orchestration.fleetWorkerMove': CALLERS_1,
   'orchestration.fleetWorkerMoveCancel': CALLERS_1,
   'orchestration.gateCreate': CALLERS_0,
