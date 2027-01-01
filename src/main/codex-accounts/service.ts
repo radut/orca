@@ -231,19 +231,18 @@ export class CodexAccountService {
     return queued.finally(attempt.end)
   }
 
-  async removeAccount(accountId: string, email?: string): Promise<CodexRateLimitAccountsState> {
-    this.supersedePendingLogin()
-    return this.serializeMutation(() => this.selection.remove(accountId, email))
+  removeAccount(accountId: string, email?: string): Promise<CodexRateLimitAccountsState> {
+    // A refused removal must not cancel a pending re-auth, and a login started later is not ours to cancel.
+    return this.signIn
+      .supersedeAfter(this.selection.assertRemovalEmail(accountId, email))
+      .then(() => this.serializeMutation(() => this.selection.remove(accountId, email)))
   }
 
   // Outside the mutation queue: a pending sign-in can hold it for minutes, and this
   // synchronous write touches no state a queued account change reads.
-  renameAccount(
-    accountId: string,
-    displayName: string | null
-  ): Promise<CodexRateLimitAccountsState> {
+  renameAccount(accountId: string, name: string | null): Promise<CodexRateLimitAccountsState> {
     const before = this.store.getSettings().managedAccountDisplayNames
-    const state = this.selection.rename(accountId, displayName)
+    const state = this.selection.rename(accountId, name)
     // Account streams otherwise republish only on usage changes; an unchanged name writes nothing.
     if (this.store.getSettings().managedAccountDisplayNames !== before) {
       for (const listener of this.renameListeners) {
