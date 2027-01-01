@@ -3,7 +3,7 @@ import { getMobileUiLocale } from './mobile-i18n'
 import {
   regionalDateTimeFormat,
   type RegionalDateTimeFormat
-} from '../../../src/shared/i18n/regional-date-time-format'
+} from '#shared/i18n/regional-date-time-format'
 
 // Explicit script/region: Hermes passes tags to the platform formatter, which reads bare `zh` and `pt` differently by OS.
 const INTL_LOCALE: Record<SupportedUiLocale, string> = {

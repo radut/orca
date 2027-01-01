@@ -211,7 +211,8 @@
       "skipped_other": "대화 기록 {{count}}개 건너뜀",
       "title": "에이전트 기록",
       "unknownHostPlatform": "호스트 플랫폼을 확인할 수 없습니다.",
-      "workspace": "워크스페이스"
+      "workspace": "워크스페이스",
+      "waitingForHost": "호스트 대기 중…"
     },
     "resumeTarget": {
       "differentHost": "이 스레드는 다른 호스트에 속합니다. 재개하려면 같은 호스트의 워크스페이스를 여세요.",

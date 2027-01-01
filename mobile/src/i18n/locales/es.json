@@ -212,7 +212,8 @@
       "loading": "Cargando hilos de agente…",
       "showAllAgents": "Mostrar todos los agentes",
       "showAllSessions": "Mostrar todos los tipos de hilo",
-      "needsNewerOrca": "El historial de agentes necesita una versión más reciente."
+      "needsNewerOrca": "El historial de agentes necesita una versión más reciente.",
+      "waitingForHost": "Esperando al host…"
     },
     "resumeTarget": {
       "differentHost": "Este hilo pertenece a un host diferente. Abre un espacio de trabajo en el mismo host para reanudarlo.",
