@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs'
 import type { OrchestrationDb } from './orchestration-db'
-import { constructOrchestrationDb, orchestrationDbClassLoaded } from './orchestration-db-class'
+import { orchestrationDbClassLoaded } from './orchestration-db-class'
+import { openRuntimeOrchestrationDb } from './open-runtime-orchestration-db'
 import { hasOrchestrationState } from './orchestration-state-probe'
 import {
   OrchestrationDbMaintenance,
@@ -58,7 +59,7 @@ export class OrchestrationDatabase {
     }
     // Defer until userData is final; tests can inject an in-memory DB.
     if (!this.current) {
-      const db = constructOrchestrationDb(this.host.path())
+      const db = openRuntimeOrchestrationDb(this.host.path())
       this.current = db
       // Preserve off-main-thread WAL checkpointing for receipt writes without arming an idle 5s poll timer.
       const checkpoints = checkpointOffMainThread(db, { pollWhenIdle: false })
