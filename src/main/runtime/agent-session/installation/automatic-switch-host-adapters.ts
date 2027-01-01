@@ -46,7 +46,7 @@ import {
   type CodexAutomaticTerminalRuntime
 } from '../../session-lifecycle/projection/codex-automatic-terminal-adapter'
 import { runAdvanceBlockedCodexSelectionForResume } from '../../../codex/history/resume/codex-resume-account-eligibility'
-import { withLinkedLoginSwitching } from '../../../agent-logins/agent-login-slot-registry'
+import { withLinkedLoginSwitching } from '../../agent-logins/agent-login-slot-registry'
 import { withWorkspacePins } from '../../../providers/accounts/workspace-pinned-switch-cuts'
 
 export type HostAutomaticSwitchAdapterDeps = {

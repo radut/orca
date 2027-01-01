@@ -1,5 +1,5 @@
 import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import type { OrcaRuntimeService } from '../orca-runtime'
 import { FlowStore, flowStoreFile } from './flow-store'
 import { FlowRunner } from './flow-runner'
 import { FlowDrafts } from './flow-drafts'

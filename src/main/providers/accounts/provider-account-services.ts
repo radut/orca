@@ -32,7 +32,7 @@ import {
   installStatusBarUsagePolicySync,
   type ProviderAccountStatusBarVisibilitySource
 } from './status-bar-usage-policy-sync'
-import { installAgentLoginSlots } from '../../agent-logins/agent-login-slot-registry'
+import { installAgentLoginSlots } from '../../runtime/agent-logins/agent-login-slot-registry'
 import { resolveLinkedClaudeUsage, resolveLinkedCodexUsage } from './linked-account-usage'
 import { providerLiveUsageAccounts } from './provider-live-usage-accounts'
 import { readMiniMaxUsageConfig } from '../../minimax/minimax-usage-config'

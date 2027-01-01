@@ -29,7 +29,7 @@ import type { NetworkProxySettings } from '../../shared/network/network-proxy'
 import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import type { ClaudeSelectionOutcome } from './selection/claude-account-selection-sync'
 import { createSignInTracker } from '../telemetry/account-sign-in-telemetry'
-import { routeAdoptedSelection } from '../agent-logins/agent-login-selection-route'
+import { routeAdoptedSelection } from '../agent-login-route/agent-login-selection-route'
 
 type ClaudeAccountServiceStore = Omit<ClaudeAccountStore, 'getSettings'> & {
   getSettings: () => ClaudeAccountSettings &
