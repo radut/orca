@@ -14,6 +14,8 @@ const PANE_IDENTITY_ENV_KEYS = [
   'ORCA_AGENT_LAUNCH_TOKEN',
   'ORCA_CUSTOM_CLI_AGENT_ID',
   'ORCA_CUSTOM_CLAUDE_OWN_LOGIN',
+  // Program Resume (OSC 7577): each pane gets its own; an inherited token is another terminal's.
+  'OSC7577_TOKEN',
   'JCODE_RUNTIME_DIR',
   ...FIGTERM_SESSION_ENV_KEYS,
   // Per-viewer: an Orca started from a remote viewer's pane must not mark its own local panes.
