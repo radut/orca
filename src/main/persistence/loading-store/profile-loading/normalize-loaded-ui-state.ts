@@ -8,6 +8,7 @@ import { migrateExplorerDisplayRoots } from '../../../../shared/file-listing/fil
 import { getWorktreeCardModeProperties } from '../../../../shared/worktree/row-display/card-properties'
 import { normalizePersistedWorkspaceStatuses } from '../../../../shared/workspace/status/workspace-statuses'
 import {
+  normalizeNotificationsMutedByTabId,
   normalizeRightSidebarExplorerView,
   normalizeRightSidebarTab,
   normalizeSortBy
@@ -150,6 +151,9 @@ export function normalizeLoadedUiState(
     gitGraphFiltersByWorktree: salvageMap('gitGraphFiltersByWorktree'),
     showDotfilesByWorktree: salvageMap('showDotfilesByWorktree'),
     notificationsMutedByWorktree: salvageMap('notificationsMutedByWorktree'),
+    notificationsMutedByTabId: normalizeNotificationsMutedByTabId(
+      parsed.ui?.notificationsMutedByTabId
+    ),
     workspaceStatuses,
     _workspaceStatusesDefaultOrderMigrated: true,
     _workspaceStatusesReorderedDefaultRepaired: true,

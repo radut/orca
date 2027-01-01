@@ -8,3 +8,11 @@ export function isWorktreeNotificationDeliveryMuted(
 ): boolean {
   return state.notificationsMutedByWorktree?.[workspaceId] === true
 }
+
+/** The user's per-tab "Mute Notifications" choice, with the same delivery-only semantics. */
+export function isTabNotificationDeliveryMuted(
+  state: Pick<AppState, 'notificationsMutedByTabId'>,
+  tabId: string | null | undefined
+): boolean {
+  return Boolean(tabId && state.notificationsMutedByTabId?.[tabId] === true)
+}
