@@ -9,6 +9,7 @@ import type { HostSectionRow } from '../../../../src/shared/sidebar-list/hosts/h
 import type { GroupHeaderRow } from '../../../../src/shared/sidebar-list/row-types'
 import type { Worktree as HostWorktree } from '../../../../src/shared/worktree/types'
 import { composeWorktreeHostIdentity } from '../../../../src/shared/worktree/host-qualified-identity'
+import { prepareNameSearchQuery } from '../../../../src/shared/palette-match/name-search-match'
 import type {
   Section,
   SectionRepo,
@@ -34,7 +35,7 @@ import {
 import type { HiddenProjects } from '../../../../src/shared/project/catalog/hidden-projects'
 import type { ProjectGroup } from '../../../../src/shared/project/groups/project-group-types'
 import { buildProjectGroupSearchScope } from '../../worktree/workspace-list/workspace-list-search'
-import { narrowFeedSections } from './narrow-feed-sections'
+import { narrowHostFeedSections } from './narrow-feed-sections'
 import type { Translate } from '../../i18n/mobile-i18n'
 import {
   translateWorkspaceStatusLabel,
@@ -137,7 +138,7 @@ function hostSectionKeys(
 
 export function buildHostFeedSections(sources: HostFeedListSources): Section[] {
   const liveRowOf = indexLiveRows(sources.liveRows, sources.repoHostIdByRepoId)
-  const query = sources.search.trim().toLowerCase()
+  const query = prepareNameSearchQuery(sources.search)
   const groupLabels = workspaceGroupLabels(sources.t)
   const sections: Section[] = []
   let sectionHostId: ExecutionHostId | null = null
@@ -297,9 +298,9 @@ export function buildHostFeedSections(sources: HostFeedListSources): Section[] {
   const groupSearch = buildProjectGroupSearchScope(
     sources.projectGroups ?? [],
     sources.repos ?? [],
-    query
+    sources.search.trim().toLowerCase()
   )
-  return narrowFeedSections(sections, query, hostHeaderKeys, groupSearch.matchesRow)
+  return narrowHostFeedSections(sections, query, hostHeaderKeys, groupSearch.matchesRow)
 }
 
 // Older hosts with unreadable feeds still list filtered worktree.ps rows in served order without headers.
