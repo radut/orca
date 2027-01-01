@@ -35,11 +35,30 @@ function formatHost(host: RegisteredHost): string {
       : '  no facts yet (run with --refresh)',
     ...(host.probeError ? [`  did not answer: ${host.probeError}`] : []),
     ...(host.draining ? ['  draining: no new work goes there until it is undrained'] : []),
+    ...roleLines(host),
     ...roomLines(host),
     ...(host.identityChangedAt
       ? [`  reports another installation since ${host.identityChangedAt}; trust reset to none`]
       : [])
   ].join('\n')
+}
+
+function roleLines(host: RegisteredHost): string[] {
+  if (host.fleetRole === undefined) {
+    return []
+  }
+  const role =
+    host.fleetRole === 'worker'
+      ? `fleet worker (${host.workerVia ?? 'owner'})`
+      : host.fleetRole === 'stopping'
+        ? 'leaving the fleet (no new work; remote host once its workers are gone)'
+        : 'remote host only (a person makes it a fleet worker with Use as fleet worker in Fleet)'
+  const cu = host.facts?.computerUse
+  const computer =
+    cu === undefined || cu === null
+      ? []
+      : [`  computer use: ${cu.state}${cu.reason ? ` (${cu.reason})` : ''}`]
+  return [`  role: ${role}`, ...computer]
 }
 
 function roomLines(host: RegisteredHost): string[] {

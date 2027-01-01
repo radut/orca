@@ -36,13 +36,44 @@ export const ORCHESTRATION_HOST_COMMAND_SPECS: CommandSpec[] = [
     examples: ['orca orchestration fleet-page off']
   },
   {
+    path: ['orchestration', 'fleet', 'computer-use', 'on'],
+    summary: 'Offer computer use on this host to work its coordinator places here',
+    usage: 'orca orchestration fleet computer-use on [--json]',
+    allowedFlags: [...GLOBAL_FLAGS],
+    notes: [
+      'Lets agents the coordinator starts here drive this desktop, so a person turns it on in the Orca app on this host (Settings > Experimental > Worker fleet); from the CLI or an agent it is refused. The host then reports computer use as ready (macOS, Accessibility and Screen Recording granted, session unlocked) or unavailable with the reason.'
+    ],
+    examples: ['orca orchestration fleet computer-use on']
+  },
+  {
+    path: ['orchestration', 'fleet', 'computer-use', 'off'],
+    summary: 'Stop offering computer use on this host to its coordinator',
+    usage: 'orca orchestration fleet computer-use off [--json]',
+    allowedFlags: [...GLOBAL_FLAGS],
+    notes: ['Anyone may turn it off; work already running keeps what it has.'],
+    examples: ['orca orchestration fleet computer-use off']
+  },
+  {
+    // --host names the fleet host here, not the CLI route: list such commands in hostFlagNamesFleetHost.
+    path: ['orchestration', 'host-role'],
+    summary: 'Make a paired host a fleet worker, or stop it being one (it stays a remote host)',
+    usage: 'orca orchestration host-role --host <name> --worker <on|off> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'host', 'worker'],
+    notes: [
+      'With the worker fleet on, pairing makes a server a remote host only: you browse it and open its projects, terminals and chats, but placement starts no workers there. A server becomes a fleet worker by joining with a worker join link, or when a person uses it as one (Use as fleet worker in Fleet, or this command from the Orca app or a paired phone); from the CLI or an agent `--worker on` is refused.',
+      '`--worker off` may come from anyone: new work stops at once, its workers move away at their next turn end (or finish), and the host is a remote host only once nothing runs there. Joined workers leave with `orca leave` on them or Remove in Fleet; pool members follow their pool.',
+      'A re-pair under another key drops the role, as it drops trust. With the worker fleet off every paired server takes `--on` work as before.'
+    ],
+    examples: ['orca orchestration host-role --host build-box --worker off']
+  },
+  {
     path: ['orchestration', 'host-list'],
     summary: 'List the hosts work can be placed on, with their settings, lease and load',
     usage: 'orca orchestration host-list [--refresh] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'refresh'],
     booleanFlags: ['refresh'],
     notes: [
-      'Every paired server plus this Orca itself (`local`). Settings are yours; facts (os, Orca version, agent CLIs) are what each host last said about itself; the lease state is read live from liveness.',
+      'Every paired server plus this Orca itself (`local`), with its role (fleet worker, leaving, or remote host only) and computer use while the worker fleet is on. Settings are yours; facts (os, Orca version, agent CLIs) are what each host last said about itself; the lease state is read live from liveness.',
       '--refresh asks every host whose lease is live (or unknown) about itself now.'
     ],
     examples: ['orca orchestration host-list', 'orca orchestration host-list --refresh --json']
