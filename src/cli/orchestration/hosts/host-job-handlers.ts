@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { CommandHandler } from '../../dispatch/dispatch'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import { printResult } from '../../output/command-result-output'
 import {
   getOptionalNonNegativeIntegerFlag,
@@ -57,11 +58,11 @@ function settled(show: HostJobShow): boolean {
   return show.job.state !== 'starting' && show.job.state !== 'running'
 }
 
-/** A finished job's own status becomes the command's, so scripts can branch on it. */
-function exitWith(show: HostJobShow): void {
+/** A finished job's own status becomes the command's, so scripts can branch on it; a started one may still be going. */
+function exitWith(show: HostJobShow, started = false): void {
   if (show.job.state === 'exited' && show.job.exitCode !== null && show.job.exitCode !== 0) {
     process.exitCode = show.job.exitCode
-  } else if (show.job.state !== 'exited') {
+  } else if (show.job.state !== 'exited' && !(started && !settled(show))) {
     process.exitCode = 1
   }
 }
@@ -89,7 +90,7 @@ export const ORCHESTRATION_JOB_HANDLERS: Record<string, CommandHandler> = {
       from: getOptionalStringFlag(flags, 'from')
     }
     let response = await againOnTimeout(START_RESENDS, () =>
-      client.call<HostJobShow>(
+      client.call<RpcResultByMethod['orchestration.jobStart']>(
         'orchestration.jobStart',
         start,
         queueMs ? { timeoutMs: queueMs + START_GRACE_MS } : undefined
@@ -105,11 +106,7 @@ export const ORCHESTRATION_JOB_HANDLERS: Record<string, CommandHandler> = {
       const waitMs = Math.min(WAIT_STEP_MS, left)
       const job = response.result.job.jobId
       response = await againOnTimeout(SHOW_RETRIES, () =>
-        client.call<HostJobShow>(
-          'orchestration.jobShow',
-          { job, waitMs },
-          { timeoutMs: waitMs + SHOW_GRACE_MS }
-        )
+        client.call('orchestration.jobShow', { job, waitMs }, { timeoutMs: waitMs + SHOW_GRACE_MS })
       )
     }
     printResult(response, json, formatShow)
@@ -118,11 +115,11 @@ export const ORCHESTRATION_JOB_HANDLERS: Record<string, CommandHandler> = {
       process.exitCode = 124
       return
     }
-    exitWith(response.result)
+    exitWith(response.result, true)
   },
   'orchestration job-show': async ({ flags, client, json }) => {
     const waitMs = getOptionalNonNegativeIntegerFlag(flags, 'wait-ms')
-    const response = await client.call<HostJobShow>(
+    const response = await client.call(
       'orchestration.jobShow',
       {
         job: getRequiredStringFlag(flags, 'job'),
@@ -135,7 +132,7 @@ export const ORCHESTRATION_JOB_HANDLERS: Record<string, CommandHandler> = {
     exitWith(response.result)
   },
   'orchestration job-list': async ({ flags, client, json }) => {
-    const result = await client.call<{ jobs: HostJob[] }>('orchestration.jobList', {
+    const result = await client.call('orchestration.jobList', {
       limit: getOptionalNonNegativeIntegerFlag(flags, 'limit')
     })
     printResult(result, json, (r) => (r.jobs.length ? r.jobs.map(jobLine).join('\n') : 'No jobs.'))
