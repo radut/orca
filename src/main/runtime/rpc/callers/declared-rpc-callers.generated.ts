@@ -1527,6 +1527,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'secretRequests.create': CALLERS_0,
   'secretRequests.respond': CALLERS_1,
   'secretRequests.subscribe': CALLERS_1,
+  'secretRequests.unsubscribe': CALLERS_1,
   'secretRequests.wait': CALLERS_0,
   'session.readTerminalScrollback': CALLERS_8,
   'session.tabs.activate': CALLERS_9,

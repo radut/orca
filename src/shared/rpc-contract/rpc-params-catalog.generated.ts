@@ -1547,7 +1547,8 @@ import {
   SecretRequestCreateParams,
   SecretRequestRespondParams,
   SecretRequestWaitParams,
-  SecretRequestsSubscribeParams
+  SecretRequestsSubscribeParams,
+  SecretRequestsUnsubscribeParams
 } from '../secret-requests/secret-request-contract'
 import { RepoIconDataUrlsParams } from '../sidebar-list/catalog/repo-icon-data-urls-contract'
 import { SidebarInputsReadParams } from '../sidebar-list/feed/sidebar-inputs-feed-contract'
@@ -2966,6 +2967,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'secretRequests.create': SecretRequestCreateParams,
   'secretRequests.respond': SecretRequestRespondParams,
   'secretRequests.subscribe': SecretRequestsSubscribeParams,
+  'secretRequests.unsubscribe': SecretRequestsUnsubscribeParams,
   'secretRequests.wait': SecretRequestWaitParams,
   'session.readTerminalScrollback': SessionReadTerminalScrollbackParams,
   'session.tabs.activate': BotLinkActivateTab,
