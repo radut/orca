@@ -4,6 +4,7 @@
   "pages": [
     "overview",
     "reference",
+    "tui",
     "orchestration",
     "mcp-server",
     "automations",
