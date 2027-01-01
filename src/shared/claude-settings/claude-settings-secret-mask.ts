@@ -1,3 +1,4 @@
+import { isPlainRecord } from '../validation/plain-record'
 export const CLAUDE_SETTINGS_MASKED_VALUE = '••••••'
 
 const SECRET_NAME =
@@ -8,7 +9,7 @@ function looksLikeSecretName(name: string): boolean {
 
 /** Masks every `env` value (they routinely carry keys, headers and URLs with passwords) and strings under secret-looking names. */
 export function maskClaudeSettingsSecrets(key: string, value: unknown): unknown {
-  if (key === 'env' && isPlainObject(value)) {
+  if (key === 'env' && isPlainRecord(value)) {
     return Object.fromEntries(
       Object.keys(value).map((name) => [name, CLAUDE_SETTINGS_MASKED_VALUE])
     )
@@ -23,14 +24,10 @@ function maskNested(key: string, value: unknown): unknown {
   if (Array.isArray(value)) {
     return value.map((entry) => maskNested(key, entry))
   }
-  if (isPlainObject(value)) {
+  if (isPlainRecord(value)) {
     return Object.fromEntries(
       Object.entries(value).map(([name, entry]) => [name, maskNested(name, entry)])
     )
   }
   return value
-}
-
-export function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
