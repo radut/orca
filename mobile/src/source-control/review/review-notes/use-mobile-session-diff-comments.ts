@@ -102,7 +102,8 @@ export function useMobileSessionDiffComments(
   const saveDiffComments = useCallback(
     async (
       next: DiffComment[],
-      options: SendRequestOptions = NOTES_REQUEST_OPTIONS
+      options: SendRequestOptions = NOTES_REQUEST_OPTIONS,
+      delivered?: readonly DiffComment[]
     ): Promise<DiffComment[]> => {
       const sync = notesSync
       const save = { base: diffCommentsRef.current, next }
@@ -121,7 +122,9 @@ export function useMobileSessionDiffComments(
             {
               worktree: `id:${worktreeId}`,
               diffComments: [...rebased],
-              diffCommentsBase: [...base]
+              diffCommentsBase: [...base],
+              // Lets the host also clear a delivered finding handed over to a new id; older hosts ignore it.
+              ...(delivered ? { deliveredDiffCommentSnapshots: [...delivered] } : {})
             },
             options
           )
@@ -296,19 +299,15 @@ export function useMobileSessionDiffComments(
 
   const clearDeliveredDiffComments = useCallback(
     async (delivered: readonly DiffComment[]): Promise<void> => {
-      const previous = diffCommentsRef.current
-      const next = removeDeliveredMobileDiffComments(previous, delivered)
-      if (next.length === previous.length) {
+      // Nothing here may match when a rerun handed the note over; the host still clears it then.
+      if (delivered.length === 0) {
         return
       }
+      const next = removeDeliveredMobileDiffComments(diffCommentsRef.current, delivered)
       setDiffCommentBusy(true)
-      try {
-        await saveDiffComments(next, DELIVERED_CLEANUP_REQUEST_OPTIONS)
-      } catch {
-        // saveDiffComments already restored the delivered notes.
-      } finally {
-        setDiffCommentBusy(false)
-      }
+      // saveDiffComments already restored the delivered notes on failure.
+      await saveDiffComments(next, DELIVERED_CLEANUP_REQUEST_OPTIONS, delivered).catch(() => {})
+      setDiffCommentBusy(false)
     },
     [saveDiffComments]
   )
