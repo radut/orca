@@ -293,7 +293,7 @@ export const NativeChatComposerPane = forwardRef<ComposerHandle, C.NativeChatCom
       ...mentions.submitHold,
       ...orcaAway?.submitHold,
       preparingDrop: fileDrops.preparingDrop,
-      agentGone: sendBlocked,
+      sendPaused: sendBlocked || sessionOptions.ptyCommandRouting.isDispatchingSessionOption,
       sendPty,
       sendStructured,
       submitEmpty: launchPrompt?.onEmptySubmit,

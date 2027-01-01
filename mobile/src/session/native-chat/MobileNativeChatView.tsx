@@ -132,6 +132,7 @@ export function MobileNativeChatView({
   hostOutage = null,
   agentInstall = null,
   agentNotice = null,
+  agentExited = false,
   sendErrorMessage,
   onClearSendError,
   onDismissSendError,
@@ -240,19 +241,19 @@ export function MobileNativeChatView({
   const offlineQueue = useMobileNativeChatOfflineQueue({
     scope: draftKey,
     inputLockReason: inputLockReason ?? null,
+    agentExited,
     held: member || (structuredActivityUi ? status !== 'ready' : waitingOnYou),
     send: sendToHost,
     readTargetSelection: useCallback(() => pickedTargetSelection, [pickedTargetSelection])
   })
   // Typed card fallbacks still need the host's refusal. Never add them to a member's queue.
-  const sendMessage = member ? sendToHost : offlineQueue.send
   const handleSend = useCallback(
     async (...send: Parameters<typeof onSend>): Promise<boolean> => {
       // Retire the previous notice before this action can report a new one.
       onClearSendError?.()
-      return sendWithPin(() => sendMessage(...send))
+      return sendWithPin(() => (member ? sendToHost : offlineQueue.send)(...send))
     },
-    [sendMessage, onClearSendError, sendWithPin]
+    [member, sendToHost, offlineQueue.send, onClearSendError, sendWithPin]
   )
 
   const delivery = useMobileNativeChatRefusedSends({

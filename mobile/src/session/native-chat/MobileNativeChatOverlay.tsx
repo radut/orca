@@ -379,6 +379,7 @@ export function MobileNativeChatOverlayContent({
                       hostOutage={hostOutage}
                       agentInstall={agentInstall}
                       agentNotice={agentNotice}
+                      agentExited={controller.nativeChatAgentPresence?.presence.exit != null}
                       sendErrorMessage={
                         continueFailed
                           ? t(
