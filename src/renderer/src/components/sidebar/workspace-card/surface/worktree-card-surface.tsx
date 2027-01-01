@@ -19,6 +19,8 @@ import { TabCards } from '../../threads/unified/TabCards'
 import { useCardThreadRows } from '../../threads/unified/use-card-thread-rows'
 import { useIsUnnamedThread } from '../../threads/unified/use-thread-home-tabs'
 import { agentThreadName } from '../../threads/unified/unnamed-thread-name'
+import { IndexShortcutBadge } from '@/components/ui/IndexShortcutBadge'
+import { useWorktreeShortcutDigit } from '../../worktree-list/listing/use-worktree-shortcut-digit'
 import { WORKTREE_CARD_SURFACE_LEFT_INSET } from '../../worktree-list/rows/indentation'
 
 let contentObserver: ResizeObserver | undefined
@@ -135,6 +137,7 @@ function CardSurface({ card }: CardSurfaceProps): React.JSX.Element {
     !!tabs?.length && tabs.every(({ contentType }) => contentType !== 'terminal')
   const isSleeping = useIsSleepingWorktree(worktree.id) && !isWindowMarker && !nothingToWake
   const { newCardStyleV2 } = card
+  const shortcutDigit = useWorktreeShortcutDigit(worktree.id, worktree.hostId)
   const geometryFor = (statusLane: boolean) =>
     getWorktreeCardFrameGeometry({
       flushSurface,
@@ -226,6 +229,7 @@ function CardSurface({ card }: CardSurfaceProps): React.JSX.Element {
       aria-busy={isDeleting}
       style={cardStyle}
     >
+      <IndexShortcutBadge digit={shortcutDigit} />
       {isDeleting && (
         <div className="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-background/50 backdrop-blur-[1px]">
           <div className="inline-flex items-center gap-1.5 rounded-full bg-background px-3 py-1 text-[11px] font-medium text-foreground shadow-sm border border-border/50">
