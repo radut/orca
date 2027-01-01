@@ -36,6 +36,9 @@ const updateFeedUrl = Platform.OS === 'ios' ? readUpdateFeedUrl(Constants.expoCo
 export const isRetiredGithubAndroidApp =
   Platform.OS === 'android' && Constants.expoConfig?.android?.package === 'com.stably.orca.mobile'
 
+const isUpstreamAndroidPackage =
+  isRetiredGithubAndroidApp || Constants.expoConfig?.android?.package === 'dev.orca.app'
+
 /** Play delivers this install's updates and forbids other update channels. */
 export const isGooglePlayInstall =
   Platform.OS === 'android' && (OrcaPlayStorePresence?.isInstalledByPlayStore() ?? false)
@@ -43,7 +46,8 @@ export const isGooglePlayInstall =
 /** The channel that installed this binary. */
 function resolveAppUpdateSource(): AppUpdateSource | null {
   if (Platform.OS === 'android') {
-    if (isGooglePlayInstall) {
+    // Upstream's GitHub APKs are another package, so they cannot update this fork build.
+    if (isGooglePlayInstall || !isUpstreamAndroidPackage) {
       return null
     }
     return createGithubReleaseUpdateSource(
