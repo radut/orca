@@ -78,6 +78,8 @@ export function workerSurfaceFactory(
     },
     createTerminalAgent: async ({ worktreeId }) => {
       recordSurfaceStage(worktreeId)
+      // Read before the launch is settled again below, which rebuilds it without the account.
+      const { accountEnv } = args.launch
       const dispatch = args.db.dispatches.getDispatchContextById(args.dispatchId)
       if (args.mode.mode === 'structured') {
         args.launch = await withoutBotLaunchChoicesOffHost({
@@ -107,7 +109,7 @@ export function workerSurfaceFactory(
         agent,
         ...attachedRoleOf(args.params),
         ...(args.launch.preferences ? { launchPreferences: args.launch.preferences } : {}),
-        ...(args.launch.accountEnv ? { accountEnv: args.launch.accountEnv } : {}),
+        ...(accountEnv ? { accountEnv } : {}),
         ...(args.params.noPush ? { agentEnv: workerNoPushGitEnv(process.env) } : {}),
         ...(startupPrompt ? { startupPrompt } : {}),
         ...(onStartupPromptCarry ? { onStartupPromptCarry } : {}),

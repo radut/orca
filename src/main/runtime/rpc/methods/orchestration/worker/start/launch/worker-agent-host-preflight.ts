@@ -90,7 +90,12 @@ export async function preflightWorkerLaunchMode(
     mode.mode === 'terminal' && !args.reopensTerminal && !args.params.inheritedLaunchPreferences
       ? await withAntigravityConfiguredEffort(args, settled.launch)
       : settled.launch
-  return { mode, launch, warning: joinWorkerStartWarnings(settled.warning) }
+  return {
+    mode,
+    // Each step above may rebuild the launch; the worker's account stays whatever its preferences became.
+    launch: resolved.accountEnv ? { ...launch, accountEnv: resolved.accountEnv } : launch,
+    warning: joinWorkerStartWarnings(settled.warning)
+  }
 }
 
 function launchTarget({
