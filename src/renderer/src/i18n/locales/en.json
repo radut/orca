@@ -27043,6 +27043,10 @@
         "unpaired": "This chat is on {{computer}}, which is no longer paired.",
         "deleted": "This chat was deleted on {{computer}}."
       },
+      "promptOrigin": {
+        "automation": "From automation {{name}}",
+        "anAutomation": "From an automation"
+      },
       "loadingLatestMessages": "Loading latest messages…",
       "terminalInstall": {
         "installing": "Installing {{agent}}",

@@ -8,6 +8,7 @@ import {
   type NativeChatSlackMirror
 } from './slack-mirror/native-chat-slack-mirror'
 import { NativeChatUserMessageRow } from './messages/rows/NativeChatUserMessageRow'
+import { nativeChatMessageWithPromptOrigin } from '#shared/agent-session/prompt-origin/orca-prompt-origin'
 import { NativeChatQueuedMessageCard } from './queue/NativeChatQueuedMessageCard'
 
 // The fixture window has no Orca sign-in, so the host's comparison (`own: false`) decides.
@@ -56,6 +57,14 @@ const ROWS: NativeChatMessage[] = [
       computer: "Alexandra's MacBook Pro (work, 16-inch)"
     }
   }),
+  message(
+    'm-automation',
+    '[Orca: from automation Nightly triage]\nLabel the issues opened since yesterday and draft a summary.'
+  ),
+  message(
+    'm-typed',
+    '[Orca: from automation Nightly triage] did not run last night, can you check?'
+  ),
   message(MIRRORED, 'Yes, Thursday. Posting the changelog here once it is reviewed.', {
     typist: SAM
   })
@@ -74,8 +83,9 @@ const card = (
   ...fields
 })
 
-function Row({ value }: { value: NativeChatMessage }) {
+function Row({ value: sent }: { value: NativeChatMessage }) {
   const ref = useRef<HTMLDivElement>(null)
+  const value = nativeChatMessageWithPromptOrigin(sent)
   const markdown = value.blocks.map((block) => (block.type === 'text' ? block.text : '')).join('')
   return (
     <NativeChatUserMessageRow
