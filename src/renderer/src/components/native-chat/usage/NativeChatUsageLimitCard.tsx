@@ -178,6 +178,7 @@ export function NativeChatUsageLimitCard({
       sameTime,
       actionable,
       limitedAccount,
+      spendLimit: limit?.window === 'spend',
       ...(limit?.window === 'weeklyModel'
         ? { modelLimit: modelFamily ? { family: modelFamily } : {} }
         : {})

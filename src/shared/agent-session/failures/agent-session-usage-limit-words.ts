@@ -18,7 +18,8 @@ const WINDOW_COPY = {
   session: 'usageLimitWindowSession',
   weekly: 'usageLimitWindowWeekly',
   weeklyModel: 'usageLimitWindowWeeklyModel',
-  credits: 'usageLimitWindowCredits'
+  credits: 'usageLimitWindowCredits',
+  spend: 'usageLimitWindowSpend'
 } as const satisfies Record<AgentSessionUsageLimitWindow, AgentSessionFailureCopyId>
 
 export function usageLimitWords(

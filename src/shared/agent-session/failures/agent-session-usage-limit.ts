@@ -2,12 +2,14 @@ import { CLOCK_TIME, regionalDateTimeFormat } from '../../i18n/regional-date-tim
 // Carry provider usage-limit facts; each reader formats resets in its own clock.
 
 /** `session`: the rolling few-hour limit. `weekly`: the account's weekly limit. `weeklyModel`: a
- *  weekly limit on one model. `credits`: paid usage beyond the plan ran out. */
+ *  weekly limit on one model. `credits`: paid usage beyond the plan ran out. `spend`: the API
+ *  organization's spend cap, which names no reset. */
 export const AGENT_SESSION_USAGE_LIMIT_WINDOWS = [
   'session',
   'weekly',
   'weeklyModel',
-  'credits'
+  'credits',
+  'spend'
 ] as const
 export type AgentSessionUsageLimitWindow = (typeof AGENT_SESSION_USAGE_LIMIT_WINDOWS)[number]
 
