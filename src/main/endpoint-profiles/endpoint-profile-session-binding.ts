@@ -9,7 +9,7 @@ import { hasErrorCode } from '#shared/errors/errno-code'
 export type EndpointProfileSessionBinding = {
   profileId: string | null
   unattended: boolean
-  /** Whether its latest launch got the profile's key. */
+  /** Whether a launch got the profile's key. Never cleared: a later launch may only reattach the process that kept it. */
   keyed?: boolean
   /** A terminal's keys from earlier spawns: a spawn can reattach a live process that kept one. */
   earlierProfileIds?: string[]
@@ -102,19 +102,20 @@ export async function readEndpointProfileSessionBinding(
   return (await loadedBindings())[sessionId]
 }
 
-/** Records whether this launch of the chat got its bound profile's key, which its process keeps. */
-export async function noteEndpointProfileSessionLaunch(
-  sessionId: string,
-  keyed: boolean
-): Promise<void> {
+/** Records that a launch of the chat got its bound profile's key, which its process keeps. Throws
+ *  when that cannot be saved, so the launch withholds the key. */
+export async function noteEndpointProfileSessionKeyed(sessionId: string): Promise<void> {
   const bindings = await loadedBindings()
   const existing = bindings[sessionId]
-  if (!existing || (existing.keyed === true) === keyed) {
+  if (!existing) {
     return
   }
-  bindings[sessionId] = { ...existing, keyed }
-  writes = writes.then(() => persist(bindings)).catch(() => undefined)
-  await writes
+  if (existing.keyed === true) {
+    // A concurrent launch's mark may still be saving: its failure withholds this key too.
+    await keyedBindingSaves.get(existing)
+    return
+  }
+  await saveKeyedBinding(bindings, sessionId, { ...existing, keyed: true }, existing)
 }
 
 /** A terminal's binding key; daemon terminals keep their spawn env across app restarts. */
@@ -122,8 +123,13 @@ export function terminalEndpointProfileBindingKey(ptyId: string): string {
   return `terminal:${ptyId}`
 }
 
-// A terminal binding whose save is still pending, until that save settles.
-const terminalBindingSaves = new WeakMap<EndpointProfileSessionBinding, Promise<unknown>>()
+// A keyed binding whose save is still pending, until that save settles.
+const keyedBindingSaves = new WeakMap<EndpointProfileSessionBinding, Promise<unknown>>()
+// A keyed binding whose save failed, to what its rollback restored: a later rollback skips it.
+const failedKeyedBindings = new WeakMap<
+  EndpointProfileSessionBinding,
+  EndpointProfileSessionBinding | undefined
+>()
 
 /** Records the profile whose key a terminal's spawn env got. The spawn may only reattach a live
  *  process that kept an earlier key, so a terminal never forgets a key it was given: a launch with
@@ -140,7 +146,7 @@ export async function recordEndpointProfileTerminalLaunch(
   }
   if (existing?.profileId === profileId) {
     // A concurrent spawn's binding may still be saving: its failure withholds this key too.
-    await terminalBindingSaves.get(existing)
+    await keyedBindingSaves.get(existing)
     return
   }
   const earlier = [
@@ -152,25 +158,40 @@ export async function recordEndpointProfileTerminalLaunch(
     keyed: true,
     ...(earlier.length > 0 ? { earlierProfileIds: earlier } : {})
   }
+  await saveKeyedBinding(bindings, key, binding, existing)
+}
+
+/** Saves a binding that says its process holds a key. Thrown to the launch, which then withholds the
+ *  key: a process that outlives a restart holds one only if its saved binding says so. A failed
+ *  save restores what was there, so a later launch tries again. */
+async function saveKeyedBinding(
+  bindings: Bindings,
+  key: string,
+  binding: EndpointProfileSessionBinding,
+  existing: EndpointProfileSessionBinding | undefined
+): Promise<void> {
   bindings[key] = binding
-  // Thrown to the launch, which then withholds the key: a daemon terminal outlives a restart, and
-  // only its saved binding then says it holds the key.
   const write = writes.then(() => persist(bindings))
   writes = write.catch(() => undefined)
-  terminalBindingSaves.set(binding, write)
+  keyedBindingSaves.set(binding, write)
   try {
     await write
   } catch (error) {
+    let restored = existing
+    while (restored && failedKeyedBindings.has(restored)) {
+      restored = failedKeyedBindings.get(restored)
+    }
+    failedKeyedBindings.set(binding, restored)
     if (bindings[key] === binding) {
-      if (existing) {
-        bindings[key] = existing
+      if (restored) {
+        bindings[key] = restored
       } else {
         delete bindings[key]
       }
     }
     throw error
   } finally {
-    terminalBindingSaves.delete(binding)
+    keyedBindingSaves.delete(binding)
   }
 }
 
