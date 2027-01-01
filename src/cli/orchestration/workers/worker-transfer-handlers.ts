@@ -9,6 +9,8 @@ import {
 import type { WorkerTransfer } from '../../../shared/orchestration/transfer/worker-transfer-contract'
 
 type Shown = WorkerTransfer & { reviewPath?: string | null; skipped?: string[] }
+/** A worker on a paired server: its request went home, where the Run's coordinator runs it. */
+type Queued = { queued: true; dispatch: string; messageId: string }
 
 function where(t: WorkerTransfer): string {
   return t.toDispatchId ? `${t.toDispatchId} on ${t.toHost}` : t.toHost
@@ -22,7 +24,10 @@ export function transferLine(t: WorkerTransfer): string {
   return `${t.createdAt} ${t.fromDispatchId} on ${t.fromHost} -> ${where(t)}: ${what} (${t.bytes} bytes)`
 }
 
-function formatShown(t: Shown): string {
+function formatShown(t: Shown | Queued): string {
+  if ('queued' in t) {
+    return `Sent to the coordinator of ${t.dispatch}'s Run, which runs the transfer (request ${t.messageId}).`
+  }
   const review = t.reviewPath ? `\nreview worktree: ${t.reviewPath}` : ''
   const skipped = t.skipped?.length ? `\nskipped: ${t.skipped.join(', ')}` : ''
   return `${transferLine(t)}${review}${skipped}`
@@ -34,7 +39,7 @@ function maxBytes(flags: Map<string, string | boolean>): number | undefined {
 
 export const ORCHESTRATION_TRANSFER_HANDLERS: Record<string, CommandHandler> = {
   'orchestration share': async ({ flags, client, json }) => {
-    const response = await client.call<Shown>('orchestration.workerShare', {
+    const response = await client.call<Shown | Queued>('orchestration.workerShare', {
       dispatch: getRequiredStringFlag(flags, 'dispatch'),
       to: getOptionalStringFlag(flags, 'to'),
       ...(flags.has('include-uncommitted') ? { includeUncommitted: true } : {}),
@@ -45,7 +50,7 @@ export const ORCHESTRATION_TRANSFER_HANDLERS: Record<string, CommandHandler> = {
     printResult(response, json, formatShown)
   },
   'orchestration send-files': async ({ flags, client, json }) => {
-    const response = await client.call<Shown>('orchestration.workerSendFiles', {
+    const response = await client.call<Shown | Queued>('orchestration.workerSendFiles', {
       to: getRequiredStringFlag(flags, 'to'),
       dispatch: getOptionalStringFlag(flags, 'dispatch'),
       paths: getRepeatedStringFlag(flags, 'path'),
