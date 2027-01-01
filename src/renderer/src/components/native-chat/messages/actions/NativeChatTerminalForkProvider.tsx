@@ -8,7 +8,7 @@ import { useWorktreeRuntimeTarget } from '@/runtime/rpc/targets/use-worktree-run
 import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
 import { AI_VAULT_TERMINAL_FORK_CUT_CAPABILITY } from '../../../../../../shared/ai-vault/resume/ai-vault-resume-preparation'
 import { NativeChatSubagentTranscripts } from '../../subagents/NativeChatSubagentTranscripts'
-import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import { NativeChatHostSetupContext } from '../../host-access/native-chat-host-setup'
 import { useNativeChatTerminalChatSetup } from '../../host-access/native-chat-terminal-chat-setup'
 import { isTuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent-config'
