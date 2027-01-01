@@ -171,7 +171,7 @@ describe('same-session mobile transcript recovery', () => {
     harness.startPage()
     await harness.frame({ type, message: error })
 
-    expect(harness.current().loadingEarlier).toBe(false)
+    expect(harness.current().olderPages).not.toBe('loading')
     await harness.finishPage({ messages: [message('stale')], beforeOffset: 0 })
     expect(harness.current().error).toBe(error)
     expect(harness.current().status).toBe('error')
