@@ -92,6 +92,9 @@ export function DiffSectionBody({
       editContext: false,
       readOnly: !isEditable,
       originalEditable: false,
+      // Our hunk revert also saves; Monaco's own gutter revert only edits the buffer.
+      renderGutterMenu: false,
+      renderMarginRevertIcon: false,
       renderSideBySide: sideBySide,
       minimap: { enabled: false },
       scrollBeyondLastLine: false,
