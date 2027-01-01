@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import * as z from 'zod'
-import { MOBILE_PROJECT_REMOVAL_RUNTIME_CAPABILITY } from '../../../../src/shared/remote-runtime/protocol/mobile-runtime-capabilities'
+import { MOBILE_PROJECT_REMOVAL_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/mobile-runtime-capabilities'
 import { triggerError, triggerMediumImpact } from '../../platform/haptics/haptics'
 import type { HostStatusGates } from '../../transport/connection/host-status-gates'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
@@ -12,7 +12,7 @@ import type { HostScreenState } from '../use-host-screen-state'
 import type { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { forgetRemovedServerProject } from '../catalog/forget-removed-server-project'
 import type { FetchWorktreesOptions } from '../catalog/held-action-error'
-import { errorMessage } from '../../../../src/shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import {
   HOME_WORKTREE_COUNTS_FAMILY,
   refetchHostFamiliesAfterInFlight
