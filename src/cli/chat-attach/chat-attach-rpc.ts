@@ -21,6 +21,7 @@ import {
   structuredAgentSessionMessageSendMutation,
   structuredAgentSessionStoredText
 } from '../../shared/agent-session/requests/structured-agent-session-send-mutation'
+import { errorMessage } from '../../shared/errors/error-message'
 
 export function subscribeChatAttachStream(args: {
   client: RuntimeClient
@@ -123,7 +124,7 @@ export async function runChatAttachMutation<TValue = unknown>(args: {
     }
     return { ok: true, value: res.result.value }
   } catch (error) {
-    const msg = error instanceof Error ? error.message : String(error)
+    const msg = errorMessage(error)
     const uncertain = isAmbiguousTransportError(error)
     args.onNotice(
       uncertain && args.uncertainHint
