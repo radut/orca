@@ -5,7 +5,10 @@ import { isRemoteRuntimePtyId } from '../../../../shared/remote-runtime/remote-r
 import { isChatAgentSuspension } from '../../../../shared/native-chat/agent-presence/chat-agent-watchdog-policy'
 import { readExactAgentForeground } from '../../terminal/wait/launched-agent-foreground'
 import type { LaunchedAgentForeground } from '../../terminal/wait/launched-agent-foreground-verdict'
-import type { AgentProcessIdentity } from '../../../../shared/agent-status/process/agent-process-presence'
+import {
+  isSameAgentProcess,
+  type AgentProcessIdentity
+} from '../../../../shared/agent-status/process/agent-process-presence'
 import { probeAgentProcessPresence } from '../../../../shared/agent-status/process/agent-process-presence-probe'
 import { readHostAgentProcess } from '../../../agent-hooks/server/exits/windows-hook-agent-process'
 import type { ChatAgentWatchdogDeps } from './chat-agent-watchdog-contract'
@@ -31,8 +34,9 @@ type AgentSuspensionsDeps = Pick<
 /** Which local agent terminals hold a stopped (Ctrl+Z) agent, in chat view or terminal view alike: its session is
  *  still taken, so a Resume would run it twice and a client must not offer one. */
 export class AgentSuspensions {
-  /** Each stopped agent's terminal, with the agent: a Ctrl+Z's finish mark retires the launch that named it. */
-  private readonly suspendedAgents = new Map<string, StoppedAgent>()
+  /** Each terminal's stopped agents, one per job, oldest first: a Ctrl+Z's finish mark retires the launch that
+   *  named it, and a second agent stopped in the same shell must not release the first one's hold. */
+  private readonly suspendedAgents = new Map<string, StoppedAgent[]>()
   /** The agent a finish mark found, read before the mark retires its launch. */
   private readonly agentAtFinish = new Map<string, StoppedAgent | null>()
 
@@ -47,38 +51,48 @@ export class AgentSuspensions {
     const agent = this.agentAtFinish.get(ptyId) ?? this.agentOfPty(ptyId)
     this.agentAtFinish.delete(ptyId)
     if (agent && isChatAgentSuspension(exitCode)) {
-      this.suspendedAgents.set(ptyId, agent)
+      // The same job stopped again (`fg`, then Ctrl+Z before any read) replaces its own record.
+      const others = this.stoppedJobs(ptyId).filter((job) => !isSameJob(job, agent))
+      this.suspendedAgents.set(ptyId, [...others, agent])
     }
   }
 
   noteCommandStarted(ptyId: string): void {
-    const stopped = this.suspendedAgents.get(ptyId)
-    if (!stopped || stopped.process) {
-      return
-    }
-    stopped.commandSince = true
-    // `fg` starts a command too: once the agent itself is in front its next finish is a real exit. Another program
-    // (vim) leaves it stopped, and its finish is never read as the agent's.
-    void this.clearIfAgentInFront(ptyId, stopped).then((cleared) => {
-      if (!cleared) {
-        setTimeout(() => void this.clearIfAgentInFront(ptyId, stopped), FG_REREAD_MS).unref?.()
+    for (const stopped of this.stoppedJobs(ptyId)) {
+      if (stopped.process) {
+        continue
       }
-    })
+      stopped.commandSince = true
+      // `fg` starts a command too: once the agent itself is in front its next finish is a real exit. Another
+      // program (vim) leaves it stopped, and its finish is never read as the agent's.
+      void this.clearIfAgentInFront(ptyId, stopped).then((cleared) => {
+        if (!cleared) {
+          setTimeout(() => void this.clearIfAgentInFront(ptyId, stopped), FG_REREAD_MS).unref?.()
+        }
+      })
+    }
   }
 
   /** The hook server proved the pane's agent gone: its process, probed again at a later mark (`kill %1`), or the
    *  shell alone. Where no host can prove it (SSH, WSL) the stop's own mark stands as an exit, so only a command
-   *  started since then lets the proof end the stop. */
-  noteWorkerAgentExit(paneKey: string): void {
+   *  started since then lets the proof end the stop. A proof naming a local process is another agent's end for a
+   *  stopped job that had none. */
+  noteWorkerAgentExit(paneKey: string, endedProcess?: AgentProcessIdentity): void {
     const { records } = this.deps
     const handle = records.getTerminalHandleForPaneKey(paneKey)
     const ptyId = handle ? records.resolveLeafForHandle(handle)?.ptyId : undefined
-    const stopped = ptyId ? this.suspendedAgents.get(ptyId) : undefined
-    if (ptyId && stopped?.process) {
+    const jobs = ptyId ? this.stoppedJobs(ptyId) : []
+    if (!ptyId || jobs.length === 0) {
+      return
+    }
+    if (jobs.some((job) => job.process)) {
       void this.isSuspended(ptyId)
-    } else if (ptyId && stopped?.commandSince) {
-      this.suspendedAgents.delete(ptyId)
-      this.deps.onExited(ptyId)
+    }
+    if (endedProcess) {
+      return
+    }
+    for (const job of jobs.filter((stopped) => !stopped.process && stopped.commandSince)) {
+      this.endStoppedJob(ptyId, job, 'exited')
     }
   }
 
@@ -94,7 +108,7 @@ export class AgentSuspensions {
     if (!stopped) {
       return agents.readLaunchedAgentForeground(ptyId, agent)
     }
-    if (!this.suspendedAgents.get(ptyId)?.process) {
+    if (this.stoppedJobs(ptyId).every((job) => !job.process)) {
       return readExactAgentForeground(agents, ptyHost.ptyController, ptyId, agent)
     }
     // Running again or gone ends the stop; the usual read then judges the terminal.
@@ -103,55 +117,81 @@ export class AgentSuspensions {
       : agents.readLaunchedAgentForeground(ptyId, agent)
   }
 
-  /** Whether the stopped agent still holds its session: stopped, running behind the shell, or unreadable. Back in
-   *  front of its terminal or gone ends the stop. */
+  /** Whether a stopped agent still holds its session: stopped, running behind the shell, unreadable, or known
+   *  only by name. Back in front of its terminal or gone ends that job's stop. */
   async isSuspended(ptyId: string): Promise<boolean> {
-    const stopped = this.suspendedAgents.get(ptyId)
-    if (!stopped?.process) {
-      return Boolean(stopped)
-    }
-    let front: boolean | undefined
-    const verdict = await probeAgentProcessPresence(stopped.process, async (pid) => {
-      const observed = await readHostAgentProcess(pid)
-      front = observed.verdict === 'live' ? observed.foreground : undefined
-      return observed
-    })
-    if (this.suspendedAgents.get(ptyId) !== stopped) {
-      return this.suspendedAgents.has(ptyId)
-    }
-    // A stopped process reads as unverifiable, as does one the host cannot read: both keep the stop. A running one
-    // holds its session still until it is in front: `bg` runs it behind the shell, and a host without groups
-    // (Windows) cannot tell.
-    if (verdict === 'unverifiable' || (verdict === 'live' && front !== true)) {
+    await Promise.all(
+      this.stoppedJobs(ptyId).map(async (stopped) => {
+        if (!stopped.process) {
+          return
+        }
+        let front: boolean | undefined
+        const verdict = await probeAgentProcessPresence(stopped.process, async (pid) => {
+          const observed = await readHostAgentProcess(pid)
+          front = observed.verdict === 'live' ? observed.foreground : undefined
+          return observed
+        })
+        // A stopped process reads as unverifiable, as does one the host cannot read: both keep the stop. A
+        // running one holds its session still until it is in front: `bg` runs it behind the shell, and a host
+        // without groups (Windows) cannot tell.
+        if (verdict === 'unverifiable' || (verdict === 'live' && front !== true)) {
+          return
+        }
+        this.endStoppedJob(ptyId, stopped, verdict === 'live' ? 'resumed' : 'exited')
+      })
+    )
+    return this.stoppedJobs(ptyId).length > 0
+  }
+
+  private async clearIfAgentInFront(ptyId: string, stopped: StoppedAgent): Promise<boolean> {
+    if (!this.stoppedJobs(ptyId).includes(stopped)) {
       return true
     }
+    const foreground = await readExactAgentForeground(
+      this.deps.agents,
+      this.deps.ptyHost.ptyController,
+      ptyId,
+      stopped.agent
+    ).catch(() => 'unknown' as const)
+    const jobs = this.stoppedJobs(ptyId)
+    if (!jobs.includes(stopped)) {
+      return true
+    }
+    // A name tells no two stopped jobs of one agent apart: `fg` brings back the latest.
+    const latest = jobs.findLast((job) => !job.process && job.agent === stopped.agent)
+    if (foreground !== 'agent' || latest !== stopped) {
+      return false
+    }
+    this.endStoppedJob(ptyId, stopped, 'resumed')
+    return true
+  }
+
+  /** One job's stop ends; the terminal's suspension ends with its last. */
+  private endStoppedJob(ptyId: string, stopped: StoppedAgent, how: 'resumed' | 'exited'): void {
+    const jobs = this.stoppedJobs(ptyId)
+    if (!jobs.includes(stopped)) {
+      return
+    }
+    const rest = jobs.filter((job) => job !== stopped)
+    if (rest.length > 0) {
+      this.suspendedAgents.set(ptyId, rest)
+      return
+    }
     this.suspendedAgents.delete(ptyId)
-    if (verdict === 'live') {
+    if (how === 'resumed') {
       this.deps.onResumed(ptyId)
     } else {
       this.deps.onExited(ptyId)
     }
-    return false
+  }
+
+  private stoppedJobs(ptyId: string): StoppedAgent[] {
+    return this.suspendedAgents.get(ptyId) ?? []
   }
 
   forget(ptyId: string): void {
     this.suspendedAgents.delete(ptyId)
     this.agentAtFinish.delete(ptyId)
-  }
-
-  private async clearIfAgentInFront(ptyId: string, stopped: StoppedAgent): Promise<boolean> {
-    if (this.suspendedAgents.get(ptyId) !== stopped) {
-      return true
-    }
-    const foreground = await this.readAgentForeground(ptyId, stopped.agent, true).catch(
-      () => 'unknown' as const
-    )
-    if (foreground !== 'agent' || this.suspendedAgents.get(ptyId) !== stopped) {
-      return this.suspendedAgents.get(ptyId) !== stopped
-    }
-    this.suspendedAgents.delete(ptyId)
-    this.deps.onResumed(ptyId)
-    return true
   }
 
   /** The agent Orca launched in this local terminal, or the one a live status row names: an exited agent's
@@ -180,4 +220,11 @@ export class AgentSuspensions {
     const process = paneKey ? (this.deps.host.inputs.readHookAgentProcess?.(paneKey) ?? null) : null
     return { agent, process, commandSince: false }
   }
+}
+
+/** Its own process tells a job apart; without one, an agent stopped again is taken for the same job. */
+function isSameJob(a: StoppedAgent, b: StoppedAgent): boolean {
+  return a.process && b.process
+    ? isSameAgentProcess(a.process, b.process)
+    : !a.process && !b.process && a.agent === b.agent
 }
