@@ -17,8 +17,8 @@ import { isTuiAgent } from '../../../../../../../../shared/agent-launch/catalog/
 import type { RuntimeHostPart } from '../../../../../../construction/runtime-host-part'
 import type { AgentMailPart } from '../../../../../../orchestration/mailbox/agent-mail-part'
 import type { AgentMessageSender } from '../../../../../../../../shared/agent-session/journal/agent-session-message-source'
-import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
 import { structuredWorkerSession } from '../../../../../../orchestration/terminal-authority/structured-sessions/structured-worker-authority'
+import { launchPreferenceRefusal } from './worker-launch-preference-refusal'
 
 export type OrchestrationWorkerLaunchSelection = {
   agent: TuiAgent | null
@@ -150,7 +150,7 @@ export function settleWorkerLaunchPreferencesForMode(
     return { launch, warning }
   }
   if (!inheritedLaunchPreferences) {
-    throw new OrchestrationError('capability_unsupported', message)
+    throw launchPreferenceRefusal('capability_unsupported', message)
   }
   return {
     launch: { preferences: undefined, receipt: createWorkerLaunchReceipt({ agent }) },
@@ -176,7 +176,7 @@ export function resolveWorkerLaunchPreferences(
         terminalRefusal: checked.refusal.message
       }
     }
-    throw new OrchestrationError(checked.refusal.code, checked.refusal.message)
+    throw launchPreferenceRefusal(checked.refusal.code, checked.refusal.message)
   }
   const { preferences } = checked
   return {
@@ -217,7 +217,7 @@ export function assertWorkerLaunchPreferencesCreateTerminal(args: {
   effort?: string
 }): void {
   if (args.terminal && (args.model || args.effort)) {
-    throw new OrchestrationError(
+    throw launchPreferenceRefusal(
       'invalid_argument',
       '--model and --effort cannot be applied when reusing an existing terminal.'
     )
@@ -234,7 +234,7 @@ export function assertWorkerLaunchPreferencesRuntimeSupported(args: {
     (args.model || args.effort) &&
     !args.capabilities?.includes(ORCHESTRATION_WORKER_LAUNCH_PREFERENCES_RUNTIME_CAPABILITY)
   ) {
-    throw new OrchestrationError(
+    throw launchPreferenceRefusal(
       'capability_unsupported',
       `Connected server ${args.serverName} does not support worker model or effort overrides.`
     )
@@ -274,7 +274,7 @@ export function resolveFederatedWorkerLaunchPreferences(args: {
     })
     if ('refusal' in checked) {
       if (!params.inheritedLaunchPreferences) {
-        throw new OrchestrationError(checked.refusal.code, checked.refusal.message)
+        throw launchPreferenceRefusal(checked.refusal.code, checked.refusal.message)
       }
       warning = formatDroppedInheritedLaunchWarning({ model, effort }, checked.refusal.message)
       model = undefined
