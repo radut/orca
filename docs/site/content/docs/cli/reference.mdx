@@ -395,10 +395,11 @@ orca chat rename --name "Migrate auth"
 Renames a chat tab, the same as renaming it by hand. `--session` takes the `sessionId` that `orca agent launch` prints. Run inside a chat, it defaults to that chat; with `--environment` it is required.
 
 ```bash
-orca chat close --session <sessionId>
+orca chat close orca_session_id:<id>
+orca chat close --session <sessionId> --json
 ```
 
-Closes a chat tab, the same as closing it by hand: a running agent stops and the tab goes, while the chat stays in Session History and can be reopened. A bot's chat keeps working in the bot. `--session` is always required.
+Closes a chat tab, the same as closing it by hand: its agent stops and its history stays in Session History, and a bot's chat keeps working in the bot. It refuses a chat that is working or waits for an answer, and the chat it runs in, unless you pass `--force`. It never defaults to the chat it runs in: name the chat even to close that one.
 
 ## Files
 
