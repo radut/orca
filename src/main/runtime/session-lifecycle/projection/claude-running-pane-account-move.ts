@@ -276,12 +276,13 @@ export class ClaudeRunningPaneMoves {
 
   /** Whether, right now, the pane still runs `session` in Claude, outside Agent Teams, on an
    *  account other than the selected one: earlier restarts take seconds. A pane this pass just
-   *  restarted may still be typing its own resume command, so its foreground isn't required. */
-  private async stillMoves(
+   *  restarted may still be typing its own resume command, so its foreground isn't required.
+   *  Answers synchronously except for the foreground read, so the stop can re-ask the rest. */
+  private stillMoves(
     ptyId: string,
     session: AgentProviderSessionMetadata,
     justRestarted: boolean
-  ): Promise<boolean> {
+  ): boolean | Promise<boolean> {
     if (this.latestHostSwitchKeeps) {
       return false
     }
@@ -304,7 +305,7 @@ export class ClaudeRunningPaneMoves {
     }
     return (
       justRestarted ||
-      (await this.panes.readForeground(ptyId, 'claude', this.panes.restartRead)) === true
+      this.panes.readForeground(ptyId, 'claude', this.panes.restartRead).then((fg) => fg === true)
     )
   }
 
