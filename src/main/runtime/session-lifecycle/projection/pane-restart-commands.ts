@@ -15,7 +15,7 @@ import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-te
 import type { WorkspaceLookups } from '../../workspaces/catalog/workspace-lookups-contract'
 import { resolveRecordedFreshAntigravityRestartCommand } from './antigravity-fresh-restart-command'
 import type { PaneRestartSession } from './restart-agent-pane-types'
-import { withLaunchModelArgs } from '#shared/agent-session/lifecycle/resume/sleeping-agent-launch-config'
+import { paneRestartLaunchConfig } from '#shared/agent-session/lifecycle/resume/sleeping-agent-launch-config'
 
 type LaunchScope = Awaited<ReturnType<WorkspaceLookups['resolveTerminalWorkspaceLaunchScope']>>
 
@@ -31,7 +31,10 @@ type PaneRestartCommandsHost = {
   ): ReturnType<TerminalLaunches['resolveMobileSessionResumeCommand']>
   resolveFreshCommand(
     workspace: LaunchScope,
-    agent: PaneRestartSession['agent']
+    opts: Pick<
+      NonNullable<Parameters<TerminalLaunches['resolveMobileSessionTerminalCommand']>[1]>,
+      'agent' | 'recordedLaunch'
+    >
   ): ReturnType<TerminalLaunches['resolveMobileSessionTerminalCommand']>
   resolveLaunchRuntime(
     workspace: LaunchScope,
@@ -82,8 +85,7 @@ export class PaneRestartCommands {
                   providerSession
                 )
             )
-        const recipe =
-          session.launchConfig ??
+        const paneConfig =
           launchConfigNamedByStatus(
             // The pane may hold a later launch than the one that ran this conversation.
             (pty.launchConfig && pty.launchEvidence?.kind === 'held' && recorded) ||
@@ -91,12 +93,12 @@ export class PaneRestartCommands {
               // Without its id, a custom agent would resume as plain Claude on another login.
               (recorded && customAgentIdOfLaunch(recorded) ? recorded : undefined),
             row?.agentType
-          )
+          ) ?? null
         return providerSession
           ? this.host.resolveResumeCommand(workspace, {
               ...session,
               providerSession,
-              launchConfig: session.keepLaunchModel ? withLaunchModelArgs(recipe) : recipe
+              launchConfig: paneRestartLaunchConfig(session, paneConfig)
             })
           : ((store &&
               resolveRecordedFreshAntigravityRestartCommand(
@@ -105,7 +107,13 @@ export class PaneRestartCommands {
                 store.getSettings().disabledTuiAgents,
                 () => this.host.resolveLaunchRuntime(workspace, session.agent)
               )) ??
-              this.host.resolveFreshCommand(workspace, session.agent))
+              this.host.resolveFreshCommand(workspace, {
+                agent: session.agent,
+                // A chat's own Start new keeps its recorded command, arguments and env, as the window's does.
+                ...(session.keepLaunchModel
+                  ? { recordedLaunch: paneRestartLaunchConfig(session, paneConfig) }
+                  : {})
+              }))
       })
       .then((resume) => {
         if (exact && resume) {
