@@ -129,6 +129,45 @@ async function requireHostPermission(intent: StructuredAgentSessionLaunchIntent)
   )
 }
 
+/** A capability read that never answers (a shared probe can hang) must not hold the start. */
+const HOST_CREATE_CAPABILITY_WAIT_MS = 10_000
+
+async function readHostCreateCapabilities(intent: StructuredAgentSessionLaunchIntent) {
+  const { target, explicitLaunchOptions } = intent
+  const messageSupport = await structuredAgentSessionHostCapabilityState(
+    target,
+    AGENT_SESSION_CREATE_MESSAGE_RUNTIME_CAPABILITY
+  )
+  const optionsSupport =
+    messageSupport === 'supported' && explicitLaunchOptions !== undefined
+      ? await structuredAgentSessionHostCapabilityState(
+          target,
+          AGENT_SESSION_CREATE_OPTIONS_MODE_RUNTIME_CAPABILITY
+        )
+      : undefined
+  return { messageSupport, optionsSupport }
+}
+
+async function readHostSendCapabilities(intent: StructuredAgentSessionLaunchIntent) {
+  const sendSelectionSupport = await structuredAgentSessionHostSupports(
+    intent.target,
+    AGENT_SESSION_SEND_SELECTION_RUNTIME_CAPABILITY
+  )
+  const sendSkillsSupport = await structuredAgentSessionHostSupports(
+    intent.target,
+    AGENT_SESSION_SEND_SKILLS_RUNTIME_CAPABILITY
+  )
+  return { sendSelectionSupport, sendSkillsSupport }
+}
+
+function answeredWithin<T>(work: Promise<T>, ms: number): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  const unanswered = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('No answer.')), ms)
+  })
+  return Promise.race([work, unanswered]).finally(() => clearTimeout(timer))
+}
+
 // Use each paired attempt’s actual seed; local creates read local settings instead.
 export type StructuredLaunchHostSeedListener = (seedOptions: LaunchSeed) => void
 
@@ -141,6 +180,7 @@ export async function launchStructuredAgentSession(
 ): Promise<StructuredAgentLaunchReceipt> {
   // Gates only the intent it was set on, once; a user Retry builds a new intent without it.
   if (intent.createAfter) {
+    intent.awaiting = 'the conversation source'
     const go = await intent.createAfter
     if (go instanceof StructuredAgentSessionCreateRefusalError) {
       abandonStructuredAgentSessionLaunchIntent(intent)
@@ -154,32 +194,30 @@ export async function launchStructuredAgentSession(
   }
   let forkOptions: Awaited<ReturnType<typeof inheritedForkCreateOptions>>
   if (intent.params.forkFrom) {
+    intent.awaiting = 'fork options'
     try {
       forkOptions = await inheritedForkCreateOptions(intent)
     } catch (error) {
       refuseUnsentInheritedFork(intent, priorCreateOutcomeUnknown, error)
     }
   }
+  intent.awaiting = 'agentSession.createSupport'
   await requireHostForkSupport(intent)
   const hostSeed = await requireHostCreateSupport(intent)
   if (intent.target.kind !== 'local') {
     onHostSeed?.(hostSeed)
   }
+  intent.awaiting = 'host permission'
   await requireHostPermission(intent)
+  intent.awaiting = 'host capabilities'
   if (!intent.createPrepared) {
     const { target, explicitLaunchOptions } = intent
-    const messageSupport = await structuredAgentSessionHostCapabilityState(
-      target,
-      AGENT_SESSION_CREATE_MESSAGE_RUNTIME_CAPABILITY
-    )
+    // An unanswered read counts as unknown, so it neither holds the start nor drops requested access.
+    const { messageSupport, optionsSupport } = await answeredWithin(
+      readHostCreateCapabilities(intent),
+      HOST_CREATE_CAPABILITY_WAIT_MS
+    ).catch(() => ({ messageSupport: 'unknown', optionsSupport: undefined }) as const)
     const supported = messageSupport === 'supported'
-    const optionsSupport =
-      supported && explicitLaunchOptions !== undefined
-        ? await structuredAgentSessionHostCapabilityState(
-            target,
-            AGENT_SESSION_CREATE_OPTIONS_MODE_RUNTIME_CAPABILITY
-          )
-        : undefined
     const takesExplicitOptions = optionsSupport === 'supported'
     // A failed read must not drop the requested access and still send the prompt.
     if (
@@ -190,16 +228,14 @@ export async function launchStructuredAgentSession(
       throw hostAccessUnknownError()
     }
     try {
-      intent.sendSelectionSupport = await structuredAgentSessionHostSupports(
-        intent.target,
-        AGENT_SESSION_SEND_SELECTION_RUNTIME_CAPABILITY
+      const read = await answeredWithin(
+        readHostSendCapabilities(intent),
+        HOST_CREATE_CAPABILITY_WAIT_MS
       )
-      intent.sendSkillsSupport = await structuredAgentSessionHostSupports(
-        intent.target,
-        AGENT_SESSION_SEND_SKILLS_RUNTIME_CAPABILITY
-      )
+      intent.sendSelectionSupport = read.sendSelectionSupport
+      intent.sendSkillsSupport = read.sendSkillsSupport
     } catch {
-      // Unknown capability stays on the compatible create path.
+      // Unknown or unanswered capability stays on the compatible create path.
     }
     if (!intent.createPrepared) {
       intent.createMessageSupport = supported
@@ -225,6 +261,7 @@ export async function launchStructuredAgentSession(
       .then(() => useAppStore.getState().checkAgentCliUpdates(target))
       .catch(() => {})
   }
+  intent.awaiting = 'agentSession.create'
   try {
     result = await callStructuredAgentSession(
       intent.target,
