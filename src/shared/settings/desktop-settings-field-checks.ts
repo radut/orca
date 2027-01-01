@@ -1,4 +1,5 @@
 import type { GlobalSettings } from './global-settings-types'
+import { MONTHLY_SPEND_CAP_PROVIDERS } from '../agent-usage/display/monthly-spend-cap'
 import { AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS } from './host-owned-settings'
 import { ORDERED_ACCOUNT_PROVIDERS } from '../agent-accounts/provider-account-order'
 import * as Acp from '../acp/custom-acp-agents'
@@ -385,6 +386,8 @@ export const DESK_CHECKS = {
   ),
   uiLanguageBeforePlugin: nil((v) => typeof v === 'string' && normalizeUiLanguage(v) === v),
   managedAccountDisplayNames: rec((k) => ATOMS.op(k, false), opt(ATOMS.sm)),
+  monthlySpendCapsUsd: rec(V.isOneOf(MONTHLY_SPEND_CAP_PROVIDERS), opt(ATOMS.m)),
+  monthlySpendCapWarnings: rec(V.isOneOf(MONTHLY_SPEND_CAP_PROVIDERS), opt(isStr)),
   terminalQuickCommands: arr(
     (v, s, st) =>
       V.isActualPlainObject(v) && (v.action === 'agent-prompt' ? isAgentCmd : isShellCmd)(v, s, st)
