@@ -179,6 +179,18 @@ export function fleetEventText(t: FleetTranslate, event: FleetEvent): string {
       return t('fleet.event.startQueued', 'A start is waiting: {{reason}}', { reason })
     case 'start_blocked':
       return t('fleet.event.startBlocked', 'A start was refused: {{reason}}', { reason })
+    case 'commits_shared':
+      return t('fleet.event.commitsShared', 'Commits shared from {{from}} to {{to}}: {{what}}', {
+        from: event.fromName ?? here,
+        to: event.toName ?? here,
+        what: event.reason ?? ''
+      })
+    case 'files_sent':
+      return t('fleet.event.filesSent', 'Files sent from {{from}} to {{to}}: {{what}}', {
+        from: event.fromName ?? here,
+        to: event.toName ?? here,
+        what: event.reason ?? ''
+      })
   }
 }
 
