@@ -9,7 +9,7 @@ import {
 } from '#shared/execution-host/execution-host'
 import { isLowDisk } from '#shared/workspace-disk-space/space-reclaim-classify'
 import { readHostUsage } from '../../host-usage/host-usage-reading'
-import { usageHostTarget } from '../../host-usage/host-usage-active-host'
+import { usageHostTarget } from '@/runtime/hosts/selection/host-usage-active-host'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 
 // Disks fill over hours; a slow poll keeps paired servers' usage reports cheap.

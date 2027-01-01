@@ -8,7 +8,7 @@ import { getEphemeralVmsSearchEntry } from '../virtual-machines/recipes/ephemera
 import {
   getFleetExperimentalSearchEntry,
   getWorkerFleetExperimentalSearchEntry
-} from '../../fleet/fleet-experimental-search'
+} from './fleet-experimental-search'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 
 /** Only a desktop's own chats read the switch: a web client's chats run on a host the switch
