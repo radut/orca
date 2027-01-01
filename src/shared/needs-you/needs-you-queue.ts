@@ -3,8 +3,6 @@ import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 
 export const NEEDS_YOU_KINDS = ['agent', 'item', 'access'] as const
-export type NeedsYouKind = (typeof NEEDS_YOU_KINDS)[number]
-
 const MAX_TEXT = 300
 
 /** One thing on one host waiting on the owner. `key` is unique on that host. */

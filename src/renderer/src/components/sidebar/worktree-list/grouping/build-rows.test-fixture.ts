@@ -17,7 +17,6 @@ import {
   type NewExternalWorktreesInboxCandidate,
   type PendingCreationRef,
   type PinnedWorktreeDisplayPolicy,
-  type Row,
   type WorktreeGroupBy
 } from '../../../../../../shared/sidebar-list/row-types'
 
@@ -79,8 +78,4 @@ export function buildSidebarRowPlan(
     pinnedDisplayPolicy,
     filterRepoIds
   })
-}
-
-export function buildRows(...args: Parameters<typeof buildSidebarRowPlan>): Row[] {
-  return buildSidebarRowPlan(...args).render(args[4])
 }
