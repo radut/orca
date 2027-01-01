@@ -64,6 +64,7 @@ export function NativeChatRowActionsProvider({
   forks,
   messages,
   working,
+  hasOlder,
   usageLimited,
   handOff,
   children
@@ -83,6 +84,8 @@ export function NativeChatRowActionsProvider({
   messages: readonly NativeChatMessage[]
   /** The chat is working, so no finished turn's files may be undone yet. */
   working: boolean
+  /** The chat has older messages than `messages` holds. */
+  hasOlder: boolean
   /** Every Fork window, however it opens, suggests another agent at a usage limit. */
   usageLimited: boolean
   /** The pane's Hand off to agent, which a declined turn's notice offers. */
@@ -159,6 +162,7 @@ export function NativeChatRowActionsProvider({
                   destinationOffered:
                     forks.fork.support.kind !== 'none' && forks.fork.worktreeForkOffered === true,
                   messages: () => messages,
+                  earlierUnloaded: hasOlder,
                   cutThrough: (throughItemId) => throughItemId,
                   request: forks.fork.request
                 }}
