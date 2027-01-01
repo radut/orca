@@ -3913,6 +3913,14 @@
       "selected_other": "{{count}} of {{total}}"
     }
   },
+  "notifications": {
+    "diskFill": {
+      "body": "{{free}} free, down {{drop}} in the last 5 minutes. Agents working here: {{workspaces}}.",
+      "dropTitle": "Disk filling up fast",
+      "lowBody": "{{free}} free. Agents working here: {{workspaces}}.",
+      "lowTitle": "Disk almost full"
+    }
+  },
   "perfNotices": {
     "hiddenTabs": {
       "descriptionOneHour_one": "You have {{count}} tab you haven't viewed in over an hour. Turn on Memory Saver to free up its memory.",

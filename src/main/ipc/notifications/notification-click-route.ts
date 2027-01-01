@@ -63,6 +63,11 @@ export function resolveOwnerNoticeClickTarget(notice: {
     return { kind: 'route', route: chat }
   }
   const itemUid = botItemUidOfPaneKey(paneKey)
+  if (!botId && !itemUid) {
+    // A runtime notice about a workspace, such as a disk filling up, opens it at its agent's pane.
+    const route = resolveNotificationClickRoute(worktreeId, paneKey, false)
+    return route ? { kind: 'route', route } : null
+  }
   if (!botId || !worktreeId || (paneKey && !itemUid)) {
     return null
   }

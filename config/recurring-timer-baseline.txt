@@ -94,3 +94,4 @@
 1 src/shared/agent-hook-listener/presence/tmux-agent-hook-owner.ts
 1 src/shared/remote-runtime/control/remote-runtime-shared-control-app-heartbeat.ts
 1 src/shared/remote-runtime/remote-runtime-socket-liveness.ts
+1 src/main/runtime/disk-space/disk-fill-guard.ts

@@ -29553,6 +29553,12 @@
       "status": "context {{percent}}% full",
       "compact": "Run /compact in the chat to free space.",
       "newChat": "Wrap up or start a new chat soon."
+    },
+    "diskFill": {
+      "lowTitle": "Disk almost full",
+      "dropTitle": "Disk filling up fast",
+      "body": "{{free}} free, down {{drop}} in the last 5 minutes. Agents working here: {{workspaces}}.",
+      "lowBody": "{{free}} free. Agents working here: {{workspaces}}."
     }
   },
   "sessionSearch": {

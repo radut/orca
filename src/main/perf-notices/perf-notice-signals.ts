@@ -22,7 +22,7 @@ let disk: {
   bounded: Promise<DiskReading | null>
 } | null = null
 
-async function statDisk(path: string): Promise<PerfNoticeDisk | null> {
+export async function statDisk(path: string): Promise<PerfNoticeDisk | null> {
   try {
     const stats = await statfs(path)
     return { freeBytes: stats.bavail * stats.bsize, totalBytes: stats.blocks * stats.bsize }
