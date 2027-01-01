@@ -41,6 +41,7 @@ import {
 import type { AgentPaneThread } from '../threads/activity-thread-types'
 import { ActivityInboxRow, RowTimeLeft } from './ActivityInboxRow'
 import { ActivityInboxBotItemPopover } from './ActivityInboxBotItemPopover'
+import { ActivityInboxChatAnswer } from './ActivityInboxChatAnswer'
 import { ThreadAgentMark, ThreadProjectMark } from './ActivityInboxThreadMarks'
 import { useActivityInboxRowControls } from './ActivityInboxRowControls'
 import { getShortcutPlatform } from '@/lib/keyboard/shortcut-platform'
@@ -270,6 +271,27 @@ function AgentEntryRow({
   )
   const where = bot ? taskTitle : workspaceLabel
   const controls = useActivityInboxRowControls(entry)
+  const open = (): void => {
+    onOpened(entry)
+    // Its pane is closed: the row stays for you to see, but there is nothing to open.
+    if (entry.gone) {
+      return
+    }
+    cancelPendingBotChatItemLookup()
+    onOpenThread(thread)
+    // A chat in the bot's own home: the right side is that bot's page, so open the item this chat is
+    // about, else its Home. A workspace nested under the home is no bot page, and an item request
+    // nothing takes would fire later, when the bot next opens.
+    if (bot && findBotByWorkspace([bot], thread.worktree.id) !== null) {
+      openBotChatItem(bot, thread)
+    }
+  }
+  // A native chat blocked on you right now answers in place; a bot's chat keeps its own Needs you.
+  const answersInPlace =
+    entry.ask &&
+    !entry.gone &&
+    !bot &&
+    (thread.currentAgentState === 'waiting' || thread.currentAgentState === 'blocked')
   return (
     <ActivityInboxRow
       rowKey={entry.key}
@@ -286,21 +308,10 @@ function AgentEntryRow({
       contextEnd={bot ? undefined : <ThreadAgentMark thread={thread} />}
       badge={entry.todo && !entry.gone ? t('activityInbox.toDo', 'To do') : undefined}
       selected={selected}
-      onOpen={() => {
-        onOpened(entry)
-        // Its pane is closed: the row stays for you to see, but there is nothing to open.
-        if (entry.gone) {
-          return
-        }
-        cancelPendingBotChatItemLookup()
-        onOpenThread(thread)
-        // A chat in the bot's own home: the right side is that bot's page, so open the item this chat is
-        // about, else its Home. A workspace nested under the home is no bot page, and an item request
-        // nothing takes would fire later, when the bot next opens.
-        if (bot && findBotByWorkspace([bot], thread.worktree.id) !== null) {
-          openBotChatItem(bot, thread)
-        }
-      }}
+      footer={
+        answersInPlace ? <ActivityInboxChatAnswer thread={thread} onOpenChat={open} /> : undefined
+      }
+      onOpen={open}
     />
   )
 }

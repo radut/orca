@@ -38406,6 +38406,13 @@
     "itemNoLongerNeedsYou": "No longer needs you",
     "accessContextExpires": "Access request · {{source}} · Expires in {{left}}",
     "toDo": "To do",
+    "answer": {
+      "notSent": "Not sent: the request had moved on, or its chat could not take it. Open the chat to check.",
+      "replaced": "The request changed. Check it again before you answer.",
+      "settledElsewhere": "Answered or withdrawn elsewhere. Nothing was sent from here.",
+      "onlyInChat": "This request can only be answered in its chat.",
+      "openChat": "Open chat"
+    },
     "openInBotMacHint": "Open in bot (⌘-click)",
     "openInBotOtherHint": "Open in bot (Ctrl-click)",
     "openInBot": "Open in bot",
