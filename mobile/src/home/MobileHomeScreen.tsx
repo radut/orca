@@ -48,16 +48,17 @@ import {
 } from './tabs/MobileHomeAutomationsTab'
 import { MobileHomeBotsTab } from './tabs/MobileHomeBotsTab'
 import { HomeNewBotSheet } from './bots/HomeNewBotSheet'
-import { homeNewBotComputers } from './bots/home-bot-rows'
 import { useHomeBotOpening } from './bots/use-home-bot-opening'
 import { BotOpeningToast } from './bots/BotOpeningToast'
 import { HomeSentTray } from './HomeSentTray'
+import { homeNewBotComputers } from './bots/home-new-bot-computers'
 import { MobileHomeFab } from './tabs/MobileHomeFab'
 import { MobileHomeFeedTab } from './tabs/MobileHomeFeedTab'
 import { MobileHomeNavigation } from './tabs/MobileHomeNavigation'
 import { useHomeBottomCover } from './use-home-bottom-cover'
 import { HomeTabPane } from './tabs/MobileHomeTabBar'
 import { AboveTabBar } from '../components/nav-bar/above-tab-bar'
+import { MobileHomeFleetTab } from './tabs/MobileHomeFleetTab'
 import { MobileHomeUsageTab } from './tabs/MobileHomeUsageTab'
 import { AnnouncingHome } from '../whats-new/AnnouncingHome'
 import { MobileHomeWorkspacesTab } from './tabs/MobileHomeWorkspacesTab'
@@ -287,6 +288,13 @@ export function MobileHomeScreen() {
                     active={id === tab}
                     onBarHeightChange={cover.setWorkspacesBar}
                     onNewWorkspace={data.connectedHosts.length > 0 ? newWorkspace : undefined}
+                  />
+                ) : id === 'fleet' ? (
+                  <MobileHomeFleetTab
+                    active={id === tab}
+                    hosts={data.sortedHosts}
+                    hostStates={data.hostStates}
+                    bottomInset={cover.belowLists}
                   />
                 ) : id === 'usage' ? (
                   <MobileHomeUsageTab

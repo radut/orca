@@ -10,7 +10,8 @@ export const HOME_TABS = [
   'workspaces',
   'usage',
   'automations',
-  'activity'
+  'activity',
+  'fleet'
 ] as const
 export type HomeTabId = (typeof HOME_TABS)[number]
 
