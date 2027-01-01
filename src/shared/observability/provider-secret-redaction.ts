@@ -1,5 +1,6 @@
 import {
   findCredentialAssignmentSpans,
+  findCredentialFlagSpans,
   isShortPasswordName
 } from './credential-assignment-redaction'
 import { findEnvironmentLines, type EnvironmentLine } from './environment-line-redaction'
@@ -141,10 +142,18 @@ export function redactProviderAndKnownSecrets(
   if (assignments) {
     const credentials = findCredentialAssignmentSpans(input)
     spans.push(...credentials)
+    const credentialByStart = new Map<number, RedactionSpan>()
+    for (const span of credentials) {
+      if (!credentialByStart.has(span.start)) {
+        credentialByStart.set(span.start, span)
+      }
+    }
     // A remembered label such as DB_PASS would otherwise hide its value from the later short-password pass.
     spans.push(...findCredentialAssignmentSpans(input, isShortPasswordName))
+    // A remembered flag name or value prefix would otherwise hide the rest of the value from the flag pass.
+    spans.push(...findCredentialFlagSpans(input))
     for (const line of findEnvironmentLines(input)) {
-      const end = quotedCredentialEnd(input, line, credentials) ?? line.end
+      const end = quotedCredentialEnd(input, line, credentialByStart) ?? line.end
       spans.push({ start: line.valueStart, end, mask: '[redacted:env-value]' })
     }
   }
@@ -168,12 +177,12 @@ const LOG_FIELDS_TO_LINE_END = /(?:[ \t]+[a-z][\w-]*=[\w.-]+)+[ \t]*$/my
 function quotedCredentialEnd(
   input: string,
   line: EnvironmentLine,
-  credentials: readonly RedactionSpan[]
+  credentialByStart: ReadonlyMap<number, RedactionSpan>
 ): number | undefined {
   if (!/^\\?["']/.test(input.slice(line.valueStart, line.valueStart + 2))) {
     return undefined
   }
-  const field = credentials.find(({ start }) => start === line.valueStart)
+  const field = credentialByStart.get(line.valueStart)
   if (!field || field.end >= line.end) {
     return undefined
   }
