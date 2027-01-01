@@ -133,9 +133,14 @@ spec:
             items:
               - key: {{ .Values.join.key }}
                 path: {{ .Values.join.key }}
+        {{- if not .Values.persistence.enabled }}
+        - name: home
+          emptyDir: {}
+        {{- end }}
         {{- with .Values.extraVolumes }}
         {{- toYaml . | nindent 8 }}
         {{- end }}
+  {{- if .Values.persistence.enabled }}
   volumeClaimTemplates:
     - metadata:
         name: home
@@ -148,3 +153,4 @@ spec:
         resources:
           requests:
             storage: {{ .Values.persistence.size }}
+  {{- end }}
