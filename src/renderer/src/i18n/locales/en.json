@@ -33938,7 +33938,22 @@
       "needsYou": "Needs you",
       "askedCoordinator": "Asked {{name}} a question",
       "waitsOnBackground": "Waiting on its background task",
-      "chat": "Chat"
+      "chat": "Chat",
+      "runTasks": {
+        "waiting": "Waiting",
+        "ready": "Ready",
+        "running": "Running",
+        "needsAnswer": "Needs an answer",
+        "done": "Done",
+        "failed": "Failed",
+        "unknown": "Unknown",
+        "dependsOn": "After {{tasks}}",
+        "titleDone": "Run tasks · {{done}} of {{total}} done",
+        "title": "Run tasks",
+        "loading": "Loading tasks…",
+        "error": "Couldn't read this run's tasks.",
+        "empty": "No tasks in this run yet."
+      }
     },
     "workspaces": {
       "showMore": "Show {{count}} more",

@@ -1,3 +1,4 @@
+import { useMemo } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { useFocusedChatWorkers } from '@/lib/focused-chat-workers'
 import { openOrchestrationWorker } from '@/lib/open-orchestration-worker'
@@ -10,11 +11,20 @@ import {
 } from '#shared/orchestration-session-workers'
 import { ActivitySection, workersHeading } from './ActivitySection'
 import { WorkerActivityRow } from './WorkerActivityRow'
+import { RunTasksSection } from './RunTasksSection'
+import { runTaskRows } from './run-tasks'
+import { useRunTasks } from './use-run-tasks'
 
 /** The focused chat's workers: open ones (counted only while working), then those that ended; all under "Workers" once none is open. */
 export function ChatWorkersActivity(): React.JSX.Element | null {
   const t = useTranslate()
   const { tab, target, workers } = useFocusedChatWorkers(true)
+  // Read only while the section shows: the panel lists nothing for a chat without workers.
+  const runTasks = useRunTasks(target, workers.length > 0 ? (tab?.entityId ?? null) : null, workers)
+  const taskRows = useMemo(
+    () => (runTasks.kind === 'ready' ? runTaskRows(runTasks.tasks, workers) : []),
+    [runTasks, workers]
+  )
   if (!tab || workers.length === 0) {
     return null
   }
@@ -44,6 +54,11 @@ export function ChatWorkersActivity(): React.JSX.Element | null {
   )
   return (
     <div className="scrollbar-sleek flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-2 py-3">
+      <RunTasksSection
+        read={runTasks}
+        rows={taskRows}
+        onOpen={(worker) => openOrchestrationWorker(worker, target)}
+      />
       {running.length > 0 ? (
         <>
           <ActivitySection
