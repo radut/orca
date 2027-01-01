@@ -149,6 +149,7 @@ export function UsageLimitFixtureProviders({
         ),
       disabled: state.handOff === 'preparing' || state.account === 'loading',
       preparing: state.handOff === 'preparing',
+      snoozeThread: () => {},
       ...(state.handOff === 'none' ? {} : { handOff: () => {} })
     }),
     [state]

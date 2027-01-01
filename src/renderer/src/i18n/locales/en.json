@@ -25730,6 +25730,7 @@
         "settingsMenu": "Auto-continue settings…",
         "switchAgent": "Switch agent…",
         "switchAgentHint": "Continue this chat with another agent",
+        "snoozeUntilReset": "Snooze until the limit resets",
         "more": "More actions",
         "statusUnknown": "Reset time unknown.",
         "statusCanContinueAtAuto": "You can continue at {{time}}. Orca will continue this chat at {{autoTime}}.",
@@ -39718,7 +39719,8 @@
       "woke": "Woke",
       "section": "Snoozed",
       "wokeFrom": "Woke from snooze",
-      "quarterHour": "15 minutes"
+      "quarterHour": "15 minutes",
+      "untilLimitReset": "Until the limit resets ({{time}})"
     },
     "snoozeUntilReply": "Snooze until next reply",
     "hide": "Hide",

@@ -45,7 +45,7 @@ export function ThreadRowControls({
     <>
       {snoozable && !archived ? (
         <SnoozeMenuButton
-          paneKey={paneKey}
+          thread={thread}
           open={snoozeOpen}
           onOpenChange={onSnoozeOpenChange}
           title={title}
