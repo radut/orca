@@ -1,13 +1,8 @@
 import { assertSettingsWriteAllowed, isPairedDesktopPerson } from './settings-write-access'
 import type { HostUiReply } from '#shared/rpc-contract/client-ui/client-ui-rpc-results'
 import type { AddedReplyField } from '#shared/rpc-contract/added-reply-field'
-import { normalizeJiraQuickFilterState } from '../../../../../shared/jira/jira-quick-filters'
-import { JiraQuickFilterStateParam } from '../../../../../shared/rpc-contract/jira/jira-quick-filter-params'
-import {
-  normalizeJiraSavedFilterState,
-  mutateJiraSavedFilterState
-} from '../../../../../shared/jira/jira-saved-filters'
-import { JiraSavedFilterMutationParam } from '../../../../../shared/rpc-contract/jira/jira-saved-filter-params'
+import { showManagedDisabledAgents } from '../../../../orca-profiles/managed-policy/managed-runtime-policy'
+import { CLIENT_JIRA_FILTER_METHODS } from './client-jira-filters'
 import {
   omitPairingLocalUiFields,
   type PairingLocalUiField
@@ -71,59 +66,16 @@ const projectSettingsForCaller = <T extends { chatNaming?: unknown }>(
 ): T => (isPairedDesktopPerson(ctx) ? settings : omitChatNamingForNonDesktopCaller(settings))
 
 export const CLIENT_UI_METHODS = [
-  defineMethod({
-    name: 'ui.getJiraQuickFilters',
-    permission: 'workspace',
-    share: 'not-shared',
-    callers: { phone: 'execution-host', teammate: 'refused' },
-    params: null,
-    handler: (_params, { runtime }): RpcResultByMethod['ui.getJiraQuickFilters'] =>
-      normalizeJiraQuickFilterState(runtime.parts.commands.getUIState().jiraQuickFilterState)
-  }),
-  defineMethod({
-    name: 'ui.setJiraQuickFilters',
-    permission: 'workspace',
-    share: 'not-shared',
-    callers: { phone: 'execution-host', teammate: 'refused' },
-    params: JiraQuickFilterStateParam,
-    handler: (params, { runtime }): RpcResultByMethod['ui.setJiraQuickFilters'] => {
-      const state = normalizeJiraQuickFilterState(params)
-      runtime.parts.commands.updateUIState({ jiraQuickFilterState: state })
-      return state
-    }
-  }),
-  defineMethod({
-    name: 'ui.getJiraSavedFilters',
-    permission: 'workspace',
-    share: 'not-shared',
-    callers: { phone: 'execution-host', teammate: 'refused' },
-    params: null,
-    handler: (_params, { runtime }): RpcResultByMethod['ui.getJiraSavedFilters'] =>
-      normalizeJiraSavedFilterState(runtime.parts.commands.getUIState().jiraSavedFilterState)
-  }),
-  defineMethod({
-    name: 'ui.mutateJiraSavedFilters',
-    permission: 'workspace',
-    share: 'not-shared',
-    callers: { phone: 'execution-host', teammate: 'refused' },
-    params: JiraSavedFilterMutationParam,
-    handler: (params, { runtime }): RpcResultByMethod['ui.mutateJiraSavedFilters'] => {
-      const state = mutateJiraSavedFilterState(
-        runtime.parts.commands.getUIState().jiraSavedFilterState,
-        params
-      )
-      runtime.parts.commands.updateUIState({ jiraSavedFilterState: state })
-      return state
-    }
-  }),
+  ...CLIENT_JIRA_FILTER_METHODS,
   defineMethod({
     name: 'settings.getAgentLaunch',
     permission: 'workspace',
     share: 'not-shared',
     callers: { phone: 'execution-host', teammate: 'refused', viewWindow: 'own-fact' },
     params: null,
+    // Agents the host's policy blocks read as disabled, so every client's pickers leave them out.
     handler: (_params, { runtime }): RpcResultByMethod['settings.getAgentLaunch'] => ({
-      settings: runtime.parts.commands.clientSettings.getAgentLaunch()
+      settings: showManagedDisabledAgents(runtime.parts.commands.clientSettings.getAgentLaunch())
     })
   }),
   defineMethod({
@@ -136,7 +88,9 @@ export const CLIENT_UI_METHODS = [
       params,
       { runtime }
     ): Promise<RpcResultByMethod['settings.mutateAgentLaunch']> => ({
-      settings: await runtime.parts.commands.clientSettings.mutateAgentLaunch(params)
+      settings: showManagedDisabledAgents(
+        await runtime.parts.commands.clientSettings.mutateAgentLaunch(params)
+      )
     })
   }),
   defineMethod({

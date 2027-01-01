@@ -1,4 +1,5 @@
 import { getRepoRoutingConnectionId } from '#shared/execution-host/execution-host'
+import { isManagedAgentBlocked } from '../../../orca-profiles/managed-policy/managed-runtime-policy'
 import { createHash } from 'node:crypto'
 import type { Repo } from '#shared/repository/repo-types'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
@@ -62,7 +63,10 @@ export function resolveBareAgentLaunchCommand(args: {
 
   const cmdOverrides = args.settings.agentCmdOverrides ?? {}
   for (const agent of Object.keys(TUI_AGENT_CONFIG) as TuiAgent[]) {
-    if (!isTuiAgentEnabled(agent, args.settings.disabledTuiAgents)) {
+    if (
+      !isTuiAgentEnabled(agent, args.settings.disabledTuiAgents) ||
+      isManagedAgentBlocked(agent)
+    ) {
       continue
     }
     const override = cmdOverrides[agent]?.trim()

@@ -1,3 +1,4 @@
+import { withManagedPermissionLocks } from '../../../orca-profiles/managed-policy/managed-runtime-policy'
 import {
   rebindKeptStructuredAgentSessionAgent,
   retryKeptStructuredAgentSessionAgent
@@ -217,7 +218,10 @@ export function structuredAgentSessionMutationDelegates(
     readOptions: (
       sessionId: string,
       reader: StructuredAgentSessionOptionsReader = IN_PROCESS_OPTIONS_READER
-    ) => readStructuredAgentSessionOptions(context(), sessionId, reader),
+    ) =>
+      readStructuredAgentSessionOptions(context(), sessionId, reader).then(
+        withManagedPermissionLocks
+      ),
     regenerateConversationName: (sessionId: string): boolean =>
       context().deps.conversationNaming?.regenerate(sessionId) ?? false,
     setUserConversationName,

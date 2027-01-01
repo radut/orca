@@ -70,6 +70,7 @@ export function structuredAgentSessionPermissionDescriptor(state: {
   launchPermissionMode?: string
   runningPermissionMode?: string
   reportedPermissionMode?: string | null
+  managedLockedPermissionModes?: readonly string[]
 }): SessionOptionDescriptor | null {
   const support = structuredAgentPermissionModes(state.record.agent, state.permissionModes)
   const saved = state.permissionMode
@@ -113,7 +114,8 @@ export function structuredAgentSessionPermissionDescriptor(state: {
       settingsAgent: state.record.agent,
       choices: support.modes.map((value) => ({
         value,
-        ...agentChatPermissionModeCopy(state.record.agent, value)
+        ...agentChatPermissionModeCopy(state.record.agent, value),
+        ...(state.managedLockedPermissionModes?.includes(value) ? { managed: true as const } : {})
       }))
     },
     valueSource: activeValue === undefined ? 'applied' : 'dispatched',
