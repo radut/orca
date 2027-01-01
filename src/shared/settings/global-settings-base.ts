@@ -29,6 +29,7 @@ import type { AntigravityAccountSwitchSettings } from '../agent-accounts/antigra
 import type { NativeChatGlobalSettings } from '../native-chat/settings/native-chat-appearance-settings'
 import type { PaneHeaderSettings } from '../workspace-layout/pane-header-buttons'
 import type { NativeChatIdleStopSettings } from '../native-chat/settings/native-chat-idle-stop'
+import type { NativeChatLowMemoryHoldSettings } from '../native-chat/settings/native-chat-low-memory-hold'
 import type { SharedCodexServersSettings } from '../native-chat/settings/native-chat-shared-codex-servers'
 import type { NativeChatUsageLimitAutoContinueSettings } from '../native-chat/settings/native-chat-usage-limit-auto-continue'
 import type { EditorTypographySettings } from '../editor/appearance/editor-typography-settings-types'
@@ -109,6 +110,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   NativeChatGlobalSettings &
   PaneHeaderSettings &
   NativeChatIdleStopSettings &
+  NativeChatLowMemoryHoldSettings &
   SharedCodexServersSettings &
   NativeChatUsageLimitAutoContinueSettings &
   WorktreeDeletionPreferences &

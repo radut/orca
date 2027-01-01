@@ -9,14 +9,20 @@ import {
   scheduledSendHoldReason,
   type ScheduledSendHoldReason
 } from './agent-session-scheduled-send'
+import {
+  memoryHoldReason,
+  readMemoryHold,
+  type MemoryHoldReason
+} from './agent-session-memory-hold'
 
 /** The draft could not be converted into a send; an explicit Send retries it. */
 export const QUEUED_MESSAGE_PAUSED_SEND_FAILED = 'send_failed' as const
 
-/** A scheduled reason carries its send time; older clients show it as a plain hold. */
+/** Scheduled and memory reasons carry a time; older clients show them as a plain hold. */
 export type AgentSessionQueuedMessagePausedReason =
   | typeof QUEUED_MESSAGE_PAUSED_SEND_FAILED
   | ScheduledSendHoldReason
+  | MemoryHoldReason
 
 /** The hold reasons a client is told; unknown stored reasons stay plain holds. */
 export function queuedMessagePausedReasonFields(holdReason: string | null): {
@@ -26,7 +32,11 @@ export function queuedMessagePausedReasonFields(holdReason: string | null): {
     return { pausedReason: holdReason }
   }
   const scheduled = readScheduledSendHold(holdReason)
-  return scheduled ? { pausedReason: scheduledSendHoldReason(scheduled.at, scheduled.missed) } : {}
+  if (scheduled) {
+    return { pausedReason: scheduledSendHoldReason(scheduled.at, scheduled.missed) }
+  }
+  const memory = readMemoryHold(holdReason)
+  return memory ? { pausedReason: memoryHoldReason(memory.since) } : {}
 }
 
 /** Stop/failure pause automatic sends until Resume or a new turn starts; other agents' mail still runs, except after a usage limit. A restart holds the person's earlier cards until Resume or their next send, while other agents' mail runs. Send-now delivers one card; others wait for that turn. /clear holds are unpublished. Unknown reasons render a plain pause. */
