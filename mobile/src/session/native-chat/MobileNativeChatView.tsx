@@ -117,6 +117,7 @@ export function MobileNativeChatView({
   onComposerTextChange,
   onAttachImages,
   onPasteImages,
+  onAttachFiles,
   attachments,
   onRemoveAttachment,
   isAttaching,
@@ -415,7 +416,7 @@ export function MobileNativeChatView({
           {...{ onChangeText: onComposerTextChange, onSend: questionAnswer.send }}
           {...{ getSendCompletionGeneration, getComposerEditGeneration, inputRef, sendFollowUp }}
           {...{ steerHead: tray.steerHead, agent, sessionOptions, contextUsage }}
-          {...{ onAttachImages, onPasteImages, attachments, onRemoveAttachment }}
+          {...{ onAttachImages, onPasteImages, onAttachFiles, attachments, onRemoveAttachment }}
           {...{ isAttaching, onMicPress, micActive, micStarting, micProcessing }}
           {...{ dictationMode, onMicPressIn, onMicPressOut }}
           {...{ ...offlineQueue.composerLock, ...Install.mobileInstallComposerLock(agentInstall) }}
@@ -476,12 +477,6 @@ export function MobileNativeChatView({
       </View>
     )
 
-  const body = (
-    <MobileNativeChatDeliveryContext.Provider value={delivery}>
-      {transcript}
-    </MobileNativeChatDeliveryContext.Provider>
-  )
-
   return (
     <MobileNativeChatOpenFileContext value={onOpenFile}>
       <GestureHandlerRootView style={styles.gestureRoot}>
@@ -496,7 +491,9 @@ export function MobileNativeChatView({
             emptyStateView
           ) : (
             <>
-              {body}
+              <MobileNativeChatDeliveryContext.Provider value={delivery}>
+                {transcript}
+              </MobileNativeChatDeliveryContext.Provider>
               <MobileNativeChatDockMotion
                 scope={sendSurfaceId}
                 dock={dockKey}
