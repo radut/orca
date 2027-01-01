@@ -20,6 +20,8 @@ export type MobileTerminalCreateOptions = {
   afterTabId?: string
   sourceChatFork?: { sessionId: string; throughEntryId?: string }
   sourceChatImport?: ChatForkImportLaunchRef
+  /** A shared agent's teammate: a terminal chat it forks must be one of its own list's terminals. */
+  teammateCaller?: boolean
   targetGroupId?: string
   command?: string
   shellOverride?: string
