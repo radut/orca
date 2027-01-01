@@ -21,7 +21,7 @@ export const ORCHESTRATION_JOINABLE_POOL_METHODS = [
     access: { kind: 'localOnly', targets: {} },
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'refused', teammate: 'refused' },
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: JoinablePoolUpdateParams,
     handler: async (params, ctx) =>
       (await edit()).updateJoinablePoolAsOwner(ctx.runtime, params.pool, ctx)
@@ -31,7 +31,7 @@ export const ORCHESTRATION_JOINABLE_POOL_METHODS = [
     access: { kind: 'localOnly', targets: {} },
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'refused', teammate: 'refused' },
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: JoinablePoolNameParams,
     handler: async (params, ctx) =>
       (await edit()).joinablePoolUpgradeCommandAsOwner(ctx.runtime, params.pool, ctx)
@@ -121,7 +121,7 @@ export const ORCHESTRATION_JOINABLE_POOL_METHODS = [
   }),
   defineOrchestrationMethod({
     name: WORKER_JOIN_METHODS.poolInstallCommand,
-    callers: { phone: 'refused', teammate: 'refused' },
+    callers: { phone: 'execution-host', teammate: 'refused' },
     access: { kind: 'localOnly', targets: {} },
     permission: 'workspace',
     share: 'not-shared',
