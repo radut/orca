@@ -1323,6 +1323,7 @@ import {
   ReadVisualParams
 } from './structured-agent-session/agent-session-visual-params'
 import { SkipAsyncQuestionsParams } from './structured-agent-session/skip-async-questions-params'
+import { AgentSessionAddDirectoryParams } from './structured-agent-session/structured-agent-session-add-directory-params'
 import { AutoReviewApprovalParams } from './structured-agent-session/structured-agent-session-auto-review-params'
 import {
   ContinueInterruptedParams,
@@ -1683,6 +1684,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentHooks.status': null,
   'agentSession.accountUsage': OptionsParams,
   'agentSession.acknowledgeAttention': AcknowledgeAttentionParams,
+  'agentSession.addDirectory': AgentSessionAddDirectoryParams,
   'agentSession.adoptCodexThreadNames': AdoptCodexThreadNamesParams,
   'agentSession.agents': AgentsParams,
   'agentSession.approveAutoReviewDenial': AutoReviewApprovalParams,

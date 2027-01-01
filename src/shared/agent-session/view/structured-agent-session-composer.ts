@@ -44,6 +44,8 @@ export type StructuredAgentSessionComposerOptions = {
   changeThreadGoal?: (change: AgentSessionThreadGoalChange) => Promise<boolean>
   /** Without it, /mcp remains agent-handled text. */
   openMcpPanel?: () => void
+  /** Without it, /add-dir remains agent-handled text; resolves to a refusal sentence or null. */
+  addDirectory?: (path: string) => Promise<string | null>
 }
 
 /** Visible condition holding a refusal: agent/prompt/background work, an in-flight send or a Retry card. */
@@ -131,7 +133,7 @@ export function isStructuredAgentSessionHostCommand(
   opensMcpPanel = false,
   ownership?: Pick<
     StructuredAgentSessionComposerOptions,
-    'conversationCommands' | 'sessionCommands'
+    'conversationCommands' | 'sessionCommands' | 'addDirectory'
   >
 ): boolean {
   const command = commandParts(text, agent)
@@ -140,6 +142,7 @@ export function isStructuredAgentSessionHostCommand(
   }
   return (
     isStructuredAgentSessionComposerCommand(text, agent, snapshot) ||
+    (ownership?.addDirectory !== undefined && command?.name === 'add-dir') ||
     (hostSetsGoals && isStructuredAgentSessionGoalCommand(text)) ||
     (opensMcpPanel && commandParts(text)?.name === 'mcp')
   )
@@ -250,6 +253,13 @@ export async function dispatchStructuredAgentSessionComposerCommand(
   if (command?.name === 'mcp' && controller.openMcpPanel) {
     controller.openMcpPanel()
     return { handled: true, accepted: true, error: null }
+  }
+  if (command?.name === 'add-dir' && controller.addDirectory) {
+    if (!command.argument) {
+      return { handled: true, accepted: false, ...structuredComposerFailure('addDirPathMissing') }
+    }
+    const error = await controller.addDirectory(command.argument)
+    return { handled: true, accepted: error === null, error }
   }
   if (command?.name === 'goal' && controller.changeThreadGoal) {
     if (!command.argument) {

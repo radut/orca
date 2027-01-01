@@ -58,6 +58,7 @@ import {
   type AgentSessionUserNameExpectation,
   type AgentSessionUserNameWrite
 } from './agent-session-record-conversation-name'
+import { AGENT_SESSION_ADDED_DIRECTORIES_MAX } from '#shared/agent-session/options/protocol/agent-session-add-directory'
 import {
   applyAgentSessionProviderSwitchCommand,
   type AgentSessionProviderSwitchCommand
@@ -117,6 +118,7 @@ export type AgentSessionRecordCommand =
   | { kind: 'cancel-continue'; cut: UsageLimitContinueIdentity }
   | { kind: 'clear-cancel-continue'; cut: UsageLimitContinueIdentity }
   | { kind: 'skip-async-questions'; itemId: string }
+  | { kind: 'add-directory'; directory: string }
   | { kind: 'last-turn'; lastTurn?: AgentSessionLastTurn }
   | { kind: 'rewind'; fence: number; rewind: AgentSessionRewindRecord }
   | { kind: 'sleep'; now: number; fence: number }
@@ -257,6 +259,14 @@ export function applyAgentSessionRecordCommand(
     case 'skip-async-questions':
       next = { ...record, asyncQuestionsSkippedThrough: command.itemId }
       break
+    case 'add-directory': {
+      const kept = record.addedDirectories ?? []
+      next =
+        kept.includes(command.directory) || kept.length >= AGENT_SESSION_ADDED_DIRECTORIES_MAX
+          ? record
+          : { ...record, addedDirectories: [...kept, command.directory] }
+      break
+    }
     case 'last-turn': {
       const { lastTurn: previous, ...rest } = record
       next = command.lastTurn ? { ...rest, lastTurn: command.lastTurn } : previous ? rest : record

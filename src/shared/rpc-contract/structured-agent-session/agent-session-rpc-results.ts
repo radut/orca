@@ -37,6 +37,7 @@ import type {
   AgentSessionRewindCheckpointAvailability,
   AgentSessionRewindResult
 } from '../../agent-session/lifecycle/rewind/agent-session-rewind'
+import type { AgentSessionAddDirectoryResult } from '../../agent-session/options/protocol/agent-session-add-directory'
 import type { AgentSessionMcpResult } from '../../agent-session/options/protocol/agent-session-mcp'
 import type { AgentSessionOptionsResult } from '../../agent-session/options/protocol/agent-session-options-result'
 import type { AgentSessionCurrentRequestsPiece } from '../../agent-session/requests/agent-session-current-requests-wire'
@@ -91,6 +92,7 @@ type AgentSessionRestartOffersReply = {
 export type AgentSessionRpcResults = {
   'agentSession.accountUsage': AgentSessionAccountUsage
   'agentSession.acknowledgeAttention': { acknowledged: boolean }
+  'agentSession.addDirectory': AgentSessionAddDirectoryResult
   'agentSession.adoptCodexThreadNames': Record<string, never>
   'agentSession.approveAutoReviewDenial': AgentSessionAutoReviewApprovalResult
   'agentSession.backgroundCommand': { command: string | null }

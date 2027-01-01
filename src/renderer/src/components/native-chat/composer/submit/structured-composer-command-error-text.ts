@@ -11,6 +11,11 @@ const COPY: Record<StructuredComposerFailureCode, (name: string, value: string) 
       'components.native-chat.composerErrors.goalObjectiveMissing',
       EN.goalObjectiveMissing
     ),
+  addDirPathMissing: () =>
+    translate(
+      'components.native-chat.composerErrors.addDirPathMissing',
+      'Type a folder path after /add-dir.'
+    ),
   commandUnavailable: (name) =>
     translate('components.native-chat.composerErrors.commandUnavailable', EN.commandUnavailable, {
       name
