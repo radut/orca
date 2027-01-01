@@ -4330,7 +4330,8 @@
       "chatNotFound": "Orca can't find this chat.",
       "startNewChat": "Start a new chat to continue.",
       "tryAgain": "Try again.",
-      "requestLimit": "Orca hit a request limit."
+      "requestLimit": "Orca hit a request limit.",
+      "optionChangedBeforeSave": "The chat changed before this setting could be saved. Pick it again."
     },
     "workerAutoClose": {
       "changeFailed": "Couldn't change auto-close. Try again.",
