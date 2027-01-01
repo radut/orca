@@ -29,6 +29,5 @@ export type WorkspaceOverviewDeps = {
   mail: AgentMail
   tabs: SessionTabLists
   threads: Threads
-
   registry: Late<PtyRegistry, 'refreshPtyWorktreeRecordsFromController'>
 }

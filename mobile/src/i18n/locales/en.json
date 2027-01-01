@@ -4093,9 +4093,6 @@
       "yes": "Yes"
     },
     "tabsSheet": {
-      "needsYou": "Needs you",
-      "working": "Working",
-      "everythingElse": "Everything else",
       "closeTab": "Close {{title}}",
       "panes_one": "{{count}} pane",
       "panes_other": "{{count}} panes",
@@ -4106,7 +4103,6 @@
       "unsentTitle": "Close this chat?",
       "unsent": "You have a message in {{title}} that you haven't sent. Closing the tab deletes it.",
       "unsentToo": "Anything you haven't sent is deleted.",
-      "olderCount": "{{count}} older",
       "closeFinished": "Close finished",
       "tabs": "Tabs",
       "closeFinishedTitle_one": "Close {{count}} finished tab?",

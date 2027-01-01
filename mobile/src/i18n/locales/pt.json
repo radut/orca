@@ -5496,9 +5496,6 @@
       "yes": "Sim"
     },
     "tabsSheet": {
-      "needsYou": "Precisa de você",
-      "working": "Trabalhando",
-      "everythingElse": "Todo o resto",
       "closeTab": "Fechar {{title}}",
       "panes_many": "{{count}} painéis",
       "panes_one": "{{count}} painel",
@@ -5510,7 +5507,6 @@
       "unsentTitle": "Fechar este chat?",
       "unsent": "Você tem uma mensagem não enviada em {{title}}. Fechar a aba a exclui.",
       "unsentToo": "Tudo o que você não enviou será excluído.",
-      "olderCount": "Mais antigas: {{count}}",
       "closeFinished": "Fechar concluídas",
       "tabs": "Abas",
       "closeFinishedTitle_many": "Fechar {{count}} abas concluídas?",
