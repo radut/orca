@@ -61,8 +61,9 @@ export const TERMINAL_RESTART_AGENT_METHODS = [
       const livePtyId = paneKey
         ? runtime.parts.records.resolveLiveLeafForHandle(params.terminal)?.ptyId
         : null
-      const expectedTerminal: PaneAgentRestartTerminal | null = livePtyId
-        ? { ptyId: livePtyId }
+      // Null too: a pane that had no terminal is not restarted once it has one.
+      const expectedTerminal: PaneAgentRestartTerminal | null = paneKey
+        ? { ptyId: livePtyId ?? null }
         : null
       // Read before awaiting: a pane that got a new terminal meanwhile is not restarted again.
       const ptyId = runtime.parts.records.resolveLiveLeafForHandle(params.terminal)?.ptyId
