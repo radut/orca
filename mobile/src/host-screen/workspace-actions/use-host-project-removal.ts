@@ -13,6 +13,11 @@ import type { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { forgetRemovedServerProject } from '../catalog/forget-removed-server-project'
 import type { FetchWorktreesOptions } from '../catalog/held-action-error'
 import { errorMessage } from '../../../../src/shared/errors/error-message'
+import {
+  HOME_WORKTREE_COUNTS_FAMILY,
+  refetchHostFamiliesAfterInFlight
+} from '../catalog/host-list-queries'
+import { homeWslHostRowsQuery } from '../../home/home-wsl-host-queries'
 
 // The host stops the project's terminals within 10 s before it answers; desktop's own budget for repo.rm.
 const REMOVE_PROJECT_TIMEOUT_MS = 15_000
@@ -29,6 +34,9 @@ const repoRemove = bindDeferredRpcOperation(
 
 type Translate = ReturnType<typeof useMobileTranslation>
 
+// Home's own reads of a host's desktop rows; the screen's refresh is a no-op while Home draws the list.
+const HOME_ROW_FAMILIES = [HOME_WORKTREE_COUNTS_FAMILY, homeWslHostRowsQuery.family]
+
 /** Who the removal reaches: the row's owner, and for a server row the paired desktop that relays it. */
 export type ProjectRemovalTarget = {
   hostName: string
@@ -42,10 +50,11 @@ export function useHostProjectRemoval(args: {
   clientForRow: (item: Worktree) => RpcClient | null
   fetchWorktrees: (options?: FetchWorktreesOptions) => Promise<void>
   hostCapabilities: readonly string[]
+  hostStatusKnown: boolean
   hostId: string | undefined
   state: HostScreenState
 }) {
-  const { clientForRow, fetchWorktrees, hostCapabilities, hostId, state } = args
+  const { clientForRow, fetchWorktrees, hostCapabilities, hostStatusKnown, hostId, state } = args
   const { setActionError, setLastKnownWorktrees, setServerWorkspaces, setWorktrees } = state
   const queryClient = useQueryClient()
   const desktopAdmits = hostCapabilities.includes(MOBILE_PROJECT_REMOVAL_RUNTIME_CAPABILITY)
@@ -65,13 +74,15 @@ export function useHostProjectRemoval(args: {
         serverGates === null || (serverGates.statusReadable && !serverGates.statusPending)
       const serverAdmits =
         serverGates?.hostCapabilities.includes(MOBILE_PROJECT_REMOVAL_RUNTIME_CAPABILITY) ?? true
-      const outdatedHost = !desktopAdmits
-        ? target.desktopName
-        : serverKnown && !serverAdmits
-          ? target.hostName
-          : null
+      const outdatedHost = !hostStatusKnown
+        ? null
+        : !desktopAdmits
+          ? target.desktopName
+          : serverKnown && !serverAdmits
+            ? target.hostName
+            : null
       const rowClient = clientForRow(row)
-      if (outdatedHost !== null || !serverKnown || !rowClient) {
+      if (outdatedHost !== null || !hostStatusKnown || !serverKnown || !rowClient) {
         triggerError()
         setActionError(
           outdatedHost !== null
@@ -81,7 +92,7 @@ export function useHostProjectRemoval(args: {
                 { host: outdatedHost }
               )
             : t('hostScreen.removeProject.unreachable', '{{host}} can’t be reached right now.', {
-                host: target.hostName
+                host: hostStatusKnown ? target.hostName : target.desktopName
               })
         )
         return
@@ -123,12 +134,15 @@ export function useHostProjectRemoval(args: {
           `${t('hostScreen.removeProject.failed', 'Failed to remove project')}: ${reason}`
         )
       } finally {
+        if (startedOn) {
+          refetchHostFamiliesAfterInFlight(queryClient, startedOn, HOME_ROW_FAMILIES)
+        }
         if (stillHere()) {
           void fetchWorktrees({ serverRows: true })
         }
       }
     },
-    [desktopAdmits, clientForRow, fetchWorktrees, queryClient]
+    [desktopAdmits, hostStatusKnown, clientForRow, fetchWorktrees, queryClient]
   )
 
   return { removeProject }
