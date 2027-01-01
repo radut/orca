@@ -9,8 +9,8 @@ import {
   printableAgentLabel,
   type OrchestrationAgentReference
 } from '../../../../../../shared/orchestration/mailbox/orchestration-agent-reference'
-import { HOST_SESSION_NOTE_HINT } from '../../../../../../shared/orchestration/mailbox/orchestration-host-session-notes'
-import { parseOrcaSessionAddress } from '../../../../../../shared/agent-session/identity/orca-session-address'
+import { HOST_SESSION_NOTE_HINT } from '#shared/orchestration/mailbox/orchestration-host-session-notes'
+import { parseOrcaSessionAddress } from '#shared/agent-session/identity/orca-session-address'
 import {
   projectNativeChatPastedText,
   projectNativeChatPastedTextParts

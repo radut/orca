@@ -16,7 +16,7 @@ import {
 import type { AgentPaneThread } from '../threads/activity-thread-types'
 import { createAgentListVerdictTracker } from './agent-list-verdict-tracker'
 import type { AppState } from '@/store/types'
-import { isAgentPaneSetAside } from '../../../../../shared/agent-status/presentation/agent-snooze'
+import { isAgentPaneSetAside } from '#shared/agent-status/presentation/agent-snooze'
 
 const PUBLISH_INTERVAL_MS = 250
 

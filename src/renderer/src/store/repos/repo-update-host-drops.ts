@@ -1,4 +1,4 @@
-import type { RepoUpdate } from '../../../../shared/rpc-contract/projects/repo-update'
+import type { RepoUpdate } from '#shared/rpc-contract/projects/repo-update'
 import type { Repo } from '#shared/repository/repo-types'
 import { agentAccountPinsDropped } from '#shared/agent-accounts/agent-account-pin'
 import { repoUpdateFieldDropped } from './repo-update-dropped-fields'

@@ -1,12 +1,12 @@
 import type {
   AgentSessionMutationEnvelope,
   AgentSessionMutationResult
-} from '../../../../shared/agent-session/agent-session-wire'
-import type { AgentSessionQueuedMessageScheduleResult } from '../../../../shared/agent-session/requests/agent-session-queued-message-wire'
+} from '#shared/agent-session/agent-session-wire'
+import type { AgentSessionQueuedMessageScheduleResult } from '#shared/agent-session/requests/agent-session-queued-message-wire'
 import {
   readScheduledSendHold,
   scheduledSendHoldReason
-} from '../../../../shared/agent-session/requests/agent-session-scheduled-send'
+} from '#shared/agent-session/requests/agent-session-scheduled-send'
 import type { MutationPlan } from '../operations/structured-agent-session-mutation-plans'
 import type { StructuredAgentSessionMutationContext } from '../operations/structured-agent-session-mutation-context'
 import type { StructuredAgentSessionCaller } from '../host/structured-agent-session-host-types'

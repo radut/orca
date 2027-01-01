@@ -1,5 +1,5 @@
 import { useTranslate } from '@/i18n/use-translate'
-import type { AgentLoginSlotView } from '../../../../../../shared/agent-logins/agent-login-slot-types'
+import type { AgentLoginSlotView } from '#shared/agent-logins/agent-login-slot-types'
 import { agentLoginUnsupportedText } from './agent-login-slot-words'
 
 /** Agents a file link can't switch, each with why; they change login by signing in again. */

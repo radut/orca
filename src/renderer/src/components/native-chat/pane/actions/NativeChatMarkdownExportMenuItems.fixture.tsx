@@ -4,7 +4,7 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { nativeChatMarkdown } from '../../../../../../shared/native-chat/transcript/export/native-chat-markdown-export'
+import { nativeChatMarkdown } from '#shared/native-chat/transcript/export/native-chat-markdown-export'
 import { NativeChatMarkdownExportMenuItems } from './NativeChatMarkdownExportMenuItems'
 
 export const chatMenu = defineFixture({

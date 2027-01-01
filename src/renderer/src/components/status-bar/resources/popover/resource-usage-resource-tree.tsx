@@ -14,7 +14,7 @@ import { RuntimePaneTitlesProvider, WorktreeRow } from './resource-usage-session
 import { sortProjectGroups, sortWorktrees, type SortOption } from './resource-row-sort'
 import { ResourceRowContextMenu } from './resource-row-context-menu'
 import { resourceKillAllAction, resourceSleepAction } from './resource-row-menu-actions'
-import type { Worktree } from '../../../../../../shared/worktree/types'
+import type { Worktree } from '#shared/worktree/types'
 
 export type { SortOption } from './resource-row-sort'
 

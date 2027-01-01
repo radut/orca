@@ -1,5 +1,5 @@
-import { normalizeFeatureInteractions } from '../../../../../shared/feature-education/interactions/feature-interactions'
-import type { FeatureInteractionId } from '../../../../../shared/feature-education/interactions/feature-interaction-catalog'
+import { normalizeFeatureInteractions } from '#shared/feature-education/interactions/feature-interactions'
+import type { FeatureInteractionId } from '#shared/feature-education/interactions/feature-interaction-catalog'
 import type { HostUiReply } from '#shared/rpc-contract/client-ui/client-ui-rpc-results'
 import { callRuntimeResult } from '../../runtime/client/web-runtime-calls'
 import { UI_STORAGE_KEY, writeJson } from '../web-storage'

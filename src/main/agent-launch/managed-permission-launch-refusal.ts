@@ -1,17 +1,17 @@
-import type { AgentStartupPlanInputs } from '../../shared/agent-launch/startup/agent-startup-plan-inputs'
+import type { AgentStartupPlanInputs } from '#shared/agent-launch/startup/agent-startup-plan-inputs'
 import {
   resolveStartupShell,
   type AgentStartupShell
-} from '../../shared/agent-launch/startup/tui-agent-startup-shell'
-import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
-import { tuiAgentArgsBypassPermissions } from '../../shared/agent-launch/choices/tui-agent-launch-defaults'
-import { YOLO_TUI_AGENT_ENV } from '../../shared/agent-launch/permissions/tui-agent-permissions'
+} from '#shared/agent-launch/startup/tui-agent-startup-shell'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import { tuiAgentArgsBypassPermissions } from '#shared/agent-launch/choices/tui-agent-launch-defaults'
+import { YOLO_TUI_AGENT_ENV } from '#shared/agent-launch/permissions/tui-agent-permissions'
 import {
   agentPermissionArgs,
   readLaunchPermissionChoice
-} from '../../shared/agent-launch/permissions/tui-agent-permission-choice'
-import { agentArgsSetPermission } from '../../shared/agent-launch/permissions/agent-permission-args'
-import { permissionEnvNameMatches } from '../../shared/agent-launch/permissions/agent-permission-env'
+} from '#shared/agent-launch/permissions/tui-agent-permission-choice'
+import { agentArgsSetPermission } from '#shared/agent-launch/permissions/agent-permission-args'
+import { permissionEnvNameMatches } from '#shared/agent-launch/permissions/agent-permission-env'
 import {
   assertManagedAgentAllowed,
   isBypassPermissionsBlockedByPolicy,

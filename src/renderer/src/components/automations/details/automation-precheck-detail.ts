@@ -1,4 +1,4 @@
-import type { AutomationPrecheck } from '../../../../../shared/automations/automation-definition'
+import type { AutomationPrecheck } from '#shared/automations/automation-definition'
 import { formatUiNarrowDuration } from '@/i18n/relative-time-format'
 import type { Translate } from '@/i18n/use-translate'
 

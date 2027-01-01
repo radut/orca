@@ -1,8 +1,8 @@
 import { useContext, useEffect, useState } from 'react'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
-import type { AgentShowResult } from '../../../../../../shared/agent-conversations/agent-conversation-contracts'
-import { AGENT_CONVERSATION_REFUSAL_CODES } from '../../../../../../shared/agent-conversations/agent-conversation-contracts'
-import type { AgentReferenceKind } from '../../../../../../shared/orchestration/mailbox/orchestration-host-session-notes'
+import type { AgentShowResult } from '#shared/agent-conversations/agent-conversation-contracts'
+import { AGENT_CONVERSATION_REFUSAL_CODES } from '#shared/agent-conversations/agent-conversation-contracts'
+import type { AgentReferenceKind } from '#shared/orchestration/mailbox/orchestration-host-session-notes'
 import {
   hostSessionTarget,
   NativeChatHostSessionScopeContext,

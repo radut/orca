@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { VOICE_NAVIGATE_VERBS } from '../../shared/voice-control-types'
+import { VOICE_NAVIGATE_VERBS } from '#shared/voice-control-types'
 import { navigateSurfaceForVerb } from './voice-control-navigation'
 
 /**

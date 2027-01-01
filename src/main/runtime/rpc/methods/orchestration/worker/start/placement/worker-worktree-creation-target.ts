@@ -1,6 +1,6 @@
-import type { WorkspaceKey } from '../../../../../../../../shared/workspace/identity/workspace-scope'
-import type { CrossStoreParentRef } from '../../../../../../../../shared/worktree/lineage-types'
-import type { WorkspaceBotOwner } from '../../../../../../../../shared/worktree/types'
+import type { WorkspaceKey } from '#shared/workspace/identity/workspace-scope'
+import type { CrossStoreParentRef } from '#shared/worktree/lineage-types'
+import type { WorkspaceBotOwner } from '#shared/worktree/types'
 
 /** The repo a new worker worktree is created in, and its parent for `new-child`. */
 export type WorkerWorktreeCreationTarget = {

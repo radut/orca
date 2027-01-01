@@ -17,8 +17,8 @@ import {
   type VoiceScreenSnapshot,
   type VoiceUiAction,
   type VoiceUiActionResult
-} from '../../shared/voice-control-types'
-import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
+} from '#shared/voice-control-types'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { ambiguousNameReply, resolveAgentBySpokenName } from './agent-name-resolution'
 import {
   dispatchVoiceMessageToAgent,
@@ -35,7 +35,7 @@ import {
 } from './voice-control-roster'
 import { runVoiceScreenTool } from './voice-control-screen-tool-dispatch'
 import { parseToolArguments, readStringArg } from './voice-control-tool-arguments'
-import { errorMessage } from '../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 /**
  * The coordinator's tool handlers. Split from the session backend (module size); the

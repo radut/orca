@@ -1,7 +1,7 @@
 import {
   isAgentPaneSetAside,
   withoutSetAsidePanes
-} from '../../../../../shared/agent-status/presentation/agent-snooze'
+} from '#shared/agent-status/presentation/agent-snooze'
 import { useCallback, useDeferredValue, useEffect, useMemo, useSyncExternalStore } from 'react'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'

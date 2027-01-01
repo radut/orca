@@ -1,8 +1,8 @@
 // A converted Claude or Codex switches on the shared automatic switch seam: a chat stopped by a usage
 // limit moves the agent's login file to the next account with usage, instead of the saved selection.
-import { formatUsageLimitResetClock } from '../../shared/agent-session/failures/agent-session-usage-limit'
-import { englishTranslate } from '../../shared/i18n/english-translate'
-import { cutCooldownResetAt } from '../../shared/settings/host-owned-settings'
+import { formatUsageLimitResetClock } from '#shared/agent-session/failures/agent-session-usage-limit'
+import { englishTranslate } from '#shared/i18n/english-translate'
+import { cutCooldownResetAt } from '#shared/settings/host-owned-settings'
 import type {
   AutomaticAccountSwitchResult,
   AutomaticSwitchAdapter,

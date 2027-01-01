@@ -3,10 +3,10 @@ import { getRequiredStringFlag } from '../arguments/flags'
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
 import type { RuntimeClient } from '../runtime/client'
-import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { RuntimeRpcSuccess } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { normalizeAgentReference } from '../tab-reference/copied-tab-reference'
-import type { AgentStopResult } from '../../shared/agent-conversations/agent-conversation-contracts'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/orca-session-address-prefix'
+import type { AgentStopResult } from '#shared/agent-conversations/agent-conversation-contracts'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/orca-session-address-prefix'
 
 /** The chat's own Stop, by Orca session ID; a host that predates it says which Orca to update. */
 export async function callAgentStop(

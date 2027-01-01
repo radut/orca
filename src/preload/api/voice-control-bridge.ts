@@ -8,7 +8,7 @@ import type {
   VoiceControlToolActivityEvent,
   VoiceScreenSnapshot,
   VoiceTranscriptEntry
-} from '../../shared/voice-control-types'
+} from '#shared/voice-control-types'
 import type { PreloadApi } from '../api-types'
 
 export const voiceControlApi = {

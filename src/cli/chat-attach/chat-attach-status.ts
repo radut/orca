@@ -1,35 +1,35 @@
 import type { RuntimeClient } from '../runtime/client'
 import { RuntimeClientError, RuntimeRpcFailureError } from '../runtime/connection/types'
 import { normalizeAgentReference } from '../tab-reference/copied-tab-reference'
-import type { AgentShowResult } from '../../shared/agent-conversations/agent-conversation-contracts'
+import type { AgentShowResult } from '#shared/agent-conversations/agent-conversation-contracts'
 import type {
   AgentSessionAwaitedQuestion,
   AgentSessionStatusEvent,
   AgentSessionStatusSummary
-} from '../../shared/agent-session/agent-session-wire'
+} from '#shared/agent-session/agent-session-wire'
 import {
   AGENT_SESSION_LIVE_TEXT_VIEWER_RUNTIME_CAPABILITY,
   AGENT_SESSION_QUESTION_ANSWERS_RUNTIME_CAPABILITY,
   AGENT_SESSION_QUEUED_MESSAGES_RUNTIME_CAPABILITY,
   AGENT_SESSION_TEXT_APPEND_RUNTIME_CAPABILITY,
   AGENT_SESSION_TOOL_OUTPUT_APPEND_RUNTIME_CAPABILITY
-} from '../../shared/agent-session/capabilities/agent-session-runtime-capabilities'
-import { AGENT_SESSION_CONVERSATION_STOP_RUNTIME_CAPABILITY } from '../../shared/agent-session/lifecycle/stopping/agent-session-stop-capabilities'
-import { agentSessionTextAppendRequest } from '../../shared/agent-session/view/live-read/agent-session-text-append'
+} from '#shared/agent-session/capabilities/agent-session-runtime-capabilities'
+import { AGENT_SESSION_CONVERSATION_STOP_RUNTIME_CAPABILITY } from '#shared/agent-session/lifecycle/stopping/agent-session-stop-capabilities'
+import { agentSessionTextAppendRequest } from '#shared/agent-session/view/live-read/agent-session-text-append'
 import {
   isStructuredAgentSessionAsyncQuestionRow,
   newestOpenStructuredAgentSessionAsyncQuestion,
   structuredAgentSessionAwaitsAnswer
-} from '../../shared/agent-session/view/structured-agent-session-async-questions'
-import { projectStructuredAgentSessionMessages } from '../../shared/agent-session/view/structured-agent-session-message-projection'
+} from '#shared/agent-session/view/structured-agent-session-async-questions'
+import { projectStructuredAgentSessionMessages } from '#shared/agent-session/view/structured-agent-session-message-projection'
 import type {
   AgentJournalRenderItem,
   AgentJournalSubmission
-} from '../../shared/agent-session/journal/agent-session-journal-types'
-import { isDeliveredNativeChatUserMessage } from '../../shared/native-chat/input/questions/native-chat-ask-answer'
-import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { chatPaneKeySessionId } from '../../shared/agent-session/view/chat-pane-address'
-import type { StructuredAgentSessionState } from '../../shared/agent-session/view/live-read/structured-agent-session-reducer'
+} from '#shared/agent-session/journal/agent-session-journal-types'
+import { isDeliveredNativeChatUserMessage } from '#shared/native-chat/input/questions/native-chat-ask-answer'
+import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
+import { chatPaneKeySessionId } from '#shared/agent-session/view/chat-pane-address'
+import type { StructuredAgentSessionState } from '#shared/agent-session/view/live-read/structured-agent-session-reducer'
 import { ANSI, sanitizeTerminalText } from './chat-attach-ansi'
 import { isUnsupportedLocalStreamError } from './chat-attach-rpc'
 

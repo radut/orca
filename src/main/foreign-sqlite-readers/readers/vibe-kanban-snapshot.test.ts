@@ -3,11 +3,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import SyncDatabase from '../../sqlite/sync-database'
-import { buildVibeKanbanImportPreview } from '../../../shared/vibe-kanban-import/vibe-kanban-import-plan'
+import { buildVibeKanbanImportPreview } from '#shared/vibe-kanban-import/vibe-kanban-import-plan'
 import { readVibeKanbanSnapshot } from './vibe-kanban-snapshot'
 import { applyVibeKanbanImport } from '../../vibe-kanban-import/vibe-kanban-import-apply'
-import type { Repo } from '../../../shared/repository/repo-types'
-import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
+import type { Repo } from '#shared/repository/repo-types'
+import type { WorktreeMeta } from '#shared/worktree/meta-types'
 
 let root: string
 

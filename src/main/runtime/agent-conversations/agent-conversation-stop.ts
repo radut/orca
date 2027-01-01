@@ -1,5 +1,5 @@
-import type { AgentStopResult } from '../../../shared/agent-conversations/agent-conversation-contracts'
-import { structuredAgentSessionPayloadFingerprint } from '../../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
+import type { AgentStopResult } from '#shared/agent-conversations/agent-conversation-contracts'
+import { structuredAgentSessionPayloadFingerprint } from '#shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import type { RpcContext } from '../rpc/core'
 import {
   requireInstalledStructuredHost,

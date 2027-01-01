@@ -2,17 +2,17 @@ import { createHash } from 'node:crypto'
 import type {
   AgentSessionMutationResult,
   AgentSessionSendResult
-} from '../../../../shared/agent-session/agent-session-wire'
-import { structuredAgentSessionPayloadFingerprint } from '../../../../shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
+} from '#shared/agent-session/agent-session-wire'
+import { structuredAgentSessionPayloadFingerprint } from '#shared/agent-session/lifecycle/operations/structured-agent-session-mutation'
 import {
   readScheduledSendHold,
   scheduledSendDue,
   scheduledSendHoldReason
-} from '../../../../shared/agent-session/requests/agent-session-scheduled-send'
+} from '#shared/agent-session/requests/agent-session-scheduled-send'
 import {
   memoryHoldReason,
   readMemoryHold
-} from '../../../../shared/agent-session/requests/agent-session-memory-hold'
+} from '#shared/agent-session/requests/agent-session-memory-hold'
 import type { QueuedMessageHoldReason } from '../../agent-session-journal/queued-messages/queued-message-table'
 import type { LowMemoryGate } from './structured-agent-session-low-memory-gate'
 import type { JournalScheduledSend } from '../../agent-session-journal/chat-reads/journal-sql-scheduled-sends'

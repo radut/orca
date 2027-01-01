@@ -1,7 +1,7 @@
 import type {
   AutomationDispatchResult,
   AutomationRun
-} from '../../../shared/automations/history/automation-run'
+} from '#shared/automations/history/automation-run'
 
 /** Launch evidence later updates keep: the first dispatch-start time, and where the run went. */
 export function keptLaunchFields(

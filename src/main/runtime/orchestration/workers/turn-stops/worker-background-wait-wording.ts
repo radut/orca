@@ -1,4 +1,4 @@
-import { redactString } from '../../../../../shared/observability/redactor'
+import { redactString } from '#shared/observability/redactor'
 import { replaceWrappedDispatchCapabilities } from '../../terminal-authority/views/worker-terminal-redaction'
 import type { WorkerTurnStop } from './worker-turn-stop-report'
 

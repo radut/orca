@@ -5,7 +5,7 @@ import { getRuntimeEnvironmentRegistryRoot } from '../../../runtime/environments
 import { invalidateRuntimeEnvironmentTransport } from '../../../runtime/environments/saved-runtime-environments'
 import { registerRuntimeEnvironmentPortForwardHandlers } from '../port-forwarding/runtime-environment-port-forward-handlers'
 import { resolveBootstrapPairing } from '../../../runtime/environments/pairing/bootstrap-pairing-resolve'
-import type { BootstrapPairingProbe } from '../../../../shared/remote-runtime/pairing/bootstrap-pairing-probe'
+import type { BootstrapPairingProbe } from '#shared/remote-runtime/pairing/bootstrap-pairing-probe'
 import {
   connectRelayedWslHost,
   relayedWslHostCall

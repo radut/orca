@@ -2,7 +2,7 @@ import { Pencil, Trash2 } from 'lucide-react'
 import type {
   ClaudeSettingsEdit,
   ClaudeSettingsScope
-} from '../../../../../../shared/claude-settings/claude-settings-document'
+} from '#shared/claude-settings/claude-settings-document'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../../ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../ui/select'

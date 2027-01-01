@@ -4,7 +4,7 @@ import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import type {
   SessionOptionDescriptor,
   SessionOptionsSurface
-} from '../../../../../../shared/native-chat/input/native-chat-session-options'
+} from '#shared/native-chat/input/native-chat-session-options'
 import { useNativeChatSessionOptionShortcuts } from '../../session/options/controls/use-native-chat-session-option-shortcuts'
 import { NativeChatComposerActions } from './NativeChatComposerActions'
 

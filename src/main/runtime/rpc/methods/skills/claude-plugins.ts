@@ -1,4 +1,4 @@
-import { ClaudePluginsRunParams } from '../../../../../shared/claude-plugins/claude-plugin-manager-contract'
+import { ClaudePluginsRunParams } from '#shared/claude-plugins/claude-plugin-manager-contract'
 import {
   listAvailableClaudePlugins,
   listClaudePlugins,

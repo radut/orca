@@ -5,13 +5,13 @@ import { getAgentPaneExecutionHost } from '@/store/slices/agent-status/pane-auth
 import { tryRuntimeTargetForWorktreeOwner } from '@/store/slices/worktrees/listing/worktree-owner-target'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import type {
   ChatHeartbeat,
   ChatHeartbeatList,
   ChatHeartbeatSetInput,
   ChatHeartbeatSetResult
-} from '../../../../../shared/native-chat/chat-heartbeat/chat-heartbeat-contract'
+} from '#shared/native-chat/chat-heartbeat/chat-heartbeat-contract'
 
 /** A chat's heartbeat address: the host that runs it and its Orca session ID. */
 export type ChatHeartbeatChat = { target: RuntimeClientTarget; orcaSessionId: string }

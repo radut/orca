@@ -17,19 +17,19 @@ import {
   orcaUiLabel,
   orcaUiSlider,
   orcaUiTypedValue
-} from '../../../../../../shared/native-chat/cards/orca-ui-component-view'
+} from '#shared/native-chat/cards/orca-ui-component-view'
 import {
   orcaUiBindingPath,
   orcaUiFailedChecks,
   resolveOrcaUiBoolean,
   resolveOrcaUiString,
   type OrcaUiScope
-} from '../../../../../../shared/native-chat/cards/orca-ui-resolve'
-import type { OrcaUiComponent } from '../../../../../../shared/native-chat/cards/orca-ui-catalog'
+} from '#shared/native-chat/cards/orca-ui-resolve'
+import type { OrcaUiComponent } from '#shared/native-chat/cards/orca-ui-catalog'
 import {
   orcaUiChoiceKey,
   orcaUiSendsAction
-} from '../../../../../../shared/native-chat/cards/orca-ui-action-message'
+} from '#shared/native-chat/cards/orca-ui-action-message'
 import { useNativeChatCardRender, type NativeChatCardNodeProps } from './native-chat-cards-context'
 
 /** Where an input writes, and a setter; read-only when its value isn't a binding. */

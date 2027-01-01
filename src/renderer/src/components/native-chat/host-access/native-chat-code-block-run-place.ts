@@ -3,7 +3,7 @@ import { useAppStore } from '@/store/index'
 import { getRuntimeEnvironmentDisplayName } from '@/store/repos/owner-routing'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
-import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { useNativeChatHostShell } from './native-chat-host-shell'
 
 const LOCAL_TARGET: RuntimeClientTarget = { kind: 'local' }

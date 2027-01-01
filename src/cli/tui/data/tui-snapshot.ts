@@ -1,16 +1,16 @@
 // One read of everything the tree shows, through the same runtime methods `repo list`,
 // `worktree ps` and `terminal list` use.
 import type { RuntimeClient } from '../../runtime/client'
-import type { Repo } from '../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import type {
   RuntimeWorktreePsResult,
   RuntimeWorktreePsSummary
-} from '../../../shared/worktree/catalog/runtime-worktree-contracts'
+} from '#shared/worktree/catalog/runtime-worktree-contracts'
 import type {
   RuntimeTerminalListResultWithoutPreview,
   RuntimeTerminalSummaryWithoutPreview
-} from '../../../shared/terminal/runtime/runtime-terminal-contracts'
-import { errorMessage } from '../../../shared/errors/error-message'
+} from '#shared/terminal/runtime/runtime-terminal-contracts'
+import { errorMessage } from '#shared/errors/error-message'
 
 export type TuiProject = Pick<Repo, 'id' | 'displayName' | 'path' | 'kind'>
 

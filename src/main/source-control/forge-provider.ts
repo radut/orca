@@ -21,7 +21,7 @@ import {
   getHostedReviewLocalGitOptions,
   type HostedReviewExecutionOptions
 } from './hosted-review-git-options'
-import { regionalDateTimeFormat, TIME_NUMERIC } from '../../shared/i18n/regional-date-time-format'
+import { regionalDateTimeFormat, TIME_NUMERIC } from '#shared/i18n/regional-date-time-format'
 
 export type ForgeProviderId = Exclude<HostedReviewProvider, 'unsupported'>
 

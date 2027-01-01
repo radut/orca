@@ -1,4 +1,4 @@
-import type { AgentSessionMutationEnvelope } from '../../../../shared/agent-session/agent-session-wire'
+import type { AgentSessionMutationEnvelope } from '#shared/agent-session/agent-session-wire'
 
 export type QueuedMessageSendParams = {
   envelope: AgentSessionMutationEnvelope

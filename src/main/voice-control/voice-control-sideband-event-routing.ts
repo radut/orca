@@ -1,4 +1,4 @@
-import type { VoiceControlToolActivityEvent } from '../../shared/voice-control-types'
+import type { VoiceControlToolActivityEvent } from '#shared/voice-control-types'
 import {
   classifyRealtimeEvent,
   MalformedToolCallError,

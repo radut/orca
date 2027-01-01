@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
-import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
 import { Button } from '../../../ui/button'
 import { Input } from '../../../ui/input'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { changeAgentLoginSlots, useAgentLoginSlots } from './agent-login-slots-client'
 import { AgentLoginSlotRow } from './AgentLoginSlotRow'
 import { AgentLoginManualList } from './AgentLoginManualList'
-import { errorMessage } from '../../../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 const CARD_AGENTS: ReadonlySet<string> = new Set(['claude', 'codex'])
 

@@ -1,7 +1,7 @@
 import React from 'react'
 import { DialogDisclosure } from '@/components/ui/dialog-parts'
 import { useTranslate } from '@/i18n/use-translate'
-import type { VibeKanbanImportResult } from '../../../../../../shared/vibe-kanban-import/vibe-kanban-import-result'
+import type { VibeKanbanImportResult } from '#shared/vibe-kanban-import/vibe-kanban-import-result'
 
 export function VibeKanbanImportResultView({
   result

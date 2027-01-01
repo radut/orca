@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { getDefaultPersistedState } from '../../../shared/orca-profiles/constants'
+import { getDefaultPersistedState } from '#shared/orca-profiles/constants'
 import { updatePersistedUI } from './ui-state-update'
 
 it('keeps per-tab notification mutes across unrelated UI writes', () => {

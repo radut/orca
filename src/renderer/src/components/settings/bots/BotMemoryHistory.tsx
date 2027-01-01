@@ -20,7 +20,7 @@ import {
   CLOCK_TIME,
   SHORT_MONTH_DAY,
   type RegionalDateTimeFormat
-} from '../../../../../shared/i18n/regional-date-time-format'
+} from '#shared/i18n/regional-date-time-format'
 
 const DAY_MS = 24 * 60 * 60 * 1000
 

@@ -1,7 +1,7 @@
 // vibeKanbanImport.*: read and import a host's Vibe Kanban database on that host's own runtime.
-import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
-import type { VibeKanbanImportPreviewReply } from '../../../../shared/vibe-kanban-import/vibe-kanban-import-plan'
-import type { VibeKanbanImportResult } from '../../../../shared/vibe-kanban-import/vibe-kanban-import-result'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { VibeKanbanImportPreviewReply } from '#shared/vibe-kanban-import/vibe-kanban-import-plan'
+import type { VibeKanbanImportResult } from '#shared/vibe-kanban-import/vibe-kanban-import-result'
 import { callRuntimeRpc } from '../rpc/calls/runtime-rpc-call'
 import { ipcOrRuntimeTargetForHostId } from '../rpc/targets/runtime-client-target'
 

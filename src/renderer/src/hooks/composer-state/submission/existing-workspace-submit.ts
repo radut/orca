@@ -3,7 +3,7 @@ import { toast } from 'sonner'
 import type { ComposerGroups } from '../composer-groups'
 import type { QuickSubmitOptions } from './quick-creation-request'
 import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
-import { isTuiAgentEnabled } from '../../../../../shared/agent-launch/catalog/tui-agent-selection'
+import { isTuiAgentEnabled } from '#shared/agent-launch/catalog/tui-agent-selection'
 import { resolveQuickCreateLinkedWorkItemPrompt } from '@/lib/work-items/linked-work-item-context'
 import { settleComposerSubmit } from '@/lib/workspace/creation/composer-submit-cancellation'
 import {

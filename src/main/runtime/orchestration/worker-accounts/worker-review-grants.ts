@@ -6,7 +6,7 @@ import type {
 import type {
   WorkerReviewChoice,
   WorkerReviewPolicyValue
-} from '../../../../shared/orchestration/worker-accounts/worker-review-policy'
+} from '#shared/orchestration/worker-accounts/worker-review-policy'
 import type { CredentialGatewayGitScope } from '../../../credential-gateway/credential-gateway-launch-tokens'
 import type { OrcaRuntimeService } from '../../orca-runtime'
 import {

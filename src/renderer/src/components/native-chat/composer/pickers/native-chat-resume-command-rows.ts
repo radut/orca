@@ -1,7 +1,7 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import type { SlashCommandSuggestion } from '../../../../../../shared/native-chat/input/commands/native-chat-slash-commands'
-import { withNativeChatOrcaCommands } from '../../../../../../shared/native-chat/input/commands/native-chat-orca-commands'
+import type { SlashCommandSuggestion } from '#shared/native-chat/input/commands/native-chat-slash-commands'
+import { withNativeChatOrcaCommands } from '#shared/native-chat/input/commands/native-chat-orca-commands'
 
 /** Orca’s /resume, /usage, /fork and /export rows in this app’s words. */
 export function withNativeChatResumeCommand(

@@ -5,8 +5,8 @@ import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { readIpcErrorMessage } from '@/runtime/errors/ipc-error'
 import { copyClipboardText } from '@/lib/clipboard/copy-clipboard-text'
 import { openServerLoopbackInSystemBrowser } from './server-port-forward-open'
-import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { PortShare } from '../../../../shared/workspace/ports/port-share-link'
+import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
+import type { PortShare } from '#shared/workspace/ports/port-share-link'
 
 const PORT_SHARES_CHANGED = 'orca:port-shares-changed'
 const NO_SHARES: readonly PortShare[] = []

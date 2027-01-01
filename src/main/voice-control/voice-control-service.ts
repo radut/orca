@@ -1,4 +1,4 @@
-import type { VoiceControlErrorKind, VoiceControlState } from '../../shared/voice-control-types'
+import type { VoiceControlErrorKind, VoiceControlState } from '#shared/voice-control-types'
 import { exchangeRealtimeSdpOffer } from './openai-realtime-sdp-exchange'
 import { RealtimeResponseGate } from './realtime-response-gate'
 import { RealtimeSidebandSocket } from './realtime-sideband-socket'
@@ -17,7 +17,7 @@ import {
   traceVoiceTranscript,
   voiceControlGateObserver
 } from './voice-control-tracing'
-import { errorMessage } from '../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 export type { VoiceControlServiceDeps } from './voice-control-service-types'
 

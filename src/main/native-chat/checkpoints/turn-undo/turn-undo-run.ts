@@ -1,7 +1,7 @@
 import type {
   AgentSessionTurnUndoParams,
   AgentSessionTurnUndoResult
-} from '../../../../shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'
+} from '#shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'
 import type { StructuredAgentSessionLogger } from '../../agent-session-wire/host/structured-agent-session-logger'
 import {
   checkpointWslDistro,
