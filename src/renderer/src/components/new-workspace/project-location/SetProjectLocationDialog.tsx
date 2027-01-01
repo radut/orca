@@ -24,6 +24,8 @@ import type { RepoKind } from '#shared/repository/repo-types'
 import { pickLocalProjectLocationFolder } from './pick-local-project-folder'
 import { CloneForm, ExistingFolderForm, LocationActionButton } from './SetProjectLocationForms'
 import { appStoreActions } from '@/store/actions'
+import { ExistingCheckoutSuggestionList } from './ExistingCheckoutSuggestionList'
+import { useExistingCheckoutSuggestions } from './use-existing-checkout-suggestions'
 
 type DialogView = 'choose' | 'existing' | 'clone' | 'browse'
 type BrowseField = 'existing' | 'clone'
@@ -143,6 +145,12 @@ function SetProjectLocationDialogBody({
       hasUnsavedDraftRef.current = false
     }
   }, [hasUnsavedDraft, hasUnsavedDraftRef])
+  const existingCheckouts = useExistingCheckoutSuggestions({
+    hostId: option.hostId,
+    projectName,
+    projectKind,
+    remoteUrl: defaultCloneUrl
+  })
   // Clones may finish long after dismissal; do not retarget a composer the user has since moved to another host.
   const abandoned = useRef(false)
   useEffect(() => {
@@ -183,12 +191,8 @@ function SetProjectLocationDialogBody({
     setView('browse')
   }
 
-  const handleExistingSubmit = async (): Promise<void> => {
-    if (!setupPath.trim()) {
-      return
-    }
-    const path = typedPathForHostOrRefuse(setupPath.trim(), option.hostId)
-    if (path === null) {
+  const submitExistingFolder = async (path: string, kind: RepoKind): Promise<void> => {
+    if (!path) {
       return
     }
     setIsSubmitting(true)
@@ -197,7 +201,7 @@ function SetProjectLocationDialogBody({
         projectId: option.projectId,
         hostId: option.hostId,
         path,
-        kind: setupKind,
+        kind,
         displayName: projectName
       })
       if (result && !abandoned.current) {
@@ -265,6 +269,11 @@ function SetProjectLocationDialogBody({
       </DialogHeader>
       {view === 'choose' ? (
         <div className="space-y-2">
+          <ExistingCheckoutSuggestionList
+            state={existingCheckouts}
+            disabled={isSubmitting}
+            onUse={(path) => void submitExistingFolder(path, projectKind)}
+          />
           <LocationActionButton
             icon={FolderOpen}
             title={t(
@@ -309,7 +318,13 @@ function SetProjectLocationDialogBody({
           onPathChange={setSetupPath}
           onKindChange={option.folderLink ? undefined : setSetupKind}
           onBrowse={() => openHostBrowser('existing')}
-          onSubmit={() => void handleExistingSubmit()}
+          onSubmit={() => {
+            // Only a typed path needs the host's form; suggested checkouts come from the host itself.
+            const path = typedPathForHostOrRefuse(setupPath.trim(), option.hostId)
+            if (path !== null) {
+              void submitExistingFolder(path, setupKind)
+            }
+          }}
         />
       ) : null}
       {view === 'clone' ? (
