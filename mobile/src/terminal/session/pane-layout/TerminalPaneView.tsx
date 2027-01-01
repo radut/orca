@@ -25,6 +25,7 @@ import { MotionView } from '../../../components/motion/css-transition'
 import { useKeyboardFollow, useKeyboardResize } from '../../../components/motion/keyboard-follow'
 import type {
   TerminalFileTapFallback,
+  TerminalFindResults,
   TerminalKeyboardAvoidanceMetrics,
   TerminalModes,
   TerminalPointerInput,
@@ -81,6 +82,7 @@ type TerminalPaneViewProps = {
   terminalResume: TerminalResumeState
   connected: boolean
   onRetry: (handle: string) => void
+  onFindResults: (handle: string, results: TerminalFindResults) => void
 }
 
 export function TerminalPaneView({
@@ -117,6 +119,7 @@ export function TerminalPaneView({
   onOpenUrl,
   onTextScaleChange,
   onCellBoxChange,
+  onFindResults,
   terminalResume,
   connected,
   onRetry
@@ -267,6 +270,7 @@ export function TerminalPaneView({
               onOpenUrl={(url) => onOpenUrl(handle, url)}
               onTextScaleChange={onTextScaleChange}
               onCellBoxChange={() => onCellBoxChange(handle)}
+              onFindResults={(results) => onFindResults(handle, results)}
               onScrolledUpChange={setScrolledUp}
             />
           </MotionView>
