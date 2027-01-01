@@ -16,16 +16,11 @@ import type { OrchestrationDb } from '../../db/orchestration-db'
 import { runLifecycleWriteTransaction } from '../../db/lifecycle-write-transaction-runner'
 import {
   getRemoteDispatch,
-  getRemoteOwnedQuestion,
   recordRemoteAskMail
 } from '../../db/remote-owned/remote-dispatch-records'
 import { isPersonCaller } from '../../../rpc/methods/orchestration/access/worker-approval-access'
 import { adoptRemoteAttempt } from '../../db/remote-owned/remote-placements'
-import {
-  getOpenRemoteRunLink,
-  getRemoteRunLink,
-  type RemoteRunLinkRow
-} from '../../db/remote-owned/remote-run-links'
+import { getOpenRemoteRunLink, getRemoteRunLink } from '../../db/remote-owned/remote-run-links'
 import { callRemoteOwnedServer } from './remote-owned-calls'
 import {
   holdsLocalMutationReceipt,
@@ -56,6 +51,8 @@ import {
 import { abandonRemoteWorker, stopRemoteWorker } from './remote-owned-stop'
 import { routeStartByPlacement, startOn, type HostRouted } from '../../hosts/host-start-routing'
 import { runsOnThisOrca } from '../../transfer/worker-transfer-coordinator-calls'
+import { forwardWorkerMail } from './remote-worker-reply'
+import { remoteSubject, type RemoteSubject } from './remote-owned-subject'
 
 const LOCAL: HostRouted = { handled: false }
 // Long enough for a send that starts a follow-up worker there and waits for it to be ready.
@@ -93,7 +90,9 @@ export async function routeRemoteOwnedCall(
   }
   const values: Values = params && typeof params === 'object' ? { ...params } : {}
   const db = runtime.parts.orchestration.getOrchestrationDb()
-  const subject = STAYS_HERE.has(request.method) ? undefined : remoteSubject(db, access, values)
+  const subject = STAYS_HERE.has(request.method)
+    ? undefined
+    : remoteSubject(db, access, request.method, values)
   if (!subject) {
     const on = startOn(request.method, values, access.server)
     return routeStartByPlacement(routeServerCall, runtime, request, access, values, ctx, on)
@@ -132,7 +131,14 @@ export async function routeRemoteOwnedCall(
     }
   }
   const person = request.method === 'orchestration.approvalAnswer' && isPersonCaller(ctx)
-  const res = await forwardToLink(runtime, subject, request.method, access, values, forward, person)
+  const res = await forwardWorkerMail(
+    runtime,
+    ctx,
+    request.method,
+    subject,
+    values,
+    (method, params) => forwardToLink(runtime, subject, method, access, params, forward, person)
+  )
   // Neither a reply nor a send runs this Orca's own method, so what it does to a question is recorded here.
   const isReply = request.method === 'orchestration.reply'
   const isMail = request.method === 'orchestration.send' && values.type !== 'question'
@@ -254,33 +260,6 @@ async function routeServerCall(
     { expectedEnvironmentPairingRevision: server.pairingRevision }
   )
   return { handled: true, result: inServerTerms(answer, { server: server.name, forward }) }
-}
-
-type RemoteSubject = { link: RemoteRunLinkRow; dispatchId?: string; questionId?: string }
-
-/** The worker or question a call names, when a paired server owns it. Tasks stay in this Orca's graph. */
-function remoteSubject(
-  db: OrchestrationDb,
-  access: OrchestrationMethodAccessDeclaration,
-  values: Values
-): RemoteSubject | undefined {
-  for (const [field, kind] of Object.entries(access.targets)) {
-    const value = stringField(values, field)
-    const dispatchId =
-      kind === 'dispatch'
-        ? value
-        : kind === 'party' && value?.startsWith('dispatch:')
-          ? value.slice('dispatch:'.length)
-          : undefined
-    const record = dispatchId ? getRemoteDispatch(db, dispatchId) : undefined
-    const question = kind === 'message' && value ? getRemoteOwnedQuestion(db, value) : undefined
-    const conversationId = record?.conversation_id ?? question?.conversation_id
-    const link = conversationId ? getRemoteRunLink(db, conversationId) : undefined
-    if (link) {
-      return { link, dispatchId: record?.dispatch_id, questionId: question?.message_id }
-    }
-  }
-  return undefined
 }
 
 async function forwardToLink(
