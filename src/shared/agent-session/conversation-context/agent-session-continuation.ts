@@ -35,6 +35,8 @@ export type AgentSessionContinuationRequest = {
   initialCwd?: string | null
   launchSource: LaunchSource
   avoidSourceAgent?: boolean
+  /** Pick the source's agent over the user's default, for a fresh chat with the same agent. */
+  keepSourceAgent?: boolean
   /** Live session being handed off, so a bot Home Chat can adopt the continuation as its new Home. */
   replacedSessionId?: string
   /** Source chat usage-limit cut whose auto-continue should be withdrawn once the handoff launches. */

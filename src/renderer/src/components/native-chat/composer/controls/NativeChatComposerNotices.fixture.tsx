@@ -281,3 +281,22 @@ export const movedChatCopyNarrowFrench = defineFixture({
     </div>
   )
 })
+
+export const contextWindowFull = defineFixture({
+  width: 720,
+  render: () => (
+    <div className="native-chat-appearance p-4">
+      <NativeChatComposerNotices
+        notices={[
+          {
+            key: 'context-window',
+            kind: 'context',
+            text: 'This chat’s context is 84% full. A new chat can pick up from a summary.',
+            action: { label: 'Continue in New Chat', onClick: () => {} },
+            onDismiss: () => {}
+          }
+        ]}
+      />
+    </div>
+  )
+})
