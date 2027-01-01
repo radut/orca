@@ -15,6 +15,7 @@ import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-te
 import type { WorkspaceLookups } from '../../workspaces/catalog/workspace-lookups-contract'
 import { resolveRecordedFreshAntigravityRestartCommand } from './antigravity-fresh-restart-command'
 import type { PaneRestartSession } from './restart-agent-pane-types'
+import { withLaunchModelArgs } from '#shared/agent-session/lifecycle/resume/sleeping-agent-launch-config'
 
 type LaunchScope = Awaited<ReturnType<WorkspaceLookups['resolveTerminalWorkspaceLaunchScope']>>
 
@@ -81,18 +82,21 @@ export class PaneRestartCommands {
                   providerSession
                 )
             )
+        const recipe =
+          session.launchConfig ??
+          launchConfigNamedByStatus(
+            // The pane may hold a later launch than the one that ran this conversation.
+            (pty.launchConfig && pty.launchEvidence?.kind === 'held' && recorded) ||
+              pty.launchConfig ||
+              // Without its id, a custom agent would resume as plain Claude on another login.
+              (recorded && customAgentIdOfLaunch(recorded) ? recorded : undefined),
+            row?.agentType
+          )
         return providerSession
           ? this.host.resolveResumeCommand(workspace, {
               ...session,
               providerSession,
-              // The pane may hold a later launch than the one that ran this conversation.
-              launchConfig: launchConfigNamedByStatus(
-                (pty.launchConfig && pty.launchEvidence?.kind === 'held' && recorded) ||
-                  pty.launchConfig ||
-                  // Without its id, a custom agent would resume as plain Claude on another login.
-                  (recorded && customAgentIdOfLaunch(recorded) ? recorded : undefined),
-                row?.agentType
-              )
+              launchConfig: session.keepLaunchModel ? withLaunchModelArgs(recipe) : recipe
             })
           : ((store &&
               resolveRecordedFreshAntigravityRestartCommand(

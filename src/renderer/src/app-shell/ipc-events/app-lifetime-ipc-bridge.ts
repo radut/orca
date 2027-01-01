@@ -96,6 +96,7 @@ import { registerWslAccountNoticeIpcBridge } from '@/runtime/hosts/wsl/wsl-accou
 import { hasNoOwnProjectInWslDistro } from '@/components/wsl-move/wsl-own-distro-projects'
 import { setNoOwnWslProjectCheck } from '@/runtime/errors/wsl-bridge-offline-refusal-text'
 import { registerWslHostIpcBridge } from '@/runtime/hosts/wsl/wsl-host-ipc-bridge'
+import { registerPaneAgentRestartIpcBridge } from '@/app-shell/ipc-events/terminal/pane-agent-restart-ipc-bridge'
 import { noteOrchestrationSessionWorkersChanged } from '@/lib/orchestration-session-workers'
 
 function isRuntimeEnvironmentActive(): boolean {
@@ -284,6 +285,7 @@ export function installAppLifetimeIpcEvents(): () => void {
   registerPtySourceDisownedIpcBridge(unsubs)
   registerTerminalUiRoutingIpcBridge(unsubs)
   registerTerminalPaneRevealIpcBridge(unsubs)
+  registerPaneAgentRestartIpcBridge(unsubs)
   registerAgentPaneActivityIpcBridge(unsubs)
   registerSessionTabIpcBridge(unsubs)
   registerMobileAndTerminalCloseIpcBridge(unsubs, backgroundWakeDispatcher.request)

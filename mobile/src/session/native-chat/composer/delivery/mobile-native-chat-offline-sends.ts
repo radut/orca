@@ -112,6 +112,22 @@ export function dropRecordedMobileNativeChatOfflineSends(recorded: {
   return listeners.subscribe(drop)
 }
 
+/** Puts a message ahead of everything waiting: a restart's history prompt must reach the new session first. */
+export function holdMobileNativeChatSendFirst(scope: string, text: string): void {
+  write(scope, (current) => [
+    {
+      text,
+      images: [],
+      files: [],
+      skills: [],
+      skillOrigin: null,
+      id: createUuidV4(),
+      seq: Math.min(nextSeq, ...current.map((send) => send.seq)) - 1
+    },
+    ...current
+  ])
+}
+
 export function removeMobileNativeChatOfflineSends(scope: string, ids: readonly string[]): void {
   const removed = new Set(ids)
   write(scope, (current) =>
