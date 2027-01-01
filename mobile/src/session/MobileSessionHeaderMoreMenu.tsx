@@ -6,6 +6,7 @@ import {
   Columns2,
   Copy,
   FileText,
+  HeartPulse,
   Pencil,
   RefreshCw,
   RotateCw,
@@ -51,6 +52,10 @@ import { AGENT_SESSION_PHONE_RENAME_RUNTIME_CAPABILITY } from '../../../src/shar
 import { useRouteCapability } from '../worktree/execution-hosts/use-route-capability'
 import { isOwnBotHome } from '../../../src/shared/bots/chats/bot-home-of'
 import { mobileTabChatMoveSource, useMobileChatMove } from './chat-move/use-mobile-chat-move'
+import {
+  MobileChatHeartbeatSheet,
+  type MobileChatHeartbeatTarget
+} from './heartbeat/MobileChatHeartbeatSheet'
 
 type Props = {
   controller: MobileSessionHeaderMoreMenuController
@@ -221,6 +226,15 @@ export function MobileSessionHeaderMoreMenu({ controller, tabs, anchorRef, align
         ]
       : [])
   ]
+  const [heartbeatTarget, setHeartbeatTarget] = useState<MobileChatHeartbeatTarget | null>(null)
+  const heartbeatRow = (chat: string, title: string): ActionSheetAction => ({
+    id: 'heartbeat',
+    label: t('session.heartbeat.menu', 'Heartbeat…'),
+    icon: HeartPulse,
+    disabled: tabActionsDisabled,
+    closeBeforePress: true,
+    onPress: () => setHeartbeatTarget({ chat, title })
+  })
   const tabRows = (): ActionSheetAction[] => {
     const tab = menuTab
     if (!tab) {
@@ -272,12 +286,13 @@ export function MobileSessionHeaderMoreMenu({ controller, tabs, anchorRef, align
               onRename: controller.sheets.setRenameTarget,
               onClear: (target) => void controller.terminalInput.handleClearTerminal(target),
               t
-            })
+            }).concat(tab.agentStatus ? [heartbeatRow(tab.terminal, tab.title)] : [])
           : []
       case 'agent-session':
         return [
           ...continueIn,
           ...chatMove.actions.map((action) => ({ ...action, disabled: tabActionsDisabled })),
+          heartbeatRow(tab.sessionId, tab.title),
           ...(renamesChats
             ? [
                 {
@@ -373,6 +388,11 @@ export function MobileSessionHeaderMoreMenu({ controller, tabs, anchorRef, align
       {thread.sheets}
       {stopConfirm}
       {chatMove.sheet}
+      <MobileChatHeartbeatSheet
+        client={controller.client}
+        target={heartbeatTarget}
+        onClose={() => setHeartbeatTarget(null)}
+      />
     </>
   )
 }
