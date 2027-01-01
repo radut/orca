@@ -24078,6 +24078,7 @@
         "permissionNextMessage": "{{mode}} 將從你的下一則訊息開始套用。停止目前回覆即可立即套用。",
         "permissionOwnNextMessage": "{{agent}} 設定將從你的下一則訊息開始套用。停止目前回覆即可立即套用。",
         "codexModelRerouted": "Codex 已切換模型：{{from}} → {{to}}。",
+        "handOffToAnotherAgent": "交接給另一個代理程式…",
         "modelRequiresCliVersion": "{{model}} 需要 {{cli}} {{minVersion}} 或更新版本。",
         "modelRequiresNewerCli": "{{model}} 需要較新版本的 {{cli}}。",
         "cliUpdatedSendAgain": "{{cli}} 已更新。請重新傳送。",

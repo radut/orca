@@ -23840,6 +23840,7 @@
         "permissionNextMessage": "{{mode}} se aplica a partir de tu próximo mensaje. Detén esta respuesta para aplicarlo ahora.",
         "permissionOwnNextMessage": "La configuración de {{agent}} se aplica a partir de tu próximo mensaje. Detén esta respuesta para aplicarla ahora.",
         "codexModelRerouted": "Codex cambió de modelo: {{from}} → {{to}}.",
+        "handOffToAnotherAgent": "Delegar a otro agente…",
         "modelRequiresCliVersion": "{{model}} requiere {{cli}} {{minVersion}} o posterior.",
         "modelRequiresNewerCli": "{{model}} requiere una versión más reciente de {{cli}}.",
         "cliUpdatedSendAgain": "{{cli}} actualizada. Vuelve a enviar.",

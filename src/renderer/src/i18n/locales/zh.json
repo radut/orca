@@ -23284,6 +23284,7 @@
         "changedFromCli": "已从命令行更改 · {{when}}",
         "changedInChat": "已在此聊天中更改 · {{when}}",
         "changedAt": "已更改 · {{when}}",
+        "handOffToAnotherAgent": "交接给另一个智能体…",
         "modelRequiresCliVersion": "{{model}} 需要 {{cli}} {{minVersion}} 或更高版本。",
         "modelRequiresNewerCli": "{{model}} 需要更新版本的 {{cli}}。",
         "cliUpdatedSendAgain": "{{cli}} 已更新。请重新发送。",
