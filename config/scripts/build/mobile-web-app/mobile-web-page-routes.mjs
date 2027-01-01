@@ -286,6 +286,9 @@ export const MOBILE_WEB_PAGE_ROUTES = DECLARED_PAGE_ROUTES.map((route) => ({
     ANNOUNCE_GRANT,
     BACK_SWIPE_PROGRESS_GRANT,
     // The launcher is a see-through sheet over another screen, whose rail stays in view beside it.
-    ...(route.pathname === '/h/[hostId]/new-workspace' ? [] : [SIDE_STRIP_GRANT])
+    // The stack's native.chat.act fills the session's 16th slot, so its buttons stay in the bar there.
+    ...(['/h/[hostId]/new-workspace', '/h/[hostId]/session/[worktreeId]'].includes(route.pathname)
+      ? []
+      : [SIDE_STRIP_GRANT])
   ]
 }))
