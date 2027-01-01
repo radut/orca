@@ -91,6 +91,8 @@ export type CustomAcpAgentConfig = z.output<typeof customAcpAgentConfigSchema>
 export type CustomAcpAgentsSettings = {
   /** User-defined ACP connectors run directly in native chat on this host. */
   customAcpAgents?: CustomAcpAgentConfig[]
+  /** Rows an older build saved in its own schema, kept as saved; only settings load writes it. */
+  legacyCustomAcpAgents?: unknown[]
 }
 
 function cleanOptionalRecord(
