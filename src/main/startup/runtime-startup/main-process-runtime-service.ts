@@ -30,6 +30,7 @@ import {
 } from '../../daemon/providers/lifecycle/daemon-provider-state'
 import { resolveTuiAgentLaunchEnv } from '#shared/agent-launch/choices/tui-agent-launch-defaults'
 import { createOrchestrationEnvironmentTransport } from '../../runtime/environments/requests/orchestration-environment-transport'
+import { mayHoldGatewayCredentials } from '../../runtime/orchestration/db/hosts/host-gateway-cert-store'
 import { trackRuntimeEnvironmentVerifiedTransitions } from '../../runtime/environments/status/runtime-environment-verified-transitions'
 import { onRuntimeEnvironmentStatusPublished } from '../../runtime/environments/status/runtime-environment-status-owner'
 import { lazyHostPoolRecipes } from '../../runtime/environments/pools/lazy-host-pool-recipes'
@@ -191,6 +192,16 @@ export function initializeMainProcessRuntime(
             frozen
           })
         }
+      }
+    },
+    async (environmentId) => {
+      // An unjoined host's gateway tokens die with it; with none ever issued there is nothing to load.
+      if (
+        mayHoldGatewayCredentials(runtime.parts.orchestration.getOrchestrationDb(), environmentId)
+      ) {
+        const { revokeGatewayLaunchesOfEnvironment } =
+          await import('../../runtime/orchestration/hosts/credential-gateway/credential-gateway-runtime')
+        revokeGatewayLaunchesOfEnvironment(runtime, environmentId)
       }
     }
   )
