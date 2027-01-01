@@ -6,7 +6,7 @@ import {
   type RecordedAttachment
 } from '../../../../../orchestration/db/worker-dispatch/worker-attachment-store'
 import type { TaskMoveGenerationRow } from '../../../../../orchestration/db/session-archive/session-archive-records'
-import { revokeRelayTokensOfDispatch } from '../../../../../orchestration/worker-accounts/worker-account-limit-switch'
+import { revokeGatewayTokensOfDispatch } from '../../../../../orchestration/worker-accounts/worker-account-limit-switch'
 import { startAttachedWorker, type AttachedWorkerCaller } from '../start/attached-worker-start'
 import { noteWorkerSuperseded } from './worker-superseded-hooks'
 
@@ -78,7 +78,7 @@ async function carryAttachment(
   if (remote) {
     settleRemoteAttemptHere(db, dispatchId, 'abandoned')
     noteWorkerSuperseded(db, { conversationId: remote.conversation_id, dispatchId })
-    revokeRelayTokensOfDispatch(db, remote.conversation_id, dispatchId)
+    revokeGatewayTokensOfDispatch(db, remote.conversation_id, dispatchId)
   }
   const stopped = moved.lost
     ? 'is cut off (its host is unreachable; it stops when the host returns)'
