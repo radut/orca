@@ -17,6 +17,7 @@ import {
   buildAiVaultForkStartup,
   buildAiVaultLocalResumeStartup
 } from '#shared/ai-vault/resume/ai-vault-resume-startup'
+import { ChatForkSourceUnavailableError } from '../../../ai-vault/fork-transfer/chat-fork-source-error'
 import { getAiVaultResumeCodexHome } from '#shared/ai-vault/resume/ai-vault-resume-path'
 
 /** One native execution fact builds the line and chooses the shell that receives it. */
@@ -34,7 +35,7 @@ export function buildMobileTerminalChatFork(args: {
   const { prepared, settings, runtime } = args
   const source = prepared.cliForkSource
   if (!source) {
-    throw new Error('chat_fork_source_unavailable')
+    throw new ChatForkSourceUnavailableError('cli-start-unavailable')
   }
   if (
     source.executionHostPlatform !== process.platform ||
@@ -66,7 +67,7 @@ export function buildMobileTerminalChatFork(args: {
     ? buildAiVaultLocalResumeStartup({ ...startupArgs, embedCwd: false })
     : buildAiVaultForkStartup(startupArgs)
   if (!startup) {
-    throw new Error('chat_fork_source_unavailable')
+    throw new ChatForkSourceUnavailableError('cli-start-unavailable')
   }
   return {
     command: startup.command,
