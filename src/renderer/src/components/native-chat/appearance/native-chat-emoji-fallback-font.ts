@@ -39,43 +39,44 @@ const EMOJI_UNICODE_RANGE = [
 
 let checked = false
 
-/** Under macOS Lockdown Mode, Apple Color Emoji is decoded by an ImageIO service that Chromium's
- *  renderer sandbox cannot reach: every emoji takes its space but draws nothing. */
-function systemEmojiDrawsBlank(): boolean {
-  const canvas = document.createElement('canvas')
-  canvas.width = 32
-  canvas.height = 32
-  const context = canvas.getContext('2d', { willReadFrequently: true })
-  if (!context) {
-    return false
-  }
-  context.font = '24px sans-serif'
-  context.textBaseline = 'top'
-  context.fillText('\u{1F600}', 0, 0)
-  const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data
-  for (let alpha = 3; alpha < pixels.length; alpha += 4) {
-    if (pixels[alpha] !== 0) {
-      return false
-    }
-  }
-  return true
-}
-
 /** Gives chat text a bundled color emoji font (COLR, drawn by Skia without ImageIO) only on a Mac whose
  *  system emoji font draws blank; everyone else keeps their system emoji. */
 export function ensureEmojiFallbackFont(): void {
-  if (checked || !isMacUserAgent() || typeof document === 'undefined' || !document.fonts) {
+  if (
+    checked ||
+    !isMacUserAgent() ||
+    typeof document === 'undefined' ||
+    !document.fonts ||
+    typeof Worker === 'undefined' ||
+    typeof OffscreenCanvas === 'undefined'
+  ) {
     return
   }
   checked = true
-  if (systemEmojiDrawsBlank()) {
-    document.fonts.add(
-      new FontFace(NATIVE_CHAT_EMOJI_FALLBACK_FAMILY, `url(${JSON.stringify(notoColorEmojiUrl)})`, {
-        display: 'swap',
-        unicodeRange: EMOJI_UNICODE_RANGE
-      })
-    )
+  try {
+    // A worker, because loading the system emoji font can stall the main thread for a frame.
+    const worker = new Worker(new URL('./native-chat-emoji-probe.worker.ts', import.meta.url), {
+      type: 'module'
+    })
+    worker.onmessage = ({ data: drawsBlank }: MessageEvent<boolean>) => {
+      worker.terminate()
+      if (drawsBlank) {
+        registerEmojiFallbackFont()
+      }
+    }
+    worker.onerror = () => worker.terminate()
+  } catch {
+    // Without a worker the system emoji font stays in use.
   }
+}
+
+function registerEmojiFallbackFont(): void {
+  document.fonts.add(
+    new FontFace(NATIVE_CHAT_EMOJI_FALLBACK_FAMILY, `url(${JSON.stringify(notoColorEmojiUrl)})`, {
+      display: 'swap',
+      unicodeRange: EMOJI_UNICODE_RANGE
+    })
+  )
 }
 
 /** A font setting can list the system emoji font, whose blanks would come before the end of the stack. */
