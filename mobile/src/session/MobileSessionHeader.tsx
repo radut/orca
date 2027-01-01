@@ -32,6 +32,7 @@ import { storedSessionTabForPane } from './tabs/notification-pane-tab'
 import { SESSION_PANE_INTENT_PARAM } from './session-pane-intent'
 import { useSessionRouteRequest } from './use-session-route-request'
 import { SessionOpeningPaneContext } from './use-session-opens-on-chat'
+import { MobileNextNeedsYouButton } from '../needs-you/MobileNextNeedsYouButton'
 import { useMobileWorkerLabelPlace } from './tabs/mobile-worker-auto-close'
 import { useMobileSessionTabSwipe } from './tabs/use-mobile-session-tab-swipe'
 import { usePrimedNeighbourChats } from './tabs/use-primed-neighbour-chats'
@@ -328,6 +329,9 @@ export function MobileSessionHeader({
           onPress={press(openMenu)}
         />
       )}
+      <MobileNextNeedsYouButton
+        onNothingWaiting={(message) => controller.feedback.showToast(message)}
+      />
       <MobileSessionTabsButton
         tabs={tabs}
         loaded={tabs.length > 0 || controller.terminalState.terminalsLoaded}
