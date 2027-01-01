@@ -4,6 +4,7 @@ import { chatMoveInstallHeld } from '../../updater/lifecycle/chat-move-install-h
 import { rm } from 'node:fs/promises'
 import process from 'node:process'
 import { compareAppVersions } from '#shared/app-lifecycle/identity/app-version'
+import { isUnpublishedBuildVersion } from '../../updater/releases/updater-fallback'
 import { errorMessage } from '#shared/errors/error-message'
 import {
   assertExpectedRemoteUpdateVersion,
@@ -290,10 +291,13 @@ export async function createOrcadRemoteUpdaterController(
     },
     getOffered: () => checkedRelease,
     getStaged: () => stagedCandidate,
-    checkNewest: (delayMs) =>
-      answerNewestOrcadReleaseCheck(delayMs, answerCheck, (ms) =>
-        fetchNewestAgedOrcadRelease(ms, options.fetch ?? fetch, signal)
-      ),
+    // The aged path names a public tag, which the own-build guard lets through as an exact pick.
+    checkNewest: async (delayMs) =>
+      isUnpublishedBuildVersion(getAppVersion())
+        ? { release: null, status: { state: 'not-available', userInitiated: true } }
+        : answerNewestOrcadReleaseCheck(delayMs, answerCheck, (ms) =>
+            fetchNewestAgedOrcadRelease(ms, options.fetch ?? fetch, signal)
+          ),
     showCheckAnswer,
     publishedAtMs: (tag) => fetchOrcadReleasePublishedAtMs(tag, options.fetch ?? fetch, signal),
     download: startDownload,
