@@ -61,6 +61,7 @@ describe('which project fields an update may clear', () => {
           'browserProfileId',
           'claudeAccountId',
           'codexAccountId',
+          'defaultFolder',
           'defaultJiraProject',
           'defaultTuiAgent',
           'externalWorktreeDiscoverySuppressedAt',
