@@ -35,22 +35,20 @@ import {
   type NativeChatForkOutcome,
   type NativeChatSideChatRequest
 } from '@/components/native-chat/messages/actions/native-chat-fork-launch'
-import type { NativeChatStructuredViewProps } from '@/components/native-chat/native-chat-view-types'
 import type { NativeChatForkWindowPreset } from './fork-window/native-chat-fork-window-choices'
 import { nativeChatForkPoint, nativeChatUserForkPoint } from './native-chat-fork-point'
+import { nativeChatForkPendingShown } from './native-chat-fork-pending'
+import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import { useNativeChatWorktreeForkDialog } from './use-native-chat-worktree-fork-dialog'
 import { captureStructuredLaunchSurfaceAddress } from '@/lib/agent-session/launch/structured-agent-session-launch-surface'
 import { beginNativeChatSideChatPlacement } from '@/components/native-chat/messages/actions/native-chat-side-chat-placement'
-import {
-  useNativeChatSideChat,
-  type NativeChatSideChat
-} from '@/components/native-chat/messages/actions/use-native-chat-side-chat'
+import type { NativeChatSideChat } from '@/components/native-chat/messages/actions/use-native-chat-side-chat'
 
 /** What an offered row's button needs; the same object while support and pending hold. */
 export type NativeChatForkRowAction = {
   /** `none`: the agent can't copy the chat, so Fork opens the window for a recap only. */
   support: NativeChatForkSupport
-  /** The row whose fork is opening; every fork action in the chat waits for it. */
+  /** The row whose fork is opening; that row's Fork waits for it, so a double click makes one. */
   pendingItemId: string | null
   /** Undefined when nothing started: a fork is already opening, or the chat has no workspace. */
   request: (
@@ -123,6 +121,8 @@ export function useNativeChatFork(input: {
   contextFloor: AgentJournalCursor | undefined
   /** The chat's options read on its installed agent; the host's own discovery owns it. */
   sessionForkSupport: AgentSessionOptionsResult['forkSupport']
+  /** The chat's rows, which the fork's tab shows until its copy exists. */
+  messages?: readonly NativeChatMessage[]
 }): NativeChatPaneFork | undefined {
   const host = useStructuredAgentSessionHostCapabilityState(
     input.target,
@@ -147,12 +147,17 @@ export function useNativeChatFork(input: {
   useLayoutEffect(() => {
     latest.current = { ...input, support }
   })
-  // Reserved at the click, before any await, so a second click never starts a second fork.
-  const inFlight = useRef(false)
+  // Reserved at the click, before any await, so a second click never forks the same point twice.
+  const inFlight = useRef(new Set<string>())
   // Kept with the chat tab and its conversation: a view released mid-fork returns still waiting on it.
   const [pendingItemId, setPendingItemId, readPending] = useNativeChatViewGuard<string | null>(
     'fork-pending',
     null
+  )
+  const forkBusy = useCallback(
+    (throughItemId: string) =>
+      inFlight.current.has(throughItemId) || readPending() === throughItemId,
+    [readPending]
   )
   const request = useCallback(
     function run(
@@ -163,10 +168,10 @@ export function useNativeChatFork(input: {
       name?: string
     ): Promise<NativeChatForkOutcome | undefined> {
       const { agent, sessionId, tabId, target, worktreeId } = latest.current
-      if (inFlight.current || readPending() !== null || !worktreeId || !isTuiAgent(agent)) {
+      if (forkBusy(throughItemId) || !worktreeId || !isTuiAgent(agent)) {
         return Promise.resolve(undefined)
       }
-      inFlight.current = true
+      inFlight.current.add(throughItemId)
       setPendingItemId(throughItemId)
       const placement =
         side && !destination ? beginNativeChatSideChatPlacement(worktreeId, tabId) : undefined
@@ -194,6 +199,7 @@ export function useNativeChatFork(input: {
         ...(side ? { side } : {}),
         ...(draft ? { draft } : {}),
         ...(name ? { name } : {}),
+        ...(side ? {} : { pending: nativeChatForkPendingShown(latest.current, throughItemId) }),
         // A side question stays in its source chat, which retries it.
         ...(side
           ? {}
@@ -203,11 +209,13 @@ export function useNativeChatFork(input: {
         .finally(() => {
           // A question that never went out leaves its fork in the background.
           placement?.settle(outcome.question === 'failed' ? undefined : outcome.chat)
-          inFlight.current = false
-          setPendingItemId(null)
+          inFlight.current.delete(throughItemId)
+          if (readPending() === throughItemId) {
+            setPendingItemId(null)
+          }
         })
     },
-    [readPending, setPendingItemId]
+    [forkBusy, readPending, setPendingItemId]
   )
   // The floor and inventory read no reply text, so they hold while a reply streams.
   const structure = rowsBesideStreamedText(input.items)
@@ -241,19 +249,19 @@ export function useNativeChatFork(input: {
     []
   )
   const forkLatest = useCallback((): NativeChatForkLatestOutcome => {
-    if (inFlight.current || readPending() !== null) {
-      return 'pending'
-    }
     const throughItemId = latestForkItemId()
     if (!throughItemId) {
       return 'none'
     }
+    if (forkBusy(throughItemId)) {
+      return 'pending'
+    }
     request(throughItemId)
     return 'started'
-  }, [latestForkItemId, readPending, request])
+  }, [forkBusy, latestForkItemId, request])
   const worktreeForkOffered = worktreeHost === 'supported'
   const { openWorktreeFork, openWorktreeForkLatest, worktreeForkDialog } =
-    useNativeChatWorktreeForkDialog(inFlight, latestForkItemId)
+    useNativeChatWorktreeForkDialog(forkBusy, latestForkItemId)
   const rowAction = useMemo<NativeChatForkRowAction>(
     () => ({
       support,
@@ -297,34 +305,4 @@ export function useNativeChatFork(input: {
 export type NativeChatPaneForks = {
   fork: NativeChatPaneFork | undefined
   sideChat: NativeChatSideChat | undefined
-}
-
-/** A structured pane's fork, shared by its response rows, `/fork` and `/btw`. */
-export function useNativeChatPaneFork(
-  pane: Pick<NativeChatStructuredViewProps, 'sessionId' | 'tabId' | 'agent' | 'target'>,
-  chat: {
-    journalItems: readonly AgentJournalRenderItem[]
-    submissions?: readonly AgentJournalSubmission[]
-    latestTurn?: AgentSessionLatestTurn | null
-    epoch: string | null
-    contextFloor: AgentJournalCursor | undefined
-    forkSupport: AgentSessionOptionsResult['forkSupport']
-  },
-  worktreeId: string | null
-): NativeChatPaneForks {
-  const fork = useNativeChatFork({
-    sessionId: pane.sessionId,
-    tabId: pane.tabId,
-    agent: pane.agent,
-    target: pane.target,
-    worktreeId,
-    items: chat.journalItems,
-    submissions: chat.submissions,
-    latestTurn: chat.latestTurn,
-    epoch: chat.epoch,
-    contextFloor: chat.contextFloor,
-    sessionForkSupport: chat.forkSupport
-  })
-  const sideChat = useNativeChatSideChat(fork)
-  return useMemo(() => ({ fork, sideChat }), [fork, sideChat])
 }
