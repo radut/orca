@@ -4,6 +4,7 @@ import type { RuntimeHost } from '../../construction/runtime-host-contract'
 import type { AgentMail } from '../../orchestration/mailbox/agent-mail-contract'
 import type { RuntimeOrchestration } from '../../orchestration/runtime-orchestration-contract'
 import type { AgentWorkers } from '../../orchestration/workers/agent-workers-contract'
+import type { ChatAgentWatch } from '../../session-lifecycle/chat-agent-watchdog/chat-agent-watchdog-contract'
 import type { SessionTabClosing } from '../../session-lifecycle/close/session-tab-closing-contract'
 import type { RestoredPanes } from '../../session-lifecycle/restored-panes-contract'
 import type { SessionTabLists } from '../../session-tabs/publication/session-tab-lists-contract'
@@ -51,4 +52,5 @@ export type PtyEndingDeps = {
   stops: TerminalStops
   workers: AgentWorkers
   pruning: PtyPruning
+  chatAgentWatchdog: Pick<ChatAgentWatch, 'notePtyExit'>
 }

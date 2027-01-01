@@ -70,6 +70,7 @@ export function MobileSessionActiveContent(props: {
   const { terminalTextScale, terminalFontStyle } = controller.terminalPreferences
   const { commitPinchedTextScale } = controller.preferenceFocus
   const { activeHandle } = controller.tabState
+  const exitBanner = <MobileTerminalAgentExitBanner controller={controller} />
   const {
     terminalSplitActive,
     notifyTerminalPaneFrame,
@@ -338,6 +339,7 @@ export function MobileSessionActiveContent(props: {
               splitFrame={paneFrame}
               keyboardInset={keyboardLift}
               title={terminal.title}
+              overlay={terminal.handle === activeHandle ? exitBanner : null}
               onFrame={notifyTerminalPaneFrame}
               keyboardLift={
                 terminal.handle !== activeHandle &&
@@ -391,7 +393,6 @@ export function MobileSessionActiveContent(props: {
           )}
         </MountedTerminalPanes>
         {controller.terminalFind.open && <MobileTerminalFindBar find={controller.terminalFind} />}
-        <MobileTerminalAgentExitBanner controller={controller} />
         {covered ? null : (
           <ChatDockHeightContext value={chatDock}>
             <MobileNativeChatDictationPreviewContext.Provider value={chatDictationPreview}>

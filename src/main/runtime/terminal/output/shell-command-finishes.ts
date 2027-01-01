@@ -17,7 +17,8 @@ export class ShellCommandFinishes {
       hostProvesAgent: (ptyId) => agents.launchedAgentHostProvesAgent(ptyId),
       readForeground: (ptyId, agent) => agents.readCommandMarkForeground(ptyId, agent),
       onFinishMark: (ptyId) => deps.output.terminalSideEffects.noteFinishMark(ptyId),
-      onFinished: (ptyId, exitCode, startedAt) => this.finish(ptyId, exitCode, startedAt)
+      onFinished: (ptyId, exitCode, startedAt) => this.finish(ptyId, exitCode, startedAt),
+      onStarted: (ptyId) => deps.chatAgentWatchdog.noteShellCommandStarted(ptyId)
     })
   }
 
@@ -72,6 +73,7 @@ export class ShellCommandFinishes {
     void workers.recheckHookAgentPresenceForPty(ptyId)
     const pty = records.ptysById.get(ptyId)
     const launchBefore = pty?.launchEvidence
+    this.deps.chatAgentWatchdog.noteShellCommandFinishing(ptyId)
     orchestration.retirePtyAgentLaunchAuthority(ptyId, true)
     if (pty) {
       recordLaunchExitCode(pty, launchBefore, exitCode, startedAt !== undefined)
