@@ -4,7 +4,7 @@ import {
   type AutomationRunSessionClose,
   type AutomationRunSessionState,
   type RunSessionTimerView
-} from '../../../../../shared/automations/history/automation-run-session'
+} from '#shared/automations/history/automation-run-session'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { formatUiNarrowDuration } from '@/i18n/relative-time-format'
