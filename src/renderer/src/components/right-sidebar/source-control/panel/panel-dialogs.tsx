@@ -7,6 +7,7 @@ import { SourceControlTextGenerationDialog } from '../ai/text-generation-dialog'
 import { SourceControlDiscardDialog } from '../commit/discard-dialog'
 import { ClearNotesDialog } from '../notes/clear-notes-dialog'
 import { BaseRefDialog } from './base-ref-dialog'
+import { CreateBranchForReviewDialog } from '../review/create-branch-for-review-dialog'
 import type { SourceControlPanelReadyProps } from './panel-props'
 
 /** Every modal the panel can raise, kept outside the scrolling surface so none of them clip. */
@@ -27,8 +28,12 @@ export function SourceControlPanelDialogs({
     canUsePrimaryBaseRef,
     commitGenerationDialogOpen,
     commitMessageGeneration,
+    closeCreateBranchForReview,
+    confirmCreateBranchForReview,
     confirmPendingDiscard,
+    createBranchForReviewDialog,
     getLaunchActionRecipe,
+    hostedReviewCreateCopy,
     handleConfirmDiffCommentsClear,
     handleGeneratePullRequestFields,
     handleSaveCommitMessageGenerationDefaults,
@@ -72,6 +77,13 @@ export function SourceControlPanelDialogs({
         isClearing={isClearingDiffComments}
         onDismiss={() => setPendingDiffCommentsClear(null)}
         onConfirm={() => void handleConfirmDiffCommentsClear()}
+      />
+
+      <CreateBranchForReviewDialog
+        state={createBranchForReviewDialog}
+        reviewLabel={hostedReviewCreateCopy.reviewLabel}
+        onCancel={closeCreateBranchForReview}
+        onConfirm={(name) => void confirmCreateBranchForReview(name)}
       />
 
       <SourceControlDiscardDialog

@@ -18922,7 +18922,9 @@
                   "f0c6e2a581": "This branch is not ready for a {{value0}} yet.",
                   "8f9a0b1c2d": "Nothing to commit. Branch is up to date.",
                   "h3i4j5k607": "Checking whether this branch can create a {{value0}}…",
-                  "nothingToCommit": "Nothing to commit"
+                  "nothingToCommit": "Nothing to commit",
+                  "createBranchForReview": "Branch and open {{value0}}",
+                  "createBranchForReviewTitle": "Create a branch with this work and open a {{value0}}"
                 }
               },
               "branch": {
@@ -29477,6 +29479,14 @@
       "attentionTitle_one": "{{count}} required secret needs attention",
       "attentionTitle_other": "{{count}} required secrets need attention",
       "configure": "Configure"
+    },
+    "createBranchForReview": {
+      "title": "Create a branch for this {{review}}",
+      "description": "Orca creates this branch at your current commit and switches to it. Uncommitted changes come along. Local {{branch}} keeps any commits you made on it and is not reset or pushed.",
+      "nameLabel": "Branch name",
+      "cancel": "Cancel",
+      "confirm": "Create branch and continue",
+      "failed": "Orca couldn't create the branch. Try again."
     }
   },
   "rendererRecovery": {
