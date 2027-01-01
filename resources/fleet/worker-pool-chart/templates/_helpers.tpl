@@ -55,3 +55,125 @@ helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version }}
 - -e
 - {{ printf "const s = require(\"node:net\").connect(%v, \"127.0.0.1\"); s.on(\"connect\", () => s.end()); s.on(\"error\", () => process.exit(1));" .Values.serve.port | quote }}
 {{- end -}}
+
+{{/* The worker pod spec without its home volume: the StatefulSet adds one, the manager a volume per pod. */}}
+{{- define "orca-worker-pool.workerPodSpec" -}}
+automountServiceAccountToken: false
+serviceAccountName: {{ include "orca-worker-pool.serviceAccountName" . }}
+{{- with .Values.priorityClassName }}
+priorityClassName: {{ . }}
+{{- end }}
+terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}
+{{- with .Values.imagePullSecrets }}
+imagePullSecrets:
+  {{- toYaml . | nindent 2 }}
+{{- end }}
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  fsGroupChangePolicy: OnRootMismatch
+  seccompProfile:
+    type: RuntimeDefault
+containers:
+  - name: orca
+    image: {{ include "orca-worker-pool.image" . }}
+    imagePullPolicy: {{ .Values.image.pullPolicy }}
+    command:
+      {{- range .Values.serve.init }}
+      - {{ . | quote }}
+      {{- end }}
+      - /bin/sh
+      - -c
+    # One serve per volume (flock); it dials out to the coordinator with the mounted join link.
+    args:
+      - |
+        set -eu
+        mkdir -p "{{ .Values.serve.homePath }}/{{ .Values.serve.projectRoot }}"
+        exec flock --no-fork --nonblock "{{ .Values.serve.homePath }}/.orca-serve.lock" \
+          {{ .Values.serve.command }} serve --bind 127.0.0.1 --port {{ .Values.serve.port }} --no-pairing \
+          --join-file /etc/orca-join/{{ .Values.join.key }} \
+          --project-root "{{ .Values.serve.homePath }}/{{ .Values.serve.projectRoot }}"
+    env:
+      - name: ORCA_ELECTRON_NO_SANDBOX
+        value: "1"
+      - name: ORCA_WORKER_FLEET
+        value: "1"
+      {{- if .Values.resumeWorkOnRestart }}
+      - name: ORCA_RESUME_WORK_ON_RESTART
+        value: "1"
+      {{- end }}
+      - name: ORCA_INSTANCE_ID
+        valueFrom:
+          fieldRef:
+            fieldPath: metadata.name
+      {{- with .Values.extraEnv }}
+      {{- toYaml . | nindent 6 }}
+      {{- end }}
+    securityContext:
+      allowPrivilegeEscalation: false
+      capabilities:
+        drop:
+          - ALL
+    resources:
+      {{- toYaml .Values.resources | nindent 6 }}
+    # serve listens on loopback only, so probes run inside the pod.
+    startupProbe:
+      exec:
+        command:
+          {{- include "orca-worker-pool.probe" . | nindent 10 }}
+      timeoutSeconds: 2
+      periodSeconds: 5
+      failureThreshold: 60
+    readinessProbe:
+      exec:
+        command:
+          {{- include "orca-worker-pool.probe" . | nindent 10 }}
+      timeoutSeconds: 2
+      periodSeconds: 5
+    volumeMounts:
+      - name: home
+        mountPath: {{ .Values.serve.homePath }}
+      - name: join
+        mountPath: /etc/orca-join
+        readOnly: true
+      {{- with .Values.extraVolumeMounts }}
+      {{- toYaml . | nindent 6 }}
+      {{- end }}
+{{- with .Values.nodeSelector }}
+nodeSelector:
+  {{- toYaml . | nindent 2 }}
+{{- end }}
+{{- with .Values.tolerations }}
+tolerations:
+  {{- toYaml . | nindent 2 }}
+{{- end }}
+{{- with .Values.affinity }}
+affinity:
+  {{- toYaml . | nindent 2 }}
+{{- end }}
+volumes:
+  - name: join
+    secret:
+      secretName: {{ include "orca-worker-pool.joinSecret" . }}
+      defaultMode: 0400
+      items:
+        - key: {{ .Values.join.key }}
+          path: {{ .Values.join.key }}
+  {{- with .Values.extraVolumes }}
+  {{- toYaml . | nindent 2 }}
+  {{- end }}
+{{- end -}}
+
+{{/* A CPU quantity in cores: "100m" -> 0.1, "2" -> 2. */}}
+{{- define "orca-worker-pool.cpuCores" -}}
+{{- $q := toString . -}}
+{{- if hasSuffix "m" $q -}}{{- divf (trimSuffix "m" $q | atoi) 1000 -}}{{- else -}}{{- $q -}}{{- end -}}
+{{- end -}}
+
+{{/* A memory quantity in MiB: "512Mi" -> 512, "2Gi" -> 2048. */}}
+{{- define "orca-worker-pool.memoryMib" -}}
+{{- $q := toString . -}}
+{{- if hasSuffix "Gi" $q -}}{{- mul (trimSuffix "Gi" $q | atoi) 1024 -}}{{- else -}}{{- trimSuffix "Mi" $q | atoi -}}{{- end -}}
+{{- end -}}
