@@ -20,12 +20,9 @@ function presentationFor(state: Exclude<VoiceControlState, 'idle'>): SegmentPres
   switch (state) {
     case 'live':
       return {
-        label: translate(
-          'auto.components.voice.control.VoiceControlStatusSegment.12a1f27aee',
-          'Live'
-        ),
+        label: translate('voiceControl.statusSegment.live', 'Live'),
         ariaLabel: translate(
-          'auto.components.voice.control.VoiceControlStatusSegment.bcd842b147',
+          'voiceControl.statusSegment.liveTooltip',
           'Voice control is live with the mic open. Click to stop.'
         ),
         destructive: false
@@ -33,36 +30,27 @@ function presentationFor(state: Exclude<VoiceControlState, 'idle'>): SegmentPres
     case 'minting':
     case 'awaiting-sdp':
       return {
-        label: translate(
-          'auto.components.voice.control.VoiceControlStatusSegment.68207f4bf7',
-          'Connecting…'
-        ),
+        label: translate('voiceControl.statusSegment.connecting', 'Connecting…'),
         ariaLabel: translate(
-          'auto.components.voice.control.VoiceControlStatusSegment.bfaf7efee4',
+          'voiceControl.statusSegment.connectingTooltip',
           'Voice control is connecting. Click to stop.'
         ),
         destructive: false
       }
     case 'stopping':
       return {
-        label: translate(
-          'auto.components.voice.control.VoiceControlStatusSegment.ad8a798db4',
-          'Stopping…'
-        ),
+        label: translate('voiceControl.statusSegment.stopping', 'Stopping…'),
         ariaLabel: translate(
-          'auto.components.voice.control.VoiceControlStatusSegment.5672a03f58',
+          'voiceControl.statusSegment.stoppingTooltip',
           'Voice control is stopping.'
         ),
         destructive: false
       }
     case 'error':
       return {
-        label: translate(
-          'auto.components.voice.control.VoiceControlStatusSegment.b5f29ae8d9',
-          'Error'
-        ),
+        label: translate('voiceControl.statusSegment.error', 'Error'),
         ariaLabel: translate(
-          'auto.components.voice.control.VoiceControlStatusSegment.aa984ca8c7',
+          'voiceControl.statusSegment.errorTooltip',
           'Voice control error. Click to stop and reset.'
         ),
         destructive: true
