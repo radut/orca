@@ -185,7 +185,6 @@ export function useMobileNativeChatController(args: ControllerArgs): MobileNativ
     stop: handleNativeChatStop
   })
   const activeTurn = activeChatStructured ? structuredNativeChat : terminalTurn
-  const workingEpoch = terminalTurn.workingEpoch
   const placedChatPending = useMemo(
     () =>
       chatPending.map((entry) => ({
@@ -193,9 +192,9 @@ export function useMobileNativeChatController(args: ControllerArgs): MobileNativ
         pendingSend:
           entry.delivery === 'rejected'
             ? ('queued' as const)
-            : nativeChatPendingSendPlacement(entry, workingEpoch)
+            : nativeChatPendingSendPlacement(entry, terminalTurn.workingEpoch)
       })),
-    [chatPending, workingEpoch]
+    [chatPending, terminalTurn.workingEpoch]
   )
   const statusObservedAt = nativeChatStatus
     ? agentStatusAuthorityObservedAt(nativeChatStatus)
@@ -213,9 +212,9 @@ export function useMobileNativeChatController(args: ControllerArgs): MobileNativ
             ...origin.boundary,
             afterMessageTimestamp: statusObservedAt ?? origin.sentAt - CLOCK_DRIFT_MS
           }
-      return { ...origin, boundary, queuedDuringWorkingEpoch: workingEpoch }
+      return { ...origin, boundary, queuedDuringWorkingEpoch: terminalTurn.workingEpoch }
     },
-    [captureSendOrigin, statusObservedAt, workingEpoch]
+    [captureSendOrigin, statusObservedAt, terminalTurn.workingEpoch]
   )
 
   const workspaceCatalog = useMobileNativeChatWorkspaceCatalog(args, activeChatAgent)
@@ -287,7 +286,8 @@ export function useMobileNativeChatController(args: ControllerArgs): MobileNativ
         invokeAction: structuredNativeChat.invokeStructuredOption
       },
       toggleTabChatView,
-      worktreeId
+      worktreeId,
+      onOptionError: onSendError
     })
   useLayoutEffect(() => {
     recordSessionOptionCommandRef.current = recordNativeChatSessionOptionCommand

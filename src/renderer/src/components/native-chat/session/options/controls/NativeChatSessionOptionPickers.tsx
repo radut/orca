@@ -30,7 +30,10 @@ import { NativeChatModelCombobox } from './NativeChatModelCombobox'
 import { useNativeChatPickerFocusReturn } from '../../../composer/focus/native-chat-picker-focus-return'
 import { NativeChatSessionOptionRows } from './NativeChatSessionOptionRows'
 import { NativeChatSessionOptionWriteGroup } from './NativeChatSessionOptionWriteGroup'
-import { NativeChatSessionOptionPickerTrigger } from './NativeChatSessionOptionPickerTrigger'
+import {
+  NativeChatAppliesAfterTurnNote,
+  NativeChatSessionOptionPickerTrigger
+} from './NativeChatSessionOptionPickerTrigger'
 import { structuredAgentLabel } from '@/lib/agent-session/launch/structured-agent-session-launch-label'
 import { NativeChatHarnessSwitcherPopover } from './NativeChatHarnessSwitcherPopover'
 import { pendingSwitchWords } from './HarnessPendingSwitchNotice'
@@ -42,12 +45,12 @@ import type { NativeChatHarnessSwitchControl } from '../structured/use-native-ch
 import { isAgentSessionProviderSwitchReleased } from '../../../../../../../shared/agent-session/lifecycle/provider-switch/agent-session-provider-switch-release'
 import { useNativeChatViewGuard } from '../../../pane/ownership/native-chat-view-memory'
 import { useNativeChatShownChat } from '../../../pane/ownership/use-native-chat-shown-chat'
+import { hasNativeChatTurnOptionPick } from '../../../../../../../shared/native-chat/input/session-options/native-chat-turn-option-picks'
 
 export type NativeChatSessionOptionPickersProps = {
   stepEffortRef?: React.Ref<(direction: 1 | -1) => boolean>
   surface: SessionOptionsSurface | null
   snapshot: SessionOptionDescriptor[]
-  isWorking: boolean
   pickerRequest?: NativeChatOptionPickerRequest | null
   /** Where focus lands after a visit that changed something; see `useNativeChatPickerFocusReturn`. */
   focusComposer?: () => void
@@ -96,7 +99,6 @@ type SessionOptionPopoverProps = {
   cliUpdate?: SessionOptionsCliUpdate
   model: SessionOptionDescriptor
   options: readonly SessionOptionDescriptor[]
-  isWorking: boolean
   /** Only the descriptor being saved holds its write controls. */
   pendingIds: ReadonlySet<string>
   request: NativeChatOptionPickerRequest | null
@@ -109,7 +111,7 @@ type SessionOptionPopoverProps = {
 }
 
 function useEffortShortcut(
-  { stepEffortRef, model, pendingIds, isWorking, onSet }: SessionOptionPopoverProps,
+  { stepEffortRef, model, pendingIds, onSet }: SessionOptionPopoverProps,
   effort: SessionOptionDescriptor | undefined,
   harnessSwitch: SessionOptionPopoverProps['harnessSwitch'],
   open: boolean
@@ -120,8 +122,7 @@ function useEffortShortcut(
       harnessSwitch?.pendingSwitch ||
       harnessSwitch?.queuedSwitch ||
       harnessSwitch?.switching ||
-      !effort ||
-      (isWorking && effort.transport !== 'agent-session')
+      !effort
     ) {
       return false
     }
@@ -144,12 +145,8 @@ function SessionOptionPopover(props: SessionOptionPopoverProps): React.JSX.Eleme
   const harnessSwitch = isAgentSessionProviderSwitchReleased() ? props.harnessSwitch : null
   const canOpen =
     Boolean(harnessSwitch) ||
-    [model, ...options].some(
-      (descriptor) =>
-        descriptor.settable &&
-        !pendingIds.has(descriptor.id) &&
-        (!props.isWorking || descriptor.transport === 'agent-session')
-    )
+    [model, ...options].some((descriptor) => descriptor.settable && !pendingIds.has(descriptor.id))
+  const appliesAfterTurn = hasNativeChatTurnOptionPick([model, ...options])
   // Why here: this unmounts with the pill, so a picker that went away comes back closed.
   const [picker, setPicker] = useState({ open: Boolean(props.defaultOpen) })
   const { open } = picker
@@ -285,6 +282,7 @@ function SessionOptionPopover(props: SessionOptionPopoverProps): React.JSX.Eleme
         ariaDescription={ariaDescription}
         disabled={!canOpen}
         disabledReason={harnessSwitch ? null : (modelReason ?? optionsReason)}
+        appliesAfterTurn={appliesAfterTurn}
         dispatched={
           !pendingSwitch &&
           (sessionOptionDispatchUnconfirmed(model) ||
@@ -404,6 +402,7 @@ function SessionOptionPopover(props: SessionOptionPopoverProps): React.JSX.Eleme
               onSet={set}
               onAction={act}
             />
+            {appliesAfterTurn ? <NativeChatAppliesAfterTurnNote /> : null}
           </>
         )}
       </PopoverContent>
@@ -414,7 +413,6 @@ function SessionOptionPopover(props: SessionOptionPopoverProps): React.JSX.Eleme
 function NativeChatSessionOptionPickersInner({
   surface,
   snapshot,
-  isWorking,
   pickerRequest,
   focusComposer,
   ...popover
@@ -455,7 +453,6 @@ function NativeChatSessionOptionPickersInner({
         cliUpdate={surface.cliUpdate}
         model={model}
         options={options}
-        isWorking={isWorking}
         pendingIds={new Set(pending.keys())}
         request={pickerRequest ?? null}
         {...popover}
