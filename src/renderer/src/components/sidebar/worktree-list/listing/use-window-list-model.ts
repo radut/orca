@@ -58,6 +58,7 @@ export function useWindowSidebarListModel(args: SidebarListModelArgs): SidebarLi
   const doneLaneOrder = useOrderHeldWhileEngaged(sortOrder.doneLaneOrder, sortBy)
   const {
     visibleWorktrees: rawVisibleWorktrees,
+    filterHiddenIdentities,
     pairedDeviceIdsByEnvironment,
     botListedWorktreeIdentities,
     relayedWslCopies
@@ -228,5 +229,5 @@ export function useWindowSidebarListModel(args: SidebarListModelArgs): SidebarLi
         : { ...rawRowModel, sectionRows: liveSectionRows },
     [liveSectionRows, projectWindowScope, rawRowModel]
   )
-  return { visibleWorktrees, visibleScope, externalWorktreeCards, rowModel }
+  return { visibleWorktrees, filterHiddenIdentities, visibleScope, externalWorktreeCards, rowModel }
 }
