@@ -12,9 +12,21 @@ import {
   getClaudeWslProfileRouter
 } from '../claude-accounts/profiles/routing/claude-profile-installed-router'
 import { resolveSessionFilePath } from '../native-chat/session-file-resolver'
-import { parseWslUncPath } from '#shared/file-access/wsl-paths'
+import {
+  parseWslUncPath,
+  windowsDrivePathToLinux,
+  wslUncPathToLinux
+} from '#shared/file-access/wsl-paths'
 import { wslDistroForPath } from '../wsl/filesystem/wsl-unc-access-gate'
 import { historySessionPath } from './discovery/history-session-path'
+
+/** A chat saved inside WSL resumes under its distro's Linux path, so its bucket is named from that path. */
+function claudeCwdForSource(filePath: string, cwd: string | undefined): string | undefined {
+  const distro = parseWslUncPath(filePath)?.distro
+  return distro && cwd !== undefined
+    ? (wslUncPathToLinux(cwd, distro) ?? windowsDrivePathToLinux(cwd) ?? cwd)
+    : cwd
+}
 
 /** A terminal Claude chat's fork: a new conversation ending at one transcript entry, placed in the
  *  project folder Claude resumes from (the destination worktree's, or the source's). Null when the
@@ -38,7 +50,9 @@ export async function copyTerminalChatForkCut(
   )
   // Sessions sit in <home>/projects/<bucket>/<id>.jsonl; the copy goes where the new terminal's
   // Claude resumes from: the launch's home and the destination worktree's bucket.
-  const bucket = claudeDestinationBucket(args.destinationCwd) ?? basename(dirname(sourcePath))
+  const bucket =
+    claudeDestinationBucket(claudeCwdForSource(args.filePath, args.destinationCwd)) ??
+    basename(dirname(sourcePath))
   const destinationDirectory = join(await claudeTerminalLaunchProjectsDir(sourcePath), bucket)
   await mkdir(destinationDirectory, { recursive: true })
   const copy = await materializeClaudeConversationTranscript({
