@@ -30,6 +30,12 @@ import {
   runServeServiceManager,
   type ServeServiceRun
 } from '#shared/remote-runtime/serve-supervisor/serve-service-unit-removal'
+import {
+  installWindowsServeTask,
+  readWindowsServeTaskStatus,
+  requireDefaultWindowsProfile,
+  windowsServiceIdentity
+} from './serve-service-windows'
 
 export type ServeServiceDeps = {
   platform: NodeJS.Platform
@@ -53,7 +59,7 @@ function requireManager(platform: NodeJS.Platform): void {
   if (!resolveServeServiceManager(platform)) {
     throw new RuntimeClientError(
       'unsupported_platform',
-      '`orca serve service` is not available on Windows yet. Run `orca serve` under a service wrapper of your own.'
+      `\`orca serve service\` is not available on ${platform}. Run \`orca serve\` under a service wrapper of your own.`
     )
   }
 }
@@ -82,13 +88,19 @@ async function serviceSpec(
     deps.platform === 'linux'
       ? await resolveSystemdServeUnitDirectory(deps.homeDir, deps.env.XDG_RUNTIME_DIR, deps.run)
       : ''
+  const userDataPath = resolveLaunchUserDataPath(deps.env)
+  const defaultUserDataPath = getPlatformUserDataPath(deps.platform, deps.homeDir)
+  if (deps.platform === 'win32') {
+    requireDefaultWindowsProfile(userDataPath, defaultUserDataPath)
+  }
   return renderServeService({
     platform: deps.platform,
     homeDir: deps.homeDir,
     systemdUnitDir,
     command: options.command,
-    userDataPath: resolveLaunchUserDataPath(deps.env),
-    defaultUserDataPath: getPlatformUserDataPath(deps.platform, deps.homeDir),
+    userDataPath,
+    defaultUserDataPath,
+    ...(deps.platform === 'win32' ? windowsServiceIdentity(deps) : {}),
     path: resolveServicePath(deps.env),
     port: options.port,
     bind: resolveServeServiceBind(options.bind),
@@ -143,6 +155,11 @@ export async function installServeService(
   if (options.dryRun) {
     return { installed: false, dryRun: true, ...spec }
   }
+  // Reinstalling retries a supervisor stopped by the crash-loop brake.
+  clearServeSupervisorBrake(userDataPath)
+  if (spec.manager === 'taskscheduler') {
+    return installWindowsServeTask(deps, spec)
+  }
   if (spec.manager === 'systemd') {
     const existing = readExistingSystemdUnit(spec.unitPath)
     if (existing.kind === 'directory') {
@@ -176,8 +193,6 @@ export async function installServeService(
   if (spec.logPath) {
     mkdirSync(dirname(spec.logPath), { recursive: true, mode: 0o700 })
   }
-  // Reinstalling retries a supervisor stopped by the crash-loop brake.
-  clearServeSupervisorBrake(userDataPath)
   if (spec.manager === 'launchd') {
     await deps.run('launchctl', ['bootout', `gui/${deps.uid}/${spec.name}`])
     await mustRun(deps, 'launchctl', ['bootstrap', `gui/${deps.uid}`, spec.unitPath])
@@ -224,6 +239,9 @@ export async function readServeServiceStatus(
     name: spec.name,
     unitPath: spec.unitPath,
     gaveUp: readServeSupervisorBrake(resolveLaunchUserDataPath(deps.env))?.gaveUp?.reason ?? null
+  }
+  if (spec.manager === 'taskscheduler') {
+    return readWindowsServeTaskStatus(deps, base)
   }
   if (spec.manager === 'launchd') {
     const result = await deps.run('launchctl', ['print', `gui/${deps.uid}/${spec.name}`])
