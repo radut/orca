@@ -22,6 +22,7 @@ export function createWebWorktreeRemovalCalls(): Pick<
       force,
       approvedNestedWorktrees,
       allowUnverifiedPtyStop,
+      discardSubmoduleWork,
       allowFailedArchiveHook,
       skipArchive,
       approvedArchiveHash,
@@ -38,6 +39,7 @@ export function createWebWorktreeRemovalCalls(): Pick<
           ...(approvedNestedWorktrees ? { approvedNestedWorktrees } : {}),
           // Forward Force Delete waiver or paired clients stay wedged (#11960).
           allowUnverifiedPtyStop,
+          ...(discardSubmoduleWork === true ? { discardSubmoduleWork: true } : {}),
           ...(allowFailedArchiveHook === true ? { allowFailedArchiveHook: true } : {}),
           ...(requireMissingCheckout === true ? { requireMissingCheckout: true } : {}),
           ...(approvedArchiveHash === undefined ? {} : { approvedArchiveHash }),

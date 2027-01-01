@@ -44,6 +44,7 @@ type RemovalFlag =
   | 'force'
   | 'runHooks'
   | 'allowUnverifiedPtyStop'
+  | 'discardSubmoduleWork'
   | 'allowFailedArchiveHook'
   | 'requireMissingCheckout'
   | 'keepCompanionChanges'
@@ -280,6 +281,7 @@ export function queueWorkspaceDelete<T>(
     force: requested.force === true,
     runHooks: requested.runHooks === true,
     allowUnverifiedPtyStop: requested.allowUnverifiedPtyStop === true,
+    discardSubmoduleWork: requested.discardSubmoduleWork === true,
     allowFailedArchiveHook: requested.allowFailedArchiveHook === true,
     requireMissingCheckout: requested.requireMissingCheckout === true,
     keepCompanionChanges: requested.keepCompanionChanges === true,

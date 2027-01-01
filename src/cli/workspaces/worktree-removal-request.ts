@@ -37,8 +37,9 @@ export async function requestWorktreeRemoval(
   const { deleteBranch, caller, ...legacyRequest } = request
   const legacy = {
     ...legacyRequest,
-    // --force also waives PTY-stop proof.
+    // --force also waives PTY-stop proof and may discard unpushed submodule commits.
     allowUnverifiedPtyStop: request.force,
+    discardSubmoduleWork: request.force,
     waitForBackgroundRemoval: true
   }
   try {

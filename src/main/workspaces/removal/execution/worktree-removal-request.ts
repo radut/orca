@@ -22,6 +22,8 @@ export type RemoveWorktreeArgs = {
   expectedCheckout?: NestedWorktreeRemovalApproval
   /** Explicit Force Delete only — `force` alone is set by the ordinary confirmation (#11960). */
   allowUnverifiedPtyStop?: boolean
+  /** Explicit Force Delete only; the saved always-force preference must not lose submodule commits. */
+  discardSubmoduleWork?: boolean
   skipArchive?: boolean
   /** Hash of the shared archive script the user approved; any other content is refused. */
   approvedArchiveHash?: string

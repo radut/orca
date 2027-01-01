@@ -227,7 +227,7 @@ export function useWorkspaceSpaceManagerPanel() {
       void removeWorktree(
         { id: worktree.worktreeId, executionHostId: worktree.executionHostId ?? null },
         true,
-        { allowUnverifiedPtyStop: true }
+        { allowUnverifiedPtyStop: true, discardSubmoduleWork: true }
       )
         .then((result) => {
           if (!result.ok) {
