@@ -1,6 +1,4 @@
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
-import { AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS } from '#shared/agent-accounts/automatic-switch-providers'
-import { isAutomaticSwitchingOn } from '#shared/settings/automatic-account-switching'
 import { useTranslate } from '@/i18n/use-translate'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { AGENT_SESSION_USAGE_LIMIT_AUTO_CONTINUE_RUNTIME_CAPABILITY } from '../../../../../shared/agent-session/lifecycle/operations/agent-session-create-capabilities'
@@ -32,6 +30,7 @@ import { ChatPromptSuggestionsSetting } from './ChatPromptSuggestionsSetting'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
 import { NativeChatHostSwitchSetting } from './NativeChatHostSwitchSetting'
+import { NativeChatUsageLimitSettings } from './NativeChatUsageLimitSettings'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { getChatBehaviorEntriesByKey, getChatBehaviorTitle } from './chat-behavior-search'
 import { getChatPermissionSearchEntry } from './chat-permission-search'
@@ -64,13 +63,6 @@ export function ChatBehaviorSetting({
       hostScope.target,
       AGENT_SESSION_USAGE_LIMIT_AUTO_CONTINUE_RUNTIME_CAPABILITY
     ) === 'supported'
-  // Only force-on locally; older remote hosts may still treat switching and auto-continue separately.
-  const automaticSwitchingOn =
-    hostScope.target.kind === 'local' &&
-    // A provider that doesn't switch follows this choice, so it stays editable.
-    AUTOMATIC_ACCOUNT_SWITCH_PROVIDERS.every((provider) =>
-      isAutomaticSwitchingOn(settings, provider)
-    )
   const entries = getChatBehaviorEntriesByKey()
   const rows = [
     ...(settings.nativeChatPermissionMode !== undefined
@@ -82,6 +74,7 @@ export function ChatBehaviorSetting({
     entries.idleStop,
     entries.lowMemoryHold,
     ...(hostContinuesUsageLimits ? [entries.autoContinueAfterUsageLimit] : []),
+    entries.usageLimitHandOff,
     entries.idleCompaction,
     entries.backgroundCompaction,
     entries.claudeArtifactTool,
@@ -146,40 +139,13 @@ export function ChatBehaviorSetting({
         />
       </SearchableSetting>
       <NativeChatLowMemoryHoldSetting {...{ settings, updateSettings, hostScope, forceVisible }} />
-      {hostContinuesUsageLimits ? (
-        <SearchableSetting
-          {...entries.autoContinueAfterUsageLimit}
-          id={entries.autoContinueAfterUsageLimit.targetSectionId}
-          forceVisible={forceVisible}
-          className="max-w-none"
-        >
-          {automaticSwitchingOn ? (
-            <SettingsSwitchRow
-              label={entries.autoContinueAfterUsageLimit.title}
-              description={t(
-                'components.settings.nativeChat.usageLimitContinueForcedBySwitching',
-                'Always on while Switch accounts automatically is on.'
-              )}
-              checked
-              disabled
-              ariaLabel={entries.autoContinueAfterUsageLimit.title}
-              onChange={() => {}}
-            />
-          ) : (
-            <NativeChatHostSwitchSetting
-              settings={settings}
-              hostScope={hostScope}
-              settingKey="nativeChatAutoContinueAfterUsageLimit"
-              label={entries.autoContinueAfterUsageLimit.title}
-              description={entries.autoContinueAfterUsageLimit.description}
-              ariaLabel={t(
-                'components.settings.nativeChat.usageLimitContinueToggleLabel',
-                'Toggle continuing chats when a usage limit resets'
-              )}
-            />
-          )}
-        </SearchableSetting>
-      ) : null}
+      <NativeChatUsageLimitSettings
+        settings={settings}
+        updateSettings={updateSettings}
+        hostScope={hostScope}
+        forceVisible={forceVisible}
+        hostContinuesUsageLimits={hostContinuesUsageLimits}
+      />
       <SearchableSetting
         {...entries.idleCompaction}
         id={entries.idleCompaction.targetSectionId}
