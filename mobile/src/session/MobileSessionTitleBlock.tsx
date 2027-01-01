@@ -41,6 +41,7 @@ export function MobileSessionTitleBlock({
   leading,
   swipeBotAvatar,
   subtitle,
+  hostChip,
   status,
   accessibilityLabel,
   onPress,
@@ -56,6 +57,8 @@ export function MobileSessionTitleBlock({
   leading?: ReactNode
   swipeBotAvatar?: MobileBotAvatarSource
   subtitle: string
+  /** Where the open tab runs, before the subtitle; set only while the desktop's Fleet is on. */
+  hostChip?: ReactNode
   /** The connection's dot, shown only while something is wrong with it. */
   status: { state: ConnectionState; verdict?: ConnectionVerdict } | null
   accessibilityLabel: string
@@ -85,6 +88,7 @@ export function MobileSessionTitleBlock({
   const subtitleRow = (
     <>
       {status ? <StatusDot state={status.state} verdict={status.verdict} /> : null}
+      {hostChip}
       {/* An outage is said here only, so here it is read out. */}
       <Text
         ref={reason}
