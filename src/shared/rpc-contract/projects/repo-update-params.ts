@@ -1,4 +1,5 @@
 import { normalizeRepoAgentAccountId } from '../../agent-accounts/agent-account-pin'
+import { normalizeRepoToolAllowlist } from '../../agent-launch/permissions/agent-tool-allowlist'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { normalizeRepoSourceControlAiOverrides } from '../../source-control/ai/settings/source-control-ai-repo-settings'
@@ -100,6 +101,7 @@ export function createRepoUpdateSchema<T extends Readonly<Record<string, z.ZodTy
       codexAccountId: z.unknown().optional().transform(normalizeRepoAgentAccountId),
       forkSyncMode: z.enum(FORK_SYNC_MODES).optional(),
       agentWorkspaceTrust: z.enum(AGENT_WORKSPACE_TRUST_DECISIONS).nullable().optional(),
+      toolAllowlist: z.unknown().transform(normalizeRepoToolAllowlist).optional(),
       externalWorktreeVisibility: z.enum(EXTERNAL_WORKTREE_VISIBILITIES).nullable().optional(),
       externalWorktreeVisibilityPromptDismissedAt: z.number().finite().optional(),
       externalWorktreeInboxBaselinePaths: z.array(z.string()).optional(),
