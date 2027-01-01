@@ -4,8 +4,8 @@ import { useBotHiddenWorktreeIdentities } from '@/components/bots/workspaces/use
 import { useRelayedWslCopies } from '@/runtime/hosts/relayed-wsl-hosts/relayed-wsl-copies-in-use'
 import type { AppState } from '@/store/types'
 import { findKnownWorktreeById } from '@/store/slices/worktrees/listing/detected-worktree-meta'
-import { composeWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
-import { getActiveSidebarWorkspaceId } from '../../../../../../shared/workspace/identity/workspace-scope'
+import { composeWorktreeHostIdentity } from '#shared/worktree/host-qualified-identity'
+import { getActiveSidebarWorkspaceId } from '#shared/workspace/identity/workspace-scope'
 
 export type ForcedVisibleSidebarRows = {
   forcedVisibleWorktreeIds?: readonly string[]
