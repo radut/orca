@@ -7,6 +7,7 @@ import {
   redactShortPasswordAssignments
 } from './credential-assignment-redaction'
 import { replaceSecretKeys } from './secret-key-shapes'
+import { findKnownSecretSpans, replaceMergedSpans } from './known-secret-redaction'
 import { isServerPathKey, redactServerPaths } from './server-path-redaction'
 
 // Apply idempotent redaction at sink write, bundle collection and server ingest.
@@ -145,12 +146,10 @@ function shouldDropAttributeKey(key: string, mode: RedactorMode): boolean {
 }
 
 function redactProviderShapes(input: string): string {
-  let out = replaceSecretKeys(input, (kind) => `[redacted:${kind}]`)
-  for (const pattern of PROVIDER_PATTERNS) {
-    const marker = `[redacted:${pattern.tag}]`
-    out = 're' in pattern ? out.replace(pattern.re, marker) : pattern.replace(out, marker)
-  }
-  return out
+  return applyProviderPatterns(
+    replaceSecretKeys(input, (kind) => `[redacted:${kind}]`),
+    PROVIDER_PATTERNS
+  )
 }
 
 /** Redacts concrete provider tokens, Bearer values, and URL credentials without rewriting prose or .env lines. */
@@ -164,14 +163,50 @@ export function redactProviderTokens(input: string): string {
     .replace(URL_PASSWORD, '$1[redacted]@')
 }
 
+function applyProviderPatterns(input: string, patterns: readonly ProviderPattern[]): string {
+  let out = input
+  for (const pattern of patterns) {
+    const marker = `[redacted:${pattern.tag}]`
+    out = 're' in pattern ? out.replace(pattern.re, marker) : pattern.replace(out, marker)
+  }
+  return out
+}
+
+// Redaction tags are stable identifiers used by external NDJSON tools.
+function redactProviderAndKnownSecrets(input: string): string {
+  const known = findKnownSecretSpans(input)
+  if (known.length === 0) {
+    return redactProviderShapes(input)
+  }
+  // Found in the original text and merged, so neither kind can leave part of the other visible.
+  const spans = [...known]
+  for (const pattern of PROVIDER_PATTERNS) {
+    if (!('re' in pattern)) {
+      continue
+    }
+    for (const match of input.matchAll(pattern.re)) {
+      spans.push({
+        start: match.index,
+        end: match.index + match[0].length,
+        mask: `[redacted:${pattern.tag}]`
+      })
+    }
+  }
+  // Key shapes and matcher-function patterns (JWTs) have no spans; they run over the merged result.
+  const merged = replaceSecretKeys(replaceMergedSpans(input, spans), (kind) => `[redacted:${kind}]`)
+  return applyProviderPatterns(
+    merged,
+    PROVIDER_PATTERNS.filter((pattern) => !('re' in pattern))
+  )
+}
+
 /** Idempotent so sink, bundle and server passes can safely repeat. */
 export function redactString(input: string, mode: RedactorMode = 'client'): string {
   if (typeof input !== 'string' || input.length === 0) {
     return input
   }
   // Assignment rewrites can otherwise erase the markers identifying whole credentials.
-  // Redaction tags are stable identifiers used by external NDJSON tools.
-  let out = redactProviderShapes(input)
+  let out = redactProviderAndKnownSecrets(input)
 
   out = redactCredentialAssignments(out).replace(STANDALONE_BEARER, '[redacted:labeled-kv]')
 
