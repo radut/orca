@@ -873,7 +873,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'git.branchCompare': CALLERS_8,
   'git.branchDiff': CALLERS_8,
   'git.bringChangesInApply': CALLERS_13,
-  'git.bringChangesInPreview': CALLERS_11,
+  'git.bringChangesInPreview': CALLERS_13,
   'git.bringChangesInUndo': CALLERS_13,
   'git.bulkDiscard': CALLERS_10,
   'git.bulkStage': CALLERS_8,
