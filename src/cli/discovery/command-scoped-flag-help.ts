@@ -2,7 +2,7 @@ import { COMPUTER_WAIT_DEFAULT_TIMEOUT_MS } from '../../shared/computer/computer
 import { BROWSER_COMMAND_SCOPED_FLAG_HELP } from './browser-command-flag-help'
 import { LINEAR_COMMAND_SCOPED_FLAG_HELP } from './linear-command-flag-help'
 import { ORCHESTRATION_COMMAND_SCOPED_FLAG_HELP } from './orchestration-command-flag-help'
-import { SECRET_REQUEST_FLAG_HELP } from './command-scoped-flag-help-secret'
+import { SECRET_REQUEST_FLAG_HELP, SECRET_SET_FLAG_HELP } from './command-scoped-flag-help-secret'
 
 // File focus differs from terminal create's shared --focus help.
 const FILE_OPEN_FOCUS_HELP =
@@ -21,6 +21,7 @@ const SKILLS_FORCE_FLAG_HELP =
 
 const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   'secret request': SECRET_REQUEST_FLAG_HELP,
+  'secret set': SECRET_SET_FLAG_HELP,
   'bot item add': {
     title: BOT_ITEM_TITLE_HELP,
     for: '--for bot:<name>       Make the item for another bot'

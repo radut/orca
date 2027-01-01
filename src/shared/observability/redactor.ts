@@ -88,7 +88,7 @@ export function redactString(input: string, mode: RedactorMode = 'client'): stri
     return input
   }
   // Assignment rewrites can otherwise erase the markers identifying whole credentials.
-  let out = redactProviderAndKnownSecrets(input, true)
+  let out = redactProviderAndKnownSecrets(input, true, mode === 'server')
 
   out = redactCredentialAssignments(out).replace(STANDALONE_BEARER, '[redacted:labeled-kv]')
 
