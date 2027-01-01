@@ -13,6 +13,7 @@ import {
 import { uiDateTimeFormat } from '../i18n/ui-intl-locale'
 import type { MobileAutomationRun } from './automation-reply-schema'
 import { FLEET_RUN_FAILURE_COPY } from './automation-run-fleet-failure-copy'
+import { SESSION_CLOSE_RUN_FAILURE_COPY } from './automation-run-session-close-failure-copy'
 import {
   regionalDateTimeFormat,
   DATE_TIME_NUMERIC
@@ -244,6 +245,7 @@ const COPY: Record<
   botFolderMissing: (_params, t) =>
     t('automations.runFailures.botFolderMissing', EN.botFolderMissing),
   runCancelled: (_params, t) => t('automations.runFailures.runCancelled', EN.runCancelled),
+  ...SESSION_CLOSE_RUN_FAILURE_COPY,
   botPaused: (params, t) => {
     const bot = params?.bot
     return typeof bot === 'string'
@@ -256,7 +258,6 @@ const COPY: Record<
     t('automations.runFailures.mailSenderNotConfirmed', EN.mailSenderNotConfirmed),
   chatMoveInProgress: (_params, t) =>
     t('automations.runFailures.chatMoveInProgress', EN.chatMoveInProgress),
-  sessionBusy: (_params, t) => t('automations.runFailures.sessionBusy', EN.sessionBusy),
   gitIndexLocked: (_params, t) => t('automations.runFailures.gitIndexLocked', EN.gitIndexLocked),
   precheckDidNotExit: (params, t) =>
     withSeconds(params, (seconds) =>
