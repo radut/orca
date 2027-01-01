@@ -1,8 +1,7 @@
 import { getIntlLocale, translate } from '@/i18n/i18n'
-import { formatOneDecimal } from '@/i18n/ui-intl-formatters'
+import { formatOneDecimal, uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import type { Translate } from '@/i18n/use-translate'
 import { formatUsd } from '@/lib/usd-format'
-import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import { DATE_TIME_NUMERIC, SHORT_MONTH_DAY_TIME } from '#shared/i18n/regional-date-time-format'
 
 const TOKEN_UNITS_BELOW_BILLION = [
