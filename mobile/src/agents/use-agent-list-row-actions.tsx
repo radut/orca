@@ -25,8 +25,12 @@ export function useAgentListRowActions(
     sortedHosts: hosts,
     allClients: clients,
     applyAgentActivity: applyActivity,
-    changeThread
-  }: Pick<MobileHomeData, 'sortedHosts' | 'allClients' | 'applyAgentActivity' | 'changeThread'>,
+    changeThread,
+    showHiddenAgents: showHidden
+  }: Pick<
+    MobileHomeData,
+    'sortedHosts' | 'allClients' | 'applyAgentActivity' | 'changeThread' | 'showHiddenAgents'
+  >,
   /** Threads is in front, so a thread that takes a while to reopen may still open over it. */
   focused: boolean
 ) {
@@ -110,9 +114,17 @@ export function useAgentListRowActions(
           rows.filter((row) => row.clearable),
           { cleared: true }
         ),
-      thread: threads.handlers
+      thread: threads.handlers,
+      ...(showHidden && {
+        onShowHidden: () =>
+          void showHidden().then((failed) => {
+            if (failed.length > 0) {
+              showToast(t('agents.activity.failed', 'Couldn’t update the agent list.'))
+            }
+          })
+      })
     }),
-    [applyActivity, change, open, opened, reopen, threads.handlers]
+    [applyActivity, change, open, opened, reopen, showHidden, showToast, t, threads.handlers]
   )
 
   const target = held?.row
@@ -176,13 +188,21 @@ export function useAgentListRowActions(
       hint: offlineHint,
       onPress: () => change([row], { setAside: 'snooze' })
     }
+    const hide: ActionSheetAction = {
+      id: 'hide',
+      label: t('agents.actions.hide', 'Hide'),
+      icon: EyeOff,
+      disabled: row.offline,
+      hint: offlineHint,
+      onPress: () => change([row], { setAside: 'hide' })
+    }
     const subject = held?.asThread ? rowThreadSubject(row) : null
     if (subject) {
       const inGroup = (group: string, rows: ActionSheetAction[]) =>
         rows.map((action) => ({ ...action, group }))
       return [
         ...inGroup('thread', [
-          ...(row.place === 'open' ? [...read, snooze] : []),
+          ...(row.place === 'open' ? [...read, snooze, hide] : []),
           ...threadMenuActions(subject, handlers.thread, t, row.offline)
         ]),
         ...inGroup('open', [...openRows, copy]),
@@ -205,6 +225,7 @@ export function useAgentListRowActions(
       ...read,
       copy,
       snooze,
+      hide,
       ...(row.clearable
         ? [
             {

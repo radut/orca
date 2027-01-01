@@ -53,7 +53,8 @@ function readStoreActivityMarks(state: AppState): ActivityMarks {
     acknowledgedAgentsByPaneKey: state.acknowledgedAgentsByPaneKey,
     activityClearedAtByPaneKey: state.activityClearedAtByPaneKey,
     manuallyUnreadTurnsByPaneKey: state.manuallyUnreadTurnsByPaneKey,
-    snoozedAtByPaneKey: state.snoozedAtByPaneKey
+    snoozedAtByPaneKey: state.snoozedAtByPaneKey,
+    hiddenAtByPaneKey: state.hiddenAtByPaneKey
   }
 }
 
