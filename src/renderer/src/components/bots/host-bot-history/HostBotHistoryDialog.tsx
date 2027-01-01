@@ -20,8 +20,8 @@ import {
   hostBotCopyCreateParams,
   type HostBotCopy,
   type HostBotCopyHost
-} from '../../../../../shared/bots/host-bot-copy'
-import type { BotCreateParams } from '../../../../../shared/rpc-contract/bots-params'
+} from '#shared/bots/host-bot-copy'
+import type { BotCreateParams } from '#shared/rpc-contract/bots-params'
 import { useRunsOnChoices } from '../../automations/authoring/use-runs-on-choices'
 import { botErrorMessage } from '../core/bot-presentation'
 import {

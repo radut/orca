@@ -58,7 +58,7 @@ export function installDesktopServerLayouts(
       mayHoldGatewayCredentials(runtime.parts.orchestration.getOrchestrationDb(), environmentId)
     ) {
       const { revokeGatewayLaunchesOfEnvironment } =
-        await import('../../credential-gateway/credential-gateway-runtime')
+        await import('../../runtime/orchestration/hosts/credential-gateway/credential-gateway-runtime')
       revokeGatewayLaunchesOfEnvironment(runtime, environmentId)
     }
     return (await pairedServerAskRemoval()).settlePairedServerAsksOnRemoval(runtime, environmentId)

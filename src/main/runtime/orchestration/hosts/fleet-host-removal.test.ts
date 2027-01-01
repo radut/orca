@@ -12,17 +12,17 @@ import { removeFleetHost } from './fleet-host-removal'
 
 const paired = vi.hoisted(() => ({ ids: new Set<string>() }))
 
-vi.mock('../../../../shared/app-lifecycle/app-environment', () => ({
+vi.mock('#shared/app-lifecycle/app-environment', () => ({
   getAppEnvironment: () => ({ getPath: () => '/tmp/orca-test-user-data' })
 }))
-vi.mock('../../../../shared/remote-runtime/host-store/runtime-environment-store', () => ({
+vi.mock('#shared/remote-runtime/host-store/runtime-environment-store', () => ({
   listEnvironments: async () =>
     [...paired.ids].map((id) => ({ id, name: 'pod-1-ab12', endpoints: [] })),
   removeEnvironment: async (_root: string, id: string) => {
     paired.ids.delete(id)
   }
 }))
-vi.mock('../../../credential-gateway/credential-gateway-runtime', () => ({
+vi.mock('./credential-gateway/credential-gateway-runtime', () => ({
   revokeGatewayLaunchesOfEnvironment: () => 0
 }))
 
