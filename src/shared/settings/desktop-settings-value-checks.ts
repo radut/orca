@@ -256,7 +256,9 @@ export const VOICE_FIELD_CHECKS: { readonly [K in keyof VoiceSettings]-?: ValueC
   aiCleanup: isOpt(isBool),
   aiCleanupConsentAgent: isOpt(isStr),
   aiCleanupInstructions: isOpt(isStr),
-  dictationCorrectionWord: isOpt(isStr)
+  dictationCorrectionWord: isOpt(isStr),
+  // Its fields merge over the defaults when the profile loads.
+  control: isOpt(isActualPlainObject)
 }
 const isVoiceFieldKey = (key: string): key is keyof VoiceSettings =>
   Object.hasOwn(VOICE_FIELD_CHECKS, key)
