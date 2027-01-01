@@ -4,7 +4,7 @@ import {
   setsOnly,
   type ProfileSaveDomains
 } from '../profile-save-domains'
-import { assignAgentAccountPins } from '../../../shared/agent-accounts/agent-account-pin'
+import { assignAgentAccountPins } from '#shared/agent-accounts/agent-account-pin'
 import type { FolderWorkspaceUpdates } from './folder-workspace-updates'
 import { randomUUID } from 'node:crypto'
 import type { FolderWorkspace } from '../../../shared/folder-workspaces/folder-workspace-types'
