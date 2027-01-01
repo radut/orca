@@ -17,6 +17,8 @@ import type { NativeChatComposerRoom } from '../native-chat-composer-types'
 import type { NativeChatPickerItem } from '#shared/native-chat/input/composer/native-chat-picker-items'
 import { isNativeChatSideChatCommand } from '#shared/native-chat/input/commands/native-chat-side-chat-command'
 import type { NativeChatComposerFieldProps } from '../../native-chat-composer-field-props'
+import { nativeChatSecretFromCommand } from '#shared/native-chat/input/commands/native-chat-secret-reference'
+import { useNativeChatSecretRows } from './use-native-chat-secret-rows'
 
 type PickerArgs = Parameters<typeof useNativeChatPickerState>[0]
 type ResumeArgs = Parameters<typeof useNativeChatResumeCommand>[0]
@@ -69,12 +71,17 @@ export function useNativeChatComposerCommandPicker(
   )
   const menuAgent = pickedAgent ?? agent
   const reported = pickedAgent ? pickedMenu.commands : structuredTransport?.sessionCommands
-  const { agentCommands, sessionSkills } = useNativeChatComposerCatalog(
+  const catalog = useNativeChatComposerCatalog(agent, structuredTransport, menuAgent, reported)
+  const { sessionSkills } = catalog
+  const agentCommands = useNativeChatSecretRows({
+    commands: catalog.agentCommands,
     agent,
-    structuredTransport,
-    menuAgent,
-    reported
-  )
+    enabled: mode === undefined,
+    terminalTabId,
+    structuredWorktreeId: structuredTransport?.worktreeId,
+    draft: pickerArgs.draft,
+    caret: pickerArgs.caret
+  })
   const hostSetsGoals = structuredTransport?.threadGoal !== undefined
   const hostSetsInteractionMode =
     structuredTransport?.optionSnapshot.some((entry) => entry.id === 'interactionMode') === true
@@ -148,10 +155,23 @@ export function useNativeChatComposerCommandPicker(
     (): NativeChatResumeCommand => ({
       matchesDraft: (draft) => sideMatches(draft) || resumeMatches(draft),
       consume: (draft) => sideConsume(draft) || resumeConsume(draft),
-      interceptPick: (pick) => sideIntercept(resumeIntercept(pick)),
+      // A secret row only ever completes into its chip, even where Enter would run a command.
+      interceptPick: (pick) => (item) =>
+        item.kind === 'command' && item.orcaOwned && nativeChatSecretFromCommand(item.name)
+          ? completeItem(item)
+          : sideIntercept(resumeIntercept(pick))(item),
       ...(reload ? { reload } : {})
     }),
-    [reload, resumeConsume, resumeIntercept, resumeMatches, sideConsume, sideIntercept, sideMatches]
+    [
+      completeItem,
+      reload,
+      resumeConsume,
+      resumeIntercept,
+      resumeMatches,
+      sideConsume,
+      sideIntercept,
+      sideMatches
+    ]
   )
   return {
     picker: {
