@@ -235,9 +235,9 @@ export class ChatAgentWatchdogPart implements ChatAgentWatch {
     return watchdog
   }
 
-  /** The heartbeat runs while any chat pane or record exists and stops when there is none; a pane registration or a
-   *  chat's read or send starts it again. */
-  private kickChatAgentHeartbeat(): void {
+  /** The heartbeat runs while any chat pane or record exists and stops when there is none; a pane registration, a
+   *  chat's read or send, or a headless boot (which restores PTYs without registerPty) starts it again. */
+  kickChatAgentHeartbeat(): void {
     const watchdog = this.startChatAgentWatchdog()
     if (!watchdog || this.chatAgentHeartbeat) {
       return
