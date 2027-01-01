@@ -10,6 +10,7 @@ import { installBackendProviderRoutes, prepareBackendDaemon } from './core-daemo
 import { prepareWorktreeRemovalsForStore } from '../workspaces/removal/worktree-removal-records-load'
 import { worktreeRemovalLifetime } from '../workspaces/removal/worktree-removal-lifetime'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+import { startRpcWithWorkerJoin } from '../runtime/orchestration/worker-join/worker-join-rpc-start'
 import {
   describeOrcadBindExposure,
   resolveOrcadBindHost
@@ -398,13 +399,8 @@ export async function activateBackendRuntime(
   registerOrcadRuntimeShutdownSteps(runtime, profileStore, registerCleanup)
   returnFreePagesAtStop = () => maintainOrcadOrchestrationDbAtQuit(runtime)
   // Replay startup statuses even when the window will restore terminal identities later.
-  const hooks = bindSharedRuntimeAgentHooks(
-    runtime,
-    agentHookServer,
-    observedPaneIdentities,
-    observedStatusCapture
-  )
-  registerCleanup(hooks)
+  const observed = [observedPaneIdentities, observedStatusCapture] as const
+  registerCleanup(bindSharedRuntimeAgentHooks(runtime, agentHookServer, ...observed))
   await publishOrcadRuntimeGraph(runtime, {
     permanentHeadless: !host.desktopTerminal,
     windowRestoresTerminals: host.windowRestoresTerminals
@@ -454,7 +450,11 @@ export async function activateBackendRuntime(
   if (host.hasSavedTabWindows) {
     runtime.parts.window.windowOwnership.expectInitialRestore()
   }
-  await timed('rpc', () => startBackendRuntimeRpc(rpc, host.onRuntimeRpcStartFailure))
+  await timed('rpc', () =>
+    startRpcWithWorkerJoin(rpc, runtimeUserDataPath, () =>
+      startBackendRuntimeRpc(rpc, host.onRuntimeRpcStartFailure)
+    )
+  )
   // Nothing below may reach a client until a candidate's supervisor has durably committed it.
   const collectHealth = await commitOrcadCandidateWithHealth(
     () =>
