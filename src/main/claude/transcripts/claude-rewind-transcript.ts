@@ -44,6 +44,7 @@ export async function materializeClaudeConversationTranscript(input: {
     sourceSessionId: input.sourceSessionId,
     throughEntryId: input.throughEntryId,
     checkpoint: input.checkpoint,
+    ...(input.rewind ? { rewind: true as const } : {}),
     title: input.title,
     ...(input.rewind ? { rewind: true as const } : {}),
     ...(input.rewriteCwd ? { rewriteCwd: input.rewriteCwd } : {}),
