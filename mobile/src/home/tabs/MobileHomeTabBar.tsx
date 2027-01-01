@@ -215,6 +215,8 @@ function TabButton(props: {
             { color: tint }
           ]}
           numberOfLines={1}
+          adjustsFontSizeToFit
+          minimumFontScale={0.85}
         >
           {props.label}
         </Text>
