@@ -29366,6 +29366,7 @@
       "systemDefaultIsSaved": "Claude CLI oturumu, kayıtlı hesaplarınız arasında da bulunan {{value0}} ile açılmış. Önceki bir Orca sürümü bu oturumu oraya kopyalamış olabilir. Bu sizin hesabınız değilse Claude CLI oturumu seçeneğini seçip claude /login komutunu çalıştırın.",
       "systemDefaultIsSavedDismiss": "Kapat",
       "signInRequired": "Bu hesabı kullanmak için yeniden oturum açın",
+      "signInAgain": "Yeniden oturum aç",
       "usageSignInLabel": "Yeniden oturum aç",
       "usageSignInMessage": "Bu hesapta yeniden oturum açmanız gerekiyor.",
       "signIn": "Oturum aç",
