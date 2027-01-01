@@ -3733,6 +3733,12 @@
       "continueOn": "Continue on {{account}}"
     }
   },
+  "flows": {
+    "list": {
+      "steps_one": "{{count}} step",
+      "steps_other": "{{count}} steps"
+    }
+  },
   "gitGraph": {
     "invalidBranchName": "This branch name is invalid. Choose a different name.",
     "moreRefs_one": "{{count}} more branch or tag",
