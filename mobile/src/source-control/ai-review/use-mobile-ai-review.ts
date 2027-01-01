@@ -3,13 +3,13 @@ import type {
   AiReviewRange,
   AiReviewReviewer,
   AiReviewRunStatus
-} from '../../../../src/shared/ai-review/ai-review-types'
-import type { DiffComment } from '../../../../src/shared/file-review/diff-comment-types'
-import { DiffCommentSchema } from '../../../../src/shared/file-review/diff-comment-schema'
+} from '#shared/ai-review/ai-review-types'
+import type { DiffComment } from '#shared/file-review/diff-comment-types'
+import { DiffCommentSchema } from '#shared/file-review/diff-comment-schema'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { refusedRpcMessageOrFallback } from '../../transport/rpc/rpc-refusal-message'
 import { RpcRefusedError } from '../../transport/rpc/rpc-refused-error'
-import { HOSTS_BEFORE, isMethodMissing } from '../../../../src/shared/older-versions/hosts-before'
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import { translate } from '../../i18n/mobile-i18n'
 import {
   MobileAiReviewRunSchema,

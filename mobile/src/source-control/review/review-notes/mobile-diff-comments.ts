@@ -8,7 +8,7 @@ import { formatDiffComments } from '#shared/file-review/diff-comments-format'
 import { isRecord } from '../../../../../src/shared/validation/record'
 import type { LineRange } from '../diff-state/mobile-diff-line-changes'
 import { isRpcDeliveryUnknown } from '../../../transport/rpc/rpc-delivery-ambiguity'
-import { AiReviewNoteTagSchema } from '../../../../../src/shared/ai-review/ai-review-schema'
+import { AiReviewNoteTagSchema } from '#shared/ai-review/ai-review-schema'
 
 export type NewMobileDiffComment = {
   /** Stays the note's own through every try to save it, so changed words never leave a second copy. */
