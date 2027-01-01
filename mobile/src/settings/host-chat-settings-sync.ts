@@ -11,7 +11,8 @@ import { hostChatSettingsRead, hostChatSettingWrite } from './host-chat-settings
 import { createAnswerOrder } from './host-chat-answer-order'
 import { deletionKeys, isCleanupOptOut, replyKeeps } from './host-workspace-settings-sections'
 
-export type HostChatWriteNotice = 'failed' | 'unconfirmed' | 'unreadable'
+/** `launchUnconfirmed`: an agent launch save's reply was lost and its editor reloads. */
+export type HostChatWriteNotice = 'failed' | 'unconfirmed' | 'unreadable' | 'launchUnconfirmed'
 
 /**
  * The computer's settings as the screen shows them, with one queue of writes. `onInvalidate` hears
