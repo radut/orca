@@ -32,6 +32,7 @@ import { copyMobileRelayDiagnostics } from './mobile-relay-diagnostics'
 import { useAutoGenerateMobileQr } from './pairing/mobile-qr-auto-generate'
 import { appStoreActions } from '@/store/actions'
 import { useMobilePairingPolicySync } from './use-mobile-pairing-policy-sync'
+import { useManagedFeatureSwitch } from '@/lib/orca-team-policy'
 
 export function MobilePane(): React.JSX.Element {
   const t = useTranslate()
@@ -53,6 +54,7 @@ export function MobilePane(): React.JSX.Element {
   const [refreshingNetworkInterfaces, setRefreshingNetworkInterfaces] = useState(false)
   const [codeCopied, setCodeCopied] = useState(false)
   const [qrDeviceId, setQrDeviceId] = useState<string | null>(null)
+  const pairingManaged = useManagedFeatureSwitch('disableRemotePairing')
   const signedIn = useAppStoreFields(
     ['orcaProfileAuthStatus'],
     (state) => state.orcaProfileAuthStatus?.state === 'connected'
@@ -333,7 +335,7 @@ export function MobilePane(): React.JSX.Element {
 
   // A restarted core no longer honors the old code.
   const replaceCodeAfterRestart = useEffectEvent((): void => {
-    if (pairingUrl === null && !loading) {
+    if (pairingManaged || (pairingUrl === null && !loading)) {
       return
     }
     invalidatePairing({ armRotate: false })
@@ -341,7 +343,7 @@ export function MobilePane(): React.JSX.Element {
   })
   useEffect(() => window.api.agentStatus?.onBackendReady?.(() => replaceCodeAfterRestart()), [])
 
-  const canGenerate = canMintMobilePairingOffer({ connectionMode, signedIn })
+  const canGenerate = !pairingManaged && canMintMobilePairingOffer({ connectionMode, signedIn })
   useAutoGenerateMobileQr('local', canGenerate, () => {
     void generateQR()
   })
