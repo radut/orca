@@ -83,6 +83,8 @@ export class TerminalTextSends {
       return { handle, accepted: false, bytesWritten: 0 }
     }
     let bytesWritten = Buffer.byteLength(payload, 'utf8')
+    // A send that stopped partway reports the bytes the provider already took, not zero.
+    let written = 0
     const writeSettlement = await this.terminalWriter.writeAction(
       ptyId,
       input,
@@ -100,6 +102,10 @@ export class TerminalTextSends {
             bytesWritten +=
               Buffer.byteLength(text ?? '', 'utf8') - Buffer.byteLength(input.text ?? '', 'utf8')
             return text
+          },
+          afterWrite: async (id, data) => {
+            written += Buffer.byteLength(data, 'utf8')
+            await options.afterWrite?.(id, data)
           }
         },
         payload
@@ -110,7 +116,7 @@ export class TerminalTextSends {
       handle,
       accepted,
       ...(writeSettlement ? { writeSettlement } : {}),
-      bytesWritten: accepted ? bytesWritten : 0
+      bytesWritten: accepted ? bytesWritten : written
     }
   }
 
@@ -185,9 +191,9 @@ export class TerminalTextSends {
       inputSource === 'programmatic'
         ? {
             ...options,
-            afterWrite: (ptyId) => {
+            afterWrite: (ptyId, data) => {
               records.terminalRunFacts.noteProgramInput(ptyId)
-              return afterWrite?.(ptyId)
+              return afterWrite?.(ptyId, data)
             }
           }
         : options,
