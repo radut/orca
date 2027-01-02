@@ -23,7 +23,8 @@ export const SHARED_INSTRUCTIONS_CHAT_FOLDER_ONLY_AGENTS: readonly TuiAgent[] = 
   'cline',
   'devin',
   'codebuddy',
-  'cursor'
+  'cursor',
+  'muse'
 ]
 
 /**
