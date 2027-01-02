@@ -48,6 +48,7 @@ import { MobileSessionMarkdownPane } from '../files/session-documents/MobileSess
 import { workspaceDraftRowKey } from '../drafts/durable-draft-rows'
 import { terminalAgentAsk } from '../terminal/session/accessory-keys/send-agent-smart-key'
 import type { MobileSessionActiveContentController } from './mobile-session-active-content-controller'
+import { MobileTerminalAgentExitBanner } from '../terminal/session/agent-exit/MobileTerminalAgentExitBanner'
 
 export function MobileSessionActiveContent(props: {
   controller: MobileSessionActiveContentController
@@ -396,6 +397,7 @@ export function MobileSessionActiveContent(props: {
           )}
         </MountedTerminalPanes>
         {controller.terminalFind.open && <MobileTerminalFindBar find={controller.terminalFind} />}
+        <MobileTerminalAgentExitBanner controller={controller} />
         {covered ? null : (
           <ChatDockHeightContext value={chatDock}>
             <MobileNativeChatDictationPreviewContext.Provider value={chatDictationPreview}>
