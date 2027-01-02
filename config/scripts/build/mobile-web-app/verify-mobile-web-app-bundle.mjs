@@ -48,8 +48,9 @@ export function mobileWebAppBundleMaxAssets(
 // +0.25 MiB for the words of the app's own screens (Home, Settings), at 4,807,360 bytes (2026-12-28).
 // +0.125 MiB at 4,969,387 bytes, 11 KB under the fence after three days of new words (2026-12-31).
 // 5 MiB leaves room for the stack's own mobile screens' words on top.
+// +4 KiB when the D97 stack's catalogs reached 5,246,016 (2027-01-01).
 export const MOBILE_WEB_APP_BUNDLE_MAX_CATALOG_CHUNKS = 10
-export const MOBILE_WEB_APP_BUNDLE_MAX_CATALOG_BYTES = 5 * 1024 * 1024
+export const MOBILE_WEB_APP_BUNDLE_MAX_CATALOG_BYTES = 5 * 1024 * 1024 + 4 * 1024
 // A budget, not a frame limit: the host sends a catalog as plain JSON in one reply (gzipped when the phone
 // reads compressed frames) under the 4 MiB REMOTE_RUNTIME_MAX_OUTBOUND_JSON_BYTES. This keeps the first-paint
 // read short and the page's gzipped stored copy under DEVICE_STORE_MAX_VALUE_LENGTH.
@@ -81,7 +82,8 @@ export const MOBILE_WEB_APP_HOST_CATALOG_MAX_BYTES = 1024 * 1024
 // +64 KiB at 13,877,407, 16 KB under the fence at ~5 KB an hour (2026-12-31).
 // +501 KiB when the D95 stack reached 14,258,770 (2026-12-31).
 // +177 KiB when the D96 stack reached 14,439,469 on a pin that took 144 KiB of it (2026-12-31).
-export const MOBILE_WEB_APP_BUNDLE_MAX_EAGER_BYTES = 12 * 1024 * 1024 + 1814 * 1024
+// +171 KiB when the D97 stack reached 14,615,263 on a pin of 13,939,021 (2027-01-01).
+export const MOBILE_WEB_APP_BUNDLE_MAX_EAGER_BYTES = 12 * 1024 * 1024 + 1985 * 1024
 // What only the app's own screens (Home, Settings) load; phones fetch it once per page update.
 export const MOBILE_WEB_APP_BUNDLE_MAX_APP_BYTES = 1024 * 1024
 export const MOBILE_WEB_APP_BUNDLE_MAX_ON_DEMAND_BYTES = 1024 * 1024
