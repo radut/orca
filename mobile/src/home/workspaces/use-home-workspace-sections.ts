@@ -13,7 +13,7 @@ import { indexHiddenProjects } from '../../../../src/shared/project/catalog/hidd
 import {
   prepareNameSearchQuery,
   withNameSearchTypos
-} from '../../../../src/shared/palette-match/name-search-match'
+} from '#shared/palette-match/name-search-match'
 import { summarizeActiveWorkspaceFilters } from '../../../../src/shared/workspace-view/workspace-row-filters'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { useHomeProjectOrder } from './use-home-project-order'

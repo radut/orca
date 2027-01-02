@@ -5,7 +5,7 @@ import {
   WORKSPACE_NAME_SEARCH_PAIRS,
   withNameSearchTypos,
   type NameSearchQuery
-} from '../../../../src/shared/palette-match/name-search-match'
+} from '#shared/palette-match/name-search-match'
 import {
   createFolderParentListing,
   NO_HIDDEN_PROJECTS,
