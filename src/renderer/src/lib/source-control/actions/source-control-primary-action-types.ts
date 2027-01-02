@@ -21,6 +21,8 @@ export type PrimaryAction = {
   isWaitingForRemoteOperation?: boolean
   // Primary Push face is Force Push; dispatch must take the lease-force path.
   requiresForceWithLease?: boolean
+  // Create PR from the default branch: name and switch to a new branch before the intent runs.
+  createsBranch?: boolean
 }
 
 export type PrimaryActionInputs = {
