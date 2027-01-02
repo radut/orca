@@ -13,7 +13,7 @@ export const chatMenu = defineFixture({
     <div className="h-40 bg-background p-4">
       <DropdownMenu open modal={false}>
         <DropdownMenuTrigger asChild>
-          <button type="button" className="size-px opacity-0" aria-hidden />
+          <span className="sr-only">Export</span>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="min-w-56">
           <NativeChatMarkdownExportMenuItems
