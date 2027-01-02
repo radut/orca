@@ -35,10 +35,8 @@ import {
   buildRuntimeClientSettingsPatch,
   projectHostNotificationSettings,
   projectRuntimeClientSettingsDefaults,
-  projectRuntimeClientSettingsUpdateReply,
   runtimeClientSettingsUpdateMovesWorktreeRoots,
-  type RuntimeClientSettingsUpdate,
-  type RuntimeSharingServicePresence
+  type RuntimeClientSettingsUpdate
 } from './runtime-client-settings-shape'
 import type {
   RuntimeClientSettings,
@@ -46,10 +44,16 @@ import type {
 } from '#shared/rpc-contract/client-ui/client-settings-rpc-results'
 import { projectClientReadableSettings } from './client-readable-settings'
 import { acceptWorkspaceDirectory } from '../../../persistence/applying-settings/workspace-directory-installation'
+import { projectRuntimeClientSettingsUpdateReply } from './runtime-client-settings-update-reply'
 import { projectSourceControlLaunchRecipes } from './runtime-client-source-control-ai-projection'
 import * as hookReconcile from './runtime-client-settings-hook-reconcile'
 import { projectHostOwnedSettings } from '../../../../shared/settings/host-owned-settings'
 import { trackAutomaticAccountSwitchingSettingUpdate } from '../../../telemetry/automatic-account-switch-setting-telemetry'
+import { projectHostChatPreferences } from '../../../../shared/settings/host-chat-preferences'
+import {
+  withheldSharingSettings,
+  type RuntimeSharingServicePresence
+} from './runtime-sharing-withheld-settings'
 
 export class RuntimeClientSettingsController {
   private reconciliationGeneration = 0
@@ -70,13 +74,8 @@ export class RuntimeClientSettingsController {
     // Older clients read permission from composed argument text, before a stored choice existed.
     const launchProfile = composeAgentLaunchProfile(settings, process.platform)
     return {
-      // Withheld without a service: clients treat absence as "ask the host", which names the real cause.
-      ...projectHostOwnedSettings(settings, [
-        ...(this.sharingServices?.artifacts() === false
-          ? (['artifactSharingEnabled'] as const)
-          : []),
-        ...(this.sharingServices?.skills() === false ? (['agentSkillSharingEnabled'] as const) : [])
-      ]),
+      ...projectHostOwnedSettings(settings, withheldSharingSettings(this.sharingServices)),
+      ...projectHostChatPreferences(settings),
       defaultTuiAgent: settings.defaultTuiAgent ?? null,
       defaultWorktreeHostId: normalizeDefaultWorktreeHostId(settings.defaultWorktreeHostId),
       newWorkspaceSetupOnly: false,
