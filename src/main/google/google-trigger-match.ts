@@ -21,6 +21,7 @@ import type { UpcomingEvent } from './calendar/google-calendar-changes'
 import type { GoogleDefaultAccount } from './google-credential-store'
 import type { NewMail } from './google-gmail-changes'
 import { senderAddress } from './google-gmail-sender-check'
+import type { TriggerFilterMiss } from '#shared/rpc-contract/automations/automation-event-check'
 
 type GmailRule = Extract<AutomationGoogleTrigger, { source: 'gmail' }>
 export type CalendarRule = Extract<AutomationGoogleTrigger, { source: 'calendar' }>
@@ -150,28 +151,37 @@ function addressMatches(address: string, wanted: string): boolean {
   return domain === wanted || domain.endsWith(`.${wanted}`)
 }
 
-export function gmailRuleMatches(
+/** Each of the rule's filters the mail misses; none when the rule takes it. */
+export function gmailRuleMisses(
   rule: GmailRule,
-  mail: NewMail,
+  mail: Pick<NewMail, 'from' | 'to' | 'cc' | 'subject' | 'labelIds' | 'senderVerified'>,
   labelIds: ReadonlyMap<string, string> | null
-): boolean {
+): TriggerFilterMiss[] {
+  const misses: TriggerFilterMiss[] = []
   if (rule.from?.length) {
     const sender = senderAddress(mail.from)
     // A forged sender must never start a run, so a from= rule needs Gmail's domain check.
     if (!sender || !mail.senderVerified || !rule.from.some((w) => addressMatches(sender, w))) {
-      return false
+      misses.push({
+        filter: 'from',
+        expected: rule.from,
+        actual: sender ?? null,
+        ...(sender && !mail.senderVerified
+          ? { why: "Gmail did not confirm the sender's domain" }
+          : {})
+      })
     }
   }
   if (rule.to?.length) {
     const recipients = mailboxAddresses(`${mail.to}, ${mail.cc}`)
     if (!recipients.some((address) => rule.to?.some((w) => addressMatches(address, w)))) {
-      return false
+      misses.push({ filter: 'to', expected: rule.to, actual: recipients })
     }
   }
   if (rule.subjectContains) {
     const query = toComposedSearchQuery(foldSearchText(rule.subjectContains))
     if (!includesComposedSearchText(foldSearchText(mail.subject), query)) {
-      return false
+      misses.push({ filter: 'subject', expected: rule.subjectContains, actual: mail.subject })
     }
   }
   if (rule.label) {
@@ -180,10 +190,18 @@ export function gmailRuleMatches(
       labelIds?.get(foldSearchText(rule.label)) ??
       rule.label
     if (!mail.labelIds.includes(id)) {
-      return false
+      misses.push({ filter: 'label', expected: rule.label, actual: mail.labelIds })
     }
   }
-  return true
+  return misses
+}
+
+export function gmailRuleMatches(
+  rule: GmailRule,
+  mail: NewMail,
+  labelIds: ReadonlyMap<string, string> | null
+): boolean {
+  return gmailRuleMisses(rule, mail, labelIds).length === 0
 }
 
 export function gmailRunEvent(

@@ -243,6 +243,7 @@ import {
   SourceRequest,
   WriteRequest
 } from './artifacts/artifacts-params'
+import { AutomationCheckEvent } from './automations/automation-event-check'
 import {
   AutomationCreate,
   AutomationId,
@@ -1824,6 +1825,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'artifacts.unshare': SourceRequest,
   'artifacts.update': WriteRequest,
   'automation.cancelRun': AutomationRunRef,
+  'automation.checkEvent': AutomationCheckEvent,
   'automation.create': AutomationCreate,
   'automation.delete': AutomationId,
   'automation.list': AutomationList,
