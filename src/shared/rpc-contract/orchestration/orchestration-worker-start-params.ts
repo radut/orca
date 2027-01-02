@@ -89,6 +89,8 @@ export const WorkerStartParams = lazyZodSchema(() =>
       /** Only from the paired Orca coordinating this Run: the review policy for this worker's
        *  workspace and the review grants it put here (§7.8). */
       review: WorkerReviewPolicy.optional(),
+      /** Every `git push` from the worker's agent and its scripts fails. */
+      noPush: z.literal(true).optional(),
       timeoutMs: OptionalFiniteNumber,
       devMode: z.boolean().optional(),
       /** What the creator started this worker for (`bot-item:<uid>`), checked by its owner before the
