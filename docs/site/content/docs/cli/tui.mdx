@@ -1,0 +1,49 @@
+---
+title: Terminal UI (orca tui)
+description: Browse projects, workspaces, terminals and chats full-screen from any terminal or SSH session, see what waits for you, and act with the keyboard.
+---
+
+`orca tui` is a full-screen, keyboard-driven view of Orca in the style of Midnight Commander. It runs in any terminal, including a plain SSH session to a machine running a headless `orca serve`.
+
+```
+ Orca · this computer · live                                  1 waiting for you
+┌───────── Workspaces ──────────┐┌──────────────── Codex (terminal) ───────────┐
+│▾ ● api                        ││Waits for you: answer in Orca or on your ph… │
+│  ▾ ● fix-login        #142    ││Wants to run: npm test   Allow? [y/n]        │
+│      · fix-login              ││                                             │
+│      ● Codex             codex││                                             │
+│  ▸ · search                   ││                                             │
+│▾ ✓ web                        ││                                             │
+│  ▸ ✓ dark-mode                ││                                             │
+│▾ · notes                      ││                                             │
+└───────────────────────────────┘└─────────────────────────────────────────────┘
+ fix-login › Codex · Enter opens it
+1Help   2Host   3Zoom   4       5Term   6Agent  7NewWs  8Stop   9Filter 10Quit
+```
+
+The left panel lists projects, their workspaces (worktrees and folders) and each workspace's terminals and chats, with a status mark: waiting for you, working, done or idle, plus the branch and pull request number. The right panel previews the selected row: the terminal's current screen, a chat's latest messages, or a workspace summary. Statuses update as Orca reports them; when Orca restarts, the top bar says so and the view reconnects.
+
+## Keys
+
+| Key                                 | Does                                                             |
+| ----------------------------------- | ---------------------------------------------------------------- |
+| Arrows, `hjkl`, PgUp/PgDn, Home/End | Move; Right/Left open and close rows                             |
+| Tab                                 | Switch between the tree and the preview                          |
+| `/` or Ctrl-P                       | Jump to a workspace, branch, terminal or chat by fuzzy name      |
+| `n`                                 | Next item waiting for you                                        |
+| F9 / `f`                            | Filter by status                                                 |
+| F3 / `z`                            | One panel full width (automatic on narrow screens)               |
+| F2 / `S`                            | Switch between this computer and paired hosts                    |
+| Enter                               | Open the terminal or chat; detach to come back to the same place |
+| F5 / `t`, F6 / `a`, F7 / `c`        | New terminal, start an agent, create a workspace                 |
+| F4 / `m`                            | Send a message to the selected chat                              |
+| F8 / `x`                            | Stop the running turn, after asking                              |
+| F1 / `?`, F10 / `q`                 | Help, quit; Ctrl-Z suspends on macOS and Linux                   |
+
+The view never deletes anything, changes settings or answers approvals. When an agent waits for an answer, it shows where, and you answer in Orca or on your phone.
+
+## Options
+
+- `--environment <name|id>` starts on a paired host; F2 switches later.
+- `--ascii` draws ASCII borders; `NO_COLOR=1` turns colors off.
+- It needs an interactive terminal and refuses `--json`. Scripts use `orca worktree ps` and `orca agent list`.
