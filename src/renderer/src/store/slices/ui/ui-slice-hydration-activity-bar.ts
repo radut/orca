@@ -11,17 +11,20 @@ export function sanitizeActivityBarArrangement(
     activityBarOrder?: unknown
     activityBarBotOrder?: unknown
     activityBarHidden?: unknown
+    activityBarShown?: unknown
     activityBarPosition?: unknown
   },
   current: {
     activityBarOrder: string[]
     activityBarBotOrder: string[]
     activityBarHidden: string[]
+    activityBarShown: string[]
   }
 ): {
   activityBarOrder: string[]
   activityBarBotOrder: string[]
   activityBarHidden: string[]
+  activityBarShown: string[]
   activityBarPosition: ActivityBarPosition
 } {
   const strings = (value: unknown): string[] =>
@@ -34,6 +37,8 @@ export function sanitizeActivityBarArrangement(
       preserveStringArrayIdentity(current.activityBarBotOrder, strings(ui.activityBarBotOrder)) ??
       [],
     activityBarHidden:
-      preserveStringArrayIdentity(current.activityBarHidden, strings(ui.activityBarHidden)) ?? []
+      preserveStringArrayIdentity(current.activityBarHidden, strings(ui.activityBarHidden)) ?? [],
+    activityBarShown:
+      preserveStringArrayIdentity(current.activityBarShown, strings(ui.activityBarShown)) ?? []
   }
 }

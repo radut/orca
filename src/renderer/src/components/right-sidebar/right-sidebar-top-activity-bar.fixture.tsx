@@ -1,10 +1,20 @@
 import { useState } from 'react'
-import { Activity, Files, GitBranch, ListChecks, Lock, Plug, SquareStack } from 'lucide-react'
+import {
+  Activity,
+  Files,
+  GitBranch,
+  GitGraph,
+  ListChecks,
+  Lock,
+  Plug,
+  SquareStack
+} from 'lucide-react'
 import { SidebarToggleIcon } from '@/components/icons/SidebarToggleIcon'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import type { ActiveRightSidebarTab } from '../../../../shared/ui-chrome/ui-chrome-types'
 import type { CheckStatus } from '../../../../shared/github/pull-requests/pull-request-types'
 import type { ActivityBarItem } from './activity-bar/activity-bar-buttons'
+import { GIT_GRAPH_ACTIVITY_ID, isPanelActivityId } from './activity-bar/activity-bar-item-id'
 import { getTopActivityBarLayout } from './activity-bar/activity-bar-overflow'
 import { getPluginPanelActivityItems } from './plugin-panels/plugin-panel-activity-items'
 import { getVisibleRightSidebarActivityItems } from './activity-bar/right-sidebar-activity-visibility'
@@ -41,7 +51,8 @@ function BotPageBar({
   activeTab: initialTab,
   items = BOT_PAGE_ITEMS,
   checksStatus = null,
-  windowChrome = false
+  windowChrome = false,
+  arrangementItems = items
 }: {
   width: number
   activeTab: ActiveRightSidebarTab
@@ -49,6 +60,8 @@ function BotPageBar({
   checksStatus?: CheckStatus | null
   /** Windows/Linux custom titlebar: the tabs open the panel card instead of sharing the titlebar. */
   windowChrome?: boolean
+  /** Every tab the menu can arrange, including ones not shown. */
+  arrangementItems?: ActivityBarItem[]
 }): React.JSX.Element {
   const [activeTab, setActiveTab] = useState(initialTab)
   const [stripWidth, setStripWidth] = useState<number | null>(null)
@@ -65,7 +78,11 @@ function BotPageBar({
         : RIGHT_SIDEBAR_TOP_ACTIVITY_STRIP_PADDING
     ),
     effectiveTab: activeTab,
-    onSelectTab: setActiveTab,
+    onSelectTab: (tab: ActivityBarItem['id']) => {
+      if (isPanelActivityId(tab)) {
+        setActiveTab(tab)
+      }
+    },
     checksStatus,
     closeButton: (
       <button type="button" className="sidebar-toggle mr-1" aria-label="Toggle right sidebar">
@@ -74,7 +91,7 @@ function BotPageBar({
     ),
     activityBarPosition: 'top' as const,
     onChangeActivityBarPosition: () => {},
-    arrangementItems: items
+    arrangementItems
   }
   return (
     <div className="bg-app-canvas text-foreground" style={{ width }}>
@@ -316,4 +333,51 @@ export const repoTabsChecksFailing = defineFixture({
       checksStatus="failure"
     />
   )
+})
+
+// Git Graph shown from the activity bar menu: an icon beside Source Control that opens the graph tab.
+const REPO_ITEMS_WITH_GIT_GRAPH: ActivityBarItem[] = [
+  { id: 'explorer', icon: Files, title: 'Explorer', shortcut: '' },
+  { id: 'vault', icon: Lock, title: 'Agents', shortcut: '' },
+  { id: 'source-control', icon: GitBranch, title: 'Source Control', shortcut: '' },
+  { id: GIT_GRAPH_ACTIVITY_ID, icon: GitGraph, title: 'Git Graph', shortcut: '', optIn: true },
+  { id: 'checks', icon: ListChecks, title: 'Checks', shortcut: '' }
+]
+
+export const repoTabsWithGitGraph = defineFixture({
+  width: 390,
+  render: () => <BotPageBar width={350} activeTab="explorer" items={REPO_ITEMS_WITH_GIT_GRAPH} />
+})
+
+export const repoTabsWithGitGraphNarrowest = defineFixture({
+  width: 260,
+  render: () => (
+    <BotPageBar width={220} activeTab="source-control" items={REPO_ITEMS_WITH_GIT_GRAPH} />
+  ),
+  interact: openMore
+})
+
+async function openActivityBarMenu(frame: HTMLElement): Promise<void> {
+  const button = frame.querySelector('[data-slot="context-menu-trigger"] button')
+  const rect = button?.getBoundingClientRect()
+  button?.dispatchEvent(
+    new MouseEvent('contextmenu', { bubbles: true, clientX: rect?.left, clientY: rect?.bottom })
+  )
+  for (let tries = 0; tries < 60 && !document.querySelector('[role="menuitem"]'); tries++) {
+    await new Promise((resolve) => setTimeout(resolve, 50))
+  }
+}
+
+// Off by default: the activity bar menu offers Show Git Graph.
+export const gitGraphOffMenuOpen = defineFixture({
+  width: 390,
+  render: () => (
+    <BotPageBar
+      width={350}
+      activeTab="explorer"
+      items={REPO_ITEMS_WITH_GIT_GRAPH.filter((item) => !item.optIn)}
+      arrangementItems={REPO_ITEMS_WITH_GIT_GRAPH}
+    />
+  ),
+  interact: openActivityBarMenu
 })

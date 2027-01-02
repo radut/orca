@@ -1,5 +1,6 @@
 import type { ActiveRightSidebarTab } from '#shared/ui-chrome/ui-chrome-types'
 import type { ActivityBarItem } from './activity-bar-buttons'
+import { isPanelActivityId } from './activity-bar-item-id'
 
 type ResolveRightSidebarEffectiveTabParams = {
   normalizedActiveTab: ActiveRightSidebarTab
@@ -17,24 +18,25 @@ export function resolveRightSidebarEffectiveTab({
   rememberedFolderTab,
   leadWithFirstTab = false
 }: ResolveRightSidebarEffectiveTabParams): ActiveRightSidebarTab {
-  if (visibleItems.length === 0) {
+  // A launcher opens elsewhere, so it never holds the panel.
+  const panelTabs = visibleItems.map((item) => item.id).filter(isPanelActivityId)
+  if (panelTabs.length === 0) {
     throw new Error('Right sidebar activity items must include at least one visible tab')
   }
 
-  const isVisible = (tab: ActiveRightSidebarTab): boolean =>
-    visibleItems.some((item) => item.id === tab)
+  const isVisible = (tab: ActiveRightSidebarTab): boolean => panelTabs.includes(tab)
 
   if (activeFolderWorkspaceKey && rememberedFolderTab && isVisible(rememberedFolderTab)) {
     return rememberedFolderTab
   }
 
   if (leadWithFirstTab) {
-    return visibleItems[0].id
+    return panelTabs[0]
   }
 
   if (isVisible(normalizedActiveTab)) {
     return normalizedActiveTab
   }
 
-  return visibleItems[0].id
+  return panelTabs[0]
 }

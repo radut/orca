@@ -104,6 +104,7 @@ const UI_STATE_GLOBAL_FIELDS = [
   'activityBarOrder',
   'activityBarBotOrder',
   'activityBarHidden',
+  'activityBarShown',
   'markdownTocPanelWidth',
   'combinedDiffFileTreeWidth',
   'groupBy',
