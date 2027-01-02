@@ -110,7 +110,7 @@ function BotNowLine({
   const limit = quiet.running === null ? rowLine.limit : null
   if (line || limit) {
     return (
-      <BotPanelHostLine hostId={bot.hostId} offline={offline}>
+      <BotPanelHostLine hostId={bot.hostId} offline={offline} runsOn={bot.runsOn}>
         {() => <BotRowLineText line={line} limit={limit} now={now} />}
       </BotPanelHostLine>
     )
@@ -118,7 +118,7 @@ function BotNowLine({
   const { text, short } = botQuietLine(quiet, now)
   // A server's name leaves room for only the short form; hovering shows the whole line.
   return (
-    <BotPanelHostLine hostId={bot.hostId} offline={offline} title={text}>
+    <BotPanelHostLine hostId={bot.hostId} offline={offline} runsOn={bot.runsOn} title={text}>
       {(compact) =>
         short === null || compact ? (
           (short ?? text)
@@ -219,7 +219,7 @@ export function BotPanelHeader({
             offline={offline}
           />
         ) : (
-          <BotPanelHostLine hostId={bot.hostId} offline={offline}>
+          <BotPanelHostLine hostId={bot.hostId} offline={offline} runsOn={bot.runsOn}>
             {() => null}
           </BotPanelHostLine>
         )}

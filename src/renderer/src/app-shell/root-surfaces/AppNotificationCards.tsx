@@ -16,6 +16,7 @@ import { FeatureTipCornerCards } from './FeatureTipCornerCards'
 import { LanguagePackDiscoveryHost } from '../../components/languages/LanguagePackDiscoveryHost'
 import { AppRailIntroHost } from '../../components/app-rail/intro/AppRailIntroHost'
 import { BotWorkIntroHost } from '../../components/bot-work-intro/BotWorkIntroHost'
+import { FleetRunsOnIntroHost } from '../../components/fleet-runs-on-intro/FleetRunsOnIntroHost'
 import { SidebarSectionsIntroHost } from '../../components/sidebar/sections-intro/SidebarSectionsIntroHost'
 import { UnifiedSidebarIntroHost } from '../../components/sidebar/unified-intro/UnifiedSidebarIntroHost'
 import { useCornerCardTurn } from '@/lib/notifications/corner-card-turns'
@@ -225,6 +226,11 @@ export function AppNotificationCards({
         {mainWindow ? (
           <OverlayBoundary boundaryId="overlay.bot-work-intro" resetKey={activeView}>
             <BotWorkIntroHost onboarded={typeof onboardingClosedAt === 'number'} />
+          </OverlayBoundary>
+        ) : null}
+        {mainWindow ? (
+          <OverlayBoundary boundaryId="overlay.fleet-runs-on-intro" resetKey={activeView}>
+            <FleetRunsOnIntroHost onboarded={typeof onboardingClosedAt === 'number'} />
           </OverlayBoundary>
         ) : null}
       </NotificationCardStack>

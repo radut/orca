@@ -9,6 +9,7 @@ import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import type { Bot } from '#shared/bot-types'
 import {
   type BotSettingsHost,
+  type BotSettingsLitRow,
   type BotSettingsPage,
   type BotSettingsPlace as BotSettingsViewPlace,
   botSettingsKey,
@@ -18,13 +19,13 @@ import {
 } from '@/lib/bots/settings/bot-settings-place'
 
 /** A subpage of the bot's settings, Memory on its History, or a row to light on the root; absent opens the root. */
-export type BotSettingsPlace = BotSettingsPage | 'memory-history' | BotWorkTopic
+export type BotSettingsPlace = BotSettingsPage | 'memory-history' | BotSettingsLitRow
 
 function viewPlace(botKey: string, place: BotSettingsPlace | undefined): BotSettingsViewPlace {
   if (place === 'memory-history') {
     return { botKey, page: 'memory', memoryTab: 'history' }
   }
-  if (place === 'codeWork' || place === 'questions') {
+  if (place === 'codeWork' || place === 'questions' || place === 'runsOn') {
     return { botKey, page: null, lit: place }
   }
   return { botKey, page: place ?? null }

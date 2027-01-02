@@ -39,6 +39,9 @@ import { botTemplateWord } from '../../../../../shared/bots/create/bot-template-
 import { NewBotTemplateParts } from './NewBotTemplateParts'
 import { NewBotProposalFields, NewBotTakesOver } from './NewBotProposalFields'
 import { NewBotPurposeField } from './NewBotPurposeField'
+import { NewBotRunsOnPicker } from './NewBotRunsOnPicker'
+import type { AutomationRunsOn } from '#shared/automations/automation-runs-on'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { BARE_HEADING_CLASS } from './new-bot-bare-fields'
 import { openBotTemplates } from '../templates/bot-templates-open'
 import { pictureTintFor } from '@/lib/bots/avatars/avatar-picture-tint'
@@ -99,6 +102,7 @@ export function NewBotDialogBody({
     fromShare ? null : (proposal?.name ?? initialName ?? '')
   )
   const [addHostMode, setAddHostMode] = useState<AddRemoteHostMode | null>(null)
+  const [runsOn, setRunsOn] = useState<AutomationRunsOn | null>(null)
   const [draft, setDraft] = useState(() => draftOf(proposal, initialPurpose))
   const shown = shownDraft(proposal, draft, t)
   const keepDraft = (next: typeof draft): void => setDraft(canonicalDraft(proposal, next, t))
@@ -238,6 +242,7 @@ export function NewBotDialogBody({
             avatarColor: picture.avatarColor,
             avatarOutfit: picture.avatarOutfit,
             ...(projectField.projectId ? { projectId: projectField.projectId } : {}),
+            ...(runsOn && hostId === LOCAL_EXECUTION_HOST_ID ? { runsOn } : {}),
             ...(takingOver ? { takingOver } : {})
           }).then((created) => created && picture.saveUpload(created))
         )
@@ -360,6 +365,9 @@ export function NewBotDialogBody({
             onManageProjects={handleManageProjects}
             disabled={creating}
           />
+          {hostId === LOCAL_EXECUTION_HOST_ID && !fromShare ? (
+            <NewBotRunsOnPicker value={runsOn} onChange={setRunsOn} disabled={creating} />
+          ) : null}
           <NewBotTakesOver worktrees={offer.omitted} staysBehind />
           {template ? <NewBotTakesOver worktrees={offer.worktrees} /> : null}
           {template ? (
