@@ -42,6 +42,8 @@ export type BotLinkComputerAnswer<A extends BotLinkAnswer = BotLinkAnswer> = {
   peer?: string
   /** An unreachable server as this read listed it, for the word that says why. */
   downServer?: MobileRelayHost
+  /** A down relayed server's bots as its desktop knows them; absent from an older desktop. */
+  knownBots?: number
   answer: A
 }
 
@@ -173,6 +175,9 @@ export async function readBotComputerAnswers(
         ...(peer ? { peer } : {}),
         ...(server.installationId ? { installationId: server.installationId } : {}),
         ...(answer.kind === 'unreachable' ? { downServer: server } : {}),
+        ...(answer.kind === 'unreachable' && server.bots !== undefined
+          ? { knownBots: server.bots }
+          : {}),
         answer
       }
     })
