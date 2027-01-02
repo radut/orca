@@ -33,10 +33,8 @@ export type AiReviewRunRequest = {
 
 export type AiReviewStartResult = { run: AiReviewRunStatus; skipped?: true }
 
+// A snapshot's tree alone does not fix its diff: a base such as HEAD can move, so the patch is hashed too.
 function diffHash(diff: AiReviewDiff, range: AiReviewRange): string {
-  if (diff.treeOid) {
-    return diff.treeOid
-  }
   return createHash('sha256')
     .update(JSON.stringify([range, diff.files, diff.untracked]))
     .update('\0')
