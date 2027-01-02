@@ -203,3 +203,10 @@ export function redactProviderAndKnownSecrets(input: string, assignments: boolea
 function redactBearerAfterEscape(input: string): string {
   return input.replace(BEARER_VALUE_AFTER_ESCAPE, '$1[redacted:labeled-kv]')
 }
+
+/** Masks remembered values a later pass's rewrite rebuilt from a mask and the text beside it. */
+export function redactRebuiltKnownSecrets(input: string): string {
+  return hasKnownSecrets()
+    ? replaceMergedSpans(input, findKnownSecretSpans(input, BUILT_IN_MASK_TAGS))
+    : input
+}
