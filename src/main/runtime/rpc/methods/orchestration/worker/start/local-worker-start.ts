@@ -83,6 +83,7 @@ export async function startLocalWorker(args: LocalWorkerStartRequest): Promise<W
     reopensChat: Boolean(followUp?.retainedChat || (followUp?.reopen && !followUp.reopensTerminal)),
     targetLabel,
     runtime,
+    caller: callerSession,
     resolveTarget: async () =>
       createsWorktree
         ? { repo: (await creationTargetFor(coordinatorWorktreeId)).repoSelector }
@@ -147,10 +148,9 @@ export async function startLocalWorker(args: LocalWorkerStartRequest): Promise<W
   }
   const task = started.task
   let terminalHandle = params.terminal
-  let placed: Awaited<ReturnType<typeof placeWorkerAgent>> | undefined
+  let placed: Awaited<ReturnType<typeof placeWorkerAgent>> | undefined, result: WorkerStartReceipt
   let failedStage = 'terminal_create'
   const onStage = (stage: string) => void (failedStage = stage)
-  let result: WorkerStartReceipt
   const failStart = (error: unknown, stage = failedStage): Promise<WorkerStartReceipt> =>
     failWorkerStartWithReceipt({
       runtime,

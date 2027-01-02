@@ -76,7 +76,8 @@ export function workerDockRowWords(
       datedNote,
       reason,
       facts,
-      remoteOwnerHint(t, row)
+      remoteOwnerHint(t, row),
+      workerDockPlacementHint(t, row)
     ]),
     detail: joined([lead, failure || doing]),
     lead,
@@ -161,5 +162,15 @@ function remoteOwnerHint(t: Translate, row: WorkerDockRowView): string {
         'components.native-chat.workerDock.remoteOwner',
         'Stop or clear this from the computer it runs on'
       )
+    : ''
+}
+
+/** Why the scheduler chose its host, for a worker a selector or spread placed. */
+export function workerDockPlacementHint(t: Translate, row: WorkerDockRowView): string {
+  return row.placement
+    ? t('components.native-chat.workerDock.placedOn', 'Placed on {{host}}: {{why}}', {
+        host: row.placement.host,
+        why: row.placement.why
+      })
     : ''
 }

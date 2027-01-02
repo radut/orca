@@ -1,3 +1,5 @@
+import type { PlacementExplanation } from '../hosts/host-placement-explain'
+
 type LinkedItem = {
   number: number
   title: string
@@ -20,6 +22,10 @@ export type WorkerStartReceipt = {
   dispatchId: string
   /** The paired server the worker was placed on. */
   server?: { environmentId?: string; name: string }
+  /** What placement did to find room (woke or made a pool member). */
+  placementNote?: string
+  /** Why a selector placed it there, and why not each other matching host. */
+  placement?: PlacementExplanation
   state: string
   stage?: string
   turnStart?: string

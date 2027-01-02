@@ -1,0 +1,301 @@
+import {
+  ArrowRightLeft,
+  Cpu,
+  LogOut,
+  MemoryStick,
+  PauseCircle,
+  PlayCircle,
+  ArrowUpRight,
+  Users
+} from 'lucide-react-native'
+import { ActionSheetModal } from '../components/sheets/ActionSheetModal'
+import { ConfirmModal } from '../components/sheets/ConfirmModal'
+import { PickerModal } from '../components/sheets/PickerModal'
+import { TextInputModal } from '../components/sheets/TextInputModal'
+import { useMobileTranslation } from '../i18n/use-mobile-translation'
+import { formatMib } from '../../../src/shared/orchestration/hosts/host-resources-contract'
+import type {
+  FleetHost,
+  FleetHostWorker
+} from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+import type { BudgetField, MobileFleetActions } from './use-mobile-fleet-actions'
+
+const MIB_PER_GIB = 1024
+
+/** "" clears a limit (null); otherwise a non-negative number, or undefined when unreadable. */
+function readLimit(text: string, scale = 1): number | null | undefined {
+  if (text.trim() === '') {
+    return null
+  }
+  const value = Number(text.replace(',', '.'))
+  return Number.isFinite(value) && value >= 0 ? value * scale : undefined
+}
+
+/** Whichever fleet sheet is open; every destructive step is confirmed first. */
+export function MobileFleetSheets({
+  actions,
+  hosts,
+  onOpenWorker
+}: {
+  actions: MobileFleetActions
+  hosts: FleetHost[]
+  onOpenWorker: (host: FleetHost, worker: FleetHostWorker) => void
+}) {
+  const t = useMobileTranslation()
+  const { sheet, close, setSheet } = actions
+  const self = t('fleet.coordinator.self', 'this coordinator')
+  const nameOf = (id: string | null) =>
+    id === null || id === 'here' || id === 'local'
+      ? self
+      : (hosts.find((h) => h.environmentId === id)?.name ?? id)
+  const budgetLabel = (field: BudgetField) =>
+    field === 'workerRamMib'
+      ? t('fleet.budgetDialog.ram', 'Worker RAM (GiB)')
+      : field === 'workerCpu'
+        ? t('fleet.budgetDialog.cpu', 'Worker CPUs')
+        : t('fleet.budgetDialog.max', 'Workers at once')
+  const hostSheet = sheet?.kind === 'host' ? sheet.host : null
+  const away = hostSheet
+    ? hostSheet.lease?.awayExpected === true || hostSheet.leaseState === 'away'
+    : false
+  const targets =
+    sheet?.kind === 'move'
+      ? hosts.filter(
+          (h) =>
+            h.environmentId !== sheet.host.environmentId &&
+            !h.drain &&
+            (h.leaseState === null || h.leaseState === 'live')
+        )
+      : []
+  return (
+    <>
+      <ActionSheetModal
+        visible={hostSheet !== null}
+        title={hostSheet?.name}
+        onClose={close}
+        actions={
+          hostSheet
+            ? [
+                {
+                  label: away
+                    ? t('fleet.action.markBack', 'Mark back')
+                    : t('fleet.action.markAway', 'Mark away'),
+                  icon: away ? PlayCircle : PauseCircle,
+                  onPress: () => void actions.setAway(hostSheet, !away)
+                },
+                hostSheet.drain
+                  ? {
+                      label: t('fleet.action.undrain', 'Undrain'),
+                      icon: PlayCircle,
+                      onPress: () => void actions.undrain(hostSheet)
+                    }
+                  : {
+                      label: t('fleet.action.drain', 'Drain…'),
+                      icon: LogOut,
+                      closeBeforePress: true,
+                      onPress: () => actions.askDrain(hostSheet)
+                    },
+                {
+                  label: t('fleet.action.budget', 'Worker budget…'),
+                  icon: MemoryStick,
+                  closeBeforePress: true,
+                  onPress: () => setSheet({ kind: 'budget', host: hostSheet })
+                }
+              ]
+            : []
+        }
+      />
+      <ActionSheetModal
+        visible={sheet?.kind === 'budget'}
+        title={
+          sheet?.kind === 'budget'
+            ? t('fleet.budgetDialog.title', 'Worker budget on {{name}}', { name: sheet.host.name })
+            : undefined
+        }
+        onClose={close}
+        actions={
+          sheet?.kind === 'budget'
+            ? (['workerRamMib', 'workerCpu', 'maxWorkers'] as const).map((field) => ({
+                label: budgetLabel(field),
+                icon: field === 'workerRamMib' ? MemoryStick : field === 'workerCpu' ? Cpu : Users,
+                status:
+                  budgetValue(sheet.host, field) ??
+                  t('fleet.dialog.emptyNoLimit', 'Empty: no limit'),
+                closeBeforePress: true,
+                onPress: () => setSheet({ kind: 'budgetField', host: sheet.host, field })
+              }))
+            : []
+        }
+      />
+      <TextInputModal
+        visible={sheet?.kind === 'budgetField'}
+        title={sheet?.kind === 'budgetField' ? budgetLabel(sheet.field) : ''}
+        message={t('fleet.dialog.emptyNoLimit', 'Empty: no limit')}
+        keyboardType="decimal-pad"
+        allowEmpty
+        defaultValue={sheet?.kind === 'budgetField' ? budgetInput(sheet.host, sheet.field) : ''}
+        submitLabel={t('fleet.dialog.save', 'Save')}
+        onCancel={close}
+        onSubmit={(text) => {
+          if (sheet?.kind !== 'budgetField') {
+            return
+          }
+          const value = readLimit(text, sheet.field === 'workerRamMib' ? MIB_PER_GIB : 1)
+          if (value !== undefined) {
+            void actions.setBudget(sheet.host, sheet.field, value)
+          }
+          close()
+        }}
+      />
+      <ConfirmModal
+        visible={sheet?.kind === 'drain'}
+        title={
+          sheet?.kind === 'drain'
+            ? t('fleet.drainDialog.title', 'Drain {{name}}?', { name: sheet.host.name })
+            : ''
+        }
+        message={
+          sheet?.kind === 'drain'
+            ? [
+                t(
+                  'fleet.drainDialog.description',
+                  'No new work goes there. Each worker moves at the end of its current turn; command jobs finish on their own. Undrain to stop.'
+                ),
+                sheet.plan === null
+                  ? t('fleet.drainDialog.planning', 'Reading the plan…')
+                  : sheet.plan.plan.length === 0 && sheet.plan.jobs.length === 0
+                    ? t('fleet.drainDialog.empty', 'Nothing runs there now.')
+                    : [
+                        ...sheet.plan.plan.map(
+                          (item) =>
+                            `${item.title ?? item.dispatchId} → ${item.to ? nameOf(item.to) : (item.why ?? '')}`
+                        ),
+                        ...sheet.plan.jobs.map(
+                          (job) =>
+                            `${job.command} · ${t('fleet.drainDialog.jobWaits', 'waits for it to end')}`
+                        )
+                      ].join('\n')
+              ].join('\n\n')
+            : undefined
+        }
+        confirmLabel={t('fleet.drainDialog.confirm', 'Drain')}
+        destructive
+        onCancel={close}
+        onConfirm={() => {
+          if (sheet?.kind === 'drain' && sheet.plan !== null) {
+            void actions.drain(sheet.host)
+          }
+          close()
+        }}
+      />
+      <ActionSheetModal
+        visible={sheet?.kind === 'worker'}
+        title={
+          sheet?.kind === 'worker' ? (sheet.worker.title ?? sheet.worker.dispatchId) : undefined
+        }
+        onClose={close}
+        actions={
+          sheet?.kind === 'worker'
+            ? [
+                {
+                  label: t('fleet.action.open', 'Open'),
+                  icon: ArrowUpRight,
+                  closeBeforePress: true,
+                  onPress: () => onOpenWorker(sheet.host, sheet.worker)
+                },
+                {
+                  label: t('fleet.action.move', 'Move…'),
+                  icon: ArrowRightLeft,
+                  closeBeforePress: true,
+                  onPress: () => setSheet({ kind: 'move', host: sheet.host, worker: sheet.worker })
+                }
+              ]
+            : []
+        }
+      />
+      <PickerModal
+        visible={sheet?.kind === 'move'}
+        title={t('fleet.moveDialog.target', 'Target host')}
+        subtitle={t(
+          'fleet.moveDialog.description',
+          'It moves at the end of its current turn and continues there from that turn.'
+        )}
+        options={targets.map((h) => ({ value: h.environmentId, label: nameOf(h.environmentId) }))}
+        selected=""
+        onClose={close}
+        onSelect={(to) => {
+          if (sheet?.kind === 'move') {
+            void actions.move(sheet.worker, to)
+          }
+          close()
+        }}
+      />
+      <ConfirmModal
+        visible={sheet?.kind === 'suspend'}
+        title={
+          sheet?.kind === 'suspend'
+            ? t('fleet.suspendDialog.title', 'Suspend idle members of {{name}}?', {
+                name: sheet.pool.pool.name
+              })
+            : ''
+        }
+        message={t(
+          'fleet.suspendDialog.description',
+          'Members with no work stop now and keep their volumes; the pool resumes them when work needs room.'
+        )}
+        confirmLabel={t('fleet.suspendDialog.confirm', 'Suspend')}
+        destructive
+        onCancel={close}
+        onConfirm={() => {
+          if (sheet?.kind === 'suspend') {
+            void actions.suspendIdle(sheet.pool)
+          }
+          close()
+        }}
+      />
+      <TextInputModal
+        visible={sheet?.kind === 'project'}
+        title={t('fleet.projectDialog.max', 'Workers at once')}
+        message={t('fleet.dialog.emptyRemoves', 'Empty: remove the limit')}
+        keyboardType="number-pad"
+        allowEmpty
+        defaultValue={sheet?.kind === 'project' ? String(sheet.project.maxWorkers) : ''}
+        submitLabel={t('fleet.dialog.save', 'Save')}
+        onCancel={close}
+        onSubmit={(text) => {
+          const value = readLimit(text)
+          if (sheet?.kind === 'project' && value !== undefined) {
+            void actions.setProjectLimit(sheet.project, value === null ? null : Math.round(value))
+          }
+          close()
+        }}
+      />
+    </>
+  )
+}
+
+function budgetValue(host: FleetHost, field: BudgetField): string | null {
+  const policy = host.room?.policy
+  switch (field) {
+    case 'workerRamMib':
+      return policy?.workerRamMib == null ? null : formatMib(policy.workerRamMib)
+    case 'workerCpu':
+      return policy?.workerCpu == null ? null : String(policy.workerCpu)
+    case 'maxWorkers':
+      return host.maxWorkers === null ? null : String(host.maxWorkers)
+  }
+}
+
+function budgetInput(host: FleetHost, field: BudgetField): string {
+  const policy = host.room?.policy
+  switch (field) {
+    case 'workerRamMib':
+      return policy?.workerRamMib == null
+        ? ''
+        : String(Math.round((policy.workerRamMib / MIB_PER_GIB) * 10) / 10)
+    case 'workerCpu':
+      return policy?.workerCpu == null ? '' : String(policy.workerCpu)
+    case 'maxWorkers':
+      return host.maxWorkers === null ? '' : String(host.maxWorkers)
+  }
+}
