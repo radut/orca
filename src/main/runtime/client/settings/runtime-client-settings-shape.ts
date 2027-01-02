@@ -16,6 +16,7 @@ import {
 import type { RuntimeClientSettings } from '#shared/rpc-contract/client-ui/client-settings-rpc-results'
 import type { SettingsUpdate } from '#shared/rpc-contract/client-ui/client-settings-params'
 import { mergeNativeChatAppearanceUpdate } from '../../../../shared/settings/host-chat-preferences'
+import { hostTerminalPreferencePatch } from '../../../../shared/settings/host-terminal-preferences'
 
 /** Which Orca cloud services this host registered; hosts that predate them register none. */
 export type RuntimeSharingServicePresence = {
@@ -86,6 +87,8 @@ export function buildRuntimeClientSettingsPatch(
     workspaceCleanupPolicy,
     chatNaming,
     nativeChatAppearance,
+    terminalMinimumContrastRatio,
+    terminalDefaultShellArgs,
     ...otherUpdates
   } = updates
   return {
@@ -101,6 +104,7 @@ export function buildRuntimeClientSettingsPatch(
     ...(chatNaming !== undefined
       ? { sourceControlAi: applyHostChatNamingUpdate(beforeSettings, chatNaming) }
       : {}),
+    ...hostTerminalPreferencePatch({ terminalMinimumContrastRatio, terminalDefaultShellArgs }),
     ...(workspaceCleanupPolicy !== undefined
       ? {
           workspaceCleanupPolicy: mergeWorkspaceCleanupRulesInput(
