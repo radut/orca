@@ -1,6 +1,6 @@
-import type { TuiAgent } from '../../../../src/shared/agent-launch/catalog/tui-agent'
-import { TUI_AGENT_DISPLAY_NAMES } from '../../../../src/shared/agent-launch/catalog/tui-agent-display-names'
-import type { StructuredAgentSessionForkSource } from '../../../../src/shared/agent-session/lifecycle/operations/structured-agent-session-create'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import { TUI_AGENT_DISPLAY_NAMES } from '#shared/agent-launch/catalog/tui-agent-display-names'
+import type { StructuredAgentSessionForkSource } from '#shared/agent-session/lifecycle/operations/structured-agent-session-create'
 import { chatForkTransferErrorCode } from '../../../../src/shared/ai-vault/fork-transfer/chat-fork-transfer-limits'
 import { triggerError } from '../../platform/haptics/haptics'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
@@ -13,11 +13,8 @@ import { chatForkCopy } from './chat-fork-copy'
 import { chatForkSourceReason } from '../../../../src/shared/ai-vault/fork-transfer/chat-fork-source-reason'
 import { RpcRefusedError } from '../../transport/rpc/rpc-refused-error'
 import { chatForkSourceGuidance } from '../../terminal/session/creation/mobile-chat-fork-create-feedback'
-import type { ChatForkRecapScope } from '../../../../src/shared/agent-session/conversation-context/chat-fork-recap'
-import type {
-  ChatForkPath,
-  ChatForkSurface
-} from '../../../../src/shared/native-chat/chat-fork-path'
+import type { ChatForkRecapScope } from '#shared/agent-session/conversation-context/chat-fork-recap'
+import type { ChatForkPath, ChatForkSurface } from '#shared/native-chat/chat-fork-path'
 import type { ChatForkRunAs, ChatForkWorkspace } from './chat-fork-selection'
 import {
   launchChatForkInWorkspace,

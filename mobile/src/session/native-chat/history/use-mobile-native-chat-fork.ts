@@ -1,10 +1,7 @@
 import { createContext, useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { useMobileNativeChatForkGate } from './use-mobile-native-chat-fork-gate'
-import {
-  terminalForkReplyIds,
-  terminalForkTurnEnd
-} from '../../../../../src/shared/native-chat/terminal-fork-point'
-import { AI_VAULT_TERMINAL_FORK_CUT_CAPABILITY } from '../../../../../src/shared/ai-vault/resume/ai-vault-resume-preparation'
+import { terminalForkReplyIds, terminalForkTurnEnd } from '#shared/native-chat/terminal-fork-point'
+import { AI_VAULT_TERMINAL_FORK_CUT_CAPABILITY } from '#shared/ai-vault/resume/ai-vault-resume-preparation'
 import type { AgentSessionOptionsResult } from '../../../../../src/shared/agent-session/options/protocol/agent-session-options-result'
 import {
   AGENT_SESSION_CREATE_FORK_RUNTIME_CAPABILITY,
