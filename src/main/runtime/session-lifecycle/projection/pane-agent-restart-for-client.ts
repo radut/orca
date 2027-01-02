@@ -1,22 +1,22 @@
 import type { AgentPaneRestartRefusal } from './restart-agent-pane-types'
 import type { PaneRestartsDeps } from '../pane-restarts-contract'
 import type { PaneRestarts } from '../pane-restarts-contract'
-import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
+import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import {
   isResumableTuiAgent,
   normalizeAgentProviderSession,
   type AgentProviderSessionMetadata
-} from '../../../../shared/agent-session/lifecycle/agent-session-resume'
-import { getAiVaultAgentProviderSession } from '../../../../shared/ai-vault/resume/ai-vault-resume-startup'
-import { isAiVaultAgent } from '../../../../shared/ai-vault/contracts/ai-vault-types'
-import { pickPaneAgentRestartSession } from '../../../../shared/native-chat/agent-presence/pane-agent-restart-session'
+} from '#shared/agent-session/lifecycle/agent-session-resume'
+import { getAiVaultAgentProviderSession } from '#shared/ai-vault/resume/ai-vault-resume-startup'
+import { isAiVaultAgent } from '#shared/ai-vault/contracts/ai-vault-types'
+import { pickPaneAgentRestartSession } from '#shared/native-chat/agent-presence/pane-agent-restart-session'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
 import {
   paneHoldsRestartTerminal,
   type PaneAgentRestartRefusal,
   type PaneAgentRestartRequest,
   type PaneAgentRestartResult
-} from '../../../../shared/native-chat/agent-presence/pane-agent-restart-contract'
+} from '#shared/native-chat/agent-presence/pane-agent-restart-contract'
 
 export const HOST_RESTART_REFUSALS: Record<AgentPaneRestartRefusal, PaneAgentRestartRefusal> = {
   not_local: 'pane_unavailable',
