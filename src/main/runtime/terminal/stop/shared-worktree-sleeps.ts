@@ -3,8 +3,8 @@ import type { WorktreeTerminalSleep } from './worktree-terminal-sleep'
 import type { ResolvedWorktree } from '../../workspaces/catalog/runtime-worktree-path-identity'
 import type { HostScopedWorktreeKey } from '#shared/worktree/host-qualified-identity'
 import type { RuntimeWorktreeTerminalSleepResult } from '#shared/terminal/runtime/runtime-terminal-contracts'
-import type { ChatWorkerRelease, PtyList } from '../records/runtime-terminal-state-records'
-import { resolveSleepScope } from './worktree-terminal-sleep-key'
+import type { PtyList } from '../records/runtime-terminal-state-records'
+import { resolveSleepScope, type WorktreeTerminalSleepOptions } from './worktree-terminal-sleep-key'
 import { isWorkspaceSelectorNotFound } from '../../workspaces/catalog/workspace-selector-candidates'
 
 type SharedWorktreeSleepsHost = {
@@ -14,9 +14,7 @@ type SharedWorktreeSleepsHost = {
   savedLocalWorktree(worktreeId: string): ResolvedWorktree | null
 }
 
-type SharedSleepOptions = {
-  soleLivePtyId?: string
-  workerRelease?: ChatWorkerRelease
+type SharedSleepOptions = WorktreeTerminalSleepOptions & {
   list?: PtyList
   /** A project move's: a workspace the lookup misses sleeps by its saved id. */
   savedIfUnlisted?: boolean
@@ -35,8 +33,7 @@ export class SharedWorktreeSleeps {
     private readonly terminalSleep: WorktreeTerminalSleep
   ) {}
 
-  /** With `soleLivePtyId`, stops nothing unless that PTY is the worktree's only live terminal.
-   *  `list`: whose terminals (the host list's by default). */
+  /** `list`: whose terminals (the host list's by default). */
   async sleep(
     worktreeSelector: string,
     options: SharedSleepOptions = {}
