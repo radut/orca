@@ -14,6 +14,9 @@ import { RuntimePaneTitlesProvider, WorktreeRow } from './resource-usage-session
 import { sortProjectGroups, sortWorktrees, type SortOption } from './resource-row-sort'
 import { recomputeOn } from '@/lib/recompute-on'
 import { useHostStructuredAgentsVersion } from '@/runtime/native-chat/agent-catalogs/use-host-structured-agent'
+import { ResourceRowContextMenu } from './resource-row-context-menu'
+import { resourceKillAllAction, resourceSleepAction } from './resource-row-menu-actions'
+import type { Worktree } from '../../../../../../shared/worktree/types'
 
 export type { SortOption } from './resource-row-sort'
 
@@ -25,6 +28,8 @@ type ProjectRowsProps = {
   navigateToWorktree: (worktreeId: string) => void
   onDelete: (worktreeId: string) => void
   onKillSession: (session: UnifiedSessionRow) => void
+  onKillAll: (label: string, sessions: readonly UnifiedSessionRow[]) => void
+  onSleep: (worktrees: readonly Worktree[]) => void
   navigateToTab: (tabId: string, paneKey: string | null) => void
   onOpenChat: (worktreeId: string, agentSessionId: string, runtimeHostId?: string) => void
 }
@@ -39,6 +44,8 @@ const ProjectRows = React.memo(function ProjectRows({
   navigateToWorktree,
   onDelete,
   onKillSession,
+  onKillAll,
+  onSleep,
   navigateToTab,
   onOpenChat,
   level
@@ -57,6 +64,8 @@ const ProjectRows = React.memo(function ProjectRows({
           onNavigate={navigateToWorktree}
           onDelete={onDelete}
           onKillSession={onKillSession}
+          onKillAll={onKillAll}
+          onSleep={onSleep}
           navigateToTab={navigateToTab}
           onOpenChat={onOpenChat}
         />
@@ -77,6 +86,8 @@ export function ResourceTree({
   navigateToTab,
   onDelete,
   onKillSession,
+  onKillAll,
+  onSleep,
   onOpenChat
 }: {
   repos: UnifiedProjectGroup[]
@@ -90,6 +101,8 @@ export function ResourceTree({
   navigateToTab: (tabId: string, paneKey: string | null) => void
   onDelete: (worktreeId: string) => void
   onKillSession: (session: UnifiedSessionRow) => void
+  onKillAll: (label: string, sessions: readonly UnifiedSessionRow[]) => void
+  onSleep: (worktrees: readonly Worktree[]) => void
   onOpenChat: (worktreeId: string, agentSessionId: string, runtimeHostId?: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -127,6 +140,8 @@ export function ResourceTree({
     navigateToWorktree,
     onDelete,
     onKillSession,
+    onKillAll,
+    onSleep,
     navigateToTab,
     onOpenChat
   }
@@ -142,53 +157,68 @@ export function ResourceTree({
         return (
           <div key={group.repoId}>
             {showHeaders && (
-              <div
-                className={cn(RESOURCE_ROW_CLS, 'cursor-pointer')}
-                onClick={() => toggleRepo(group.repoId)}
-                title={group.repoName}
+              <ResourceRowContextMenu
+                actions={() => [
+                  resourceSleepAction(
+                    group.worktrees.map((wt) => wt.worktreeId),
+                    onSleep,
+                    t('resourceManager.sleepAllWorkspaces', 'Sleep all workspaces')
+                  ),
+                  resourceKillAllAction(
+                    label,
+                    group.worktrees.flatMap((wt) => wt.sessions),
+                    onKillAll
+                  )
+                ]}
               >
-                <ResourceRowLead
-                  level={0}
-                  icon={
-                    <button
-                      type="button"
-                      className="-m-1 flex p-1"
-                      aria-expanded={!repoCollapsed}
-                      aria-label={
-                        repoCollapsed
-                          ? t(
-                              'auto.components.status.bar.ResourceUsageStatusSegment.b12e31dfcb',
-                              'Expand repo'
-                            )
-                          : t(
-                              'auto.components.status.bar.ResourceUsageStatusSegment.73a3fd68a9',
-                              'Collapse repo'
-                            )
-                      }
-                    >
-                      {repoCollapsed ? (
-                        <ChevronRight className="size-3" />
-                      ) : (
-                        <ChevronDown className="size-3" />
-                      )}
-                    </button>
-                  }
+                <div
+                  className={cn(RESOURCE_ROW_CLS, 'cursor-pointer')}
+                  onClick={() => toggleRepo(group.repoId)}
+                  title={group.repoName}
                 >
-                  <span className="min-w-0 truncate font-medium">{label}</span>
-                  {label !== group.repoName && (
-                    <span className="shrink-0 text-muted-foreground">{group.repoName}</span>
-                  )}
-                  {group.hasRemoteChildren && (
-                    <span className="shrink-0 text-2xs text-muted-foreground">
-                      {t(
-                        'auto.components.status.bar.ResourceUsageStatusSegment.21cacb16d1',
-                        '· remote'
-                      )}
-                    </span>
-                  )}
-                </ResourceRowLead>
-                <MetricPair cpu={group.cpu} memory={group.memory} />
-              </div>
+                  <ResourceRowLead
+                    level={0}
+                    icon={
+                      <button
+                        type="button"
+                        className="-m-1 flex p-1"
+                        aria-expanded={!repoCollapsed}
+                        aria-label={
+                          repoCollapsed
+                            ? t(
+                                'auto.components.status.bar.ResourceUsageStatusSegment.b12e31dfcb',
+                                'Expand repo'
+                              )
+                            : t(
+                                'auto.components.status.bar.ResourceUsageStatusSegment.73a3fd68a9',
+                                'Collapse repo'
+                              )
+                        }
+                      >
+                        {repoCollapsed ? (
+                          <ChevronRight className="size-3" />
+                        ) : (
+                          <ChevronDown className="size-3" />
+                        )}
+                      </button>
+                    }
+                  >
+                    <span className="min-w-0 truncate font-medium">{label}</span>
+                    {label !== group.repoName && (
+                      <span className="shrink-0 text-muted-foreground">{group.repoName}</span>
+                    )}
+                    {group.hasRemoteChildren && (
+                      <span className="shrink-0 text-2xs text-muted-foreground">
+                        {t(
+                          'auto.components.status.bar.ResourceUsageStatusSegment.21cacb16d1',
+                          '· remote'
+                        )}
+                      </span>
+                    )}
+                  </ResourceRowLead>
+                  <MetricPair cpu={group.cpu} memory={group.memory} />
+                </div>
+              </ResourceRowContextMenu>
             )}
             {!repoCollapsed && (
               <ProjectRows group={group} level={showHeaders ? 1 : 0} {...rowProps} />
@@ -208,6 +238,7 @@ export function TeammateSection({
   collapsedWorktrees,
   toggleWorktree,
   onKillSession,
+  onKillAll,
   onOpenChat
 }: {
   teammates: UnifiedWorktreeRow[]
@@ -215,6 +246,7 @@ export function TeammateSection({
   collapsedWorktrees: Set<string>
   toggleWorktree: (worktreeId: string) => void
   onKillSession: (session: UnifiedSessionRow) => void
+  onKillAll: (label: string, sessions: readonly UnifiedSessionRow[]) => void
   onOpenChat: (worktreeId: string, agentSessionId: string, runtimeHostId?: string) => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -244,6 +276,8 @@ export function TeammateSection({
           onNavigate={IGNORE}
           onDelete={IGNORE}
           onKillSession={onKillSession}
+          onKillAll={onKillAll}
+          onSleep={IGNORE}
           navigateToTab={IGNORE}
           onOpenChat={onOpenChat}
         />
