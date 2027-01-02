@@ -31,6 +31,7 @@ import { useRegenerateTabTitle } from './use-regenerate-tab-title'
 import { CloseSplitPaneMenuItem } from '../pane-actions/CloseSplitPaneMenuItem'
 import { TabColorPickerRow } from './TabColorPickerRow'
 import { NativeChatMarkdownExportMenuItems } from '../../native-chat/pane/actions/NativeChatMarkdownExportMenuItems'
+import { TabNotificationMuteMenuItem } from './TabNotificationMuteMenuItem'
 
 type SortableTabContextMenuProps = {
   tab: Pick<TerminalTab, 'id' | 'worktreeId' | 'color'>
@@ -48,6 +49,8 @@ type SortableTabContextMenuProps = {
   closable?: boolean
   /** See `SortableTabProps.canPin`. */
   canPin?: boolean
+  /** See `SortableTabProps.canMuteNotifications`. */
+  canMuteNotifications?: boolean
   /** See `SortableTabProps.canContinueInTerminal`. */
   canContinueInTerminal?: boolean
   onSessionSwitchComplete?: () => void
@@ -85,6 +88,7 @@ export function SortableTabContextMenu({
   isPinned,
   closable = true,
   canPin = true,
+  canMuteNotifications = true,
   canContinueInTerminal = true,
   onSessionSwitchComplete,
   sessionSwitchOpening,
@@ -205,6 +209,7 @@ export function SortableTabContextMenu({
           {t('components.tab.bar.SortableTabContextMenu.heartbeat', 'Heartbeat…')}
         </ContextMenuItem>
       ) : null}
+      {canMuteNotifications ? <TabNotificationMuteMenuItem tabId={tab.id} /> : null}
       {onAllowAutoClose ? (
         <ContextMenuItem onSelect={onAllowAutoClose}>
           <Timer className="size-3.5 shrink-0" />
