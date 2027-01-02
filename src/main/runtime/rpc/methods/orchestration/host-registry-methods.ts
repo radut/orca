@@ -15,7 +15,7 @@ export const ORCHESTRATION_HOST_REGISTRY_METHODS = [
     access: { kind: 'reads', targets: {}, collection: true },
     permission: 'workspace',
     share: 'not-shared',
-    callers: { phone: 'refused', teammate: 'refused' },
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: HostListParams,
     handler: async (params, { runtime }): Promise<HostListResult> => {
       const { listRegisteredHosts } = await import('../../../orchestration/hosts/host-registry')
