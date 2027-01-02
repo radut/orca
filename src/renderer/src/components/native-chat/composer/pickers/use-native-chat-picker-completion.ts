@@ -4,6 +4,10 @@ import type { ComposerAutocomplete } from '../../../../../../shared/native-chat/
 import type { NativeChatPickerItem } from '../../../../../../shared/native-chat/input/composer/native-chat-picker-items'
 import { applyPickerSuggestion } from '../../../../../../shared/native-chat/input/composer/native-chat-picker-triggers'
 import {
+  nativeChatSecretFromCommand,
+  nativeChatSecretReferenceToken
+} from '#shared/native-chat/input/commands/native-chat-secret-reference'
+import {
   isNativeChatCommandPosition,
   isNativeChatPickedSkillDraft
 } from '../../../../../../shared/native-chat/input/commands/native-chat-side-chat-command'
@@ -101,10 +105,19 @@ export function useNativeChatPickerCompletion(args: {
         return
       }
       const [text, at] = readLiveDraft(textareaRef, draft, caret)
-      const result = applyPickerSuggestion(text, at, item)
+      const secret =
+        item.kind === 'command' && item.orcaOwned ? nativeChatSecretFromCommand(item.name) : null
+      // A secret row puts in its `${NAME}` reference, never the row's own `/secret:NAME`.
+      const picked =
+        secret && item.kind === 'command'
+          ? { ...item, token: nativeChatSecretReferenceToken(secret), aliases: [item.name] }
+          : item
+      const result = applyPickerSuggestion(text, at, picked)
       const from = result.caret - result.insertedToken.length - 1
       if (item.kind === 'skill' && textareaRef.current?.insertSkill) {
         textareaRef.current.insertSkill(from, result.replacedEnd, result.insertedToken, item.path)
+      } else if (secret && result.insertedToken) {
+        textareaRef.current?.insertSecretReference?.(from, result.replacedEnd, secret)
       }
       commitCompletion({
         textareaRef,
