@@ -23,6 +23,7 @@ import {
   readCheckoutStatus,
   type CheckoutWriteScope
 } from './bring-changes-in-restore'
+import { errorMessage } from '../../../../shared/errors/error-message'
 
 type Change = { paths: string[]; createdPaths: string[]; removedPaths: string[] }
 
@@ -196,7 +197,7 @@ export async function applyBringChangesIn(
             mainHead,
             await captureWriteScope(git, mainPath, reversed(change))
           )
-          const message = error instanceof Error ? error.message : String(error)
+          const message = errorMessage(error)
           const restored =
             (back.ok || back.restored) &&
             (await readCheckoutStatus(git, mainPath)) === scope.statusBefore
@@ -292,7 +293,7 @@ export async function undoBringChangesIn(
           )
           return {
             status: 'failed',
-            message: error instanceof Error ? error.message : String(error)
+            message: errorMessage(error)
           }
         }
       }

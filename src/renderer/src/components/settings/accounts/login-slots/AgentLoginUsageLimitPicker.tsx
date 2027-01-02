@@ -14,6 +14,7 @@ import {
 } from '../../../ui/dropdown-menu'
 import { changeAgentLoginSlots } from './agent-login-slots-client'
 import { agentLoginLabel, agentLoginUsageSummary } from './agent-login-slot-words'
+import { errorMessage } from '../../../../../../shared/errors/error-message'
 
 /** A usage-limited chat of a converted agent with automatic switching off: pick the login to use,
  *  then the chat continues on it. */
@@ -56,9 +57,7 @@ export function AgentLoginUsageLimitPicker({
                   forUsageLimit: true
                 })
                   .then(onSwitched)
-                  .catch((cause: unknown) =>
-                    toast.error(cause instanceof Error ? cause.message : String(cause))
-                  )
+                  .catch((cause: unknown) => toast.error(errorMessage(cause)))
                   .finally(() => setBusy(false))
               }}
             >
