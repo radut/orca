@@ -1,26 +1,28 @@
-import type { Repo } from '../../../../../src/shared/repository/repo-types'
-import { getRepoExecutionHostId } from '../../../../../src/shared/execution-host/execution-host'
-import { getProjectProviderIdentity } from '../../../../../src/shared/project/host-setup/project-host-setup-projection'
+import type { Repo } from '#shared/repository/repo-types'
+import { getRepoExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   foldProjectHostText,
   matchProjectHostQuery,
   scoreProjectHostQuery
-} from '../../../../../src/shared/project-host-query'
+} from '#shared/project-host-query'
 import {
+  isNewWorkspaceCheckoutOptionId,
   newWorkspaceProjectOptionIdLookup,
-  isNewWorkspaceCheckoutOption,
   type NewWorkspaceProjectOption,
   type NewWorkspaceRunTargetOption
 } from './new-workspace-project-targets'
 
+// Checkout ids already hold NUL (repo host identity), so the prefix is what marks a host row.
+const HOST_ROW_ID_PREFIX = 'project-host-row:'
+
 /** Id of a project row narrowed to one host, unique across hosts. */
 export function newWorkspaceProjectHostRowId(projectId: string, hostId: string): string {
-  return `${projectId}\u0000${hostId}`
+  return `${HOST_ROW_ID_PREFIX}${projectId}\u0000${hostId}`
 }
 
 /** Whether a picked row named its host, as a host search lists it. */
 export function isNewWorkspaceProjectHostRowId(id: string): boolean {
-  return id.includes('\u0000')
+  return id.startsWith(HOST_ROW_ID_PREFIX)
 }
 
 type SearchRepo = Pick<Repo, 'id' | 'displayName' | 'path'> &
@@ -40,50 +42,33 @@ export function searchNewWorkspaceProjectOptions<TRepo extends SearchRepo>(
   const scored = options.flatMap((option) => {
     const hostRepos = hostReposOf.get(option.id) ?? []
     const hostLabels = hostRepos.map(hostLabelFor)
-    const match = matchProjectHostQuery(query, {
-      name: option.label,
-      detail: option.detail,
-      hostLabels
-    })
+    const text = projectText(option)
+    const match = matchProjectHostQuery(query, { ...text, hostLabels })
     if (!match) {
       return []
     }
     if (!match.hostIndexes) {
-      return [{ row: option, score: scoreProjectHostQuery(query, projectText(option)) }]
+      return [{ row: option, score: scoreProjectHostQuery(query, text) }]
     }
     // Picking a host-narrowed row also picks that host, so the run target follows the query.
     return match.hostIndexes.map((index) => ({
       row: {
         ...option,
         id: newWorkspaceProjectHostRowId(option.id, getRepoExecutionHostId(hostRepos[index])),
-        detail: hostRowDetail(option, hostLabels[index], hostRepos.length > 1),
+        // The host and checkout path, as the Run on picker shows them: a label or provider alone can repeat.
+        detail: `${hostLabels[index]} · ${hostRepos[index].path}`,
         repo: hostRepos[index]
       },
-      score: scoreProjectHostQuery(query, projectText(option), hostLabels[index])
+      score: scoreProjectHostQuery(query, text, hostLabels[index])
     }))
   })
   return byScore(scored)
 }
 
-// Keeps the detail that tells same-named rows apart; only a multi-host project's host count gives way.
-function hostRowDetail(
-  option: NewWorkspaceProjectOption<SearchRepo>,
-  hostLabel: string,
-  spansHosts: boolean
-): string {
-  if (isNewWorkspaceCheckoutOption(option) && option.detail) {
-    return option.detail
-  }
-  const showsHostCount = spansHosts && !getProjectProviderIdentity(option.repo)
-  const detail = showsHostCount ? '' : (option.detail ?? '')
-  if (!detail || detail.includes(hostLabel)) {
-    return detail || hostLabel
-  }
-  return `${hostLabel} · ${detail}`
-}
-
-function projectText(option: { label: string; detail?: string }) {
-  return { name: option.label, detail: option.detail }
+// A checkout's detail starts with its host label; match only its path so naming the host picks it.
+function projectText(option: NewWorkspaceProjectOption<SearchRepo>) {
+  const detail = isNewWorkspaceCheckoutOptionId(option.id) ? option.repo.path : option.detail
+  return { name: option.label, detail }
 }
 
 // Array sort is stable, so equal scores keep the list's own order.
