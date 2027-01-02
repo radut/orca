@@ -1,4 +1,3 @@
-import { isWorkerFleetOn } from '../../../orchestration/federation/worker-fleet-switch'
 import {
   WorkerDockSubscribe,
   WorkerDockRead,
@@ -85,8 +84,7 @@ export const ORCHESTRATION_WORKER_DOCK_METHODS = [
         const snapshot = readWorkerDock(db, request, {
           refreshElsewhere: (ready) => {
             refreshWorkerDockElsewhereActivity(db, source, ready, runtime)
-          },
-          fleetOn: () => isWorkerFleetOn(runtime)
+          }
         })
         return snapshotFor(context, snapshot)
       } finally {
@@ -173,8 +171,7 @@ export const ORCHESTRATION_WORKER_DOCK_METHODS = [
           workerDockActivitySource(db, party, runtime),
           includeRows !== false,
           currentOnly,
-          workerDockElsewhereActivitySource(db, workerDockSession(party), runtime),
-          () => isWorkerFleetOn(runtime)
+          workerDockElsewhereActivitySource(db, workerDockSession(party), runtime)
         )
         runtime.parts.events.subscriptions.register(
           key,
