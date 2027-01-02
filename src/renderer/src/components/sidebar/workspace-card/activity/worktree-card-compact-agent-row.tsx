@@ -36,7 +36,7 @@ import { AgentElsewhereLabel } from '../../AgentElsewhereLabel'
 import { rowHasRoomForElsewhere } from '../../use-agent-elsewhere-label'
 import { RowDoneButton } from '../../threads/unified/RowDoneButton'
 import { useAgentRowMenuTrigger } from '../../workspace-actions/context-menu/agent-row-menu-target'
-import { useWorkerRowRunsOn } from '@/components/host-run-location/WorkerHostChip'
+import { useWorkerRowRunsOn } from '@/components/sidebar/workspace-card/activity/WorkerHostChip'
 import { TerminalLimitResumeBadge } from './TerminalLimitResumeBadge'
 
 function getCompactAgentPrimary(
