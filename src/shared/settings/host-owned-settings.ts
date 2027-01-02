@@ -206,6 +206,8 @@ const HOST_OWNED_SETTINGS = {
   nativeChatPromptSuggestionPredictor: hostSetting(() => PromptSuggestionPredictorSchema, {
     mode: 'auto'
   }),
+  // The host's chat watchdog restarts its own panes' agents, so the switch must live there; absent means on.
+  nativeChatAgentAutoRestart: hostSwitch(true),
   nativeChatInheritShellEnvironment: hostSwitch(true),
   // Names are filtered when a chat starts (normalizeNativeChatShellEnvironmentVariables).
   nativeChatShellEnvironmentVariables: hostSetting(() => z.array(z.string()), []),
