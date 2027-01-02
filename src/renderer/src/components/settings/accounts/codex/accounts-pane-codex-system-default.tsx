@@ -94,7 +94,7 @@ export function codexSystemDefaultHint(model: AccountsPaneSectionModel, t: Trans
 export function renderCodexSystemDefaultButton(
   model: AccountsPaneSectionModel,
   t: Translate
-): React.JSX.Element {
+): React.JSX.Element | null {
   const {
     accountOwner,
     accountRuntimeSentenceLabel,
@@ -106,6 +106,10 @@ export function renderCodexSystemDefaultButton(
     systemCodexMissingSignIn,
     systemCodexNeedsSignIn
   } = model
+  // Converted: System default is the selected account's link, shown on its row.
+  if (model.codexAccounts.systemDefaultLinked) {
+    return null
+  }
   const systemDefaultLanes = codexSystemDefaultLanes(model)
   const name = cliLoginLabel('codex', t)
   const email = systemCodexIdentity?.authKind === 'oauth' ? systemCodexIdentity.email : null
