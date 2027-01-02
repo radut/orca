@@ -1,7 +1,7 @@
 import {
-  isCredentialName,
   isShortPasswordName,
   redactCredentialAssignments,
+  redactCredentialFlags,
   redactShortPasswordAssignments
 } from './credential-assignment-redaction'
 import { redactEnvironmentLines } from './environment-line-redaction'
@@ -107,25 +107,10 @@ export function redactString(input: string, mode: RedactorMode = 'client'): stri
   // Labeled redaction wins over coincidental .env-shaped substrings.
   out = redactShortPasswordAssignments(redactEnvironmentLines(out))
 
-  out = redactFlagArguments(mode === 'server' ? redactServerPaths(out) : out)
+  out = redactCredentialFlags(mode === 'server' ? redactServerPaths(out) : out)
   // Last, so no rewrite above can leave a remembered value rebuilt from its mask.
   return redactRebuiltKnownSecrets(
     out.replace(BEARER_VALUE_AFTER_ENCODED_SPACE, '[redacted:labeled-kv]')
-  )
-}
-
-// `--token value` has no = or : for the rules above. Precision first: only a token-shaped value is
-// hidden, and only when an argument can end right after it. Short, dotted or unusual ones stay.
-const FLAG_ARGUMENT =
-  /(?<![\w-])(--(?!no-|with-)([a-z][\w-]*)[ \t]+((?:\\?["'])?))((?:(?<=["'])-)?[a-z0-9_~+][a-z0-9_~+-]*={0,2})(?=\3(?:$|[\s)\]};,|&><]|(?<=["']):(?:\s|$)|(?:\\?"|['`])(?=$|[\s)\]};,|&><"'`:])))/gi
-
-function redactFlagArguments(input: string): string {
-  return input.replace(
-    FLAG_ARGUMENT,
-    (match, flag: string, name: string, _quote: string, value: string) =>
-      isCredentialName(name) && value.length >= 16 && /[a-z]/i.test(value) && /\d/.test(value)
-        ? `${flag}[redacted:labeled-kv]`
-        : match
   )
 }
 
