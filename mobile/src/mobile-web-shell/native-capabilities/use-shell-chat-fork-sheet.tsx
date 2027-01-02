@@ -2,13 +2,16 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Alert } from 'react-native'
 import { TUI_AGENT_DISPLAY_NAMES } from '../../../../src/shared/agent-launch/catalog/tui-agent-display-names'
 import {
-  BRIDGE_CHAT_FORK_VERB,
   bridgeChatForkPageReadsTargetExtras,
   bridgeChatForkTargetForPage,
   chatForkParamsSchema,
   type BridgeChatForkParams,
   type BridgeChatForkResult
 } from '../bridge/native-capabilities/bridge-chat-fork-verb'
+import {
+  BRIDGE_CHAT_ACT_VERB,
+  readBridgeChatAct
+} from '../bridge/native-capabilities/bridge-chat-act-verb'
 import { chatForkCopy } from '../../session/chat-fork/chat-fork-copy'
 import {
   runChatFork,
@@ -325,8 +328,10 @@ export function useShellDeviceVerbs(
     reportsSkippedMedia,
     addContext.present
   )
-  const serve = (verb: NativeDeviceVerb | typeof BRIDGE_CHAT_FORK_VERB, params: unknown) =>
-    verb === BRIDGE_CHAT_FORK_VERB ? chatFork.serve(params) : serveDevice(verb, params)
+  const serve = (verb: NativeDeviceVerb, params: unknown) => {
+    const act = verb === BRIDGE_CHAT_ACT_VERB ? readBridgeChatAct(params) : null
+    return act?.part === 'fork' ? chatFork.serve(act.params) : serveDevice(verb, params)
+  }
   const sheet = (
     <>
       {chatFork.sheet}
