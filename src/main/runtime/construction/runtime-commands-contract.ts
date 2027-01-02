@@ -25,6 +25,7 @@ import type { SavedSessions } from '../workspaces/session-hosts/saved-sessions-c
 import type { RuntimeWorkspaceFileTargets } from '../workspaces/workspace-file-session-targets'
 import type { LazyRuntimeAiVaultCommands } from './lazy-runtime-host-controllers'
 import type { RuntimeHost } from './runtime-host-contract'
+import type { AiReviewTarget } from '../../ai-review/ai-review-host'
 
 /** The file, git, review, account and skill commands. */
 export type RuntimeCommands = {
@@ -55,6 +56,8 @@ export type RuntimeCommands = {
   resolveRuntimeFileTarget(
     worktreeSelector: string
   ): ReturnType<RuntimeWorkspaceFileTargets['resolveFileTarget']>
+  /** The worktree a Review with AI run uses, on this host; SSH hosts this process does not serve throw. */
+  resolveAiReviewTarget(selector: string): Promise<AiReviewTarget>
   getUIState(): PersistedUIState
   getCommittedTrustedOrcaHooks(): PersistedTrustedOrcaHooks
   /** CI-line watches run on every host once it serves (`admit`), whether or not a chat was ever opened. */
