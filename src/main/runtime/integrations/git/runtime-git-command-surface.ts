@@ -71,7 +71,9 @@ export type RuntimeGitCommandSurface = Pick<
     PublicMethods<RuntimeGitGenerationCommands> &
     PublicMethods<RuntimeGitStagingCommands>,
   RuntimeGitCommandName
->
+> &
+  // Not on a command class: it runs from its own module on first use.
+  Pick<RuntimeGitCommands, 'bringChangesInRuntimeGit'>
 
 export function installRuntimeGitCommandSurface(
   target: RuntimeGitCommandSurface,
@@ -134,6 +136,7 @@ export function installRuntimeGitCommandSurface(
     discardRuntimeGitPath: commands.discardRuntimeGitPath.bind(commands),
     getRuntimeGitRemoteFileUrl: commands.getRuntimeGitRemoteFileUrl.bind(commands),
     getRuntimeGitRemoteCommitUrl: commands.getRuntimeGitRemoteCommitUrl.bind(commands),
-    getRuntimeGitBlame: commands.getRuntimeGitBlame.bind(commands)
+    getRuntimeGitBlame: commands.getRuntimeGitBlame.bind(commands),
+    bringChangesInRuntimeGit: commands.bringChangesInRuntimeGit.bind(commands)
   } satisfies RuntimeGitCommandSurface)
 }
