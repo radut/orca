@@ -304,7 +304,7 @@ export async function installOnJournal(
       userNotifications: true,
       includePrompts: true,
       emit: (event) => {
-        if (event.type === 'end') {
+        if (event.type === 'end' || event.type === 'repeated-call') {
           return
         }
         const sessionId =

@@ -63,6 +63,8 @@ export type StructuredAgentSessionAttachContext = {
   /** Its kept agent couldn't be reattached: the chat waits, and its reattach is tried again. */
   awaitKeptRun?: (sessionId: string, session: StructuredAgentSessionHostSession) => void
   trackPendingGoneRunRepair?: (sessionId: string, evidence?: PendingGoneRunRepairEvidence) => void
+  /** An agent in this chat made the same tool call many times in a row. */
+  noteRepeatedToolCalls?: (sessionId: string) => void
 }
 
 export type StructuredAgentSessionAttachOptions = {

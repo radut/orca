@@ -48,9 +48,20 @@ export type AgentSessionPromptAttention = {
   asksOnlyQuestions?: true
 }
 
+/** An agent in this chat made the same tool call many times in a row; the turn still runs. */
+export type AgentSessionRepeatedCallAttention = {
+  sessionId: string
+  /** One per streak, so a retry or a second listener delivers it once. */
+  alertId: string
+  count: number
+  raisedAt: number
+}
+
 /** Live edges only, no snapshots/replay: drop missed completions/prompts and baseline on reconnect so no durable queue can strand. */
 export type AgentSessionTurnCompletionEvent =
   | { type: 'completion'; completion: AgentSessionTurnCompletion }
   /** Sent only to a subscriber that asked with `includePrompts`, so an older client never sees it. */
   | { type: 'prompt'; prompt: AgentSessionPromptAttention }
+  /** Sent only to a subscriber that asked with `includeRepeatedCalls`: an agent kept making one call. */
+  | { type: 'repeated-call'; repeated: AgentSessionRepeatedCallAttention }
   | { type: 'end' }

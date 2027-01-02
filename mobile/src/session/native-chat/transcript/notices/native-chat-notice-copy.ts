@@ -48,6 +48,7 @@ export function nativeChatHostStatusCopy(t: Translate) {
       'chat.hostStatus.historyItemTooLarge',
       'This part of the chat was too large to show.'
     ),
+    'repeated-tool-call': t('chat.hostStatus.repeatedToolCall', 'Repeated the same call 20 times.'),
     'continued-outside': t('chat.hostStatus.continuedOutside', 'Continued outside this chat.'),
     'continued-outside-rewound': t(
       'chat.hostStatus.continuedOutsideRewound',

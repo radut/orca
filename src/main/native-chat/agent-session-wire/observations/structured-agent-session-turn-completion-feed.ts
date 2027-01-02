@@ -4,7 +4,10 @@
 import { chatAwaitsPerson, chatTurnRunning } from './chat-turn-running'
 import { structuredAgentSessionAwaitsAnswer } from '#shared/agent-session/view/structured-agent-session-async-questions'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
-import type { AgentSessionTurnCompletion } from '../../../../shared/agent-session/view/agent-session-turn-completion-wire'
+import type {
+  AgentSessionRepeatedCallAttention,
+  AgentSessionTurnCompletion
+} from '../../../../shared/agent-session/view/agent-session-turn-completion-wire'
 import { turnCompletionContext } from './structured-agent-session-turn-completion-context'
 import type { AgentChildWorkLivenessCandidate } from '../../../../shared/agent-status/child-work/agent-status-child-work-liveness'
 import type { StructuredAgentSessionLatestRequest } from '../../../../shared/agent-session/requests/structured-agent-session-latest-request'
@@ -132,6 +135,11 @@ export class StructuredAgentSessionTurnCompletionFeed {
     } catch {
       // The transport is already gone; teardown must remain idempotent.
     }
+  }
+
+  /** Live only, as every edge here: a client that was away misses it, and the chat's row still says it. */
+  repeatedCall(repeated: AgentSessionRepeatedCallAttention): void {
+    this.subscribers.broadcastRepeatedCall({ type: 'repeated-call', repeated })
   }
 
   /** A closed session: its reattachment baselines silently instead of announcing old work. */

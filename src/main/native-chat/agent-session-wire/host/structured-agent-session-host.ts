@@ -5,6 +5,7 @@ import {
   type JournalSqlReads
 } from '../../agent-session-journal/journal-sql-reads'
 import { workspaceConversationKeys } from '../../../runtime/agent-session/records/agent-session-conversation-key-index'
+import { noteStructuredAgentSessionRepeatedCalls } from './structured-agent-session-repeated-call-notice'
 import type { ChatMoveCut } from '#shared/native-chat/chat-move-reason'
 import * as usageLimit from '../recovery/structured-agent-session-host-background'
 import { readState as readUsageLimitState } from '../recovery/structured-agent-session-usage-limit-read'
@@ -266,7 +267,17 @@ export class StructuredAgentSessionHost {
     clientDelivery: this.clientDelivery,
     eventRecovery: this.eventRecovery,
     serialize: this.serialize,
-    now: () => this.now()
+    now: () => this.now(),
+    noteRepeatedToolCalls: (sessionId) =>
+      void noteStructuredAgentSessionRepeatedCalls(
+        {
+          startJournal: this.startJournal,
+          feed: this.clientDelivery.turnCompletionFeed,
+          logger: this.deps.logger,
+          now: () => this.now()
+        },
+        sessionId
+      )
   }))
   readonly reads = createStructuredAgentSessionConversationReads(this.contexts.readsContext)
   releaseOffAccount = (...a: [string, () => boolean]) => this.conversationDelivery.offAccount(...a)

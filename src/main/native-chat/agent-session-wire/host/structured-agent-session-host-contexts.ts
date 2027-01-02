@@ -17,6 +17,7 @@ export type StructuredAgentSessionHostContextSource = {
   eventRecovery: StructuredAgentSessionEventRecovery
   serialize: StructuredAgentSessionTaskQueue['serialize']
   now: () => number
+  noteRepeatedToolCalls?: (sessionId: string) => void
 }
 
 /** Build the host's per-subsystem context views from one live collaborator reader. */
@@ -49,7 +50,8 @@ export function createStructuredAgentSessionHostContexts(
       openProviderChild: host.eventRecovery.openProviderChild,
       openConversation: host.conversationDelivery.open,
       trackPendingGoneRunRepair: host.conversationDelivery.pendingGoneRunRepairs.track,
-      awaitKeptRun: (id, open) => host.conversationDelivery.keptOpens.adopted(id, open, true)
+      awaitKeptRun: (id, open) => host.conversationDelivery.keptOpens.adopted(id, open, true),
+      noteRepeatedToolCalls: host.noteRepeatedToolCalls
     }
   }
 

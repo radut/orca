@@ -30,6 +30,8 @@ export type StructuredAgentSessionTurnCompletionSubscriber = {
   routeWorkerPrompt?: (event: PromptEdge) => void | Promise<ApprovalCoordinator | null>
   /** Also hears an end live work holds, when it ends, and not again when it is announced. */
   includeHeld?: boolean
+  /** Also hears an agent repeating one tool call; older clients cannot name that arm. */
+  includeRepeatedCalls?: boolean
   /** Also hears a prompt left open before a restart, once its agent is back to take the answer. */
   includeReopened?: boolean
   /** Also hears each prompt raised together with an announced one; everyone else hears only that one. */
@@ -220,6 +222,22 @@ export class TurnCompletionSubscriberRegistry {
       this.approvalHolds.start(approval.prompt, routed, () => this.alert(approval))
     } else if (approval) {
       this.alert(approval)
+    }
+  }
+
+  broadcastRepeatedCall(
+    event: Extract<AgentSessionTurnCompletionEvent, { type: 'repeated-call' }>
+  ) {
+    const scoped = this.bySession.get(event.repeated.sessionId)
+    for (const subscriber of [...this.hostWide.values(), ...(scoped?.values() ?? [])]) {
+      if (subscriber.includeRepeatedCalls !== true) {
+        continue
+      }
+      try {
+        subscriber.emit(event)
+      } catch {
+        this.remove(subscriber.id)
+      }
     }
   }
 
