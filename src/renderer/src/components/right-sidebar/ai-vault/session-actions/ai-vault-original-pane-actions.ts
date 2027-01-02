@@ -21,7 +21,10 @@ import { ipcOrRuntimeTargetForHostId } from '@/runtime/rpc/targets/runtime-clien
 import { flashChatPaneRim } from '@/lib/pane-manager/pane-focus/focused-pane-rim-flash'
 import { translate } from '@/i18n/i18n'
 import { parseWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
-import { findOriginalAiVaultSessionPane } from './ai-vault-original-pane'
+import {
+  findOriginalAiVaultSessionPane,
+  type AiVaultOriginalPaneTarget
+} from './ai-vault-original-pane'
 import {
   createLazyAiVaultOriginalPaneIndex,
   findAiVaultSessionLiveStateInIndex,
@@ -137,16 +140,7 @@ export function useAiVaultOriginalPaneActions(): {
         return false
       }
 
-      if (!revealSessionWorkspace(target.worktreeId)) {
-        return false
-      }
-      const state = useAppStore.getState()
-      state.setActiveTabType('terminal', target.worktreeId)
-      activateTabAndFocusPane(target.tabId, target.leafId, {
-        flashFocusedPane: true,
-        scrollToBottomIfOutputSinceLastView: true
-      })
-      return true
+      return revealAiVaultOriginalPane(target)
     },
     [isStructuredSessionOpen]
   )
@@ -163,6 +157,19 @@ export function useAiVaultOriginalPaneActions(): {
     jumpToOriginalPane,
     jumpToWorktree
   }
+}
+
+/** Settles false when the pane's workspace could not be shown. */
+export function revealAiVaultOriginalPane(target: AiVaultOriginalPaneTarget): boolean {
+  if (!revealSessionWorkspace(target.worktreeId)) {
+    return false
+  }
+  useAppStore.getState().setActiveTabType('terminal', target.worktreeId)
+  activateTabAndFocusPane(target.tabId, target.leafId, {
+    flashFocusedPane: true,
+    scrollToBottomIfOutputSinceLastView: true
+  })
+  return true
 }
 
 function revealSessionWorkspace(workspaceId: string): boolean {
