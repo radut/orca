@@ -2,7 +2,10 @@ import { useNativeChatProseText } from '../../preferences/native-chat-text-setti
 import { mobileNativeChatMarkdownImageBlock } from './mobile-native-chat-markdown-image-block'
 import { createContext, useCallback, useContext } from 'react'
 import { Text } from 'react-native'
-import { INLINE_TEXT_SELECTION } from '../../../../platform/text-selection/inline-text-selection'
+import {
+  INLINE_TEXT_SELECTION,
+  LONG_PRESS_SELECTS_WORDS
+} from '../../../../platform/text-selection/inline-text-selection'
 import { MobileNativeChatMarkdown } from './MobileNativeChatMarkdown'
 import { MobileMarkdownRemoteImageGate } from '../../../../components/markdown/blocks/MobileMarkdownRemoteImageGate'
 import { classifyRemoteChatImageUrl } from '#shared/native-chat/media/remote-chat-image-url'
@@ -146,8 +149,8 @@ export function Prose({
           tone="userMessage"
           slackMentions={slackMentions}
           invocations={invocations}
-          // Where text selection is inline, long-press opens the message's menu instead, so it can't select.
-          rangeSelectable={!(INLINE_TEXT_SELECTION && onLongPress)}
+          // Where long-press opens the message's menu even on words, they can't select inline.
+          rangeSelectable={LONG_PRESS_SELECTS_WORDS || !(INLINE_TEXT_SELECTION && onLongPress)}
           {...prose}
           onLongPress={onLongPress}
           renderImage={renderImage}
@@ -169,8 +172,8 @@ export function Prose({
             fadeWords
             renderVisual={renderVisual}
             tone="reply"
-            // Where text selection is inline, long-press opens the message's menu instead, so it can't select.
-            rangeSelectable={!(INLINE_TEXT_SELECTION && onLongPress)}
+            // Where long-press opens the message's menu even on words, they can't select inline.
+            rangeSelectable={LONG_PRESS_SELECTS_WORDS || !(INLINE_TEXT_SELECTION && onLongPress)}
             {...prose}
             onLongPress={onLongPress}
             renderImage={renderImage}
