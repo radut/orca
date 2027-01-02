@@ -16,7 +16,8 @@ export const remoteDockIdentitiesSql = (
   ${REMOTE_WORKER_DOCK_ROWS_SQL}${current ? ` AND ${remoteDockCurrentSql}` : ''}`
 
 // The enclosing snapshot only selects paired ids when no local Dispatch owns the id.
-export const remoteDockDetailsSql = `SELECT rd.dispatch_id, NULL, rd.last_failure, NULL, rd.created_at, NULL, 1,
+// The two NULLs after remote are the place columns (WORKER_DOCK_WHERE_SQL): a paired server names no host here.
+export const remoteDockDetailsSql = `SELECT rd.dispatch_id, NULL, rd.last_failure, NULL, rd.created_at, NULL, 1, NULL, NULL,
   rd.progress_note, rd.progress_updated_at, COALESCE(t.task_title, t.display_name, rd.task_id), t.display_name, rd.agent, 1
   FROM json_each(?1) selected CROSS JOIN remote_dispatches rd ON rd.dispatch_id = selected.value
   JOIN tasks t ON t.id = rd.task_id AND t.run_id = rd.run_id
