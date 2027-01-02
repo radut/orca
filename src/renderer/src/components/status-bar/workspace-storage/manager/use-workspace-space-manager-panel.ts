@@ -237,7 +237,7 @@ export function useWorkspaceSpaceManagerPanel() {
           checkoutId: refused?.checkoutId ?? storeRow?.checkoutId ?? null
         },
         true,
-        { allowUnverifiedPtyStop: true }
+        { allowUnverifiedPtyStop: true, discardSubmoduleWork: true }
       )
         .then((result) => {
           if (!result.ok) {

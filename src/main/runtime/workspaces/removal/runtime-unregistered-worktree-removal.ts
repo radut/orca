@@ -53,6 +53,7 @@ export async function removeRuntimeUnregisteredWorktree(args: {
   force: boolean
   allowUnverifiedPtyStop: boolean
   keepCompanionChanges?: boolean
+  discardSubmoduleWork: boolean
   requireMissingCheckout?: boolean
   /** One resolved host for the whole removal. */
   route: WorktreeRemovalRoute
@@ -140,8 +141,8 @@ export async function removeRuntimeUnregisteredWorktree(args: {
           taskFolderRoot: removedMeta.taskFolderRoot,
           members: removedMeta.taskFolderMembers,
           anchorCheckoutPath: target.path,
+          discardSubmoduleWork: args.discardSubmoduleWork,
           worktreeId: target.id,
-          discardSubmoduleWork: args.allowUnverifiedPtyStop,
           keepCompanionChanges: args.keepCompanionChanges,
           force: args.force,
           deleteBranch: shouldDeleteWorkspaceBranch(removedMeta),

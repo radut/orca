@@ -37,6 +37,7 @@ export function runDialogForceDelete(args: {
   const removalTarget = toWorktreeRemovalTarget(useAppStore.getState(), forceTarget)
   const deletePromise = removeWorktree(removalTarget, true, {
     allowUnverifiedPtyStop: true,
+    discardSubmoduleWork: true,
     confirmedDiscards: args.confirmedDiscards
   })
   leaveActiveWorktreeBeingDeleted([forceTarget])

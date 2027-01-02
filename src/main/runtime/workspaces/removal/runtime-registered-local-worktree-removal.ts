@@ -97,6 +97,7 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
   assertShown: () => Promise<void>
   keepCompanionChanges?: boolean
   keepUncommittedChanges?: boolean
+  discardSubmoduleWork?: boolean
   deleteBranch: boolean
   backgroundBranchProof?: boolean
   verifiedMergedBranch?: VerifiedMergedBranchHead
@@ -144,7 +145,7 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
       canonicalPath,
       args.force,
       hostId,
-      args.allowUnverifiedPtyStop,
+      args.discardSubmoduleWork,
       args.keepCompanionChanges
     )
   const isCheckoutMissing = async (): Promise<boolean> =>
@@ -215,7 +216,7 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
     repo,
     registeredWorktree,
     force: args.force,
-    discardSubmoduleWork: args.allowUnverifiedPtyStop === true,
+    discardSubmoduleWork: args.discardSubmoduleWork === true,
     localOptions,
     hasLocalOptions: args.hasLocalOptions,
     checkoutGuard: args.target.checkoutGuard,
@@ -347,7 +348,7 @@ export type RuntimeLocalWorktreeRemovalFinishArgs = Pick<
   | 'finishRemoval'
 > & {
   target: Pick<RuntimeWorktreeRemovalTarget, 'id' | 'instanceId'>
-  allowUnverifiedPtyStop?: boolean
+  discardSubmoduleWork?: boolean
   beforeCompanionDelete?: (path: string) => Promise<void>
   keepCompanionChanges?: boolean
 }
