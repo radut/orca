@@ -110,6 +110,18 @@ describe('known secret redaction', () => {
     )
   })
 
+  it('hides a Bearer value after an escape behind a path or label once a value is known', () => {
+    rememberKnownSecret('ESCAPE_CANARY', 'escape-known-canary')
+    const value = ['demo42', 'madeUp', 'secretTail99'].join('-')
+    for (const before of ['/srv/app/x.txt\\n', 'token=%22']) {
+      for (const mode of ['server', 'client'] as const) {
+        const shown = redactString(`escape-known-canary at ${before}Bearer ${value}`, mode)
+        expect(shown).not.toContain('secretTail99')
+        expect(shown).not.toContain('escape-known-canary')
+      }
+    }
+  })
+
   it('keeps a stack frame whose folders hold spaces masked to its end once a value is known', () => {
     rememberKnownSecret('FRAME_CANARY', 'frame-secret-canary')
     expect(

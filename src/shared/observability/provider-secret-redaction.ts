@@ -188,6 +188,11 @@ export function redactProviderAndKnownSecrets(
       mask: '[redacted:labeled-kv]'
     })
   }
+  // A path or label span can take the word "Bearer", so its value gets a span of its own.
+  for (const match of input.matchAll(BEARER_VALUE_AFTER_ESCAPE)) {
+    const start = match.index + match[1]!.length
+    spans.push({ start, end: match.index + match[0].length, mask: '[redacted:labeled-kv]' })
+  }
   if (serverPaths) {
     spans.push(...findServerPathSpans(input))
   }
