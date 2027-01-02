@@ -431,7 +431,7 @@ export function MobileSessionHeaderMoreMenu({
       {stopConfirm}
       {chatMove.sheet}
       <MobileChatHeartbeatSheet
-        client={controller.client}
+        client={controller.connection.client}
         target={heartbeatTarget}
         onClose={() => setHeartbeatTarget(null)}
       />
