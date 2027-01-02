@@ -24,6 +24,7 @@ it("creates a chat run's workspace on the run's host when two hosts share a repo
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the fields a new_per_run chat launch reads
       automation: {
         id: 'a1',
+        name: 'Check',
         agentId: 'claude',
         prompt: 'Check',
         workspaceMode: 'new_per_run'
