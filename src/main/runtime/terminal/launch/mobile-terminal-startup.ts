@@ -49,6 +49,8 @@ type ResumableAgentSessionSource = {
   launchConfig?: SleepingAgentLaunchConfig
   /** Explicit launch model/effort to carry onto the resumed command (e.g. worker follow-up). */
   launchPreferences?: AgentLaunchPreferences
+  /** Resume in the workspace folder, not the one the transcript recorded (a worker moved here). */
+  resumeInWorktree?: boolean
 }
 
 export type MobileTerminalCommand = {
@@ -141,7 +143,8 @@ export class RuntimeMobileTerminalCommands {
           isRemote: Boolean(workspace.connectionId),
           shellOverride: launchRuntime.pty.shellOverride
         })
-      })
+      }),
+      ...(record.resumeInWorktree ? { resumeInSessionCwd: true } : {})
     })
     const startupPlan = buildAgentResumeStartupPlan(resumeInputs)
     if (!startupPlan) {
