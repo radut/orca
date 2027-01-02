@@ -49,6 +49,7 @@ import {
   getDeleteOrcaChatsSearchEntry
 } from './behavior/delete-agent-history-search'
 import { getDefaultAgentSearchEntry } from './launch/default-agent-search'
+import { getClaudeSettingsSearchEntry } from './claude-settings/claude-settings-search'
 import { translate } from '@/i18n/i18n'
 import { searchKeywords, uniqueKeywords } from '../search/settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
@@ -277,6 +278,7 @@ const getAllAgentsPaneSearchEntries = createLocalizedCatalog(() => [
       ['settings.chat.customCli.searchOsc', 'osc 7501']
     ])
   },
+  getClaudeSettingsSearchEntry(),
   ...getAgentCacheTimerSearchEntries(),
   {
     ...getAgentCacheTimerDurationSearchEntry(),
