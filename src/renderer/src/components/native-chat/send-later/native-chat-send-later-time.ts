@@ -1,5 +1,5 @@
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { SCHEDULED_SEND_MAX_AHEAD_MS } from '../../../../../shared/agent-session/requests/agent-session-scheduled-send'
+import { SCHEDULED_SEND_MAX_AHEAD_MS } from '#shared/agent-session/requests/agent-session-scheduled-send'
 
 export type NativeChatSendLaterChoice = { id: 'hour' | 'evening' | 'tomorrow'; at: number }
 

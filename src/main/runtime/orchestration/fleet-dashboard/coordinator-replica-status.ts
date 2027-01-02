@@ -1,4 +1,4 @@
-import type { CoordinatorReplicaStatus } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+import type { CoordinatorReplicaStatus } from '#shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 
 type ReplicaStatusProvider = () => CoordinatorReplicaStatus
 

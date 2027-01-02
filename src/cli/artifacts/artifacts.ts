@@ -31,7 +31,7 @@ import { printResult } from '../output/command-result-output'
 import { resolveCallerFilePath } from '../arguments/caller-file-path'
 import { getPresentNonBlankStringFlag } from '../arguments/flags'
 import { decodeInputText } from '../arguments/flag-or-stdin-payload'
-import { MANAGED_FEATURE_REFUSALS } from '../../shared/orca-profiles/orca-managed-feature-refusals'
+import { MANAGED_FEATURE_REFUSALS } from '#shared/orca-profiles/orca-managed-feature-refusals'
 
 function stringFlag(ctx: HandlerContext, name: string): string | undefined {
   const value = ctx.flags.get(name)

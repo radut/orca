@@ -1,8 +1,8 @@
 import { agentJournalItemKey } from '#shared/agent-session/journal/agent-session-journal-item-key'
 import type { AgentJournalItemBody } from '#shared/agent-session/journal/agent-session-journal-types'
 import type { AgentJournalItemIdentity } from '#shared/agent-session/journal/agent-session-journal-identity'
-import { agentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
-import { agentSessionFailureWords } from '../../../../shared/agent-session/failures/agent-session-failure-words'
+import { agentSessionFailureFact } from '#shared/agent-session/failures/agent-session-failure'
+import { agentSessionFailureWords } from '#shared/agent-session/failures/agent-session-failure-words'
 import type { StructuredAgentSessionEventSink } from '../../../native-chat/agent-session-wire/journal-ingress/structured-agent-session-event-sink'
 import {
   agentJournalTurnRowReservedBytes,

@@ -7,7 +7,7 @@ import { SourceControlFixSplitButton } from '@/components/right-sidebar/source-c
 import { getIntlLocale } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { SHORT_MONTH_DAY_TIME } from '../../../../../../shared/i18n/regional-date-time-format'
+import { SHORT_MONTH_DAY_TIME } from '#shared/i18n/regional-date-time-format'
 import type { useCheckRunDetailsFixWithAI } from '../actions/check-run-details-fix-with-ai'
 import { getCheckStatusLabel, type CheckStatusLike } from './check-run-status-label'
 

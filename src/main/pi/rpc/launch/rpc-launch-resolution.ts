@@ -1,6 +1,6 @@
 import { piConversationFiles, readPiSessionHeader, samePiDirectory } from './pi-session-header'
 export { readPiSessionHeader, samePiDirectory } from './pi-session-header'
-import { withSharedInstructions } from '../../../../shared/agent-instructions/shared-instructions'
+import { withSharedInstructions } from '#shared/agent-instructions/shared-instructions'
 import { isAbsolute } from 'node:path'
 import { agentSessionRefusalError } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import {

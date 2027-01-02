@@ -1,7 +1,7 @@
 import { getIntlLocale, translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { SHORT_MONTH_DAY } from '../../../../shared/i18n/regional-date-time-format'
+import { SHORT_MONTH_DAY } from '#shared/i18n/regional-date-time-format'
 
 const SHARE_END_DAY: Intl.DateTimeFormatOptions = {
   month: 'short',

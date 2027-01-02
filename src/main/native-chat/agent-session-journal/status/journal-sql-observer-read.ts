@@ -12,7 +12,7 @@ import { readJournalSqlSignedOutContinue } from '../continuation/journal-sql-sig
 import { readJournalSqlGoalRows } from '../history/journal-sql-item-reads'
 import { agentSessionThreadGoalStartsTurns } from '#shared/agent-session/thread-goals/agent-session-thread-goal'
 import { readContextUsage } from '../history/journal-sql-context-usage'
-import { selectStructuredAgentContextUsage } from '../../../../shared/agent-session/conversation-context/structured-agent-session-context-usage'
+import { selectStructuredAgentContextUsage } from '#shared/agent-session/conversation-context/structured-agent-session-context-usage'
 
 // Agents that report context use stamp nearly every turn; this many bare turns means one that reports none.
 const CONTEXT_USAGE_TURN_PROBE = 4

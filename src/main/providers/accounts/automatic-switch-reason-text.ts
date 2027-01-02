@@ -2,7 +2,7 @@ import {
   hasSwitchDestination,
   switchDestinationBlock,
   type SwitchDestinationAccount
-} from '../../../shared/agent-accounts/switch-destination'
+} from '#shared/agent-accounts/switch-destination'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
 
 export const translateAutomaticSwitchText = (

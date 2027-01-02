@@ -21,7 +21,7 @@ import {
   CLOCK_TIME,
   SHORT_MONTH_DAY,
   type RegionalDateTimeFormat
-} from '../../../../../shared/i18n/regional-date-time-format'
+} from '#shared/i18n/regional-date-time-format'
 
 function dayLabel(at: number, now: Date, dayFormat: RegionalDateTimeFormat): string {
   const year = now.getFullYear()

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { formatUiRelativeTime } from '@/i18n/relative-time-format'
 import { cn } from '@/lib/class-names'
-import type { FlowRunState, FlowRunView } from '../../../../shared/flows/flow-run-types'
+import type { FlowRunState, FlowRunView } from '#shared/flows/flow-run-types'
 
 export function useFlowRunStateLabel(): (state: FlowRunState) => string {
   const t = useTranslate()

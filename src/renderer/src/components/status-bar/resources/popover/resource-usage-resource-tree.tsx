@@ -16,7 +16,7 @@ import { recomputeOn } from '@/lib/recompute-on'
 import { useHostStructuredAgentsVersion } from '@/runtime/native-chat/agent-catalogs/use-host-structured-agent'
 import { ResourceRowContextMenu } from './resource-row-context-menu'
 import { resourceKillAllAction, resourceSleepAction } from './resource-row-menu-actions'
-import type { Worktree } from '../../../../../../shared/worktree/types'
+import type { Worktree } from '#shared/worktree/types'
 
 export type { SortOption } from './resource-row-sort'
 

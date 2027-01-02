@@ -19,7 +19,7 @@ import { useWorktreesForRepo } from '@/store/slices/worktrees/listing/use-worktr
 import type {
   BringChangesInMode,
   BringChangesInPreview
-} from '../../../../../../shared/git/worktrees/bring-changes-in'
+} from '#shared/git/worktrees/bring-changes-in'
 import { previewBringChangesIn } from './bring-changes-in-client'
 import { bringChangesInMainCheckout, mainCheckoutName } from './bring-changes-in-eligibility'
 import {

@@ -2,7 +2,7 @@ import { usesLinkedLogin } from '../../../agent-logins/agent-login-selection-rou
 import { resolveOrcaManagedCodexHomePath } from '../../../codex/configuration/homes/codex-home-paths'
 import { hasCustomCodexHomeOverrideForLaunch } from '../../../codex/configuration/homes/codex-real-home-path'
 import { ManagedCodexHomeTemporarilyUnavailableError } from '../../managed-homes/host-codex-managed-home-ownership'
-import type { CodexAccountSelectionTarget } from '../../../../shared/agent-accounts/codex/codex-selection-lane'
+import type { CodexAccountSelectionTarget } from '#shared/agent-accounts/codex/codex-selection-lane'
 import type { HostAccountSelection } from './host-account-selection'
 import type { PinnedHostHome } from './pinned-host-home'
 import {

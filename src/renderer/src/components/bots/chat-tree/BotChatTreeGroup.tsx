@@ -34,7 +34,7 @@ import { BotChatTreeWorkerRow } from './BotChatTreeWorkerRow'
 import { BotChatContextMenu, BotChatMoreButton, botChatHasMenu } from './BotChatRowMenu'
 import { BotChatShareMark } from './BotChatShareMark'
 import { openWorkspaceChatRow } from '../chats/bot-session-open'
-import { SHORT_MONTH_DAY } from '../../../../../shared/i18n/regional-date-time-format'
+import { SHORT_MONTH_DAY } from '#shared/i18n/regional-date-time-format'
 
 function replyStatus(t: ReturnType<typeof useTranslate>, chat: BotChatTreeChat): string {
   return chat.waitsOnBackground

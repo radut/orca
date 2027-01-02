@@ -1,4 +1,4 @@
-import type { nativeChatNoticeLook } from '../../../../../../shared/native-chat/transcript/notices/native-chat-notice'
+import type { nativeChatNoticeLook } from '#shared/native-chat/transcript/notices/native-chat-notice'
 import { NativeChatForkedFromRow } from './NativeChatForkedFromRow'
 import { NativeChatHarnessSwitchedRow } from './NativeChatHarnessSwitchedRow'
 import { NativeChatContextHandoffRow } from './NativeChatContextHandoffRow'

@@ -1,5 +1,5 @@
 import type { MainHttpClient } from '../network/http-client'
-import type { OpenAiRealtimeVoice } from '../../shared/voice-control-types'
+import type { OpenAiRealtimeVoice } from '#shared/voice-control-types'
 import { VoiceControlRealtimeError } from './voice-control-realtime-error'
 import type { RealtimeToolSchema } from './voice-control-tool-schemas'
 

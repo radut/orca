@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
+import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
 import { terminalLimitResumePlan } from './terminal-limit-resume-plan'
 
 const NOW = Date.UTC(2026, 11, 8, 18, 0, 0)

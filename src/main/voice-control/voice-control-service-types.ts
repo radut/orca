@@ -1,11 +1,11 @@
 import type { MainHttpClient } from '../network/http-client'
-import type { RuntimeWorktreePsSummary } from '../../shared/worktree/catalog/runtime-worktree-contracts'
+import type { RuntimeWorktreePsSummary } from '#shared/worktree/catalog/runtime-worktree-contracts'
 import type {
   VoiceControlAgentActivityEvent,
   VoiceControlSettings,
   VoiceControlStateChangedEvent,
   VoiceControlToolActivityEvent
-} from '../../shared/voice-control-types'
+} from '#shared/voice-control-types'
 import type { MintedRealtimeClientSecret } from './openai-realtime-client-secret-mint'
 import type { RealtimeResponseGate, ResponseGateObserver } from './realtime-response-gate'
 import type { RealtimeSidebandSocket } from './realtime-sideband-socket'

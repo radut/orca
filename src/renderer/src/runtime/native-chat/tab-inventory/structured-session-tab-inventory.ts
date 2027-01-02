@@ -4,7 +4,7 @@ import {
   refreshLocalStructuredSessionWorktreeTabs
 } from '../../local-structured-session-tabs-sync/inventory-refresh'
 import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
-import { hasRuntimeRpcErrorCode } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-error-code'
+import { hasRuntimeRpcErrorCode } from '#shared/remote-runtime/rpc/runtime-rpc-error-code'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { isSessionTabsListAllResult } from '../../web-session-tabs-sync/tracking/tracking'
 

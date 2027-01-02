@@ -1,13 +1,13 @@
 import { randomBytes, randomUUID } from 'node:crypto'
 import { readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import {
   buildShellCommandFromArgv,
   quoteStartupArg,
   type AgentStartupShell
-} from '../../../../shared/agent-launch/startup/tui-agent-startup-shell'
-import { quoteCmdDoubleQuoted } from '../../../../shared/shell/launch/shell-argument-quoting'
+} from '#shared/agent-launch/startup/tui-agent-startup-shell'
+import { quoteCmdDoubleQuoted } from '#shared/shell/launch/shell-argument-quoting'
 import {
   PROGRAM_RESUME_MAX_ARGV,
   PROGRAM_RESUME_MAX_REPORT_BYTES,

@@ -1,9 +1,9 @@
 import { defineMethod, type RpcContext } from '../../../core'
-import { WorktreeSelector } from '../../../../../../shared/rpc-contract/source-control/git-core-params'
+import { WorktreeSelector } from '#shared/rpc-contract/source-control/git-core-params'
 import {
   GitBringChangesInApply,
   GitBringChangesInUndo
-} from '../../../../../../shared/rpc-contract/source-control/git-bring-changes-in-params'
+} from '#shared/rpc-contract/source-control/git-bring-changes-in-params'
 
 // Why the caller: Undo answers only the client that brought the changes in.
 function callerId(context: RpcContext): string {

@@ -2,9 +2,9 @@
 // `orca chat attach` once this build has it; a read-only copy stands in until then.
 import type { RuntimeClient } from '../../runtime/client'
 import { dispatch, HANDLER_COMMAND_KEYS } from '../../dispatch/dispatch'
-import type { RuntimeTerminalRead } from '../../../shared/terminal/runtime/runtime-terminal-contracts'
-import type { AgentReadResult } from '../../../shared/agent-conversations/agent-conversation-contracts'
-import { ORCA_SESSION_ADDRESS_PREFIX } from '../../../shared/agent-session/identity/orca-session-address-prefix'
+import type { RuntimeTerminalRead } from '#shared/terminal/runtime/runtime-terminal-contracts'
+import type { AgentReadResult } from '#shared/agent-conversations/agent-conversation-contracts'
+import { ORCA_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/orca-session-address-prefix'
 import { cleanBlock } from '../render/tui-text-sanitize'
 import { chatPreviewLines } from '../data/tui-preview-lines'
 import { waitForEnter } from './tui-outside-screen'

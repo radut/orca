@@ -1,4 +1,4 @@
-import { getDefaultSettings } from '../../../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '#shared/orca-profiles/constants'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { SharedInstructionsSetting } from './SharedInstructionsSetting'

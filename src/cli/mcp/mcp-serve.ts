@@ -9,7 +9,7 @@ import { readOrcaCliVersion } from '../cli-version'
 import { resolveEnvironmentSelectorForStore } from '../hosts/execution-host-flag'
 import { LOCAL_HOST_LIST_NAME } from '../hosts/host-selector-alternatives'
 import { isLocalEnvironmentSelector, LOCAL_ENVIRONMENT } from '../hosts/local-environment-selector'
-import { listEnvironments } from '../../shared/remote-runtime/host-store/runtime-environment-store'
+import { listEnvironments } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import { registerOrcaMcpTools } from './orca-mcp-tools'
 import type { OrcaMcpHosts } from './orca-mcp-tool-args'
 

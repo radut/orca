@@ -1,11 +1,11 @@
-import { isWslUncPath } from '../../../../shared/file-access/wsl-paths'
+import { isWslUncPath } from '#shared/file-access/wsl-paths'
 import type {
   BringChangesInPreview,
   BringChangesInRequest,
   BringChangesInResult,
   BringChangesInUndoResult
-} from '../../../../shared/git/worktrees/bring-changes-in'
-import { isFolderRepo } from '../../../../shared/repository/repo-kind'
+} from '#shared/git/worktrees/bring-changes-in'
+import { isFolderRepo } from '#shared/repository/repo-kind'
 import {
   localGitOptionsForTarget,
   requireLocalRuntimeGitRoute,

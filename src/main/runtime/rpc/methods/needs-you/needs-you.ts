@@ -1,5 +1,5 @@
 import { defineMethod } from '../../core'
-import type { NeedsYouListResult } from '../../../../../shared/needs-you/needs-you-queue'
+import type { NeedsYouListResult } from '#shared/needs-you/needs-you-queue'
 import { listNeedsYouOnHost } from '../../../needs-you/needs-you-host-list'
 
 export const NEEDS_YOU_METHODS = [

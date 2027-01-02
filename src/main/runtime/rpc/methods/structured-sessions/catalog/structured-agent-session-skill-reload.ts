@@ -1,8 +1,8 @@
 import {
   AGENT_SESSION_RELOAD_SKILLS_METHOD,
   type AgentSessionSkillReloadResult
-} from '../../../../../../shared/agent-session/options/protocol/agent-session-skill-reload'
-import { AgentSessionReloadSkillsParams } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-skill-reload-params'
+} from '#shared/agent-session/options/protocol/agent-session-skill-reload'
+import { AgentSessionReloadSkillsParams } from '#shared/rpc-contract/structured-agent-session/structured-agent-session-skill-reload-params'
 import { defineMethod } from '../../../core'
 import { requireInstalledStructuredHost } from '../creation/structured-agent-session-gate'
 

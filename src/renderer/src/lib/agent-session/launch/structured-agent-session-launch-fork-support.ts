@@ -16,7 +16,7 @@ import {
   StructuredAgentSessionCreateUnknownOutcomeError
 } from './structured-agent-session-launch-errors'
 import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
-import { readAgentSessionFullHistory } from '../../../../../shared/agent-session/view/agent-session-full-history-read'
+import { readAgentSessionFullHistory } from '#shared/agent-session/view/agent-session-full-history-read'
 import type { StructuredAgentSessionLaunchIntent } from './structured-agent-session-launch-intent'
 
 /** The refusal a fork gets from a host that does not advertise forks; nothing was sent to it. */

@@ -1,6 +1,6 @@
 import { useAppStore } from '@/store/index'
 import type { AccountRestartAgent } from '@/store/terminals/terminal-contracts'
-import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
+import { makePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import type { AccountRestartPane } from './agent-account-restart-startup'
 
 export function paneStillRunsAgent(agent: AccountRestartAgent, args: AccountRestartPane): boolean {

@@ -7,7 +7,7 @@ import type {
   VoiceControlStateChangedEvent,
   VoiceControlToolActivityEvent,
   VoiceTranscriptEntry
-} from '../../../../shared/voice-control-types'
+} from '#shared/voice-control-types'
 import { toolActivityLabel } from './voice-control-tool-activity-label'
 import type { VoiceControlTranscriptLine } from './voice-control-transcript-events'
 

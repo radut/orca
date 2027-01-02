@@ -1,6 +1,6 @@
 // Held work whose owner changes hands: a pane waits for its home's go, a resting worker moves accounts.
 
-import type { WorkerAccountGrantRefValue } from '../../../../../shared/orchestration/worker-accounts/worker-account-grant'
+import type { WorkerAccountGrantRefValue } from '#shared/orchestration/worker-accounts/worker-account-grant'
 import { readWorkerPresence } from '../../db/worker-presence/worker-presence-store'
 import {
   claimLostWorkerRestart,
