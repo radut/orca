@@ -1,9 +1,9 @@
-import {
-  missingClaudeControl,
-  type ClaudeControlOptions,
-  type ClaudeControlQuery,
-  type RunControl
+import type {
+  ClaudeControlOptions,
+  ClaudeControlQuery,
+  RunControl
 } from './claude-agent-sdk-control-requests'
+import { missingClaudeControl } from './claude-control-request-error'
 
 type ReloadSubtype = 'reload_skills' | 'reload_output_styles'
 
