@@ -44,6 +44,8 @@ import { MobileMarkdownLinksContext } from '../../components/markdown/links/mobi
 import type { MobileAgentInstall } from './install/use-mobile-agent-install'
 import type { ConnectionState } from '../../transport/connection/connection-state'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
+import { useChatOverlayStatus } from './status/use-mobile-chat-overlay-status'
+import { nativeChatImageHandlers } from './composer/attachments/mobile-native-chat-image-handlers'
 
 export type MobileNativeChatOverlayProps = {
   controller: MobileNativeChatController
@@ -135,6 +137,7 @@ export function MobileNativeChatOverlayContent({
     { messages: session.messages, turnJournal: controller.nativeChatTurnJournal }
   )
   const agent = controller.nativeChatAgent ?? ''
+  const agentNotice = useChatOverlayStatus(controller, activeSessionTabId, sessionId, sendSurfaceId)
   const fullContent = useMobileNativeChatMessageDetail(messages, controller.nativeChatItemSource)
   const seed = useMemo(() => chatPeopleSeed(session.askers), [session.askers])
   const slackPeople = useMemo(() => slackPeopleOf(messages, seed), [messages, seed])
@@ -372,16 +375,10 @@ export function MobileNativeChatOverlayContent({
                       composerScopeKey={controller.chatComposerScopeKey}
                       draftKey={controller.chatDraftKey}
                       onComposerTextChange={controller.setChatComposerText}
-                      onAttachImages={
-                        controller.nativeChatAcceptsImages
-                          ? (pick) => void images.attachImage(pick)
-                          : undefined
-                      }
-                      onPasteImages={
-                        controller.nativeChatAcceptsImages
-                          ? (paste) => void images.attachImage(paste)
-                          : undefined
-                      }
+                      {...nativeChatImageHandlers(
+                        controller.nativeChatAcceptsImages,
+                        images.attachImage
+                      )}
                       attachments={images.attachments}
                       onRemoveAttachment={images.removeAttachment}
                       isAttaching={images.isAttaching}
@@ -396,6 +393,7 @@ export function MobileNativeChatOverlayContent({
                       hostOutage={hostOutage}
                       agentInstall={agentInstall}
                       startFailure={startFailure}
+                      agentNotice={agentNotice}
                       sendErrorMessage={
                         continueFailed
                           ? t(

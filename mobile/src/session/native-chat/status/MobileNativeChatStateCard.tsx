@@ -32,20 +32,20 @@ export function MobileNativeChatStateCard({
 }: {
   icon: LucideIcon
   text: string
-  /** One sits beside the sentence; two go below it, the main one first. */
+  /** One sits beside the sentence; more go below it, the main one first. */
   actions?: readonly (MobileNativeChatStateCardAction | null | false)[]
   /** A tap on the sentence: the full story. */
   onOpen?: () => void
   onDismiss?: () => void
 }): React.JSX.Element {
-  const [main, second] = (offered ?? []).filter((action) => action !== null && action !== false)
+  const [main, ...rest] = (offered ?? []).filter((action) => action !== null && action !== false)
   const styles = useThemedStyles(stylesSheet)
   const colors = useMobileColors()
   const t = useMobileTranslation()
   const fontScale = useNativeChatFontScale()
   const systemScale = useSystemTextScale()
   const words = chatRowType(fontScale)
-  const below = second !== undefined
+  const below = rest.length > 0
   const abovePrompt = useContext(MobileNativeChatQueueAbovePromptContext)
   return (
     <View style={[styles.card, abovePrompt && styles.abovePrompt, !below && styles.centred]}>
@@ -67,7 +67,9 @@ export function MobileNativeChatStateCard({
         {main ? (
           <View style={styles.actions}>
             <StateCardButton action={main} />
-            {second ? <StateCardButton action={second} plain /> : null}
+            {rest.map((action) => (
+              <StateCardButton key={action.label} action={action} plain />
+            ))}
           </View>
         ) : null}
       </View>

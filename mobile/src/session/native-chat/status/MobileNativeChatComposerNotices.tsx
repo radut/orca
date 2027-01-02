@@ -1,12 +1,13 @@
 import { useContext, useEffect } from 'react'
 import { View } from 'react-native'
-import { AlertCircle, Clock, CloudOff, Pause } from 'lucide-react-native'
+import { AlertCircle, Clock, CloudOff, Pause, Terminal } from 'lucide-react-native'
 import { Presence } from '../../../components/motion/AutoHeight'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import { useNativeChatFontScale } from '../preferences/native-chat-text-settings'
 import { MobileNativeChatNoticeRow } from '../transcript/notices/MobileNativeChatNoticeRow'
 import type { MobileNativeChatSendAgain } from '../composer/delivery/use-mobile-native-chat-send-again'
 import { MobileNativeChatShownStateContext } from './MobileNativeChatStateProvider'
+import type { MobileNativeChatAgentNoticeAction } from './mobile-native-chat-agent-presence-copy'
 import {
   MobileNativeChatDockedContext,
   MobileNativeChatStateCard
@@ -26,9 +27,8 @@ export function MobileNativeChatComposerNotices({
 }): React.JSX.Element {
   const t = useMobileTranslation()
   const fontScale = useNativeChatFontScale()
-  const { state, outage, waitingText, pausedBot, startFailure, limitRow, error } = useContext(
-    MobileNativeChatShownStateContext
-  )
+  const { state, outage, waitingText, agentNotice, pausedBot, startFailure, limitRow, error } =
+    useContext(MobileNativeChatShownStateContext)
   const row = state === 'startFailed' ? startFailure : state === 'limit' ? limitRow : null
   const covered = error !== null && state !== 'notSent'
   useEffect(() => {
@@ -64,6 +64,12 @@ export function MobileNativeChatComposerNotices({
               />
             ) : state === 'waiting' ? (
               <MobileNativeChatStateCard icon={Clock} text={waitingText} />
+            ) : state === 'agent' && agentNotice ? (
+              <MobileNativeChatStateCard
+                icon={Terminal}
+                text={agentNotice.text}
+                actions={mainActionFirst(agentNotice.actions)}
+              />
             ) : state === 'paused' && pausedBot ? (
               <MobileNativeChatStateCard
                 icon={Pause}
@@ -95,4 +101,11 @@ export function MobileNativeChatComposerNotices({
       </Presence>
     </View>
   )
+}
+
+/** The card fills its first button, so the notice's main action goes first. */
+function mainActionFirst(
+  actions: readonly MobileNativeChatAgentNoticeAction[]
+): MobileNativeChatAgentNoticeAction[] {
+  return [...actions.filter((a) => a.primary), ...actions.filter((a) => !a.primary)]
 }

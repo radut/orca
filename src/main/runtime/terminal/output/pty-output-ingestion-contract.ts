@@ -1,3 +1,4 @@
+import type { ChatAgentWatch } from '../../session-lifecycle/chat-agent-watchdog/chat-agent-watchdog-contract'
 import type { AgentStatus } from '#shared/agent-status/title/agent-title-core'
 import type { TerminalTitleFactMeta } from '#shared/terminal/output/terminal-output-side-effects'
 import type { PaneAgents } from '../../agent-session/status/pane-agents-contract'
@@ -53,6 +54,7 @@ export type PtyOutputIngestionDeps = {
   layout: WorkspaceLayouts
   tabs: SessionTabLists
   workers: AgentWorkers
+  chatAgentWatchdog: ChatAgentWatch
 
   pruning: Late<PtyPruning, 'resetStateLeftByExitedProcess'>
   registry: Late<PtyRegistry, 'ensurePtyRecord' | 'recordPtyWorktree'>

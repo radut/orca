@@ -42,7 +42,8 @@ export function createSequenceParts(
     recovery,
     usageLimits,
     hostMoves,
-    sidebar
+    sidebar,
+    chatAgentWatchdog
   }: GroundParts & TerminalParts & ConversationParts & TabParts & LaunchParts & WorkParts,
   later: LateParts
 ) {
@@ -61,6 +62,7 @@ export function createSequenceParts(
     layout,
     tabs,
     workers,
+    chatAgentWatchdog,
     pruning: later.pruning,
     registry: later.registry
   })
@@ -115,6 +117,7 @@ export function createSequenceParts(
     mobileTerminals,
     recovery,
     sidebar,
+    chatAgentWatchdog,
     pruning
   })
   const exits = new PtyExitsPart({

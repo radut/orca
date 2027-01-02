@@ -13,6 +13,8 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { ChatPermissionSetting } from './ChatPermissionSetting'
 import { NativeChatShellEnvironmentSetting } from './NativeChatShellEnvironmentSetting'
 import { NativeChatIdleStopSetting } from './NativeChatIdleStopSetting'
+import { NativeChatAgentAutoRestartSetting } from './NativeChatAgentAutoRestartSetting'
+import { NativeChatResumeOnRestartSetting } from './NativeChatResumeOnRestartSetting'
 import { NativeChatSendShortcutSetting } from './NativeChatSendShortcutSetting'
 import { NativeChatEscapeStopSetting } from './NativeChatEscapeStopSetting'
 import { getNativeChatSendShortcutLabel } from '@/lib/keyboard/native-chat-send-shortcut-label'
@@ -73,6 +75,7 @@ export function ChatBehaviorSetting({
       ? [getChatPermissionSearchEntry(typedPermissions)]
       : []),
     entries.resumeOnRestart,
+    entries.agentAutoRestart,
     entries.idleStop,
     ...(hostContinuesUsageLimits ? [entries.autoContinueAfterUsageLimit] : []),
     entries.idleCompaction,
@@ -112,24 +115,18 @@ export function ChatBehaviorSetting({
         updateSettings={updateSettings}
         forceVisible={forceVisible}
       />
-      <SearchableSetting
-        {...entries.resumeOnRestart}
-        id={entries.resumeOnRestart.targetSectionId}
+      <NativeChatResumeOnRestartSetting
+        entry={entries.resumeOnRestart}
+        settings={settings}
+        hostScope={hostScope}
         forceVisible={forceVisible}
-        className="max-w-none"
-      >
-        <NativeChatHostSwitchSetting
-          settings={settings}
-          hostScope={hostScope}
-          settingKey="nativeChatResumeWorkOnRestart"
-          label={entries.resumeOnRestart.title}
-          description={entries.resumeOnRestart.description}
-          ariaLabel={t(
-            'auto.components.settings.ExperimentalPane.nativeChat.resumeToggleLabel',
-            'Toggle automatic resume after a restart'
-          )}
-        />
-      </SearchableSetting>
+      />
+      <NativeChatAgentAutoRestartSetting
+        entry={entries.agentAutoRestart}
+        settings={settings}
+        updateSettings={updateSettings}
+        forceVisible={forceVisible}
+      />
       <SearchableSetting
         {...entries.idleStop}
         id={entries.idleStop.targetSectionId}
