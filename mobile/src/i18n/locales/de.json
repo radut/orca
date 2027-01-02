@@ -211,7 +211,8 @@
       "skipped_other": "{{count}} Transkripte übersprungen",
       "title": "Agentenverlauf",
       "unknownHostPlatform": "Die Host-Plattform konnte nicht ermittelt werden.",
-      "workspace": "Arbeitsbereich"
+      "workspace": "Arbeitsbereich",
+      "waitingForHost": "Warten auf Host…"
     },
     "resumeTarget": {
       "differentHost": "Dieser Thread gehört zu einem anderen Host. Zum Fortsetzen einen Arbeitsbereich auf demselben Host öffnen.",

@@ -139,7 +139,8 @@
       "skipped_other": "跳過了 {{count}} 個記錄",
       "title": "代理程式歷史記錄",
       "unknownHostPlatform": "無法判斷主機平台。",
-      "workspace": "工作區"
+      "workspace": "工作區",
+      "waitingForHost": "正在等待主機…"
     },
     "resumeTarget": {
       "differentHost": "此討論串屬於其他主機。請開啟同一主機上的工作區以恢復它。",
