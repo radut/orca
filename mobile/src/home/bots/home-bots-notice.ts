@@ -1,4 +1,4 @@
-import { canonicalExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
+import { canonicalExecutionHostId } from '#shared/execution-host/execution-host'
 import { cantReachLine } from '../../bots/offline-bot-hosts-line'
 import { hostBotsKey, pairedHostIdOfBotsKey } from '../../bots/core/host-bots-read'
 import type { Translate } from '../../i18n/mobile-i18n'
