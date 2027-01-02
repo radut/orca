@@ -35,7 +35,7 @@ export type NativeChatComposerNotice = NativeChatComposerNoticeContent & {
   /** The failure this notice says, so an Antigravity sign-in problem offers its way around. */
   failure?: { block: NativeChatTextBlock; agentName: string }
 } & (
-    | { kind: 'error' | 'attachment' | 'device' | 'hidden-characters' | 'move' }
+    | { kind: 'error' | 'attachment' | 'device' | 'hidden-characters' | 'move' | 'context' }
     | { kind: 'host'; tone: 'warning' | 'muted' }
   )
 
