@@ -6,7 +6,7 @@ import {
 import { AGENT_SESSION_MESSAGE_IMAGE_MAX_COUNT } from '../../../../src/shared/agent-session/agent-session-attachments'
 import type { ExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
 import { saveMobileClipboardImageAsTempFile } from '../../files/attachments/mobile-clipboard-image'
-import { CLIPBOARD_IMAGE_MAX_SOURCE_BYTES } from '../../../../src/shared/clipboard/clipboard-image'
+import { CLIPBOARD_IMAGE_MAX_SOURCE_BYTES } from '#shared/clipboard/clipboard-image'
 import { readPickedFileBase64 } from '../../platform/media-picking/picked-file-text'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useMediaPicker } from '../../platform/media-picking/media-picker'
