@@ -50,6 +50,7 @@
 1 src/main/daemon/provider-relay/relay-delivery-window.ts # flow control for the provider relay, not wired yet
 1 src/main/native-chat/agent-session-journal/outcomes/journal-state-schema.ts # compile check: every reducer key has a stored form
 1 src/main/plugins/catalog/plugin-private-marketplace-ssh-shim.cjs # stand-in SSH server for a plugin test
+1 src/main/runtime/orchestration/worker-accounts/worker-review-policy-change.ts # fleet workers (fork-only): the owner review switch for a worker already running on a paired host, kept for the Fleet page that will call it
 1 src/main/runtime/rpc/methods/client-state/client-ui-schemas.ts # compile check, read by ui-state-schema-parity-checks.ts
 1 src/main/runtime/rpc/methods/rpc-method-share.ts # only the share admission test uses it
 1 src/main/runtime/session-lifecycle/projection/manual-pane-move.ts # manual account switch; PRs #78052 and #84801 use it
