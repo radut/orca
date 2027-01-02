@@ -1,6 +1,6 @@
-import type { RuntimeTerminalRead } from '../../../../../shared/terminal/runtime/runtime-terminal-contracts'
-import type { WorkerApprovalPayload } from '../../../../../shared/orchestration/approvals/worker-approval-payload'
 import type { WorkerBackgroundWaitsDeps } from './worker-background-waits'
+import type { RuntimeTerminalRead } from '#shared/terminal/runtime/runtime-terminal-contracts'
+import type { WorkerApprovalPayload } from '#shared/orchestration/approvals/worker-approval-payload'
 
 export type TerminalWorkerTurnStopsDeps = WorkerBackgroundWaitsDeps & {
   /** When Orca resumes this stopped turn by itself, if it does. */
