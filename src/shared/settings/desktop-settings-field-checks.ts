@@ -384,5 +384,11 @@ export const DESK_CHECKS = {
   ),
   commitMessageAi: aiCheck(V.salvageCommitMessageAiFields, COMMIT_AI, 'customPrompt'),
   sourceControlAi: aiCheck(V.salvageSourceControlAiFields, SOURCE_AI, 'instructionsByOperation'),
-  voice: obj({ ...V.VOICE_FIELD_CHECKS, dictationTerms: opt(arr(obj(V.DICTATION_TERM_SPEC))) })
+  voice: obj({ ...V.VOICE_FIELD_CHECKS, dictationTerms: opt(arr(obj(V.DICTATION_TERM_SPEC))) }),
+  aiReview: obj({
+    promptTemplate: opt(isStr),
+    defaultReviewers: opt(ATOMS.sa),
+    customReviewers: opt(arr(spec('id:s label:s command:s'))),
+    autoReview: opt(rec(anyKey, spec('reviewers:sa enabled:b? reason:s?')))
+  })
 } as const satisfies Partial<Record<keyof GlobalSettings, Check>>
