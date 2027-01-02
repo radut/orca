@@ -15,6 +15,7 @@ import type {
   WorkerTransferKind
 } from '../../../../shared/orchestration/transfer/worker-transfer-contract'
 import type { TransferEndpoint } from './worker-transfer-endpoints'
+import { noteOnServers } from './worker-transfer-notes'
 import {
   hostApply,
   hostHeldCommits,
@@ -211,7 +212,16 @@ async function runTransfer(
       bytes: pack.bytes,
       createdAt: new Date().toISOString()
     }
-    recordWorkerTransfer(db, { ...transfer, targetKey: request.targetKey })
+    // The time each host lists it with is the one stamped here.
+    recordWorkerTransfer(db, { ...transfer, targetKey: request.targetKey }, transfer.createdAt)
+    await noteOnServers(
+      runtime,
+      {
+        source: { endpoint: source, dispatch: request.fromDispatchId },
+        target: { endpoint: target, dispatch: request.toDispatchId }
+      },
+      { ...transfer, targetKey: request.targetKey }
+    )
     recordFleetEvent(db, {
       kind: request.kind === 'commits' ? 'commits_shared' : 'files_sent',
       environmentId: target.environmentId,
