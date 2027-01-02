@@ -19,6 +19,7 @@ import {
 import { sessionTabPaneKey } from '#shared/remote-runtime/session-graph/session-tab-pane-key'
 import { useMobileNativeChatController } from './native-chat/use-mobile-native-chat-controller'
 import { holdsTerminalChat } from './native-chat/transcript/persistence/mobile-native-chat-transcript-cache'
+import { hostSessionViewsByTabId } from './session-view-host-sync'
 import { useMobileNativeChatReadability } from './native-chat/transcript/viewport/use-mobile-native-chat-readability'
 import { useMobileNativeChatInputLease } from './native-chat/composer/field/use-mobile-native-chat-input-lease'
 import { useMobileNativeChatSendError } from './native-chat/composer/delivery/use-mobile-native-chat-send-error'
@@ -56,7 +57,7 @@ export function useMobileSessionNativeChatDictation(
   const { hostId, worktreeId } = scope.route
   const { client, pairedHostClient, connState } = scope.connection
   const { agentSessionHostSupport } = scope.hostFeatures
-  const { activeHandle, activeSessionTabId } = scope.tabState
+  const { activeHandle, activeSessionTabId, sessionTabs } = scope.tabState
   const { diffComments, diffCommentsRef } = scope.diffNotes
   const { deviceTokenRef } = scope.connectionRefs
   const { activeHandleRef, activeSessionTab } = scope.selection
@@ -71,6 +72,7 @@ export function useMobileSessionNativeChatDictation(
       noteExplicitTerminalOpen({ ...scope, nativeChat, subscriptions }, h, { intent: 'user' })
     }
   }, [])
+  const hostViews = useMemo(() => hostSessionViewsByTabId(sessionTabs), [sessionTabs])
   const nativeChatScopeKey = mobileNativeChatScopeKey(hostId, worktreeId, activeSessionTabId)
   const nativeChatSendError = useMobileNativeChatSendError({
     scopeKey: nativeChatScopeKey,
@@ -109,6 +111,7 @@ export function useMobileSessionNativeChatDictation(
     worktreeId,
     activeSessionTab,
     activeSessionTabId,
+    hostViews,
     activeHandleRef,
     deviceTokenRef,
     nativeChatTranscriptIsLocalReadable,
