@@ -401,6 +401,39 @@ describe('endpoint profile launch env', () => {
       await updateEndpointProfile({ id, allowAutomations: false }, selection)
       expect(await terminalHoldsProfileClosedToAutomations('pty-1')).toBe(true)
       expect(await terminalHoldsProfileClosedToAutomations('pty-2')).toBe(false)
+
+      // A later spawn of the same terminal may only reattach the live process, which kept the key.
+      await selectEndpointProfile({ agent: 'claude', id: null }, selection)
+      await applyEndpointProfileEnvironment({}, { launchAgent: 'claude', settings, ptyId: 'pty-1' })
+      expect(await terminalHoldsProfileClosedToAutomations('pty-1')).toBe(true)
+      await selectEndpointProfile({ agent: 'claude', id }, selection)
+
+      // Two spawns of one terminal at once: when the first one's save fails, neither gets the key.
+      const bindingsFile = join(userData, 'endpoint-profile-session-bindings.json')
+      rmSync(bindingsFile)
+      mkdirSync(bindingsFile)
+      const spawned: Record<string, string>[] = [{}, {}]
+      await Promise.all(
+        spawned.map((env) =>
+          applyEndpointProfileEnvironment(env, { launchAgent: 'claude', settings, ptyId: 'pty-4' })
+        )
+      )
+      expect(spawned.map((env) => env.ANTHROPIC_AUTH_TOKEN)).toEqual([undefined, undefined])
+      rmSync(bindingsFile, { recursive: true })
+
+      // After a restart an unreadable store is not an empty one: no terminal reads as safe, a new
+      // launch gets no key, and nothing writes over the saved bindings.
+      writeFileSync(bindingsFile, '{not json')
+      resetEndpointProfileSessionBindingsForTests()
+      expect(await terminalHoldsProfileClosedToAutomations('pty-2')).toBe(true)
+      const env: Record<string, string> = {}
+      await applyEndpointProfileEnvironment(env, {
+        launchAgent: 'claude',
+        settings,
+        ptyId: 'pty-3'
+      })
+      expect(env.ANTHROPIC_AUTH_TOKEN).toBeUndefined()
+      expect(readFileSync(bindingsFile, 'utf8')).toBe('{not json')
     })
   })
 

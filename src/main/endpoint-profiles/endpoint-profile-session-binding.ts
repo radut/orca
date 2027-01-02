@@ -3,6 +3,7 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { isPlainRecord } from '#shared/validation/plain-record'
+import { hasErrorCode } from '#shared/errors/errno-code'
 
 /** What a chat's first launch settled: the endpoint profile it runs on (null: its own configuration) and whether it was unattended. Later launches reuse it, so a later selection never moves an existing chat. The profile id is not a secret. */
 export type EndpointProfileSessionBinding = {
@@ -10,6 +11,8 @@ export type EndpointProfileSessionBinding = {
   unattended: boolean
   /** Whether its latest launch got the profile's key. */
   keyed?: boolean
+  /** A terminal's keys from earlier spawns: a spawn can reattach a live process that kept one. */
+  earlierProfileIds?: string[]
 }
 
 type Bindings = Record<string, EndpointProfileSessionBinding>
@@ -23,24 +26,47 @@ function bindingsFile(): string {
 
 async function load(): Promise<Bindings> {
   const bindings: Bindings = {}
+  let raw: string
   try {
-    const parsed: unknown = JSON.parse(await readFile(bindingsFile(), 'utf8'))
-    for (const [key, value] of Object.entries(isPlainRecord(parsed) ? parsed : {})) {
-      if (isPlainRecord(value) && typeof value.unattended === 'boolean') {
-        const { profileId } = value
-        if (profileId === null || typeof profileId === 'string') {
-          bindings[key] = {
-            profileId,
-            unattended: value.unattended,
-            ...(typeof value.keyed === 'boolean' ? { keyed: value.keyed } : {})
-          }
+    raw = await readFile(bindingsFile(), 'utf8')
+  } catch (error) {
+    // No file yet: nothing has launched. Any other failure is thrown, so no reader takes an
+    // unreadable store for an empty one and no write replaces it.
+    if (hasErrorCode(error, 'ENOENT')) {
+      return bindings
+    }
+    throw error
+  }
+  const parsed: unknown = JSON.parse(raw)
+  for (const [key, value] of Object.entries(isPlainRecord(parsed) ? parsed : {})) {
+    if (isPlainRecord(value) && typeof value.unattended === 'boolean') {
+      const { profileId } = value
+      if (profileId === null || typeof profileId === 'string') {
+        bindings[key] = {
+          profileId,
+          unattended: value.unattended,
+          ...(typeof value.keyed === 'boolean' ? { keyed: value.keyed } : {}),
+          ...(Array.isArray(value.earlierProfileIds)
+            ? {
+                earlierProfileIds: value.earlierProfileIds.filter(
+                  (id): id is string => typeof id === 'string'
+                )
+              }
+            : {})
         }
       }
     }
-  } catch {
-    // No file yet, or unreadable: chats bind again at their next launch.
   }
   return bindings
+}
+
+/** The loaded store; a failed read is not kept, so the next caller reads the file again. */
+function loadedBindings(): Promise<Bindings> {
+  loaded ??= load().catch((error: unknown) => {
+    loaded = undefined
+    throw error
+  })
+  return loaded
 }
 
 async function persist(bindings: Bindings): Promise<void> {
@@ -51,13 +77,13 @@ async function persist(bindings: Bindings): Promise<void> {
   await rename(temporary, file)
 }
 
-/** The chat's binding, made from `first()` when this is its first launch. Never throws: a store that cannot be written still binds for this run. */
+/** The chat's binding, made from `first()` when this is its first launch. Throws when the store cannot
+ *  be read; a store that cannot be written still binds for this run. */
 export async function bindEndpointProfileSession(
   sessionId: string,
   first: () => EndpointProfileSessionBinding
 ): Promise<EndpointProfileSessionBinding> {
-  loaded ??= load()
-  const bindings = await loaded
+  const bindings = await loadedBindings()
   const existing = bindings[sessionId]
   if (existing) {
     return existing
@@ -73,8 +99,7 @@ export async function bindEndpointProfileSession(
 export async function readEndpointProfileSessionBinding(
   sessionId: string
 ): Promise<EndpointProfileSessionBinding | undefined> {
-  loaded ??= load()
-  return (await loaded)[sessionId]
+  return (await loadedBindings())[sessionId]
 }
 
 /** Records whether this launch of the chat got its bound profile's key, which its process keeps. */
@@ -82,8 +107,7 @@ export async function noteEndpointProfileSessionLaunch(
   sessionId: string,
   keyed: boolean
 ): Promise<void> {
-  loaded ??= load()
-  const bindings = await loaded
+  const bindings = await loadedBindings()
   const existing = bindings[sessionId]
   if (!existing || (existing.keyed === true) === keyed) {
     return
@@ -98,24 +122,56 @@ export function terminalEndpointProfileBindingKey(ptyId: string): string {
   return `terminal:${ptyId}`
 }
 
-/** Records the profile whose key a terminal's spawn env got, or that it got none. */
+// A terminal binding whose save is still pending, until that save settles.
+const terminalBindingSaves = new WeakMap<EndpointProfileSessionBinding, Promise<unknown>>()
+
+/** Records the profile whose key a terminal's spawn env got. The spawn may only reattach a live
+ *  process that kept an earlier key, so a terminal never forgets a key it was given: a launch with
+ *  no key changes nothing, and a new key joins the earlier ones. */
 export async function recordEndpointProfileTerminalLaunch(
   ptyId: string,
   profileId: string | null
 ): Promise<void> {
-  loaded ??= load()
-  const bindings = await loaded
+  const bindings = await loadedBindings()
   const key = terminalEndpointProfileBindingKey(ptyId)
-  if (profileId === null && !bindings[key]) {
+  const existing = bindings[key]
+  if (profileId === null) {
     return
   }
-  if (profileId === null) {
-    delete bindings[key]
-  } else {
-    bindings[key] = { profileId, unattended: false, keyed: true }
+  if (existing?.profileId === profileId) {
+    // A concurrent spawn's binding may still be saving: its failure withholds this key too.
+    await terminalBindingSaves.get(existing)
+    return
   }
-  writes = writes.then(() => persist(bindings)).catch(() => undefined)
-  await writes
+  const earlier = [
+    ...new Set([...(existing?.earlierProfileIds ?? []), existing?.profileId ?? profileId])
+  ].filter((id) => id !== profileId)
+  const binding: EndpointProfileSessionBinding = {
+    profileId,
+    unattended: false,
+    keyed: true,
+    ...(earlier.length > 0 ? { earlierProfileIds: earlier } : {})
+  }
+  bindings[key] = binding
+  // Thrown to the launch, which then withholds the key: a daemon terminal outlives a restart, and
+  // only its saved binding then says it holds the key.
+  const write = writes.then(() => persist(bindings))
+  writes = write.catch(() => undefined)
+  terminalBindingSaves.set(binding, write)
+  try {
+    await write
+  } catch (error) {
+    if (bindings[key] === binding) {
+      if (existing) {
+        bindings[key] = existing
+      } else {
+        delete bindings[key]
+      }
+    }
+    throw error
+  } finally {
+    terminalBindingSaves.delete(binding)
+  }
 }
 
 /** Test seam: forget the loaded bindings so the next call reads the file again. */
