@@ -10,6 +10,10 @@ import type { HostJob, HostJobShow } from '../../../shared/orchestration/hosts/h
 
 // Each show waits this long on the host; --wait repeats it until the job ends.
 const WAIT_STEP_MS = 60_000
+// With --wait a job on a full host queues this long for room unless --queue-ms says otherwise.
+const WAIT_QUEUE_MS = 600_000
+// The start answers once the job is placed, so the call outlives its queue by this much.
+const START_GRACE_MS = 60_000
 
 function jobLine(job: HostJob): string {
   const exit = job.exitCode === null ? '' : ` exit=${job.exitCode}`
@@ -46,15 +50,22 @@ function jobWhere(flags: Map<string, string | boolean>) {
 
 export const ORCHESTRATION_JOB_HANDLERS: Record<string, CommandHandler> = {
   'orchestration job-start': async ({ flags, client, json }) => {
-    let response = await client.call<HostJobShow>('orchestration.jobStart', {
-      ...jobWhere(flags),
-      command: getRequiredStringFlag(flags, 'command'),
-      weight: getOptionalStringFlag(flags, 'weight'),
-      repo: getOptionalStringFlag(flags, 'repo'),
-      queueMs: getOptionalNonNegativeIntegerFlag(flags, 'queue-ms'),
-      request: getOptionalStringFlag(flags, 'retry-request') ?? randomUUID(),
-      from: getOptionalStringFlag(flags, 'from')
-    })
+    const queueMs =
+      getOptionalNonNegativeIntegerFlag(flags, 'queue-ms') ??
+      (flags.has('wait') ? WAIT_QUEUE_MS : undefined)
+    let response = await client.call<HostJobShow>(
+      'orchestration.jobStart',
+      {
+        ...jobWhere(flags),
+        command: getRequiredStringFlag(flags, 'command'),
+        weight: getOptionalStringFlag(flags, 'weight'),
+        repo: getOptionalStringFlag(flags, 'repo'),
+        queueMs,
+        request: getOptionalStringFlag(flags, 'retry-request') ?? randomUUID(),
+        from: getOptionalStringFlag(flags, 'from')
+      },
+      queueMs ? { timeoutMs: queueMs + START_GRACE_MS } : undefined
+    )
     while (flags.has('wait') && !settled(response.result)) {
       response = await client.call<HostJobShow>('orchestration.jobShow', {
         job: response.result.job.jobId,
