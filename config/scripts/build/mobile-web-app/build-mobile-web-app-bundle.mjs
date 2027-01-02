@@ -284,6 +284,15 @@ export function mobileWebAppBuildOptions(routes, catalogKeep = null) {
       'react-native': 'react-native-web',
       '@react-native-async-storage/async-storage': PAGE_ASYNC_STORAGE_MODULE,
       zod: MOBILE_ZOD_PACKAGE,
+      // Shared code decodes entities too; without this the page ships the root copy beside markdown-it's.
+      'entities/lib/decode.js': join(
+        mobileDir,
+        'node_modules',
+        'entities',
+        'lib',
+        'esm',
+        'decode.js'
+      ),
       // Shared composer helpers import the editor too; one copy, or its schema and selections disagree.
       '@tiptap/core': join(mobileDir, 'node_modules', '@tiptap', 'core'),
       '@tiptap/pm': join(mobileDir, 'node_modules', '@tiptap', 'pm')
