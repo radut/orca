@@ -169,7 +169,8 @@ export function useRightSidebarActivityItems({
       showsHomeTab,
       needsYou,
       connectorsNeedingOwner,
-      showsPeopleTab
+      showsPeopleTab,
+      showsGitGraph: !hasMultiRepoGitMembers
     })
     return [
       ...builtInItems,
@@ -197,6 +198,7 @@ export function useRightSidebarActivityItems({
     needsYou,
     connectorsNeedingOwner,
     showsPeopleTab,
+    hasMultiRepoGitMembers,
     languageRevision,
     t
   ])

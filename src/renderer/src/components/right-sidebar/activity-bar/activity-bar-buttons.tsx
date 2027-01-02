@@ -12,6 +12,7 @@ import { keepPaneFocusPressProps } from '@/lib/overlay-interaction/focus-keeping
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { useLatchedOpen } from '@/hooks/use-latched-open'
 import { activityItemAriaLabel, activityItemTooltip } from './activity-bar-item-names'
+import type { ActivityBarItemId } from './activity-bar-item-id'
 
 const LazyTopActivityOverflowMenuContent = lazyWithRetry(
   () =>
@@ -22,7 +23,7 @@ const LazyTopActivityOverflowMenuContent = lazyWithRetry(
 )
 
 export type ActivityBarItem = {
-  id: ActiveRightSidebarTab
+  id: ActivityBarItemId
   pluginKey?: string
   icon: React.ComponentType<{ size?: number; className?: string }>
   title: string
@@ -48,6 +49,10 @@ export type ActivityBarItem = {
   countLabel?: string
   /** In the top bar, a pill with its icon, title and count (shown even while open), as on a bot's page. */
   labeledTab?: boolean
+  /** Runs instead of showing a panel; such an item is never active. */
+  launch?: () => void
+  /** Off until the user shows it from the activity bar menu (activityBarShown). */
+  optIn?: boolean
 }
 
 export const ACTIVITY_BAR_STATUS_DOT_COLOR: Record<CheckStatus, string> = {
@@ -92,7 +97,7 @@ export function TopActivityOverflowMenu({
   stripItemIds?: ReadonlySet<string>
   items: ActivityBarItem[]
   activeTab: ActiveRightSidebarTab
-  onSelect: (tab: ActiveRightSidebarTab, fromKeyboard: boolean) => void
+  onSelect: (tab: ActivityBarItemId, fromKeyboard: boolean) => void
   checksStatus?: CheckStatus | null
 }): React.JSX.Element {
   const t = useTranslate()

@@ -37,9 +37,12 @@ export type RightSidebarState = {
   /** Bot pages keep their own order, so their tabs never move workspace tabs. */
   activityBarBotOrder: string[]
   activityBarHidden: string[]
+  /** Opt-in items (off by default) the user turned on. */
+  activityBarShown: string[]
   setActivityBarOrder: (order: string[]) => void
   setActivityBarBotOrder: (order: string[]) => void
   setActivityBarHidden: (hidden: string[]) => void
+  setActivityBarShown: (shown: string[]) => void
   activityBarPosition: ActivityBarPosition
   toggleRightSidebar: () => void
   setRightSidebarOpen: (open: boolean) => void
@@ -77,9 +80,11 @@ export function createRightSidebarState(set: AppStoreSet, _get: AppStoreGet): Ri
     activityBarOrder: [],
     activityBarBotOrder: [],
     activityBarHidden: [],
+    activityBarShown: [],
     setActivityBarOrder: (activityBarOrder) => set({ activityBarOrder }),
     setActivityBarBotOrder: (activityBarBotOrder) => set({ activityBarBotOrder }),
     setActivityBarHidden: (activityBarHidden) => set({ activityBarHidden }),
+    setActivityBarShown: (activityBarShown) => set({ activityBarShown }),
     toggleRightSidebar: () => set((s) => ({ rightSidebarOpen: !s.rightSidebarOpen })),
     setRightSidebarOpen: (open) => set({ rightSidebarOpen: open }),
     setRightSidebarWidth: (width) => set({ rightSidebarWidth: width }),

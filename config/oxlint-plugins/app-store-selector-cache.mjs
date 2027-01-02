@@ -14,6 +14,7 @@ export const MAP_STORE_FIELDS = new Set([
 export const ARRAY_STORE_FIELDS = new Set([
   'activityBarBotOrder',
   'activityBarHidden',
+  'activityBarShown',
   'activityBarOrder',
   'activityMarkSeeds',
   'agentsFilterRepoIds',

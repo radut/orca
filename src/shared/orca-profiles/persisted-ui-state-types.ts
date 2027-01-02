@@ -64,6 +64,8 @@ export type PersistedUIState = {
   activityBarOrder?: string[]
   activityBarBotOrder?: string[]
   activityBarHidden?: string[]
+  /** Opt-in activity items the user turned on, such as Git Graph. */
+  activityBarShown?: string[]
   markdownTocPanelWidth?: number
   combinedDiffFileTreeWidth?: number
   groupBy: 'none' | 'workspace-status' | 'repo' | 'pr-status'

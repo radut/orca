@@ -140,6 +140,7 @@ export const UiUpdateFields = lazyZodSchema(() =>
       activityBarOrder: z.array(z.string()).optional(),
       activityBarBotOrder: z.array(z.string()).optional(),
       activityBarHidden: z.array(z.string()).optional(),
+      activityBarShown: z.array(z.string()).optional(),
       markdownTocPanelWidth: z.number().finite().optional(),
       combinedDiffFileTreeWidth: z.number().finite().optional(),
       groupBy: z.enum(['none', 'workspace-status', 'repo', 'pr-status']).optional(),

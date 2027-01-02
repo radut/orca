@@ -11,6 +11,7 @@ import {
   OWNER_FIELDS,
   type RightSidebarActivityItems
 } from './use-right-sidebar-activity-items'
+import { isPanelActivityId, type ActivityBarItemId } from './activity-bar-item-id'
 import { openBotConnectorPage } from '@/lib/bots/settings/bot-connector-page'
 import { endSharedBotPendingOpen } from '@/lib/shared-bot-pending-open'
 import { appStoreActions } from '@/store/actions'
@@ -29,7 +30,7 @@ type RightSidebarTabRouting = {
   awaitsWorkspace: boolean
   /** The mounted panel: under the start page the last one stays, hidden, so going back finds its scroll and search. */
   panelTab: ActiveRightSidebarTab | null
-  selectActivityTab: (tab: ActiveRightSidebarTab, fromKeyboard: boolean) => void
+  selectActivityTab: (tab: ActivityBarItemId, fromKeyboard: boolean) => void
 }
 
 // Read the route without consuming a request or starting panel watchers while the shell loads.
@@ -167,7 +168,11 @@ export function useRightSidebarTabRouting(
     pluginSystemEnabled,
     pluginFetchStatus
   ])
-  const selectActivityTab = (tab: ActiveRightSidebarTab, fromKeyboard: boolean): void => {
+  const selectActivityTab = (tab: ActivityBarItemId, fromKeyboard: boolean): void => {
+    if (!isPanelActivityId(tab)) {
+      items.visibleItems.find((item) => item.id === tab)?.launch?.()
+      return
+    }
     // The user picked another panel: a remembered shared-agent click no longer holds this one.
     if (tab !== effectiveTab) {
       endSharedBotPendingOpen()

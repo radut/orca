@@ -1,4 +1,5 @@
 import React from 'react'
+import type { ActivityBarItemId } from './activity-bar-item-id'
 import type { ActivityBarPosition, ActiveRightSidebarTab } from '#shared/ui-chrome/ui-chrome-types'
 import type { CheckStatus as CoarseCheckStatus } from '#shared/github/pull-requests/pull-request-types'
 import { cn } from '@/lib/class-names'
@@ -22,7 +23,7 @@ type CheckStatus = CoarseCheckStatus | 'cancelled'
 export type TopActivityOverflowMenuContentProps = {
   items: ActivityBarItem[]
   activeTab: ActiveRightSidebarTab
-  onSelect: (tab: ActiveRightSidebarTab, fromKeyboard: boolean) => void
+  onSelect: (tab: ActivityBarItemId, fromKeyboard: boolean) => void
   checksStatus?: CheckStatus | null
   arrangementItems: ActivityBarItem[]
   activityBarPosition: ActivityBarPosition

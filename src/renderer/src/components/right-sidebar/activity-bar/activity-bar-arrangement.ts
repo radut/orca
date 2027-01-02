@@ -1,3 +1,15 @@
+/** Built-ins always show; a plugin tab until hidden; an opt-in item once shown. */
+export function isActivityItemShown(
+  item: { id: string; pluginKey?: string; optIn?: boolean },
+  hidden: readonly string[],
+  shown: readonly string[]
+): boolean {
+  if (item.optIn) {
+    return shown.includes(item.id)
+  }
+  return !item.pluginKey || !hidden.includes(item.id)
+}
+
 export function arrangeActivityItems<T extends { id: string; pluginKey?: string }>(
   items: T[],
   order: string[]
