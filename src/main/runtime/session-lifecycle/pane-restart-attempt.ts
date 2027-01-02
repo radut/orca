@@ -178,7 +178,7 @@ export class PaneRestartAttempt {
     ) {
       return this.session.onHold ? 'superseded' : 'not_local'
     }
-    // A synchronous stillCurrent is asked again at the stop itself: a cancel may land during the awaits since.
+    // Asked again at the stop, where only a synchronous refusal counts: a cancel may land during the awaits since.
     if (stillCurrentNow(this.stillCurrent) === false) {
       return manualMove ? 'foreground_unverified' : 'busy'
     }
