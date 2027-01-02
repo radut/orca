@@ -1,6 +1,6 @@
 ---
 title: Use Orca from other apps (MCP)
-description: Add Orca to Claude Code, Codex, Cursor or any MCP client to list workspaces and start, message, read and stop chats.
+description: Add Orca to Claude Code, Codex, Cursor or any MCP client to create workspaces and start, message, read and stop chats.
 ---
 
 import { Callout } from '@/components/docs/prose'
@@ -37,21 +37,32 @@ On Linux the command is `orca-ide` when Orca installed it under that name. Add `
 
 ## Tools
 
-| Tool              | What it does                                                                                |
-| ----------------- | ------------------------------------------------------------------------------------------- |
-| `list_hosts`      | This computer and each paired Orca server.                                                  |
-| `list_projects`   | The projects added to Orca on a host.                                                       |
-| `list_workspaces` | The workspaces (worktrees and folders) on a host, optionally for one project.               |
-| `list_chats`      | The agents in a host's workspaces, with their state and last reply.                         |
-| `read_chat`       | A chat's newest messages and the state of its latest turn.                                  |
-| `wait_for_chat`   | Waits, up to 300 seconds, for the turn that took a message to end.                          |
-| `start_chat`      | Starts an agent as a chat in a workspace, in the background, with an optional first prompt. |
-| `send_message`    | Sends a message to a chat, queued behind its current turn unless `now` is set.              |
-| `stop_chat`       | Stops a chat's running turn.                                                                |
+| Tool               | What it does                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------- |
+| `list_hosts`       | This computer and each paired Orca server.                                                              |
+| `list_projects`    | The projects added to Orca on a host.                                                                   |
+| `list_workspaces`  | The workspaces (worktrees and folders) on a host, optionally for one project.                           |
+| `list_agents`      | The agents a host can start, which of them open as a chat, and which take a model.                      |
+| `list_models`      | The provider models one agent can run.                                                                  |
+| `list_chats`       | The agents in a host's workspaces, newest first, with their state and last reply.                       |
+| `read_chat`        | A chat's newest messages, the state of its latest turn, and any approval or question waiting in Orca.   |
+| `read_terminal`    | What a terminal agent shows: its screen, or its recent output page by page.                             |
+| `wait_for_chat`    | Waits, up to 300 seconds, for the turn that took a message to end, or for a terminal agent to settle.   |
+| `workspace_status` | A workspace's branch, changed files, ahead/behind counts, and the pull request Orca last saw for it.    |
+| `create_workspace` | Creates a workspace (a new worktree and branch) in a git project.                                       |
+| `start_chat`       | Starts an agent in a workspace, in the background, with an optional first prompt.                       |
+| `send_message`     | Sends a message to a chat or a terminal agent, queued behind a chat's current turn unless `now` is set. |
+| `stop_chat`        | Stops a chat's running turn.                                                                            |
 
-A typical run: `list_workspaces`, then `start_chat` with a prompt, then `send_message` for follow-ups, `wait_for_chat` with the returned `requestId`, and `read_chat` for the reply.
+A typical run: `list_projects`, `create_workspace` (or pick one with `list_workspaces`), `list_agents`, then `start_chat` with a prompt. It returns a `requestId`; pass it to `wait_for_chat`, read the reply with `read_chat`, and continue with `send_message`. `workspace_status` shows what changed.
+
+When an agent waits for an approval or an answer, `list_chats` shows it as `blocked` or `waiting`, `read_chat` lists it under `pending`, and `wait_for_chat` says what it is blocked on. The person answers it in Orca; no tool answers it.
+
+Terminal agents (an agent started in a terminal rather than as a chat) carry a `terminal` handle in `list_chats`. Pass it to `read_terminal`, `send_message` and `wait_for_chat`. These tools refuse a terminal that runs no agent, so a plain shell can't be typed into.
 
 Every tool takes an optional `host` from `list_hosts`, so chats on a [paired Orca server](/docs/remote-servers) work the same way. Without it, a tool asks the host the server was started for: this computer, or the one `orca mcp serve --environment <name>` names.
+
+Replies are JSON, as text and as structured content. A failed call says what went wrong and which tool to call next; when Orca is not running, it says so, and the next call works once Orca is back.
 
 ## Permissions
 
@@ -60,8 +71,8 @@ Every tool takes an optional `host` from `list_hosts`, so chats on a [paired Orc
   trust, or use `--read-only`.
 </Callout>
 
-- The reading tools are marked read-only. `start_chat`, `send_message` and `stop_chat` are marked as changing things and destructive, since a started agent can edit files under its own approvals, so Claude Code, Codex and Cursor ask before calling them under their own approval settings.
+- The reading tools are marked read-only. `start_chat`, `send_message` and `stop_chat` are marked as changing things and destructive, since a started agent can edit files under its own approvals, so Claude Code, Codex and Cursor ask before calling them under their own approval settings. `create_workspace` is marked as changing things but not destructive: it only adds a worktree. With `--read-only` none of these four is offered.
 - A chat started here runs with your Orca settings for that agent, like one started from a new tab. Its permission requests show in Orca and on paired phones, not in the outside client.
 - On a paired Orca server, calls use that pairing's access.
 
-The same actions are available as CLI commands: `orca repo list`, `orca worktree list`, `orca agent launch`, `orca agent send`, `orca agent wait`, `orca agent read` and `orca agent stop`. See the [CLI reference](/docs/cli/reference).
+The same actions are available as CLI commands: `orca repo list`, `orca worktree list`, `orca worktree create`, `orca agent installed`, `orca agent models`, `orca agent launch`, `orca agent send`, `orca agent wait`, `orca agent read`, `orca agent stop`, `orca terminal read` and `orca terminal send`. See the [CLI reference](/docs/cli/reference).

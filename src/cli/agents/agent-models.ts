@@ -329,23 +329,26 @@ async function listAllAgentModels(ctx: HandlerContext): Promise<void> {
   printResult({ ...(workspace ?? installed), result: entries }, json, formatAllAgentModels)
 }
 
+/** One agent's provider models on the host, or in the workspace `--worktree` names; a name that is
+ *  no built-in agent is a custom ACP agent the host launches. */
+export async function readAgentModelCatalog(ctx: HandlerContext, typed: string) {
+  const { agent, method, params, runtimeId } = isTuiAgent(typed)
+    ? await modelCatalogRequest(ctx, typed)
+    : await customAcpModelRequest(ctx, typed)
+  const response = await readModelCatalogResponse(ctx.client, method, params, runtimeId)
+  return { ...response, result: listedCatalog(agent, response.result) }
+}
+
 export const AGENT_MODEL_HANDLERS: Record<string, CommandHandler> = {
   'agent models': async (ctx) => {
-    const { flags, client, json } = ctx
+    const { flags, json } = ctx
     try {
       if (!flags.has('agent')) {
         await listAllAgentModels(ctx)
         return
       }
-      const typed = getRequiredStringFlag(flags, 'agent')
-      const { agent, method, params, runtimeId } = isTuiAgent(typed)
-        ? await modelCatalogRequest(ctx, typed)
-        : await customAcpModelRequest(ctx, typed)
-      const response = await readModelCatalogResponse(client, method, params, runtimeId)
-      const result = listedCatalog(agent, response.result)
-      printResult({ ...response, result }, json, ({ models }) =>
-        models.map(formatModelRow).join('\n')
-      )
+      const response = await readAgentModelCatalog(ctx, getRequiredStringFlag(flags, 'agent'))
+      printResult(response, json, ({ models }) => models.map(formatModelRow).join('\n'))
     } catch (error) {
       if (isMethodMissing(error, HOSTS_BEFORE.v1_4_288)) {
         throw new RuntimeClientError(

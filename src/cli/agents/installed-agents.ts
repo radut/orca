@@ -25,36 +25,40 @@ export const INSTALLED_AGENT_HANDLERS: Record<string, CommandHandler> = {
           })
         ).result.worktree
       : undefined
-    const response = await readInstalledAgentsWithFallback(client, worktree)
-    const { settings } = response.result
-    // Launch refuses agents turned off in Settings → Agents, so they are not offered here.
-    const disabled = new Set(settings?.disabledTuiAgents ?? [])
-    const builtInAgents: InstalledAgent[] = response.result.agents
-      .filter((id) => !disabled.has(id))
-      .map((id) => ({
-        id,
-        name: TUI_AGENT_DISPLAY_NAMES[id] ?? id,
-        default: settings?.defaultTuiAgent === id
-      }))
-    const seen = new Set(builtInAgents.map((agent) => agent.id))
-    const customCliAgents: InstalledAgent[] = (response.result.customCliAgents ?? [])
-      .filter((entry: InstalledCustomCliAgent) => !seen.has(entry.id))
-      .map((entry) => ({
-        id: entry.id,
-        name: entry.name,
-        default: false,
-        custom: true as const
-      }))
-    const terminalAgents = [...builtInAgents, ...customCliAgents]
-    const terminalIds = new Set(terminalAgents.map((agent) => agent.id))
-    const customAcpAgents: InstalledAgent[] = (response.result.customAcpAgents ?? [])
-      .filter((entry) => !terminalIds.has(entry.id))
-      .map(({ id, name }) => ({ id, name, default: false, custom: true, acp: true }))
-    printResult<InstalledAgentsResult>(
-      { ...response, result: { agents: [...terminalAgents, ...customAcpAgents] } },
-      json,
-      formatInstalled
-    )
+    printResult(await listEnabledAgents(client, worktree), json, formatInstalled)
+  }
+}
+
+/** The agents this host (or workspace) can start: installed and not turned off in Settings. */
+export async function listEnabledAgents(client: RuntimeClient, worktree?: ShownWorktree) {
+  const response = await readInstalledAgentsWithFallback(client, worktree)
+  const { settings } = response.result
+  // Launch refuses agents turned off in Settings → Agents, so they are not offered here.
+  const disabled = new Set(settings?.disabledTuiAgents ?? [])
+  const builtInAgents: InstalledAgent[] = response.result.agents
+    .filter((id) => !disabled.has(id))
+    .map((id) => ({
+      id,
+      name: TUI_AGENT_DISPLAY_NAMES[id] ?? id,
+      default: settings?.defaultTuiAgent === id
+    }))
+  const seen = new Set(builtInAgents.map((agent) => agent.id))
+  const customCliAgents: InstalledAgent[] = (response.result.customCliAgents ?? [])
+    .filter((entry: InstalledCustomCliAgent) => !seen.has(entry.id))
+    .map((entry) => ({
+      id: entry.id,
+      name: entry.name,
+      default: false,
+      custom: true as const
+    }))
+  const terminalAgents = [...builtInAgents, ...customCliAgents]
+  const terminalIds = new Set(terminalAgents.map((agent) => agent.id))
+  const customAcpAgents: InstalledAgent[] = (response.result.customAcpAgents ?? [])
+    .filter((entry) => !terminalIds.has(entry.id))
+    .map(({ id, name }) => ({ id, name, default: false, custom: true, acp: true }))
+  return {
+    ...response,
+    result: { agents: [...terminalAgents, ...customAcpAgents] } satisfies InstalledAgentsResult
   }
 }
 
