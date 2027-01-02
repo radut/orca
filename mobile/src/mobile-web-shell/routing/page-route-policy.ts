@@ -56,7 +56,6 @@ export function routePatternRefusal(pattern: string): RoutePatternRefusal | null
   return rest[0] !== undefined && rest[0] !== segments.length - 1 ? 'rest-segment-not-last' : null
 }
 
-// Match dynamic segments one-for-one; trailing rest needs one or more segments, as Expo Router 55.0.18’s trailing-slash regex requires.
 // A page moving in place keeps its opener's grants. The side strip is layout only: a target that asks for it
 // stays in the page and keeps its buttons in the bar, as its opener does. Every other grant must be held.
 export function holdsGrantsForLocalHop(
@@ -66,6 +65,7 @@ export function holdsGrantsForLocalHop(
   return target.every((grant) => grant === BRIDGE_SIDE_STRIP_GRANT || held.includes(grant))
 }
 
+// Match dynamic segments one-for-one; trailing rest needs one or more segments, as Expo Router 55.0.18’s trailing-slash regex requires.
 export function matchesRoutePattern(pathname: string, pattern: string): boolean {
   if (routePatternRefusal(pattern) !== null) {
     return false
