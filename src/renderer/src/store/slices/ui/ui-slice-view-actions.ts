@@ -19,7 +19,8 @@ const CLOSES_TO = {
   artifacts: 'previousViewBeforeArtifacts',
   skills: 'previousViewBeforeSkills',
   space: 'previousViewBeforeSpace',
-  mobile: 'previousViewBeforeMobile'
+  mobile: 'previousViewBeforeMobile',
+  fleet: 'previousViewBeforeFleet'
 } as const
 
 /** The view Plugins opened over, unless closing on from it never reaches the workspace. */
@@ -208,6 +209,16 @@ export function createUiViewActions(set: AppStoreSet, get: AppStoreGet): Partial
     closeMobilePage: () =>
       set((state) => ({
         activeView: state.previousViewBeforeMobile
+      })),
+    openFleetPage: () =>
+      set((state) => ({
+        activeView: 'fleet',
+        previousViewBeforeFleet:
+          state.activeView === 'fleet' ? state.previousViewBeforeFleet : state.activeView
+      })),
+    closeFleetPage: () =>
+      set((state) => ({
+        activeView: state.previousViewBeforeFleet
       })),
     openPluginsPage: () => {
       if (!isMainWindow()) {

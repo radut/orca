@@ -15,12 +15,9 @@ import {
   WORKER_RESTART_OFFERED_STAGE,
   WORKER_RESTART_RESUMED_STAGE
 } from '../../db/worker-dispatch/worker-restart-resume'
-import {
-  RESTART_RESUME_REOPEN_WAIT_MS,
-  RestartResumeHolds,
-  type HeldWorker,
-  type PaneRestartOwner
-} from './restart-resume-holds'
+import { RESTART_RESUME_REOPEN_WAIT_MS } from './restart-resume-holds'
+import type { HeldWorker, PaneRestartOwner } from './restart-resume-holds'
+import { RestartResumeHandoffs } from './restart-resume-handoffs'
 
 export {
   RESTART_RESUME_REOPEN_WAIT_MS,
@@ -32,7 +29,7 @@ export const IN_PLACE_RESTART_RESUME_WAIT_MS = 120_000
 /** Held reboot workers reopen once restored terminals are placed, or after this when no window places them. */
 const RESTART_RESUME_STARTUP_WAIT_MS = 120_000
 
-export class TerminalWorkerRestartResume extends RestartResumeHolds {
+export class TerminalWorkerRestartResume extends RestartResumeHandoffs {
   private startupSettled = false
   private startupDeadline: { cancel: () => void } | null = null
 
@@ -314,7 +311,7 @@ export class TerminalWorkerRestartResume extends RestartResumeHolds {
           continue
         }
         inPlace.timer.cancel()
-        void this.bind(dispatchId, worker, handle).catch(() => this.giveUp(dispatchId))
+        void this.bindOnceHomeAgrees(dispatchId, worker, handle)
       }
     }
   }
@@ -360,7 +357,7 @@ export class TerminalWorkerRestartResume extends RestartResumeHolds {
     worker: HeldWorker
   ): Promise<void> {
     const { worktreeId, session } = worker.claim
-    const started = await this.inReopenSlot(async () => {
+    const started = await this.inReopenSlot(dispatchId, async () => {
       const db = this.deps.getDb()
       // Back already, stopped or released while it waited for its turn: nothing starts.
       if (

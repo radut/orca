@@ -19,6 +19,7 @@ import { NewAgentLoaderExperimentalSetting } from './NewAgentLoaderExperimentalS
 import { UnifiedSidebarExperimentalSetting } from './UnifiedSidebarExperimentalSetting'
 import { SharedCodexServersExperimentalSetting } from './SharedCodexServersExperimentalSetting'
 import { HostExperimentalSetting } from './HostExperimentalSetting'
+import { FleetExperimentalSetting } from '../../fleet/FleetExperimentalSetting'
 import { ActivityCenterExperimentalSetting } from '../../activity/settings/ActivityCenterExperimentalSetting'
 import {
   LOCAL_SETTINGS_HOST_SCOPE,
@@ -116,6 +117,7 @@ export function ExperimentalPane({
           settings={settings}
           updateSettings={updateSettings}
         />
+        <FleetExperimentalSetting settings={settings} updateSettings={updateSettings} />
       </SettingsGroup>
 
       {hiddenExperimentalUnlocked ? <HiddenExperimentalGroup /> : null}

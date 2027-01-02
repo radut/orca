@@ -101,6 +101,15 @@ export const ORCHESTRATION_CHECK_DISPATCH_RUNTIME_CAPABILITY =
  *  the workers it starts. */
 export const ORCHESTRATION_WORKER_WITHOUT_GITHUB_RUNTIME_CAPABILITY =
   'orchestration.worker-without-github.v1' as const
+/** Takes a paired Orca's account grant (`orchestration.accountGrantPut`) and launches the worker it
+ *  names (`accountGrant`) on that account alone, without changing this host's own selection. */
+export const ORCHESTRATION_WORKER_ACCOUNT_GRANT_RUNTIME_CAPABILITY =
+  'orchestration.worker-account-grant.v1' as const
+
+/** Starts an agent attached to one of its workers (`with`, `role`, `keep` on worker-start): on that
+ *  worker's worktree, or a snapshot of it for a reviewer, with the role's git limits. */
+export const ORCHESTRATION_WORKER_ATTACH_RUNTIME_CAPABILITY =
+  'orchestration.worker-attach.v1' as const
 
 export const ORCHESTRATION_RUNTIME_CAPABILITIES = [
   ORCHESTRATION_WORKER_WITHOUT_GITHUB_RUNTIME_CAPABILITY,
@@ -109,6 +118,8 @@ export const ORCHESTRATION_RUNTIME_CAPABILITIES = [
   ORCHESTRATION_TEAMMATE_PEER_MAIL_RUNTIME_CAPABILITY,
   ORCHESTRATION_BEST_EFFORT_SEND_INTERRUPT_RUNTIME_CAPABILITY,
   ORCHESTRATION_SEND_INTERRUPT_RUNTIME_CAPABILITY,
+  ORCHESTRATION_WORKER_ATTACH_RUNTIME_CAPABILITY,
+  ORCHESTRATION_WORKER_ACCOUNT_GRANT_RUNTIME_CAPABILITY,
   ORCHESTRATION_TASK_UPDATE_NOTE_RUNTIME_CAPABILITY,
   ORCHESTRATION_CLIENT_AGENT_ASKS_RUNTIME_CAPABILITY,
   ORCHESTRATION_FEDERATION_RUNTIME_CAPABILITY,

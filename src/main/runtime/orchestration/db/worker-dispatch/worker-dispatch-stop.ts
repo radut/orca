@@ -20,6 +20,9 @@ import {
   transitionLifecycleWithDb
 } from '../lifecycle-transition'
 
+// Its helpers, and the agents attached to it without --keep.
+const HELPERS_SQL = `SELECT id FROM dispatch_contexts WHERE creator_dispatch_id = ?1 OR id IN (SELECT dispatch_id FROM worker_attachments WHERE parent_dispatch_id = ?1 AND keep = 0) ORDER BY rowid`
+
 export class WorkerStopStore extends OrchestrationStore {
   isDispatchProcessCurrent(params: {
     dispatchId: string
@@ -47,7 +50,7 @@ export class WorkerStopStore extends OrchestrationStore {
   /** Every Dispatch this one started as its helper, oldest first. */
   listHelperDispatchIds(creatorDispatchId: string): string[] {
     return this.db
-      .prepare('SELECT id FROM dispatch_contexts WHERE creator_dispatch_id = ? ORDER BY rowid')
+      .prepare(HELPERS_SQL)
       .all(creatorDispatchId)
       .map((row) => String(row.id))
   }
