@@ -109,7 +109,8 @@ export function createWorkParts(
     launches,
     recovery: later.recovery,
     usageLimits: later.usageLimits,
-    ingestion: later.ingestion
+    ingestion: later.ingestion,
+    chatAgentWatchdog: later.chatAgentWatchdog
   })
   const recovery = new WorkerRecoveryPart({
     window,
@@ -279,6 +280,7 @@ export function createWorkParts(
     host,
     records,
     agents,
+    ptyHost,
     tabs,
     restarts
   })

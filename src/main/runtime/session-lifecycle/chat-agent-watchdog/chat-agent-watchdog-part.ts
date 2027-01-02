@@ -1,4 +1,5 @@
 import { HOST_RESTART_REFUSALS } from '../projection/pane-agent-restart-for-client'
+import { AgentSuspensions } from './agent-suspensions'
 import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import { isResumableTuiAgent } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
 import { isRemoteRuntimePtyId } from '../../../../shared/remote-runtime/remote-runtime-pty-id'
@@ -19,6 +20,7 @@ import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-te
 import { ChatAgentHeadlessHydration } from './chat-agent-headless-hydration'
 import { sessionFilesPresent } from './chat-agent-session-file-check'
 import { requestChatAgentRestartInWindow } from './chat-agent-window-restart'
+import { cancelRestartOnSession } from './chat-agent-restart-cancels'
 import type { PaneAgentRestartResult } from '../../../../shared/native-chat/agent-presence/pane-agent-restart-contract'
 import type { ChatAgentWatch, ChatAgentWatchdogDeps } from './chat-agent-watchdog-contract'
 import {
@@ -38,7 +40,15 @@ export class ChatAgentWatchdogPart implements ChatAgentWatch {
   private chatAgentWatchdogLoaded: Promise<void> = Promise.resolve()
   private readonly chatAgentHydration = new ChatAgentHeadlessHydration()
 
-  constructor(private readonly deps: ChatAgentWatchdogDeps) {}
+  private readonly suspensions: AgentSuspensions
+
+  constructor(private readonly deps: ChatAgentWatchdogDeps) {
+    this.suspensions = new AgentSuspensions({
+      ...deps,
+      onResumed: (ptyId) => this.chatAgentWatchdogInstance?.finishes.forget(ptyId),
+      onExited: (ptyId) => this.chatAgentWatchdogInstance?.finishes.endSuspension(ptyId, Date.now())
+    })
+  }
 
   notePtyRegistered(): void {
     this.kickChatAgentHeartbeat()
@@ -49,6 +59,7 @@ export class ChatAgentWatchdogPart implements ChatAgentWatch {
   }
 
   noteShellCommandFinished(ptyId: string, exitCode: number | null): void {
+    this.suspensions.noteFinished(ptyId, exitCode)
     this.chatAgentWatchdogInstance?.noteCommandFinished(ptyId, exitCode)
   }
 
@@ -56,8 +67,11 @@ export class ChatAgentWatchdogPart implements ChatAgentWatch {
     handle: string,
     status: RuntimeTerminalAgentStatus
   ): Promise<RuntimeTerminalAgentStatus> {
+    const ptyId = this.deps.records.resolveLiveLeafForHandle(handle)?.ptyId
+    const held =
+      ptyId && (await this.suspensions.isSuspended(ptyId)) ? { suspended: true as const } : {}
     const chatAgent = await this.chatAgentStateForHandle(handle)
-    return chatAgent ? { ...status, chatAgent } : status
+    return chatAgent ? { ...status, ...held, chatAgent } : { ...status, ...held }
   }
 
   /** A window's own chat pane, which it names by pane key rather than by terminal handle. The launch recipe comes
@@ -135,25 +149,40 @@ export class ChatAgentWatchdogPart implements ChatAgentWatch {
     return pane && watchdog && (await watchdog.confirmGone(pane)) ? 'agent-exited' : undefined
   }
 
-  isPaneAgentSuspended(ptyId: string): boolean {
-    return this.chatAgentWatchdogInstance?.finishes.isSuspended(ptyId) ?? false
+  isPaneAgentSuspended(ptyId: string): Promise<boolean> {
+    return this.suspensions.isSuspended(ptyId)
+  }
+
+  noteShellCommandFinishing(ptyId: string): void {
+    this.suspensions.noteFinishing(ptyId)
+  }
+
+  noteShellCommandStarted(ptyId: string): void {
+    this.suspensions.noteCommandStarted(ptyId)
+  }
+
+  noteWorkerAgentExit(paneKey: string): void {
+    this.suspensions.noteWorkerAgentExit(paneKey)
+  }
+
+  notePtyExit(ptyId: string): void {
+    this.suspensions.forget(ptyId)
   }
 
   /** The user chose an action on the exit notice: no automatic resume may race it. With `sessionId`, only
    *  while the chat is still on that conversation. */
   async cancelChatAgentAutoRestart(handle: string, sessionId?: string): Promise<void> {
     const watchdog = await this.loadedChatAgentWatchdog()
-    const ptyId = this.deps.records.resolveLiveLeafForHandle(handle)?.ptyId
-    const pane = ptyId ? this.chatAgentPaneForPty(ptyId) : null
-    if (pane && watchdog) {
-      cancelOnSession(watchdog, pane.paneKey, sessionId)
+    const paneKey = this.chatAgentPaneKeyForHandle(handle)
+    if (paneKey && watchdog) {
+      cancelRestartOnSession(watchdog, paneKey, sessionId)
     }
   }
 
   async cancelChatAgentAutoRestartForPaneKey(paneKey: string, sessionId?: string): Promise<void> {
     const watchdog = await this.loadedChatAgentWatchdog()
     if (watchdog) {
-      cancelOnSession(watchdog, paneKey, sessionId)
+      cancelRestartOnSession(watchdog, paneKey, sessionId)
     }
   }
 
@@ -172,7 +201,8 @@ export class ChatAgentWatchdogPart implements ChatAgentWatch {
     this.chatAgentHistory = history
     const watchdog = new ChatAgentWatchdog({
       listChatPanes: () => this.listChatAgentPanes(),
-      readForeground: (ptyId, agent) => this.deps.agents.readLaunchedAgentForeground(ptyId, agent),
+      readForeground: (ptyId, agent) =>
+        this.suspensions.readAgentForeground(ptyId, agent, watchdog.finishes.isSuspended(ptyId)),
       readOomKill: readKernelOomKillSince,
       restart: (pane, record, stillWanted) => this.restartChatAgentPane(pane, record, stillWanted),
       autoRestartEnabled: () =>
@@ -338,12 +368,5 @@ export class ChatAgentWatchdogPart implements ChatAgentWatch {
       stillWanted
     )
     return result.ok ? { ok: true } : { ok: false, reason: HOST_RESTART_REFUSALS[result.reason] }
-  }
-}
-
-// Compared right before cancelling: a recovery that moved the chat on meanwhile keeps its retries.
-function cancelOnSession(watchdog: ChatAgentWatchdog, paneKey: string, sessionId?: string): void {
-  if (sessionId === undefined || watchdog.recordOf(paneKey)?.state.sessionId === sessionId) {
-    watchdog.cancelRestart(paneKey)
   }
 }
