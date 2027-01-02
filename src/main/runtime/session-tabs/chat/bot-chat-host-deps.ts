@@ -118,7 +118,9 @@ export function botChatHostDeps(
     ) => {
       assertAuthorStillInChat(host.service, sessionId, messageId, typedBy)
       mail.assertStructuredQueuedMessageAllowed(sessionId, messageId)
-      assertQueuedAutomationPromptAllowed(sessionId, messageId)
+      assertQueuedAutomationPromptAllowed(sessionId, messageId, () =>
+        store().getAutomationRunsSnapshot()
+      )
     },
     chatPaused: (sessionId: string, founding?: AgentSessionConversationView) =>
       chatPaused(host.service, sessionId, founding),
