@@ -9,6 +9,7 @@ import { useAppStore } from '@/store/index'
 import { resolvePaneAgentSessionId } from '../../../lib/agent-session/identity/pane-agent-session-id'
 import { NativeChatPaneCover } from './NativeChatPaneCover'
 import { nativeChatTerminalScreen } from './native-chat-terminal-screen'
+import { NativeChatRunPaneContext } from '../../native-chat/messages/disclosure/native-chat-run-pane-context'
 
 export function TerminalPaneNativeChatPortal({
   paneEndActions,
@@ -68,23 +69,26 @@ export function TerminalPaneNativeChatPortal({
     ...paneEndActions(chatPane.id)
   }
 
+  const paneKey = makePaneKey(tabId, chatPane.leafId)
   return createPortal(
     <NativeChatPaneCover pane={chatPane}>
-      <NativeChatView.WithFallback
-        fallback={null}
-        terminalTabId={tabId}
-        isVisible={isRendererVisible}
-        isFocusedGroup={isActive && activePaneIsChatLeaf}
-        paneKey={makePaneKey(tabId, chatPane.leafId)}
-        targetPtyId={chatPanePtyId}
-        launchAgent={chatPaneLaunchAgent}
-        resolvedAgent={chatPaneResolvedAgent}
-        ownsTabWideLaunchDraft={chatPaneOwnsTabWideLaunchDraft}
-        onSwitchToTerminal={switchNativeChatToTerminal}
-        terminalScreen={terminalScreen}
-        readTerminalDraft={readNativeChatTerminalDraft}
-        contextMenuActions={contextMenuActions}
-      />
+      <NativeChatRunPaneContext value={paneKey}>
+        <NativeChatView.WithFallback
+          fallback={null}
+          terminalTabId={tabId}
+          isVisible={isRendererVisible}
+          isFocusedGroup={isActive && activePaneIsChatLeaf}
+          paneKey={paneKey}
+          targetPtyId={chatPanePtyId}
+          launchAgent={chatPaneLaunchAgent}
+          resolvedAgent={chatPaneResolvedAgent}
+          ownsTabWideLaunchDraft={chatPaneOwnsTabWideLaunchDraft}
+          onSwitchToTerminal={switchNativeChatToTerminal}
+          terminalScreen={terminalScreen}
+          readTerminalDraft={readNativeChatTerminalDraft}
+          contextMenuActions={contextMenuActions}
+        />
+      </NativeChatRunPaneContext>
     </NativeChatPaneCover>,
     chatPane.container,
     `native-chat-${tabId}-${chatPane.leafId}`
