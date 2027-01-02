@@ -8,8 +8,8 @@ import {
   buildWslExecArgs,
   buildWslInteractiveLoginShellCommand
 } from '../../../../shared/shell/wsl/wsl-login-shell-command'
-import { quotePosixShell } from '../../../../shared/shell/launch/shell-argument-quoting'
 import { getBashWrapperLaunchArgs } from '../../local-pty/local-pty-shell-ready'
+import { GIT_BASH_UTF8_SETUP_COMMAND } from '../../../pty/shell-startup/git-bash-utf8-setup'
 import { ensureShellReadyWrappersAt } from '../../local-pty/local-pty-shell-ready-wrapper-generation'
 import { encodePowerShellCommand } from '../../../../shared/shell/launch/powershell-command-encoding'
 import {
@@ -37,23 +37,17 @@ const CMD_UTF8_SETUP_COMMAND =
   '(chcp | findstr /r /c:\\^<932\\^> /c:\\^<936\\^> /c:\\^<949\\^> /c:\\^<950\\^> > nul && (chcp 65001 > nul & (<nul set /p=\x1b[2J\x1b[H) & ver > nul) || chcp 65001 > nul)'
 export const ORCA_CODEX_LAUNCH_PREFLIGHT_CMD_QUOTE_ENV = 'ORCA_CODEX_LAUNCH_PREFLIGHT_CMD_QUOTE'
 const CMD_CODEX_LAUNCH_PREFLIGHT = `if defined ORCA_CODEX_LAUNCH_PREFLIGHT call %${ORCA_CODEX_LAUNCH_PREFLIGHT_CMD_QUOTE_ENV}%%ORCA_CODEX_LAUNCH_PREFLIGHT%%${ORCA_CODEX_LAUNCH_PREFLIGHT_CMD_QUOTE_ENV}% agent hooks prepare-codex > nul 2>&1`
-// Git Bash inherits OEM codepage; select UTF-8 before TUIs write bytes, keep startup working if
-// chcp.com is missing, and clear chcp's CJK screen-fill only when leaving CP 932/936/949/950.
-const GIT_BASH_UTF8_SETUP_COMMAND =
-  'cp=$(chcp.com 2>/dev/null); case "${cp//[!0-9]/}" in 65001) ;; 932|936|949|950) chcp.com 65001 >/dev/null 2>&1; printf \'\\033[2J\\033[H\' ;; *) chcp.com 65001 >/dev/null 2>&1 ;; esac'
 const GIT_BASH_UTF8_LOGIN_COMMAND = `${GIT_BASH_UTF8_SETUP_COMMAND}; exec "$BASH" --login -i`
 
-// Every Bash pane needs account-following wrappers; the rcfile also owns login startup.
-function getGitBashLaunchCommand(): string {
+// Every Bash pane needs account-following wrappers; the rcfile also owns UTF-8 setup and login startup.
+// Passing --rcfile directly avoids a -c `exec "$BASH"` shim that stays resident as an extra bash.exe on MSYS2.
+function getGitBashLaunchArgs(): string[] {
   ensureShellReadyWrappersAt()
   const wrapperArgs = getBashWrapperLaunchArgs()
   if (!wrapperArgs) {
-    return GIT_BASH_UTF8_LOGIN_COMMAND
+    return ['-c', GIT_BASH_UTF8_LOGIN_COMMAND]
   }
-  const bashArgs = [...wrapperArgs, '-i']
-    .map((arg) => (arg.startsWith('-') ? arg : quotePosixShell(arg.replace(/\\/g, '/'))))
-    .join(' ')
-  return `${GIT_BASH_UTF8_SETUP_COMMAND}; exec "$BASH" ${bashArgs}`
+  return [...wrapperArgs.map((arg) => (arg.startsWith('-') ? arg : arg.replace(/\\/g, '/'))), '-i']
 }
 
 /** Shared local/daemon resolution prevents shell-preference drift between execution paths. */
@@ -194,7 +188,7 @@ export function resolveWindowsShellLaunchArgs(
 
   if (isWindowsGitBashShellPath(shellPath)) {
     return {
-      shellArgs: ['-c', getGitBashLaunchCommand()],
+      shellArgs: getGitBashLaunchArgs(),
       effectiveCwd: nativeCwd,
       validationCwd: nativeCwd
     }

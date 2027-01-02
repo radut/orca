@@ -1,3 +1,4 @@
+import { GIT_BASH_UTF8_RCFILE_LINE } from '../../pty/shell-startup/git-bash-utf8-setup'
 import { BASH_CWD_REPORT_BLOCK } from '../../pty/shell-startup/shell-cwd-report'
 import { getPosixOmpShellWrapper } from '../../pty/shell-startup/omp-shell-wrapper'
 import { ORCA_CLI_POSIX_PATH_RESTORE } from '#shared/shell/launch/orca-cli-shell-path'
@@ -16,6 +17,8 @@ import {
 
 export function getDaemonBashShellReadyRcfileContent(): string {
   return `# Orca daemon bash shell-ready wrapper
+# Git Bash inherits OEM codepage; select UTF-8 before profiles or TUIs write bytes.
+${GIT_BASH_UTF8_RCFILE_LINE}
 ${BASH_FEATURE_CHANNEL_BLOCK}
 ${SHELL_STARTUP_IDENTITY_MARKER_BLOCK}
 # Consume the feature channel before profiles so child processes cannot inherit the selection.

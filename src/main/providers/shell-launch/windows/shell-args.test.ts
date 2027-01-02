@@ -13,11 +13,19 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { runPowerShellAgentCommands } from './powershell-agent-exit.test-fixture'
+import { getBashShellReadyRcfileContent } from '../../local-pty/local-pty-shell-ready-bash-rcfile'
 import { resolveWindowsShellLaunchArgs } from './shell-args'
 import { buildWslPaneCdCommand } from './wsl-pane-cd-command'
 
 vi.mock('../../local-pty/local-pty-shell-ready-wrapper-generation', () => ({
   ensureShellReadyWrappersAt: () => true
+}))
+
+vi.mock('../../local-pty/local-pty-shell-ready', () => ({
+  getBashWrapperLaunchArgs: () => [
+    '--rcfile',
+    'C:\\Users\\Test User\\AppData\\Roaming\\orca\\shell-wrappers\\abc\\shell-ready\\bash\\rcfile'
+  ]
 }))
 
 describe('resolveWindowsShellLaunchArgs', () => {
@@ -65,10 +73,11 @@ describe('resolveWindowsShellLaunchArgs', () => {
       'C:\\repo',
       'C:\\Users\\alice'
     )
-    expect(resolved.shellArgs[0]).toBe('-c')
-    const script = resolved.shellArgs[1]
+    expect(resolved.shellArgs[0]).toBe('--rcfile')
+    // The rcfile owns UTF-8 setup, so no -c shim stays resident.
+    const script = getBashShellReadyRcfileContent()
     expect(script).toMatch(
-      /^cp=\$\(chcp\.com 2>\/dev\/null\); case "\$\{cp\/\/\[!0-9\]\/\}" in 65001\) ;; 932\|936\|949\|950\) chcp\.com 65001 >\/dev\/null 2>&1; printf '\\033\[2J\\033\[H' ;; \*\) chcp\.com 65001 >\/dev\/null 2>&1 ;; esac; exec "\$BASH" /
+      /\{ cp=\$\(chcp\.com 2>\/dev\/null\); case "\$\{cp\/\/\[!0-9\]\/\}" in 65001\) ;; 932\|936\|949\|950\) chcp\.com 65001 >\/dev\/null 2>&1; printf '\\033\[2J\\033\[H' ;; \*\) chcp\.com 65001 >\/dev\/null 2>&1 ;; esac; unset cp; \}/
     )
     expect(script).not.toContain('3J')
   })
