@@ -52,6 +52,7 @@ export function ActivityInboxRow({
   selected,
   popupExpanded,
   popupControlsId,
+  footer,
   onOpen
 }: {
   ref?: React.Ref<HTMLDivElement>
@@ -83,6 +84,8 @@ export function ActivityInboxRow({
   /** Defined on bot-item rows that open an anchored quick-reply popover instead of switching workspaces. */
   popupExpanded?: boolean
   popupControlsId?: string
+  /** Under the row's button, outside it: controls that answer the row in place. */
+  footer?: React.ReactNode
   onOpen: (event: React.MouseEvent<HTMLButtonElement>) => void
 }): React.JSX.Element {
   const isPopupRow = popupExpanded !== undefined
@@ -273,6 +276,7 @@ export function ActivityInboxRow({
           </span>
         </span>
       </button>
+      {footer}
       {pick ? (
         <span
           className={cn(

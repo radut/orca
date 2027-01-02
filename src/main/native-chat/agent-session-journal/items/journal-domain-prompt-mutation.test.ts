@@ -14,6 +14,7 @@ import { applyJournalDomainPromptMutation } from './journal-domain-prompt-mutati
 import { migrateJournalDomainSchema } from '../database/journal-domain-schema'
 import { journalDomainTimelineReads } from '../chat-reads/journal-domain-timeline-reads'
 import type { JournalPromptMutationInput } from '../journal-store-contracts'
+import { validateJournalPendingPrompt } from '../writing/journal-prompt-mutation'
 
 const target = { sessionId: 'chat', epoch: 'epoch' }
 const identity = { provider: 'claude', sessionId: 'chat', uuid: 'ask' } as const
@@ -77,4 +78,18 @@ it('never lets the replace flag turn a provider cancellation into an answer', ()
     mutate({ expectedRevision: 2, resolution: answer, replacesProviderCancel: true })
   ).toThrow()
   expect(resolution()).toMatchObject({ resolution: providerCancel('aborted') })
+})
+
+it('never answers a request at a revision it has moved past, or one already settled', () => {
+  const stored = journalDomainTimelineReads(db, target).item(itemId) ?? undefined
+  const answerAt = (expectedRevision: number) =>
+    validateJournalPendingPrompt(stored, 'chat', { itemId, expectedRevision })
+  expect(answerAt(1)).toMatchObject({
+    ok: false,
+    refusal: { code: 'agent_session_item_revision_stale' }
+  })
+  expect(answerAt(2)).toMatchObject({
+    ok: false,
+    refusal: { code: 'agent_session_already_resolved' }
+  })
 })
