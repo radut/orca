@@ -215,6 +215,13 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
     ? `${shownText(order.leadingText)}${order.trailingText ? ` - ${shownText(order.trailingText)}` : ''}`
     : undefined
   const model = agent.entry.model?.trim() ?? ''
+  // The model is secondary to the name: always in the hover, inline only when the card asks for it.
+  const hoverTitle = model ? `${rowTitle}\n${model}` : rowTitle
+  // The disabled reason replaces the row hover, so keep the model with it when it is not shown inline.
+  const disabledTitle =
+    sendTargetDisabledReason && model && !showModel
+      ? `${sendTargetDisabledReason}\n${model}`
+      : sendTargetDisabledReason
   const at = agentRowTimeAt(agent)
   const cacheTimer = usePromptCacheCountdownForPane(agent.paneKey, cacheTimerActive)
 
@@ -273,7 +280,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
           ? AGENT_ROW_TITLE_BESIDE_ELSEWHERE
           : modelChip && AGENT_ROW_TITLE_BESIDE_MODEL_CHIP
       )}
-      title={sendTargetDisabledReason ? undefined : rowTitle}
+      title={sendTargetDisabledReason ? undefined : hoverTitle}
     >
       <span className={leadClassName}>{shownNode(order.leadingText)}</span>
       {order.trailingText && (
@@ -320,6 +327,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
             tooltipSide="right"
             lineTitle={!sendTargetDisabledReason}
             lineClassName={modelChip ? AGENT_ROW_TITLE_BESIDE_MODEL_CHIP : undefined}
+            lineTitleDetail={model || undefined}
           />
           {rowBadges}
           {modelChip}
@@ -403,7 +411,7 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
       role={agent.lineage ? 'treeitem' : undefined}
       aria-level={agent.lineage ? agent.lineage.depth + 1 : undefined}
       aria-expanded={hasChildDisclosure ? childAgentsExpanded : undefined}
-      title={sendTargetDisabledReason}
+      title={disabledTitle}
     >
       {rowBody}
     </div>
