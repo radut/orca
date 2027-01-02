@@ -1,6 +1,6 @@
 import type { AppState, AppStoreGet, AppStoreSet } from '../types'
 import type { Repo } from '../../../../shared/repository/repo-types'
-import { withAgentAccountPins } from '../../../../shared/agent-accounts/agent-account-pin'
+import { withAgentAccountPins } from '#shared/agent-accounts/agent-account-pin'
 import { hostDroppedRepoUpdate } from './repo-update-host-drops'
 import { findRepoForHost, isSameRepoTarget, repoMatchesHostIdentity } from './repo-host-identity'
 import { mergeAgentSandbox } from './repo-update-agent-sandbox'

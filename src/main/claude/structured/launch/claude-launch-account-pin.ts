@@ -1,6 +1,6 @@
 // A launch's workspace or project account pin: read once, so the flag probe and the spawn agree.
 
-import type { AccountPinTarget } from '../../../../shared/agent-accounts/agent-account-pin'
+import type { AccountPinTarget } from '#shared/agent-accounts/agent-account-pin'
 import type { ClaudeProfileRouter } from '../../../claude-accounts/profiles/routing/claude-profile-router'
 import { claudePinnedAccountId } from '../../../claude-accounts/profiles/routing/claude-profile-project-pin'
 import { resolveStructuredClaudeAccountHomePath } from '../../../runtime/agent-session/environment/structured-agent-account-home'
