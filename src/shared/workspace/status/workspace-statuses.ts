@@ -174,7 +174,7 @@ function normalizeWorkspaceStatusesInternal(
   const statuses: WorkspaceStatusDefinition[] = []
   const usedIds = new Set<string>()
   for (let i = 0; i < value.length; i += 1) {
-    const raw: unknown = Object.hasOwn(value, i) ? value[i] : undefined
+    const raw: unknown = G.hasOwn(value, i) ? value[i] : undefined
     if (!G.isActualPlainObject(raw)) {
       repair?.()
       continue
