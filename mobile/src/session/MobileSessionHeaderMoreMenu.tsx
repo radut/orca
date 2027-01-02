@@ -51,6 +51,7 @@ import {
 import { AGENT_SESSION_PHONE_RENAME_RUNTIME_CAPABILITY } from '../../../src/shared/agent-session/capabilities/structured-agent-session-surface-capabilities'
 import { useRouteCapability } from '../worktree/execution-hosts/use-route-capability'
 import { isOwnBotHome } from '../../../src/shared/bots/chats/bot-home-of'
+import { useMobileChatMove } from './chat-move/use-mobile-chat-move'
 
 type Props = {
   controller: MobileSessionHeaderMoreMenuController
@@ -83,6 +84,7 @@ export type MobileSessionHeaderMoreMenuController = Pick<
   | 'bulkClose'
   | 'panelRoutes'
   | 'bot'
+  | 'feedback'
 > &
   MobileTerminalChatContinuationScope &
   SessionThreadScope
@@ -167,6 +169,12 @@ export function MobileSessionHeaderMoreMenu({
     browserProfileLabel !== null
       ? `${t('session.browserProfile.title', 'Profile')} · ${browserProfileLabel}`
       : null
+  // Asked only while the menu shows; absent where the host's worker fleet is off.
+  const chatMove = useMobileChatMove({
+    client: controller.connection.client,
+    tab: menu.visible ? menu.tab : null,
+    showToast: controller.feedback.showToast
+  })
   // Files, Source control and Checks live in the tabs sidebar.
   const workspace: ActionSheetAction[] = [
     ...(onShowTabs
@@ -289,6 +297,7 @@ export function MobileSessionHeaderMoreMenu({
       case 'agent-session':
         return [
           ...continueIn,
+          ...chatMove.actions.map((action) => ({ ...action, disabled: tabActionsDisabled })),
           ...(renamesChats
             ? [
                 {
@@ -386,6 +395,7 @@ export function MobileSessionHeaderMoreMenu({
       />
       {thread.sheets}
       {stopConfirm}
+      {chatMove.sheet}
     </>
   )
 }
