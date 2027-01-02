@@ -13,6 +13,10 @@ import {
 } from '../bridge/app-page/bridge-app-page'
 import type { BridgeNativeVerb } from '../bridge/native-capabilities/bridge-native-verbs'
 import { notePageTap } from '../routing/note-page-tap'
+import {
+  BRIDGE_CHAT_ACT_VERB,
+  readBridgeChatAct
+} from '../bridge/native-capabilities/bridge-chat-act-verb'
 import { serveAppAct } from './serve-app-act'
 
 // Answered per computer (serve-computer-verb.ts), or only on a computer's own page.
@@ -24,12 +28,14 @@ const COMPUTER_VERBS = [
   'native.store.rows',
   'native.video.save',
   'native.browser.local',
-  'native.browser.view',
-  'native.chat.fork'
+  'native.browser.view'
 ] as const
 
 const isComputerVerb = (verb: BridgeNativeVerb): verb is (typeof COMPUTER_VERBS)[number] =>
   COMPUTER_VERBS.some((known) => known === verb)
+// A chat's Fork sheet forks on that chat's computer; read aloud and Add context are the phone's.
+const isChatFork = (verb: BridgeNativeVerb, params: unknown): boolean =>
+  verb === BRIDGE_CHAT_ACT_VERB && readBridgeChatAct(params).part === 'fork'
 
 /** What the page may ask of the phone and the app, for the document `sessionId` names. */
 export function useAppPageVerbs(args: {
@@ -97,7 +103,7 @@ export function useAppPageVerbs(args: {
     if (verb === 'native.image.act') {
       return serveImageAction(verbParams)
     }
-    return isComputerVerb(verb)
+    return isComputerVerb(verb) || isChatFork(verb, verbParams)
       ? Promise.reject(new Error(`${verb} belongs to a computer`))
       : serveDeviceVerb(verb, verbParams)
   }
