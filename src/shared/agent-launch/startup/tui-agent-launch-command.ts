@@ -20,6 +20,7 @@ import type { AgentLaunchProfileSettings } from '../choices/tui-agent-launch-def
 import { readLaunchPermissionChoice } from '../permissions/tui-agent-permission-choice'
 import type { SessionOptionValue } from '../../native-chat/input/native-chat-session-options'
 import { insertBeforeAgentArgTerminator } from '../../agent-session/options/launch/agent-session-option-agent-args'
+import { launchModelRecipe, sameTokens, type LaunchModelRecipe } from './launch-model-placement'
 import { getTuiAgentLaunchCommand, TUI_AGENT_CONFIG } from '../catalog/tui-agent-config'
 import {
   quoteStartupArg,
@@ -29,7 +30,6 @@ import {
 } from './tui-agent-startup-shell'
 import type { TuiAgent } from '../catalog/tui-agent'
 import { OPENCODE_STARTUP_EFFORT_ENV } from './opencode-startup-prompt'
-import { sessionModelArgs } from './tui-agent-session-model-args'
 import {
   STARTUP_UPDATE_PROMPT_SUPPRESSION_ARGS,
   STARTUP_UPDATE_PROMPT_SUPPRESSION_ENV
@@ -81,7 +81,7 @@ export type ResolvedAgentLaunchCommand =
   | {
       ok: true
       command: string
-      resumeLaunch: { agentCommand: string; agentArgs?: string; launchModelArgs?: string }
+      resumeLaunch: { agentCommand: string; agentArgs?: string } & Partial<LaunchModelRecipe>
       appliedSessionOptions: Record<string, SessionOptionValue>
       startupEnv?: Readonly<Record<string, string>>
     }
@@ -104,11 +104,9 @@ export function resolveAgentLaunchCommand(
   }
 ): ResolvedAgentLaunchCommand {
   const override = args.cmdOverrides[args.agent]
+  const agentConfig = TUI_AGENT_CONFIG[args.agent]
   const command =
-    override ||
-    getTuiAgentLaunchCommand(TUI_AGENT_CONFIG[args.agent], args.platform, {
-      isRemote: args.isRemote
-    })
+    override || getTuiAgentLaunchCommand(agentConfig, args.platform, { isRemote: args.isRemote })
   const suppressionArgs = args.suppressStartupUpdatePrompt
     ? (STARTUP_UPDATE_PROMPT_SUPPRESSION_ARGS[args.agent] ?? [])
     : []
@@ -193,9 +191,10 @@ export function resolveAgentLaunchCommand(
   // Claude resumes keep the launch model; agy also keeps its composed --effort so restart preserves effort.
   const resumeModelArgs = getAgentResumeLaunchModelArgs(args.agent, resolvedOptions.args)
   const resumeOptionArgs = [...resumeModelArgs, ...(resolvedOptions.permissionArgs ?? [])]
-  const resumeArgs = render(
-    insertBeforeAgentArgTerminator(args.agent, keptTokens, resumeOptionArgs)
-  )
+  const resumeTokens = insertBeforeAgentArgTerminator(args.agent, keptTokens, resumeOptionArgs)
+  const resumeArgs = render(resumeTokens)
+  const addsOptionArgs = Boolean(resolvedOptions.permissionArgs) || resumeOptionArgs.length > 0
+  const recordsArgs = addsOptionArgs || !sameTokens(keptTokens, rawTokens)
   const effort = args.sessionOptions?.effort
   const startupEnv = {
     ...(args.suppressStartupUpdatePrompt ? STARTUP_UPDATE_PROMPT_SUPPRESSION_ENV[args.agent] : {}),
@@ -205,21 +204,22 @@ export function resolveAgentLaunchCommand(
       ? { [OPENCODE_STARTUP_EFFORT_ENV]: effort }
       : {})
   }
-  // Kept apart from a resume recipe that leaves the chosen model out: only a pane restart puts it back.
-  const keepsModel = resumeModelArgs.length > 0 || args.agent === 'antigravity'
-  const launchModelArgs = keepsModel ? '' : render(sessionModelArgs(resolvedOptions.args))
+  // Most agents' resume leaves the model out; a pane restart puts it back from this record.
+  const placedModel = launchModelRecipe({
+    agent: args.agent,
+    launchArgs: resolvedOptions.args,
+    resumeTokens,
+    render,
+    withArgs,
+    rawArgs: recordsArgs ? null : { ...trailingTokens, text: args.agentArgs?.trim() ?? '' }
+  })
   return {
     ok: true,
     command: withArgs(render(launchTokens), launchHead),
     resumeLaunch: {
       agentCommand: withArgs(resumeArgs),
-      ...(keptTokens.length !== rawTokens.length ||
-      keptTokens.some((token, index) => token !== rawTokens[index]) ||
-      resolvedOptions.permissionArgs ||
-      resumeOptionArgs.length > 0
-        ? { agentArgs: resumeArgs }
-        : {}),
-      ...(launchModelArgs ? { launchModelArgs } : {})
+      ...(recordsArgs ? { agentArgs: resumeArgs } : {}),
+      ...placedModel
     },
     appliedSessionOptions: resolvedOptions.appliedValues,
     ...(Object.keys(startupEnv).length > 0 ? { startupEnv } : {})
