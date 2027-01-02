@@ -2,7 +2,7 @@
 // keeps its login in memory once started, so a switch reaches its next session.
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { getHostKimiHome } from '../kimi/kimi-runtime-home'
+import { getHostKimiHome } from '../../kimi/kimi-runtime-home'
 import type { AgentLoginAdapter } from './agent-login-adapters'
 
 const dataHome = (env: NodeJS.ProcessEnv): string =>

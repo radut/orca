@@ -38,7 +38,7 @@ import {
   type CodexAccountSelectionTarget
 } from '../../../shared/agent-accounts/codex/codex-selection-lane'
 import { hostSystemDefaultUsageId } from '../../../shared/agent-accounts/host-system-default-usage'
-import { routeAdoptedSelection } from '../../agent-logins/agent-login-selection-route'
+import { routeAdoptedSelection } from '../../agent-login-route/agent-login-selection-route'
 
 type CodexAccountSelectionDependencies = {
   store: Store

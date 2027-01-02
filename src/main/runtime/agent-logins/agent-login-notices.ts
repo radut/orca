@@ -1,5 +1,5 @@
 import { englishTranslate } from '#shared/i18n/english-translate'
-import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
+import { getRuntimeDesktopSurface } from '../construction/runtime-desktop-surface'
 
 export type AgentLoginNotice = { id: string; title: string; body: string }
 
