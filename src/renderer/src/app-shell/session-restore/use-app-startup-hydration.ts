@@ -3,7 +3,7 @@ import { FileExplorer } from '@/components/right-sidebar/right-sidebar-panel-loa
 import { useEffect, useRef } from 'react'
 import { restoreLocalStructuredChatsAtStartup } from '@/runtime/native-chat/local-sessions/local-structured-chats'
 import { syncZoomCSSVar } from '@/app-shell/chrome/ui-zoom'
-import { restoreAfterSessionHydration } from '../startup/restore-after-session-hydration'
+import { restoreAfterSessionHydration } from './restore-after-session-hydration'
 import { installCodexDetachedPaneRestartExecutor } from '@/components/terminal-pane/account-restart/detached/codex-detached-pane-restart-scheduler'
 import { useAppStore } from '../../store/index'
 import {
