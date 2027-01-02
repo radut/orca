@@ -18,6 +18,7 @@ import type { RuntimeWorktreePsSummaryLookup } from './runtime-worktree-summary-
 import type { WorkspaceOverview, WorkspaceOverviewDeps } from './workspace-overview-contract'
 import type { RuntimeLeafRecord } from '../../terminal/records/runtime-terminal-state-records'
 import { worktreePsChatStatus } from './worktree-ps-chat-status'
+import { worktreeAgentRowInputs } from './runtime-worktree-agent-row-inputs'
 import { loadWorktreePsHelpers, worktreePsView } from './worktree-ps-viewer'
 
 type PsHelpers = Awaited<ReturnType<typeof loadWorktreePsHelpers>>
@@ -162,7 +163,7 @@ export class WorkspaceOverviewPart implements WorkspaceOverview {
       getSummary: worktreePsView(viewer, summaries, platformByRepoId)
     }
     const terminalTitleEvidenceByRow = this.countTerminals(draft, freshPtyLiveness)
-    const sources = this.collectAgentSources(draft)
+    const { rowSources: sources, tabRanksOf } = await this.collectAgentSources(draft)
     const rowSources = seesAgent
       ? new Map([...sources].filter(([paneKey]) => seesAgent(paneKey)))
       : sources
@@ -182,7 +183,8 @@ export class WorkspaceOverviewPart implements WorkspaceOverview {
       threadOf: hostReadMarks
         ? this.deps.threads.openStates(rowSources, orchestration, resolvedWorktrees)
         : null,
-      placedAt: hostReadMarks ? (source) => this.deps.threads.placedAt(source) : null
+      placedAt: hostReadMarks ? (source) => this.deps.threads.placedAt(source) : null,
+      tabRanksOf
     })
     if (!agentInventory && worktreeId === undefined) {
       dropClosedThreadFolders(host.store, this.deps.tabs, summaries)
@@ -231,13 +233,13 @@ export class WorkspaceOverviewPart implements WorkspaceOverview {
     return titleEvidence
   }
 
-  private collectAgentSources({
+  private async collectAgentSources({
     ps,
     summaries,
     ptysById,
     getSummary
-  }: OverviewDraft): ReturnType<PsHelpers['collectRuntimeWorktreeAgentSources']> {
-    const { host, records, agents } = this.deps
+  }: OverviewDraft): ReturnType<typeof worktreeAgentRowInputs> {
+    const { host, records, agents, tabs } = this.deps
     const chatHost = getStructuredAgentSessionHost()
     const { mirroredWorktreeIdByTabId, connectedPtyEvidence, savedAgentRecords } =
       ps.applyRuntimeWorktreePsSessionActivity({
@@ -253,18 +255,20 @@ export class WorkspaceOverviewPart implements WorkspaceOverview {
       })
     this.markSecondaryWindowWorkspaces(getSummary)
     const savedSleepPaneKeys = new Set<string>()
-    return ps.collectRuntimeWorktreeAgentSources({
-      mirroredWorktreeIdByTabId,
-      connectedPtyEvidence,
-      hookSnapshots: agents.paneAgentStatuses.list(
-        undefined,
-        savedAgentRecords,
-        savedSleepPaneKeys
-      ),
-      savedSleepPaneKeys,
-      readStructuredSummary: chatHost?.readStatusSummary,
-      screenMayHoldDialog: (ptyId) => agents.restoredAgentDialogs.mayStand(ptyId)
-    })
+    return worktreeAgentRowInputs(
+      { records, agents, tabs },
+      {
+        mirroredWorktreeIdByTabId,
+        connectedPtyEvidence,
+        hookSnapshots: agents.paneAgentStatuses.list(
+          undefined,
+          savedAgentRecords,
+          savedSleepPaneKeys
+        ),
+        savedSleepPaneKeys,
+        readStructuredSummary: chatHost?.readStatusSummary
+      }
+    )
   }
 
   /** The saved session names only the main window's active workspace. */
