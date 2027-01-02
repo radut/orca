@@ -19,7 +19,7 @@ import { AntigravityChatSwitcherMenu } from '@/components/status-bar/accounts/An
 import { ProviderAccountChatButton } from '@/components/status-bar/accounts/ProviderAccountChatButton'
 import { isTuiAgent } from '#shared/agent-launch/catalog/tui-agent-config'
 import { isWslUncPath } from '#shared/file-access/wsl-paths'
-import { useAgentLoginSlots } from '@/components/settings/accounts/login-slots/agent-login-slots-client'
+import { useAgentLoginSlots } from '@/runtime/provider-accounts/login-slots/agent-login-slots-client'
 import { AgentLoginUsageLimitPicker } from '@/components/settings/accounts/login-slots/AgentLoginUsageLimitPicker'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import { executionHostIdForStructuredTarget } from '@/runtime/native-chat/session-ownership/structured-agent-session-owner'
