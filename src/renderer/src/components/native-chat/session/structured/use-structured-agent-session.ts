@@ -125,6 +125,7 @@ export function useStructuredAgentSession(
       ? { providerSwitchFence: args.providerSwitchFence }
       : {}),
     fence: state.fence,
+    fenceRef: stateRef,
     turnId: transportState.turnId,
     hasTurn: transportState.latestTurn != null || transportState.submissions.length > 0,
     unloadedTurnRevisions: state.unloadedTurnRevisions,
