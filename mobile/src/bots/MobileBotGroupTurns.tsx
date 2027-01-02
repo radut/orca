@@ -25,7 +25,6 @@ import { mobileTuiAgentLabel } from '../agents/mobile-tui-agents'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { MobileNativeChatBotIdentityContext } from '../session/native-chat/mobile-native-chat-bot-identity'
 import { MobileNativeChatTurnStatus } from '../session/native-chat/transcript/messages/MobileNativeChatTurnStatus'
-import { MobileNativeChatMessage } from '../session/native-chat/transcript/messages/MobileNativeChatMessage'
 import { MobileNativeChatMessageTime } from '../session/native-chat/transcript/messages/MobileNativeChatMessageTime'
 import {
   scaledType,
@@ -65,6 +64,7 @@ import {
   deriveMobileBotGroupTurnNoReply,
   useMobileBotGroupTurnRows
 } from './use-mobile-bot-group-turn-rows'
+import { MobileBotGroupTurnMessages } from './MobileBotGroupTurnMessages'
 import { useThemedStyles } from '../theme/themed-styles'
 
 const transcript = createStructuredQuestionProjection(projectStructuredAgentStartItem)
@@ -332,16 +332,13 @@ const MobileBotGroupTurnBody = memo(function MobileBotGroupTurnBody({
                 </Text>
               ) : null}
               <MobileNativeChatNoticeContext.Provider value={notices}>
-                {shown.map((message) => (
-                  <MobileNativeChatMessage
-                    key={message.id}
-                    message={message}
-                    fontScale={fontScale}
-                    activeTurnIsWorking={working}
-                    mayStillGrow={working}
-                    withoutMeta
-                  />
-                ))}
+                <MobileBotGroupTurnMessages
+                  messages={shown}
+                  fontScale={fontScale}
+                  working={working}
+                  client={client}
+                  worktreeId={imageSource?.worktreeId ?? null}
+                />
               </MobileNativeChatNoticeContext.Provider>
               {limit ? (
                 <MobileBotGroupLimitLine
