@@ -95,6 +95,7 @@
       "botsOffByTeam": "Bots are turned off by your team, so Orca skipped this run.",
       "chatDidNotTakeRun": "The agent's chat did not take this run within {{seconds}} s.",
       "chatMoveInProgress": "This chat is being moved. No message was sent.",
+      "endpointProfileClosedToAutomations": "The endpoint profile this chat runs on no longer allows automations, so Orca withdrew this queued prompt.",
       "destinationChanged": "The automation destination changed before this run could launch.",
       "earlierRunQueued": "An earlier scheduled run was still waiting to start, so Orca skipped this one.",
       "gitIndexLocked": "Git's index.lock file is blocking this workspace, so Orca skipped this run. Wait for Git to finish. If no Git command is running here, delete the file and try again. To find it, run this in the workspace: git rev-parse --git-path index.lock",
