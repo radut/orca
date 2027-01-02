@@ -144,3 +144,31 @@ export function revealTabStripSlot(strip: HTMLElement, slot: HTMLElement): void 
     strip.scrollLeft += Math.min(left - viewStart, right - viewEnd)
   }
 }
+
+/** Mounted slots matching `matches` whose place is mostly past each edge, nearest that edge first; an enabled dock counts as shown. */
+export function findOffscreenTabStripSlots(
+  strip: HTMLElement,
+  matches: (slot: HTMLElement) => boolean
+): Record<ActiveTabDockSide, HTMLElement[]> {
+  const dock = getActiveTabDock(strip)
+  const { paddingLeft, paddingRight } = readStripMetrics(strip)
+  const viewLeft = strip.getBoundingClientRect().left + strip.clientLeft
+  const viewStart = viewLeft + paddingLeft
+  const viewEnd = viewLeft + strip.clientWidth - paddingRight
+  const sides: Record<ActiveTabDockSide, HTMLElement[]> = { start: [], end: [] }
+  for (const slot of getSlots(strip)) {
+    if (slot === dock || !matches(slot)) {
+      continue
+    }
+    // Why the centre: a tab clipped only at its edge still shows its status icon.
+    const [left, right] = getSlotNaturalSpan(strip, slot)
+    const centre = (left + right) / 2
+    if (centre < viewStart) {
+      sides.start.push(slot)
+    } else if (centre > viewEnd) {
+      sides.end.push(slot)
+    }
+  }
+  sides.start.reverse()
+  return sides
+}

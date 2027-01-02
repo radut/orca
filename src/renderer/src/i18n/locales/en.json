@@ -40528,6 +40528,12 @@
     "otherHost": "Tabs can only move between workspaces on the same host.",
     "menuItem": "Move to Workspace"
   },
+  "tabStrip": {
+    "waitingChip_one": "{{count}} waiting",
+    "waitingChip_other": "{{count}} waiting",
+    "waitingChipStart": "Show the waiting tab on the left",
+    "waitingChipEnd": "Show the waiting tab on the right"
+  },
   "pullRequestSidebar": {
     "changes": "Changes",
     "checksPassed": "{{count}} passed",
