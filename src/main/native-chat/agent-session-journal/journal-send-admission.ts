@@ -17,6 +17,8 @@ export type JournalSendAdmission = {
   queueBehindFailure?: true
   /** Nobody chose a model for this message: queued, it runs on the chat's model at delivery. */
   followsChatModel?: true
+  /** Always queue, held under this reason (a send set for later). */
+  holdReason?: string
   continuationOfTurnItemId?: string
   continuationMode?: 'usage-limit' | 'failed-turn'
   expectedContinuationLaunch?: JournalContinuationLaunch
