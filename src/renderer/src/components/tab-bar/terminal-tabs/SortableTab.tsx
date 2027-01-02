@@ -4,7 +4,7 @@ import { useMemberChatReason } from '@/lib/bots/use-bot-member-limit'
 import { useBotForWorkspace } from '@/lib/bots/workspaces/bot-workspace'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { chatPaneAddressTabId } from '../../../../../shared/agent-session/view/structured-agent-session-projection'
-import React, { useCallback, useEffect } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { useLatchedOpen } from '@/hooks/use-latched-open'
 import { PaneRestoreButton } from '@/components/pane-header/PaneRestoreButton'
 import { stripLeadingAgentTitleDecoration } from '../../../../../shared/agent-status/title/agent-title-decoration'
@@ -42,6 +42,13 @@ import { useNativeChatNamingFailure } from '../session-actions/use-native-chat-n
 import { ForkMarkedName } from '../../native-chat/fork/ForkMarkedName'
 import { forkMarkedNameText } from '../../native-chat/fork/fork-marked-name-text'
 import { TabShortcutDigitBadge } from '../strip/TabShortcutDigitBadge'
+import { ChatHeartbeatBadge } from '../../native-chat/heartbeat/ChatHeartbeatBadge'
+import { ChatHeartbeatDialog } from '../../native-chat/heartbeat/ChatHeartbeatDialog'
+import {
+  useChatHeartbeat,
+  type ChatHeartbeatChat
+} from '@/runtime/native-chat/chat-heartbeat/chat-heartbeat-registry'
+import { useTabChatHeartbeatTarget } from '@/runtime/native-chat/chat-heartbeat/use-tab-chat-heartbeat-target'
 
 import {
   LazyNativeChatNamingErrorBlock,
@@ -139,6 +146,9 @@ export default function SortableTab({
     useBotForWorkspace(tab.worktreeId),
     nativeChat?.sessionId ?? null
   )
+  const heartbeatChat = useTabChatHeartbeatTarget(tab, nativeChat?.sessionId)
+  const heartbeat = useChatHeartbeat(heartbeatChat?.target ?? null, heartbeatChat?.orcaSessionId)
+  const [heartbeatDialog, setHeartbeatDialog] = useState<ChatHeartbeatChat | null>(null)
   const {
     isEditing,
     renameValue,
@@ -305,6 +315,9 @@ export default function SortableTab({
           sessionId={nativeChat.sessionId}
         />
       ) : null}
+      {heartbeat && !isEditing ? (
+        <ChatHeartbeatBadge heartbeat={heartbeat} className="mr-1" />
+      ) : null}
       {!isEditing && (
         <TabHostChip worktreeId={tab.worktreeId} groupId={groupId} unifiedTabId={unifiedTabId} />
       )}
@@ -439,8 +452,12 @@ export default function SortableTab({
             onToggleViewMode={onToggleViewMode}
             canSplitTerminal={canSplitTerminal}
             nativeChat={nativeChat}
+            onHeartbeatOpen={heartbeatChat ? () => setHeartbeatDialog(heartbeatChat) : undefined}
           />
         </LazyOverlayBoundary>
+      ) : null}
+      {heartbeatDialog ? (
+        <ChatHeartbeatDialog chat={heartbeatDialog} onClose={() => setHeartbeatDialog(null)} />
       ) : null}
       {naming ? (
         <React.Suspense fallback={null}>
