@@ -14,7 +14,8 @@ import {
 } from './MobileNativeChatAddContextRows'
 import type {
   AddContextChoice,
-  MobileComposerImagePick
+  MobileComposerImagePick,
+  MobilePickedFileSource
 } from '../../../../platform/media-picking/media-picker-contract'
 import { useMediaPicker } from '../../../../platform/media-picking/media-picker'
 import { useRailButtonStyle } from '../../../../components/nav-bar/NavBarButton'
@@ -70,13 +71,13 @@ export function MobileNativeChatComposerAttachButton({
   rail = false
 }: {
   onAttachImages: ((pick: MobileComposerImagePick) => void) | undefined
-  onAttachFiles: (() => void) | undefined
+  onAttachFiles: ((from: MobilePickedFileSource) => void) | undefined
   structured: boolean
   isAttaching: boolean
   disabled: boolean
   /** The field the add-to-message sheet gives the focus back to, if that had it. */
   field?: { focused: boolean; ref: RefObject<TextInputInstance | null> }
-  /** The composer's add-to-message menus; without them the button opens the photo library. */
+  /** A chat's workspace-context rows; without it the sheet offers only what onAttach* can add. */
   menu?: MobileNativeChatAddSheet
   plan?: MobileNativeChatPlanSwitch
   /** Enters goal mode; absent while it is on or where the chat has none. */
@@ -88,8 +89,7 @@ export function MobileNativeChatComposerAttachButton({
   const picker = useMediaPicker()
   const [attachOpen, setAttachOpen] = useState(false)
   const hadFocus = useRef(false)
-  // Without a menu (an item comment) the + adds photos only, so it opens the library at once.
-  if (!onAttachImages && !(structured && menu)) {
+  if (!onAttachImages && !onAttachFiles && !(structured && menu)) {
     return null
   }
   const sheet = structured ? menu : undefined
@@ -102,8 +102,8 @@ export function MobileNativeChatComposerAttachButton({
       }
     } else if (choice.choice === 'camera' || choice.choice === 'photos') {
       onAttachImages?.(choice.choice === 'camera' ? 'camera' : 'library')
-    } else if (choice.choice === 'files') {
-      onAttachFiles?.()
+    } else if (choice.choice === 'files' || choice.choice === 'videos') {
+      onAttachFiles?.(choice.choice)
     } else if (choice.choice === 'workspaceFile') {
       sheet?.openFileMenu()
     } else if (choice.choice === 'skills' || choice.choice === 'commands') {
@@ -116,7 +116,7 @@ export function MobileNativeChatComposerAttachButton({
   }
   // On the served page the shell draws the sheet, so the photo library never reaches the page.
   const { openAddContext, recentPhotos: library } = picker
-  const openSheet = openAddContext
+  const open = openAddContext
     ? () => {
         const options = {
           images: onAttachImages !== undefined,
@@ -132,7 +132,6 @@ export function MobileNativeChatComposerAttachButton({
         })
       }
     : () => setAttachOpen(true)
-  const open = menu ? openSheet : () => onAttachImages?.('library')
   const attachPress = () => {
     hadFocus.current = field?.focused === true
     Keyboard.dismiss()
@@ -140,11 +139,7 @@ export function MobileNativeChatComposerAttachButton({
   }
   const button = (
     <AttachPress
-      label={
-        menu
-          ? t('chat.composer.addToMessage', 'Add to message')
-          : t('chat.composer.attachImage', 'Attach image')
-      }
+      label={t('chat.composer.addToMessage', 'Add to message')}
       isAttaching={isAttaching}
       disabled={disabled}
       onPress={attachPress}
@@ -153,30 +148,30 @@ export function MobileNativeChatComposerAttachButton({
   return (
     <>
       {rail ? <NavRailButton slot="add">{button}</NavRailButton> : button}
-      {menu ? (
-        <MobileNativeChatAddContextSheet
-          visible={attachOpen}
-          onClose={() => setAttachOpen(false)}
-          onDismissed={() => {
-            if (hadFocus.current) {
-              field?.ref.current?.focus()
-            }
-          }}
-          onPhotos={onAttachImages && (() => onAttachImages('library'))}
-          onCamera={onAttachImages && (() => onAttachImages('camera'))}
-          library={library}
-          onRecentPhotos={
-            onAttachImages && library
-              ? (ids) => onAttachImages({ recentPhotos: library.pick(ids), release: () => {} })
-              : undefined
+      <MobileNativeChatAddContextSheet
+        visible={attachOpen}
+        onClose={() => setAttachOpen(false)}
+        onDismissed={() => {
+          if (hadFocus.current) {
+            field?.ref.current?.focus()
           }
-          actions={mobileNativeChatAttachActions({ onFiles: onAttachFiles, t })}
-        >
-          {(closeThen) => (
-            <MobileNativeChatAddContextRows {...{ sheet, plan, onGoal, closeThen }} />
-          )}
-        </MobileNativeChatAddContextSheet>
-      ) : null}
+        }}
+        onPhotos={onAttachImages && (() => onAttachImages('library'))}
+        onCamera={onAttachImages && (() => onAttachImages('camera'))}
+        library={library}
+        onRecentPhotos={
+          onAttachImages && library
+            ? (ids) => onAttachImages({ recentPhotos: library.pick(ids), release: () => {} })
+            : undefined
+        }
+        actions={mobileNativeChatAttachActions({
+          onFiles: onAttachFiles && (() => onAttachFiles('files')),
+          onVideos: onAttachFiles && (() => onAttachFiles('videos')),
+          t
+        })}
+      >
+        {(closeThen) => <MobileNativeChatAddContextRows {...{ sheet, plan, onGoal, closeThen }} />}
+      </MobileNativeChatAddContextSheet>
     </>
   )
 }
