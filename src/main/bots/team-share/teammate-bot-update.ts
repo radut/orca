@@ -42,6 +42,8 @@ const TEAMMATES_WHO_CHANGE: Record<keyof BotUpdates, 'chats' | 'settings' | 'own
     projectSecretGrants: 'settings',
     skillProjects: 'settings',
     notifications: 'owner',
+    // Which of the owner's computers and fleet workers run it.
+    runsOn: 'owner',
     slackMirror: 'owner',
     slack: 'connector',
     slackApps: 'connector',

@@ -273,6 +273,7 @@ export function applyBotUpdates(bot: Bot, updates: BotHostUpdates): Bot {
     cancelledWait,
     lookAtRevision,
     lookAtEpoch,
+    runsOn,
     codeWork,
     questions,
     ...rest
@@ -282,6 +283,11 @@ export function applyBotUpdates(bot: Bot, updates: BotHostUpdates): Bot {
     ...rest,
     ...(codeWork !== undefined ? { codeWork: codeWork ?? undefined } : {}),
     ...(questions !== undefined ? { questions: questions ?? undefined } : {})
+  }
+  if (runsOn === null) {
+    delete next.runsOn
+  } else if (runsOn !== undefined) {
+    next.runsOn = runsOn
   }
   if (projectId === null) {
     delete next.projectId

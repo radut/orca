@@ -74,6 +74,8 @@ const FIELDS: Record<keyof Bot, 'goes' | 'chat' | 'event' | 'here' | 'made'> = {
   handedPairedWorkspaces: 'here',
   sidebarOrder: 'here',
   remoteOfferKickoff: 'here',
+  // Names this computer's fleet workers, which the new computer doesn't have.
+  runsOn: 'here',
   deleting: 'here',
   // Only in answers, never saved.
   workChoiceDefaults: 'here',

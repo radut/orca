@@ -101,6 +101,9 @@ export async function updateBot(params: BotUpdateParams, context: RpcContext) {
   if (share) {
     refuseTeammateBotUpdate(share, u)
   }
+  if (u.runsOn !== undefined) {
+    ownerOnly(context, 'Only your owner chooses which computers your automations run on, in Orca.')
+  }
   const hasSetupMutation =
     u.setupEdit !== undefined || u.agent !== undefined || u.launch !== undefined
   const sw = createBotUpdateSwitchTracker(
