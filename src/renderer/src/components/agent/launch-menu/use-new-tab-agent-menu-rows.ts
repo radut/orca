@@ -231,7 +231,8 @@ export function useAgentMenuObservation(
   const model: NewTabAgentMenuModel = loading
     ? {
         state: 'loading',
-        placeholderCount: Math.max(chatAgents.length, detection.detectedIds?.length ?? 0, 2)
+        placeholderCount: Math.max(chatAgents.length, detection.detectedIds?.length ?? 0, 2),
+        executionHostId: facts.executionHostId
       }
     : {
         state: 'settled',

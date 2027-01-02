@@ -35,7 +35,7 @@ export type NativeChatHandOff = {
 export function useNativeChatHandOff({
   pane,
   directory,
-  messages,
+  readMessages,
   epoch,
   focusComposer
 }: {
@@ -44,7 +44,7 @@ export function useNativeChatHandOff({
     'tabId' | 'groupId' | 'sessionId' | 'target' | 'agent' | 'isVisible'
   >
   directory: NativeChatFileLinkContext | null
-  messages: readonly NativeChatMessage[]
+  readMessages: () => readonly NativeChatMessage[]
   epoch: string | null
   focusComposer: () => void
 }): NativeChatHandOff {
@@ -106,6 +106,7 @@ export function useNativeChatHandOff({
     }
     active.current = current
     setAttempt(current)
+    const messages = readMessages()
     const context = await withTimeout(
       (async () => {
         if (
@@ -185,7 +186,7 @@ export function useNativeChatHandOff({
     pane.target,
     chatTab,
     chatNaming,
-    messages
+    readMessages
   ])
   const open = useCallback(() => {
     sameAgent.current = false
@@ -211,6 +212,7 @@ export function useNativeChatHandOff({
             retire()
           }
         }}
+        onCancelAutoFocus={focusComposer}
         onStarted={() => showNativeChatHandOff(request?.worktreeId, directory?.worktreeId)}
       />
     ) : null

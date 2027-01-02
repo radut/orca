@@ -101,14 +101,14 @@ export async function launchedUnderOtherAccount(
   child: OutgrownChildReading['child'],
   current: (() => Promise<AgentSessionAccountHome | null>) | undefined,
   currentKey: (() => string | null) | undefined,
-  authRetired?: () => boolean,
+  authRetired?: () => boolean | Promise<boolean>,
   keepChild?: boolean,
   linkedKey?: () => string | null
 ): Promise<boolean> {
   if (!child || child.phase === 'starting' || child.close) {
     return false
   }
-  if (authRetired?.() === true) {
+  if ((await authRetired?.()) === true) {
     return true
   }
   if (keepChild) {
@@ -182,7 +182,7 @@ export async function retireOutgrownStructuredAgentSessionChild(
     keepChild?: boolean
     accountReplaced?: (override?: 'spent') => void
     launchAuthRetired?: () => boolean
-    launchAuthSwitched?: () => boolean
+    launchAuthSwitched?: () => boolean | Promise<boolean>
     linkedAccountKey?: () => string | null
     launchToolsChanged?: () => Promise<boolean>
     refusedCliRefresh?: () => Promise<'due' | 'not-due' | 'pending'>

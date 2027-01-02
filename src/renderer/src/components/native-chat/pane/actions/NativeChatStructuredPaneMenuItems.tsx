@@ -47,7 +47,6 @@ export function NativeChatStructuredPaneMenuItems({
       <ChatPaneControls
         {...pane}
         lockedHome={actions.lockedHome}
-        menu
         showFocus={actions.hasFocusTarget()}
       />
       <DropdownMenuSeparator />

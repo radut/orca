@@ -4,9 +4,9 @@ import { Clock } from 'lucide-react-native'
 import type { StructuredAgentSessionOptionWriteOptions } from '../../../../../../src/shared/agent-session/options/reconciliation/structured-agent-session-options-write-owner'
 import { BottomDrawer } from '../../../../components/bottom-drawer/BottomDrawer'
 import { ListGroup, LIST_LEADING_INSET } from '../../../../components/list/ListGroup'
-import { MobileAgentIcon } from '../../../../components/icons/MobileAgentIcon'
 import { SheetHeader } from '../../../../components/nav-bar/SheetHeader'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
+import { useMobileTuiAgentLabels } from '../../../../agents/use-mobile-tui-agent-label'
 import { useMobileModelCliUpdate } from './use-mobile-model-cli-update'
 import { useMoreModelsShown } from './use-more-models-shown'
 import { mobileUltracodeOptions } from './mobile-ultracode-options'
@@ -38,6 +38,7 @@ import {
   SessionOptionSummaryRow
 } from './MobileNativeChatSessionOptionRows'
 import {
+  AgentOptionIcon,
   MobileHarnessSwitchQueryBridge,
   MobileNativeChatAgentSubPage,
   MobileNativeChatAgentSummaryRow,
@@ -133,9 +134,10 @@ function PickersBody(
     }
     wasOpen.current = open
   }, [open, controller.optionSurface])
+  const agentLabel = useMobileTuiAgentLabels()
   const { pendingId } = controller
   const page = presentation?.page ?? null
-  const v = resolvePickerLists(controller.snapshot, harnessSwitch, pickerData, page)
+  const v = resolvePickerLists(controller.snapshot, harnessSwitch, pickerData, page, agentLabel)
   const { permission, model } = v
   const {
     homeRows,
@@ -260,7 +262,7 @@ function PickersBody(
         leading={controller.heldPick || turnPick ? Clock : undefined}
         leadingElement={
           v.switchingTarget && v.pendingSwitch ? (
-            <MobileAgentIcon agentId={v.pendingSwitch.agent} size={15} />
+            <AgentOptionIcon option={v.agentOption(v.pendingSwitch.agent)} size={15} />
           ) : undefined
         }
         accessibleName={pillAccessibleName}
@@ -402,7 +404,7 @@ function PickersBody(
                   <ListGroup>
                     {v.hasAgentSwitch ? (
                       <MobileNativeChatAgentSummaryRow
-                        agent={v.selectedAgent ?? v.activeAgent!}
+                        option={v.agentOption(v.selectedAgent ?? v.activeAgent!)}
                         disabled={busy}
                         onPress={() => onNavigate(SESSION_OPTIONS_AGENT)}
                       />
@@ -426,7 +428,10 @@ function PickersBody(
                     ) : null}
                   </ListGroup>
                 ) : null}
-                <MobileNativeChatHarnessSwitchFooter harnessSwitch={harnessSwitch} />
+                <MobileNativeChatHarnessSwitchFooter
+                  harnessSwitch={harnessSwitch}
+                  agentOption={v.agentOption}
+                />
                 {turnPick ? (
                   <SessionOptionCaption>
                     {t(

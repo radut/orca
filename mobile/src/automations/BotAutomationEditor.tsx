@@ -52,8 +52,9 @@ import {
   startBotAutomationSave
 } from './bot-automation-kept-text'
 import { SavedTextChanged } from './SavedTextChanged'
-import { BotAutomationRunsOnRows } from './BotAutomationRunsOnRows'
 import { BotAutomationTargetRows } from './BotAutomationTargetRows'
+import { BotAutomationRunsOnRows } from './BotAutomationRunsOnRows'
+import { MobileAgentHostContext, mobileAgentHostKey } from '../agents/mobile-agent-host-context'
 import { BotAutomationWhenRows } from './BotAutomationWhenRows'
 import type { PresentAutomationSheet } from './AutomationSheets'
 import { useAutomationLeaveGuard, type AutomationLeaveSlot } from './AutomationEditorNavigation'
@@ -383,123 +384,126 @@ export function BotAutomationEditor(props: {
       onPress={bot !== null && props.bots.length > 1 && !disabled ? pickBot : undefined}
     />
   )
+  const agentHost = mobileAgentHostKey(props.hostKey)
   return (
-    <View>
-      {header}
-      <View style={styles.content}>
-        {error ? (
-          <Text accessibilityRole="alert" style={automationStyles.error}>
-            {error}
-          </Text>
-        ) : null}
-        <SectionHeader title={t('automations.mobile.name', 'Name')} first />
-        <FieldTextInput
-          style={automationStyles.input}
-          value={form.name}
-          onChangeText={(name) => change({ name })}
-          editable={!disabled}
-          accessibilityLabel={t('automations.mobile.name', 'Name')}
-        />
-        {changedElsewhere('name')}
-        <SectionHeader title={t('automations.botTarget.prompt', 'What should it do?')} />
-        <FieldTextInput
-          style={[automationStyles.input, automationStyles.multiline]}
-          value={form.prompt}
-          onChangeText={(prompt) => change({ prompt })}
-          multiline
-          editable={!disabled}
-          accessibilityLabel={t('automations.botTarget.prompt', 'What should it do?')}
-        />
-        {changedElsewhere('prompt')}
-        <SectionHeader title={t('automations.botTarget.when', 'When')} />
-        <BotAutomationWhenRows
-          draft={form}
-          hasEvents={events.length > 0}
-          once={record.once !== undefined}
-          change={change}
-          present={props.present}
-          disabled={disabled}
-          onSetUpEvents={
-            askInChat
-              ? () =>
-                  leave(() =>
-                    askInChat(
-                      t(
-                        'automations.botEvents.addDraft',
-                        'Change the automation “{{name}}” so it also runs when ',
-                        { name: record.name }
+    <MobileAgentHostContext.Provider value={agentHost}>
+      <View>
+        {header}
+        <View style={styles.content}>
+          {error ? (
+            <Text accessibilityRole="alert" style={automationStyles.error}>
+              {error}
+            </Text>
+          ) : null}
+          <SectionHeader title={t('automations.mobile.name', 'Name')} first />
+          <FieldTextInput
+            style={automationStyles.input}
+            value={form.name}
+            onChangeText={(name) => change({ name })}
+            editable={!disabled}
+            accessibilityLabel={t('automations.mobile.name', 'Name')}
+          />
+          {changedElsewhere('name')}
+          <SectionHeader title={t('automations.botTarget.prompt', 'What should it do?')} />
+          <FieldTextInput
+            style={[automationStyles.input, automationStyles.multiline]}
+            value={form.prompt}
+            onChangeText={(prompt) => change({ prompt })}
+            multiline
+            editable={!disabled}
+            accessibilityLabel={t('automations.botTarget.prompt', 'What should it do?')}
+          />
+          {changedElsewhere('prompt')}
+          <SectionHeader title={t('automations.botTarget.when', 'When')} />
+          <BotAutomationWhenRows
+            draft={form}
+            hasEvents={events.length > 0}
+            once={record.once !== undefined}
+            change={change}
+            present={props.present}
+            disabled={disabled}
+            onSetUpEvents={
+              askInChat
+                ? () =>
+                    leave(() =>
+                      askInChat(
+                        t(
+                          'automations.botEvents.addDraft',
+                          'Change the automation “{{name}}” so it also runs when ',
+                          { name: record.name }
+                        )
                       )
                     )
-                  )
-              : null
-          }
-        />
-        {events.length > 0 ? (
-          <>
-            <SectionHeader title={t('automations.botEvents.label', 'Events')} />
-            <ListGroup>
-              {[
-                ...events.map((trigger) => (
-                  <ListRow
-                    key={trigger.id}
-                    title={eventLine(trigger, t)}
-                    wrapTitle
-                    leading={<Zap size={17} color={colors.statusAmber} strokeWidth={1.8} />}
-                  />
-                )),
-                ...(askInChat
-                  ? [
-                      <ListRow
-                        key="edit-in-chat"
-                        title={t('automations.botEvents.editInChat', 'Edit in chat')}
-                        accent
-                        disabled={busy}
-                        onPress={() =>
-                          leave(() =>
-                            askInChat(
-                              t(
-                                'automations.botEvents.editDraft',
-                                'Change the automation “{{name}}”: ',
-                                { name: record.name }
+                : null
+            }
+          />
+          {events.length > 0 ? (
+            <>
+              <SectionHeader title={t('automations.botEvents.label', 'Events')} />
+              <ListGroup>
+                {[
+                  ...events.map((trigger) => (
+                    <ListRow
+                      key={trigger.id}
+                      title={eventLine(trigger, t)}
+                      wrapTitle
+                      leading={<Zap size={17} color={colors.statusAmber} strokeWidth={1.8} />}
+                    />
+                  )),
+                  ...(askInChat
+                    ? [
+                        <ListRow
+                          key="edit-in-chat"
+                          title={t('automations.botEvents.editInChat', 'Edit in chat')}
+                          accent
+                          disabled={busy}
+                          onPress={() =>
+                            leave(() =>
+                              askInChat(
+                                t(
+                                  'automations.botEvents.editDraft',
+                                  'Change the automation “{{name}}”: ',
+                                  { name: record.name }
+                                )
                               )
                             )
-                          )
-                        }
-                      />
-                    ]
-                  : [])
-              ]}
-            </ListGroup>
-          </>
-        ) : null}
-        {target && bot ? (
-          <BotAutomationTargetRows
+                          }
+                        />
+                      ]
+                    : [])
+                ]}
+              </ListGroup>
+            </>
+          ) : null}
+          {target && bot ? (
+            <BotAutomationTargetRows
+              client={client}
+              target={target}
+              bot={bot}
+              botRow={botRow}
+              agents={agents}
+              threadReplies={props.threadReplies || hostAnswersThreads(events)}
+              hasEventThread={botEventsHaveThreads(form.eventsOnly, events)}
+              {...rowControls}
+              onChange={(next) => change({ target: next })}
+            />
+          ) : (
+            <>
+              <SectionHeader title={t('automations.botTarget.runs', 'Runs')} />
+              <ListGroup>{botRow}</ListGroup>
+            </>
+          )}
+          <BotAutomationRunsOnRows
             client={client}
-            target={target}
-            bot={bot}
-            botRow={botRow}
-            agents={agents}
-            threadReplies={props.threadReplies || hostAnswersThreads(events)}
-            hasEventThread={botEventsHaveThreads(form.eventsOnly, events)}
+            value={form.runsOn}
+            botRunsOn={bot?.runsOn ?? null}
+            inChat={target?.runsIn === 'chat'}
             {...rowControls}
-            onChange={(next) => change({ target: next })}
+            onChange={(runsOn) => change({ runsOn })}
           />
-        ) : (
-          <>
-            <SectionHeader title={t('automations.botTarget.runs', 'Runs')} />
-            <ListGroup>{botRow}</ListGroup>
-          </>
-        )}
-        <BotAutomationRunsOnRows
-          client={client}
-          value={form.runsOn}
-          botRunsOn={bot?.runsOn ?? null}
-          inChat={target?.runsIn === 'chat'}
-          {...rowControls}
-          onChange={(runsOn) => change({ runsOn })}
-        />
+        </View>
       </View>
-    </View>
+    </MobileAgentHostContext.Provider>
   )
 }
 

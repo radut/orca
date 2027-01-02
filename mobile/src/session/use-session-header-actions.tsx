@@ -10,7 +10,6 @@ import { prStateIcon } from '../source-control/review/status/pr-state-token'
 import { mobileSessionHeaderMenuScopeKey } from './mobile-header-menu-target'
 import type { MobileSessionHeaderController } from './MobileSessionHeader'
 import { MobileSessionTabsButton } from './tabs/MobileSessionTabsButton'
-import { MobileNextNeedsYouButton } from '../needs-you/MobileNextNeedsYouButton'
 import type { MobileSessionTabSummary } from './tabs/mobile-session-tab-rows'
 import { isPendingTabListed } from './tabs/pending-new-tab'
 import { useCachedHostWorktrees } from './tabs/use-cached-host-worktrees'
@@ -139,9 +138,6 @@ export function useSessionHeaderActions(
           onPress={press(() => openMenu())}
         />
       ) : null}
-      <MobileNextNeedsYouButton
-        onNothingWaiting={(message) => controller.feedback.showToast(message)}
-      />
       {showsTabs ? (
         <MobileSessionTabsButton
           tabs={tabs}

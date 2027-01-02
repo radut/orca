@@ -31,6 +31,7 @@ export const ARRAY_STORE_FIELDS = new Set([
   'manualRepoOrder',
   'openFiles',
   'orcaProfiles',
+  'pinnedProjectIds',
   'projectGroups',
   'repos',
   'runtimeEnvironments',

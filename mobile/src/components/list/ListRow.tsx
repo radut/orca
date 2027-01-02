@@ -78,6 +78,8 @@ type ListRowProps = {
   valueColor?: string
   /** A small mark before the value, e.g. an agent's logo. */
   valueIcon?: ReactNode
+  /** A long value gives way instead of a short title. */
+  keepTitle?: boolean
   /** Anything after the value: a switch, a badge, a spinner. */
   accessory?: ReactNode
   /** Draws ›: the row pushes another page, or a page inside its sheet. */
@@ -141,6 +143,7 @@ export function ListRow({
   valueLines: askedValueLines = 1,
   valueColor,
   valueIcon,
+  keepTitle = false,
   accessory,
   navigates = false,
   picker = false,
@@ -225,7 +228,7 @@ export function ListRow({
     </>
   )
   const main = (
-    <View style={listRowStyles.main}>
+    <View style={[listRowStyles.main, keepTitle && listRowStyles.mainKept]}>
       {fullWidthDetail ? (
         <View style={listRowStyles.titleLine}>
           <View style={listRowStyles.titleLineTitle}>{titleText}</View>
@@ -420,6 +423,7 @@ const listRowStylesSheet = themedStyleSheet((colors) => ({
   leading: { minWidth: LIST_LEADING_SLOT, alignItems: 'center', justifyContent: 'center' },
   leadingTop: { alignSelf: 'flex-start' },
   main: { flex: 1, minWidth: 0, gap: 2 },
+  mainKept: { flexShrink: 0, flexBasis: 'auto' },
   // Wraps so a title too long for the line pushes the trailing status under it, not beside it.
   titleLine: {
     flexDirection: 'row',

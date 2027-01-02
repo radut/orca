@@ -29,6 +29,12 @@ const matchesRow = (
     WORKSPACE_NAME_SEARCH_PAIRS
   )
 
+// The All heading names no workspace, so search never matches it.
+const isAllLane = (section: Section): boolean => {
+  const key = section.collapseKey ?? section.key
+  return key === 'all' || key.startsWith('all:host:')
+}
+
 const rowIdentity = (row: Worktree): string => `${row.hostId ?? ''}\0${row.worktreeId}`
 
 /** Narrow feed sections to `query` while preserving enclosing host and project-group headers. */
@@ -77,7 +83,7 @@ export function narrowFeedSections(
       ...new Set([
         ...(host ? [host.section.title] : []),
         ...groups.map((frame) => frame.section.title),
-        section.title
+        ...(isAllLane(section) ? [] : [section.title])
       ])
     ]
     let matchedGroupDepth = Number.POSITIVE_INFINITY
@@ -127,7 +133,8 @@ export function narrowFeedSections(
     while (groups.length > 0 && (groups.at(-1)?.depth ?? -1) >= depth) {
       groups.pop()
     }
-    const matchedByTitle = inMatchedAncestor() || nameSearchMatches(query, [section.title])
+    const matchedByTitle =
+      inMatchedAncestor() || (!isAllLane(section) && nameSearchMatches(query, [section.title]))
     if (section.isProjectGroup) {
       const data = filterData(section, matchedByTitle)
       const folderCount = data.filter(

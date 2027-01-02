@@ -78,7 +78,7 @@ async function showHiddenAgents(client: RpcClient): Promise<void> {
   }
 }
 
-export type AgentActivityFailure = Readonly<{ hostId: string; needsDesktopWindow: boolean }>
+type AgentActivityFailure = Readonly<{ hostId: string; needsDesktopWindow: boolean }>
 
 export async function sendAgentActivity(
   client: RpcClient,

@@ -4,6 +4,7 @@ import type { SqlJournalQueuedMessages } from '../../agent-session-journal/store
 import type { AgentJournalMessageItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
 import { isOrchestrationMessage } from '../../../../shared/agent-session/journal/agent-session-message-source'
 import {
+  QueuedMessageNotOwedError,
   QueuedMessageWithdrawnError,
   type QueuedMessageOwed
 } from '../../agent-session-journal/queued-messages/queued-message-consume-error'
@@ -36,18 +37,21 @@ export function admitQueuedMessage(
 ): (() => QueuedMessageOwed) | undefined {
   const owed = queuedMessageOwed(deps, sessionId, body)
   if (!owed || owed() !== 'stale') {
-    deps.assertQueuedMessageAllowed?.(sessionId, messageId)
+    deps.assertQueuedMessageAllowed?.(sessionId, messageId, body.typedBy)
   }
   return owed
 }
 
-/** A card whose turn ended for good returns as stopped, one that may never go is withdrawn, and any
- *  other refusal is held as a failed send. */
+/** A card whose turn ended for good returns as stopped, a stale one or one that may never go is
+ *  withdrawn, and any other refusal is held as a failed send. */
 export function settleRefusedQueuedCard(
   queuedMessages: Pick<SqlJournalQueuedMessages, 'hold' | 'returnStopped' | 'withdraw'>,
   messageId: string,
   error: unknown
 ): Promise<unknown> {
+  if (error instanceof QueuedMessageNotOwedError && error.owed === 'stale') {
+    return queuedMessages.withdraw([messageId], undefined, true)
+  }
   if (error instanceof QueuedMessageWithdrawnError) {
     return queuedMessages.withdraw([messageId])
   }

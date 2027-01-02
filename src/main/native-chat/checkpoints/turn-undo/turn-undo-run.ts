@@ -81,7 +81,9 @@ async function captureUndoCheckpoint(
       gitCommonDir: null,
       capturedAt: startedAt
     },
-    signal: AbortSignal.timeout(RESTORE_MUTATION_TIMEOUT_MS)
+    signal: AbortSignal.timeout(RESTORE_MUTATION_TIMEOUT_MS),
+    // Warms no index after a timeout either, for the same reason.
+    onCaptureTimeout: () => {}
   })
   // A failed save leaves an earlier Undo's row behind; never pair with it.
   const row = await lookup(deps.storage, scope, itemId)

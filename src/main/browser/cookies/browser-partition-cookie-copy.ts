@@ -25,7 +25,7 @@ import { readJsonCookiePartition } from './sources/browser-cookie-source-partiti
 import { isBrowserRoutePartition } from '../routing/partitions/browser-route-identity'
 import { browserSessionRegistry } from '../sessions/profiles/browser-session-registry'
 
-export type BrowserPartitionCookieCopyPlan = {
+type BrowserPartitionCookieCopyPlan = {
   writes: CookieClearIdentity[]
   /** Skip and reject counts; the copy adds the write results. */
   counts: WslMoveBrowserCookieCopyCounts

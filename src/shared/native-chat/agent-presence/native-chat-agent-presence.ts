@@ -31,6 +31,8 @@ export type NativeChatAgentPresenceObservation = {
   shellReturn?: number
   sessionId: string | null
   transcriptPath?: string | null
+  /** The host saw `sessionId` exit itself, so a different one than the exit shown ended since. */
+  hostNamedExit?: boolean
   now: number
 }
 
@@ -93,7 +95,11 @@ export function nextNativeChatAgentPresence(
     ) {
       return previous
     }
-    if (!previous.exit) {
+    const newerExit =
+      observation.hostNamedExit === true &&
+      observation.sessionId !== null &&
+      observation.sessionId !== previous.exit?.sessionId
+    if (!previous.exit || newerExit) {
       return {
         exit: {
           at: observation.now,

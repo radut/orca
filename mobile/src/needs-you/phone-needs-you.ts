@@ -57,16 +57,20 @@ export function phoneNeedsYouTarget(
   })
 }
 
+/** Only what the phone can open counts, in the badge as in "Next". */
+export function openablePhoneNeedsYou(
+  entries: readonly PhoneNeedsYouEntry[]
+): PhoneNeedsYouEntry[] {
+  return entries.filter((entry) => phoneNeedsYouTarget(entry)?.sessionTarget)
+}
+
 let lastOpenedKey: string | null = null
 
 /** The entry after the one "Next" last opened, wrapping to the oldest; null when nothing waits. */
 export function takeNextPhoneNeedsYou(
   entries: readonly PhoneNeedsYouEntry[]
 ): PhoneNeedsYouEntry | null {
-  const next = nextNeedsYou(
-    entries.filter((entry) => phoneNeedsYouTarget(entry)?.sessionTarget),
-    lastOpenedKey
-  )
+  const next = nextNeedsYou(openablePhoneNeedsYou(entries), lastOpenedKey)
   lastOpenedKey = next?.key ?? null
   return next
 }

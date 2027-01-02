@@ -111,6 +111,8 @@ export const SendParams = lazyZodSchema(() =>
       /** Host-held draft while active; gate strict payloads on agent-session.queued-messages.v2.
        * Operation fingerprint only, never body fingerprint. */
       delivery: z.literal('queue-if-active').optional(),
+      /** Written as a waiting card; gate strict payloads on agent-session.send-behind-turn.v1. */
+      writtenBehindTurn: z.literal(true).optional(),
       /** Preserve composer options until dispatch; requires agent-session.send-options.v1. Operation fingerprint only. */
       options: AgentSessionOptions.optional(),
       selection: AgentSessionSelectionSchema.optional(),
@@ -233,6 +235,16 @@ export const QueuedMessageSendParams = lazyZodSchema(() =>
       .regex(/^[0-9a-f]{64}$/)
       .optional()
   })
+)
+
+/** Older clients and explicit deletes only identify the card; replacement deletes check its text. */
+export const QueuedMessageDeleteParams = lazyZodSchema(() =>
+  QueuedMessageActionParams.extend({
+    expectedBodyFingerprint: z
+      .string()
+      .regex(/^[0-9a-f]{64}$/)
+      .optional()
+  }).strict()
 )
 
 /** Set when a held card sends; gate on agent-session.scheduled-send.v1. */

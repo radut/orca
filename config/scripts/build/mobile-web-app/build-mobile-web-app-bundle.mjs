@@ -52,6 +52,7 @@ import {
 } from './mobile-web-source-maps.mjs'
 import { renameOutputsByContent, routeChunkNames } from './mobile-web-app-output-names.mjs'
 import {
+  DIRECT_EVAL_MODULES,
   ROUTE_ENTRY_NAMESPACE,
   appScreenOutputs,
   chunksToAbsorb,
@@ -285,15 +286,6 @@ export function mobileWebAppBuildOptions(routes, catalogKeep = null) {
       'react-native': 'react-native-web',
       '@react-native-async-storage/async-storage': PAGE_ASYNC_STORAGE_MODULE,
       zod: MOBILE_ZOD_PACKAGE,
-      // Shared code decodes entities too; without this the page ships the root copy beside markdown-it's.
-      'entities/lib/decode.js': join(
-        mobileDir,
-        'node_modules',
-        'entities',
-        'lib',
-        'esm',
-        'decode.js'
-      ),
       // Shared composer helpers import the editor too; one copy, or its schema and selections disagree.
       '@tiptap/core': join(mobileDir, 'node_modules', '@tiptap', 'core'),
       '@tiptap/pm': join(mobileDir, 'node_modules', '@tiptap', 'pm')
@@ -443,7 +435,7 @@ function entryOutput(metafile) {
 // page's modules can name (catalog contents never steer the module graph); a second merges those
 // chunks and scopes each locale catalog to those keys. `catalogKeep` is that scope.
 export async function buildMobileWebAppScripts(routes) {
-  const chunks = { lazyRouteModule: ROUTE_MANIFEST_MODULE }
+  const chunks = { lazyRouteModule: ROUTE_MANIFEST_MODULE, evalModules: DIRECT_EVAL_MODULES }
   const split = await buildWithRolldown(mobileWebAppBuildOptions(routes), chunks)
   const entryOutputPath = entryOutput(split.metafile)
   const sharedModules = sharedModulesToMerge(split.metafile, entryOutputPath)

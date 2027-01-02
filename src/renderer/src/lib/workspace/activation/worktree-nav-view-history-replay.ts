@@ -8,10 +8,15 @@ export function applyWorktreeNavViewEntry(entry: WorktreeNavHistoryViewEntry): v
     useAppStore.getState().showStartPage(entry.id)
     return
   }
+  if (typeof entry === 'object' && entry.kind === 'plugin-page') {
+    useAppStore.getState().setActiveView('plugins')
+    return
+  }
   if (
     entry === 'automations' ||
     entry === 'artifacts' ||
     entry === 'skills' ||
+    entry === 'plugins' ||
     entry === 'agents'
   ) {
     if (entry === 'automations') {

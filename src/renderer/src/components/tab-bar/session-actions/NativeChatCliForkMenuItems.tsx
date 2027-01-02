@@ -11,8 +11,8 @@ import {
 } from './tab-session-history-switch'
 import { runNativeChatCliFork, useNativeChatCliForkPending } from './native-chat-cli-fork-run'
 import { ChatMoveToHostMenuItem } from '../../native-chat/pane/move/ChatMoveToHostMenuItem'
-import { NativeChatWorktreeForkMenuItem } from '../../native-chat/messages/actions/NativeChatWorktreeForkMenuItem'
-import { useNativeChatWorktreeForkOffered } from '../../native-chat/messages/actions/native-chat-worktree-fork'
+import { NativeChatWorktreeForkMenuItem } from '@/components/native-chat/messages/actions/NativeChatWorktreeForkMenuItem'
+import { useNativeChatWorktreeForkOffered } from '@/components/native-chat/messages/actions/native-chat-worktree-fork'
 
 export function NativeChatCliForkMenuItems({
   tab,

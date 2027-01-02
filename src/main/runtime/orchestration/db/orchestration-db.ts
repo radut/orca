@@ -33,6 +33,7 @@ import { installOrchestrationCacheRevisions } from './cache-revisions/orchestrat
 import { installUnreadWorkerReportDispatchesSchema } from './messages/unread-worker-report-dispatches-schema'
 import { installOpenBotRequestsSchema } from './bot-requests/bot-request-open-index'
 import { BotGroupDb } from './bot-groups/bot-group-store-db'
+import { BotChatShareStore } from './bot-requests/bot-chat-share-store'
 import { BotConversationActsForStore } from './bot-requests/bot-conversation-acts-for-store'
 import { BotRequestOutcomeStore } from './bot-requests/bot-request-outcomes'
 import { BotRequestStore } from './bot-requests/bot-request-store'
@@ -109,7 +110,6 @@ import { FederationRelayReportStore } from '../legacy-remote/federation-relay-re
 import { FederationRelayAckStore } from './federation/federation-relay-ack'
 import { FederationRelayImportStore } from '../legacy-remote-home/federation-relay-import'
 import { OrchestrationResetStore } from './reset/orchestration-reset'
-import { remoteOwnedDockNotice } from '../dock/worker-dock-remote-owned'
 
 export class OrchestrationDb extends OrchestrationConnection {
   readonly runs = new RunStore(this)
@@ -181,6 +181,7 @@ export class OrchestrationDb extends OrchestrationConnection {
   readonly botRequests: BotRequestStore
   readonly botRequestOutcomes: BotRequestOutcomeStore
   readonly botConversationActsFor: BotConversationActsForStore
+  readonly botChatShares: BotChatShareStore
   readonly botRunResends: BotRunResendStore
   readonly mailWakeAttempts: MailWakeAttemptStore
   readonly structuredMailSends: StructuredMailSendStore
@@ -220,6 +221,7 @@ export class OrchestrationDb extends OrchestrationConnection {
     this.botRequests = new BotRequestStore(db, this)
     this.botRequestOutcomes = new BotRequestOutcomeStore(db, this)
     this.botConversationActsFor = new BotConversationActsForStore(db)
+    this.botChatShares = new BotChatShareStore(db)
     this.botRunResends = new BotRunResendStore(db)
     this.mailWakeAttempts = new MailWakeAttemptStore(db)
     this.structuredMailSends = new StructuredMailSendStore(db, this)
@@ -258,7 +260,7 @@ export class OrchestrationDb extends OrchestrationConnection {
     createCoordinatorMailRoutingTrigger(this.db)
     rememberCurrentRunCoordinatorHandles(this.db)
     installOrchestrationCacheRevisions(this.db)
-    this.installNotices(remoteOwnedDockNotice(this))
+    this.installNotices()
     hardenOrchestrationDatabaseFiles(dbPath)
     this.watchIdleness()
   }

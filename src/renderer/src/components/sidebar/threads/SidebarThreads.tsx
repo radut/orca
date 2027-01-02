@@ -9,6 +9,7 @@ import { THREAD_HOME_GROUP_PREFIX } from '../../../../../shared/folder-workspace
 import { BOTS_GROUP_KEY } from '../../../../../shared/sidebar-list/sections/group-keys'
 import { useAllAgentPaneThreads } from '../../activity/threads/use-agent-pane-threads'
 import { SidebarSectionSplit } from '../SidebarBotsSplit'
+import { SidebarLoadingStatus } from '../SidebarLoadingStatus'
 import { SidebarSectionHeader } from '../SidebarSectionHeader'
 import { sidebarThreads, workerThread } from './sidebar-threads'
 import { NewThreadButton, ThreadDestinationPicker } from './ThreadDestinationPicker'
@@ -23,6 +24,7 @@ import { useFrontThreadKeys } from './use-front-thread-keys'
 import { useWithoutSetAsideThreads } from './use-without-set-aside-threads'
 import { useThreadMoveFocus } from './use-thread-move-focus'
 import { useThreadOpening } from './use-thread-opening'
+import { useThreadsStartupPending } from './use-threads-startup-pending'
 
 const FOLD_KEY = 'threads-section'
 
@@ -70,6 +72,7 @@ export default function SidebarThreads({
   const profile = useAppStoreKey('activeOrcaProfileId')
   const tabsRestored = useAppStoreKey('workspaceSessionReady')
   useHostThreadSync(profile, history, tabsRestored)
+  const startupPending = useThreadsStartupPending()
   const { listRef, restoreFocusAfterMove } = useThreadMoveFocus(threads, doneThreads)
   const toggleFold = useCallback(() => appStoreActions.toggleCollapsedGroup(FOLD_KEY), [])
   const { busy, launch, open, cancelReopen } = useThreadOpening({
@@ -133,6 +136,7 @@ export default function SidebarThreads({
           </>
         }
       />
+      {!folded && (startupPending || !history.ready) && <SidebarLoadingStatus section="threads" />}
       {!folded && history.ready && (
         <ThreadList
           listRef={listRef}

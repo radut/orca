@@ -1,4 +1,5 @@
 import { isCompletePRCheckOwner } from '#shared/github/checks/complete-pr-check-owner'
+import { getPRCheckRerunHeadSha } from '#shared/github/checks/pr-check-head'
 import { usePRCheckRefreshOwner } from '@/lib/work-items/github/use-pr-check-refresh-owner'
 import { getChecksTabSummaryPresentation } from '@/components/github-item-dialog/inspect-pull-request/checks-tab-summary'
 import React, {
@@ -188,6 +189,7 @@ export function ChecksTab({
         repoPath,
         item: checkOwner,
         headSha: checkOwner.headSha,
+        expectedHeadSha: getPRCheckRerunHeadSha(list, checkOwner.headSha),
         prRepo,
         failedOnly,
         mountedRef,
@@ -197,6 +199,7 @@ export function ChecksTab({
       canUseChecksRepoContext,
       handleRefresh,
       checkOwner,
+      list,
       mountedRef,
       prRepo,
       runtimeHost,

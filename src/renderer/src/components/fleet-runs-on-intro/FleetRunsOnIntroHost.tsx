@@ -1,21 +1,15 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
-import { useBotWorkIntroDue } from '@/components/bot-work-intro/BotWorkIntroHost'
 import {
   sidebarSectionsIntroBlocked,
   SIDEBAR_SECTIONS_INTRO_BLOCKERS,
   sidebarSectionsIntroDue
 } from '@/components/sidebar/sections-intro/sidebar-sections-intro-due'
-import { useUnifiedIntroShowing } from '@/components/sidebar/unified-intro/launcher-intro'
 import { readBots } from '@/lib/bot-catalog'
 import { openBotSettingsPage } from '@/lib/bots/settings/bot-settings-open'
 import { botSettingsKey, leaveBotSettingsPanelThen } from '@/lib/bots/settings/bot-settings-place'
-import {
-  takeAnnouncementSession,
-  useAnnouncementSessionFree
-} from '@/lib/notifications/announcement-session-turn'
-import { useNotificationCardStackOccupied } from '@/lib/notifications/notification-card-layout-vars'
+import { useCornerCardTurn } from '@/lib/notifications/corner-card-turns'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { appStoreActions } from '@/store/actions'
@@ -87,22 +81,13 @@ function runsOnBot(): ReturnType<typeof readBots>[number] | undefined {
   return readBots().find((bot) => bot.hostId === LOCAL_EXECUTION_HOST_ID && !bot.shareViewer)
 }
 
-/** The one-time card on a bot's Runs on; mounted once in the main window. It waits for the Bots card,
- *  which takes a session of its own, and for the notices already there or due. */
+/** The one-time card on a bot's Runs on; mounted once in the main window, it waits in the corner card line. */
 export function FleetRunsOnIntroHost({
-  onboarded,
-  noticeDue
+  onboarded
 }: {
   onboarded: boolean
-  /** Another card is about to open in the stack. */
-  noticeDue: boolean
 }): React.JSX.Element | null {
   const seen = useAppStoreKey('fleetRunsOnIntroSeen')
-  const [hadTurn, setHadTurn] = useState(false)
-  const stackOccupied = useNotificationCardStackOccupied()
-  const unifiedIntro = useUnifiedIntroShowing()
-  const sessionFree = useAnnouncementSessionFree('fleet')
-  const botIntroDue = useBotWorkIntroDue()
   const blocked = useAppStoreFields(
     [...SIDEBAR_SECTIONS_INTRO_BLOCKERS, 'settings'],
     (state) =>
@@ -110,24 +95,13 @@ export function FleetRunsOnIntroHost({
       sidebarSectionsIntroDue(state.settings) ||
       state.activeView === 'settings'
   )
-  const asking = !seen && sessionFree && !isPairedWebClientWindow()
+  const asking = !seen && !isPairedWebClientWindow()
   const hostReady = useFleetHostReady(asking)
   const openingSettings = useRef(false)
-  const open =
-    asking &&
-    hostReady &&
-    onboarded &&
-    !unifiedIntro &&
-    !blocked &&
-    (hadTurn || !(botIntroDue || noticeDue || stackOccupied))
-  if (open && !hadTurn) {
-    setHadTurn(true)
-  }
-  useEffect(() => {
-    if (hadTurn) {
-      takeAnnouncementSession('fleet')
-    }
-  }, [hadTurn])
+  const open = useCornerCardTurn(
+    'fleet-runs-on-intro',
+    asking && hostReady && onboarded && !blocked
+  )
   if (!open) {
     return null
   }

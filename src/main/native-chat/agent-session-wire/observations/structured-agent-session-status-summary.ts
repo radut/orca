@@ -37,6 +37,7 @@ export function structuredAgentSessionStatusSummary({
   state,
   stopping,
   compacting,
+  retrying,
   replyItemEvents,
   starting,
   usageLimitContinue,
@@ -63,6 +64,7 @@ export function structuredAgentSessionStatusSummary({
   runningPermissionMode?: string
   stopping: boolean
   compacting?: boolean
+  retrying?: AgentSessionStatusSummary['retrying']
   replyItemEvents?: readonly string[]
   childWork: Pick<AgentSessionStatusSummary, 'children' | 'backgroundTasks'>
   namingFailure: StructuredChatNamingFailure | undefined
@@ -124,6 +126,7 @@ export function structuredAgentSessionStatusSummary({
     ...(compacting && session.child && projected.status === 'working'
       ? { compacting: true as const }
       : {}),
+    ...(retrying && session.child && projected.status === 'working' ? { retrying } : {}),
     ...(replyItemEvents?.length ? { replyItemEvents } : {}),
     ...(record?.rewind?.phase === 'prepared' || record?.rewind?.phase === 'provider-succeeded'
       ? { rewindBlockedReason: 'outcome-unknown' as const }
@@ -308,6 +311,7 @@ export function releasedStructuredStatusSummary(
     startingMcpServers: _startingMcpServers,
     stopping: _stopping,
     compacting: _compacting,
+    retrying: _retrying,
     restartResume: _restartResume,
     usageLimitSwitch: _usageLimitSwitch,
     reportedModel: _reportedModel,

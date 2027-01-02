@@ -180,6 +180,7 @@ export type AgentSessionRecord = AgentSessionProviderSwitchFields & {
     installationId: string
     sessionId: string
     label: string
+    copy?: number
     through?: AgentJournalCursor
   }
   forkedFrom?: AgentSessionForkedFrom

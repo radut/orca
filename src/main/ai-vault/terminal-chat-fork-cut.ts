@@ -51,7 +51,8 @@ async function claudeCwdForSource(
  *  project folder Claude resumes from (the destination worktree's, or the source's). Null when the
  *  request asks for no cut, so the ordinary path handles it; a cut it cannot honor throws. */
 export async function copyTerminalChatForkCut(
-  args: AiVaultPrepareSessionResumeArgs
+  args: AiVaultPrepareSessionResumeArgs,
+  signal?: AbortSignal
 ): Promise<AiVaultPrepareSessionResumeResult | null> {
   if (!args.forkThroughEntryId) {
     return null
@@ -69,10 +70,10 @@ export async function copyTerminalChatForkCut(
     wslDistroForPath(args.filePath)
   )
   // Sessions sit in <home>/projects/<bucket>/<id>.jsonl; the copy goes where the new terminal's
-  // Claude resumes from: the launch's home and the destination worktree's bucket.
-  const bucket =
-    claudeDestinationBucket(await claudeCwdForSource(args.filePath, args.destinationCwd)) ??
-    basename(dirname(sourcePath))
+  // Claude resumes from: the launch's home and the destination worktree's bucket, whose path a WSL
+  // chat's Claude names inside its distro.
+  const destinationCwd = await claudeCwdForSource(args.filePath, args.destinationCwd)
+  const bucket = (await claudeDestinationBucket(destinationCwd)) ?? basename(dirname(sourcePath))
   const destinationDirectory = join(await claudeTerminalLaunchProjectsDir(sourcePath), bucket)
   await mkdir(destinationDirectory, { recursive: true })
   const copy = await materializeClaudeConversationTranscript({
@@ -80,7 +81,8 @@ export async function copyTerminalChatForkCut(
     sourceSessionId: args.sessionId,
     throughEntryId: args.forkThroughEntryId,
     destinationDirectory,
-    ...(args.destinationCwd !== undefined ? { rewriteCwd: args.destinationCwd } : {})
+    ...(destinationCwd !== undefined ? { rewriteCwd: destinationCwd } : {}),
+    ...(signal ? { signal } : {})
   })
   if (!copy) {
     throw new ChatForkSourceError(
@@ -116,20 +118,24 @@ async function claudeTerminalLaunchProjectsDir(sourcePath: string): Promise<stri
 export async function prepareTerminalChatForkForWorkspace(
   sessionId: string,
   throughEntryId: string,
-  workspacePath: string
+  workspacePath: string,
+  signal?: AbortSignal
 ): Promise<AiVaultPrepareSessionResumeResult> {
   const filePath = await findClaudeTerminalTranscript(sessionId)
   if (filePath) {
-    const cut = await copyTerminalChatForkCut({
-      agent: 'claude',
-      sessionId,
-      filePath,
-      codexHome: null,
-      executionHostId: 'local',
-      fork: true,
-      forkThroughEntryId: throughEntryId,
-      destinationCwd: workspacePath
-    })
+    const cut = await copyTerminalChatForkCut(
+      {
+        agent: 'claude',
+        sessionId,
+        filePath,
+        codexHome: null,
+        executionHostId: 'local',
+        fork: true,
+        forkThroughEntryId: throughEntryId,
+        destinationCwd: workspacePath
+      },
+      signal
+    )
     const forked = cut?.forkedSession
     if (forked) {
       return {

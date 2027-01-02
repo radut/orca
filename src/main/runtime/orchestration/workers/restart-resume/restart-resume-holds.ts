@@ -150,6 +150,15 @@ export abstract class RestartResumeHolds {
       return false
     }
     this.reopening.add(dispatchId)
+    return this.inReopenSlot(dispatchId, () => this.reopenNow(dispatchId, worker)).finally(() =>
+      this.reopening.delete(dispatchId)
+    )
+  }
+
+  protected async inReopenSlot(
+    dispatchId: string,
+    start: () => Promise<boolean>
+  ): Promise<boolean> {
     const gate = this.deps.homeAnswer?.(dispatchId) ?? null
     const answer = gate ? await gate : null
     if (answer && (answer.verdict === 'superseded' || !this.held.has(dispatchId))) {
@@ -161,10 +170,9 @@ export abstract class RestartResumeHolds {
     }
     await this.reopenSlot()
     try {
-      return await this.reopenNow(dispatchId, worker)
+      return await start()
     } finally {
       answer?.settle()
-      this.reopening.delete(dispatchId)
       this.reopensRunning -= 1
       this.reopenQueue.shift()?.()
     }

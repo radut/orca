@@ -218,7 +218,8 @@ export async function spawnAndPublishSession(
     const staged = stageStartupCommand({
       command,
       shellPath,
-      orcaBuiltLine: opts.launchAgent !== undefined
+      orcaBuiltLine: opts.launchAgent !== undefined,
+      userWroteCommand: opts.userWroteCommand
     })
     staging.current = staged
     const notice = startupStagingFailureNotice(staged)

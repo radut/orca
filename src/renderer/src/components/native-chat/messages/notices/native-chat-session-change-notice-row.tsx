@@ -6,13 +6,14 @@ import { NativeChatAutomaticSwitchRow } from '../reasoning/NativeChatSwitchingAc
 
 /** The rows that mark where a chat's session came from or moved to; null for any other notice. */
 export function nativeChatSessionChangeNoticeRow(
-  look: ReturnType<typeof nativeChatNoticeLook>
+  look: ReturnType<typeof nativeChatNoticeLook>,
+  executionHostId?: string
 ): React.JSX.Element | null {
   if (look.kind === 'forked-from') {
     return <NativeChatForkedFromRow look={look} />
   }
   if (look.kind === 'harness-switched') {
-    return <NativeChatHarnessSwitchedRow look={look} />
+    return <NativeChatHarnessSwitchedRow look={look} executionHostId={executionHostId} />
   }
   if (look.kind === 'context-handoff') {
     return <NativeChatContextHandoffRow look={look} />

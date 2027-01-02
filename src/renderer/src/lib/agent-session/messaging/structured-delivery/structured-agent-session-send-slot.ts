@@ -47,6 +47,7 @@ export type StructuredAgentSessionSendInput = {
   attachments?: readonly StructuredAgentSessionAttachment[]
   /** Asks the host to hold it as a card while the agent works; decided once, at the send. */
   delivery?: 'queue-if-active'
+  writtenBehindTurn?: true
   /** Held by the host as a card until then (epoch ms); only to a host that takes it. */
   sendAt?: number
   /** The composer's model and effort for the turn it starts, read once at the send. */
@@ -135,6 +136,7 @@ export function takeStructuredAgentSessionSendSlot(
     previewUris: attachments.map((attachment) => attachment.previewUri),
     queuedAt: input.now ?? Date.now(),
     ...(input.delivery ? { delivery: input.delivery } : {}),
+    ...(input.writtenBehindTurn ? { writtenBehindTurn: true as const } : {}),
     ...(input.sendAt !== undefined ? { sendAt: input.sendAt } : {}),
     ...(input.options ? { options: { ...input.options } } : {}),
     ...(input.selection !== undefined ? { selection: { ...input.selection } } : {}),

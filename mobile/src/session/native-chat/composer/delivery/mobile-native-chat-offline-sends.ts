@@ -389,15 +389,17 @@ export function dropMobileNativeChatOfflineSends(scope: string): void {
   write(scope, () => NO_SENDS)
 }
 
-/** The agent may come back in a new conversation, so what waits for it goes only when the person sends it there. */
-export function pauseMobileNativeChatOfflineSendsForGoneAgent(scope: string): void {
+/** The agent may come back in a new conversation, so what waits for it goes only when the person sends it there.
+ *  Only `ids` when given: entries the caller already paused once keep a later Resume or Send. */
+export function pauseMobileNativeChatOfflineSendsForGoneAgent(
+  scope: string,
+  ids?: ReadonlySet<string>
+): void {
+  const pausable = (send: MobileNativeChatOfflineSend): boolean =>
+    !send.paused && !send.sending && !send.restartHistory && (!ids || ids.has(send.id))
   write(scope, (current) =>
-    current.some((send) => !send.paused && !send.sending && !send.restartHistory)
-      ? current.map((send) =>
-          send.paused || send.sending || send.restartHistory
-            ? send
-            : { ...send, paused: 'agent-gone' as const }
-        )
+    current.some(pausable)
+      ? current.map((send) => (pausable(send) ? { ...send, paused: 'agent-gone' as const } : send))
       : current
   )
 }

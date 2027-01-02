@@ -10,10 +10,15 @@ import {
   currentWorkerEntryLayout,
   resolveWorkerThreadEntryPath
 } from '../../worker-threads/worker-thread-entry-path'
-import { durableWriteTempPath } from '../../filesystem/durable-file-write'
+import {
+  durableWriteTempPath,
+  removeStaleDurableWriteTempFiles
+} from '../../filesystem/durable-file-write'
 import type { ClaudeForkCheckpoint } from './claude-conversation-fork-boundary'
 import type { ClaudeConversationForkWork } from './claude-conversation-fork-worker-entry'
 import { ClaudeForkMessageMissingError } from './claude-fork-message-missing-error'
+
+const STALE_COPY_AGE_MS = 10 * 60_000
 
 type ConversationCopy = {
   sessionId: string
@@ -38,7 +43,10 @@ export async function materializeClaudeConversationTranscript(input: {
 }): Promise<ConversationCopy | null> {
   input.signal?.throwIfAborted()
   const destinationDirectory = input.destinationDirectory ?? dirname(input.sourcePath)
-  const temporaryPath = durableWriteTempPath(join(destinationDirectory, 'conversation.jsonl'))
+  const stagingPath = join(destinationDirectory, 'conversation.jsonl')
+  // Quitting mid-copy skips the cleanup below.
+  await removeStaleDurableWriteTempFiles(stagingPath, { minimumAgeMs: STALE_COPY_AGE_MS })
+  const temporaryPath = durableWriteTempPath(stagingPath)
   const signal = input.signal
   const failure = input.rewind
     ? 'Claude could not rewind this chat. Try again.'
@@ -60,8 +68,11 @@ export async function materializeClaudeConversationTranscript(input: {
   retryHeavyWorkers()
   const worker = await spawnClaudeConversationWorker(workerData)
   let abort: () => void = () => undefined
+  // A copy the worker published for a call that then failed or was canceled is removed below.
+  let published: string | undefined
+  let returned = false
   try {
-    return await new Promise<ConversationCopy | null>((resolve, reject) => {
+    const copy = await new Promise<ConversationCopy | null>((resolve, reject) => {
       abort = () =>
         reject(
           new AgentConversationCopyError(
@@ -69,14 +80,21 @@ export async function materializeClaudeConversationTranscript(input: {
           )
         )
       signal?.addEventListener('abort', abort, { once: true })
-      worker.once(
+      worker.on(
         'message',
         (message: {
+          publishing?: string
           result?: ConversationCopy | null
           error?: string
           notCopied?: AgentConversationNotCopiedError['reason']
           messageMissing?: boolean
         }) => {
+          if (message.publishing !== undefined) {
+            const publish = !signal?.aborted
+            published = publish ? message.publishing : undefined
+            worker.postMessage(publish ? 'publish' : 'stop')
+            return
+          }
           if (message.error && message.messageMissing && !input.rewind) {
             reject(new ClaudeForkMessageMissingError())
           } else if (message.error) {
@@ -110,10 +128,15 @@ export async function materializeClaudeConversationTranscript(input: {
         abort()
       }
     })
+    returned = true
+    return copy
   } finally {
     signal?.removeEventListener('abort', abort)
     await worker.terminate()
     await rm(temporaryPath, { force: true })
+    if (published && !returned) {
+      await rm(published, { force: true })
+    }
   }
 }
 

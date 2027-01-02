@@ -138,7 +138,7 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
   let archiveHookRan = false
   let archiveHookSkipped: ArchiveHookSkipped | undefined
   const hostId = getRepoExecutionHostId(repo)
-  const assertCompanionsClean = (): Promise<void> =>
+  const assertCompanionsClean = (beforeArchive = false): Promise<void> =>
     assertStoredWorktreeCompanionsClean(
       args.store,
       args.target.id,
@@ -146,7 +146,7 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
       args.force,
       hostId,
       args.discardSubmoduleWork,
-      args.keepCompanionChanges
+      { checkForcedChanges: args.keepCompanionChanges, beforeArchive }
     )
   const isCheckoutMissing = async (): Promise<boolean> =>
     (await nativeWindowsMarkerMissing(canonicalPath, localOptions)) ||
@@ -163,7 +163,7 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
     await assertNoUnshownChanges(unshownCheck, args.allowFailedArchiveHook)
   }
   if (args.keepCompanionChanges && args.runHooks && hooks?.scripts.archive) {
-    await assertCompanionsClean()
+    await assertCompanionsClean(true)
   }
   if (archiveUnreadable && args.runHooks && !(await isCheckoutMissing())) {
     assertArchiveApproved(args.approvedArchiveHash)

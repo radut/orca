@@ -1,3 +1,8 @@
+import { buildWindowsDispatchBriefPointer } from '#shared/orchestration/workers/dispatch-brief-pointer'
+import {
+  resolveTerminalOrchestrationCliCommand,
+  runtimeOrchestrationCliCommand
+} from '../../orchestration/workers/launch/orchestration-cli-command'
 import {
   assertManagedAgentAllowed,
   isManagedAgentBlocked
@@ -21,7 +26,10 @@ import {
   type SleepingAgentLaunchConfig
 } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
 import { isTuiAgentEnabled } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
-import { customAgentIdOfLaunch } from '#shared/agent-session/lifecycle/resume/custom-agent-resume'
+import {
+  customAgentIdOfLaunch,
+  resolveRecordedFreshLaunch
+} from '#shared/agent-session/lifecycle/resume/custom-agent-resume'
 import { buildAgentResumeStartupPlan } from '../../../../shared/agent-launch/startup/tui-agent-resume-startup'
 import type { ClaudeResumeFolder } from '../../../../shared/agent-launch/startup/claude-resume-folder'
 import { nameLocalTypedLineShell } from './agent-launch-typed-line-shell'
@@ -61,6 +69,7 @@ type ResumableAgentSessionSource = {
   launchConfig?: SleepingAgentLaunchConfig
   /** Explicit launch model/effort to carry onto the resumed command (e.g. worker follow-up). */
   launchPreferences?: AgentLaunchPreferences
+  workerDispatchId?: string
   /** Resume in the workspace folder, not the one the transcript recorded (a worker moved here). */
   resumeInWorktree?: boolean
 }
@@ -81,6 +90,7 @@ export type MobileTerminalCommand = {
 export type MobileTerminalResumeCommand = MobileTerminalCommand & {
   command: string
   resumeProviderSession: AgentProviderSessionMetadata
+  startupPromptCarried?: true
 }
 
 function normalizeOriginConnectionId(connectionId: string | null | undefined): string | null {
@@ -163,7 +173,19 @@ export class RuntimeMobileTerminalCommands {
     if (agentLaunchExceedsManagedPermissions(plannedLaunchCheck(resumeInputs))) {
       return null
     }
-    const startupPlan = buildAgentResumeStartupPlan(resumeInputs)
+    const workerBrief =
+      record.agent === 'codebuddy' && record.workerDispatchId
+        ? buildWindowsDispatchBriefPointer(
+            record.workerDispatchId,
+            resolveTerminalOrchestrationCliCommand({
+              connectionId: workspace.connectionId,
+              worktreeId: workspace.id,
+              isWsl: process.platform === 'win32' && resumeInputs.agentHostPlatform === 'linux',
+              runtimeCliCommand: runtimeOrchestrationCliCommand()
+            })
+          )
+        : undefined
+    const startupPlan = buildAgentResumeStartupPlan({ ...resumeInputs, workerBrief })
     if (!startupPlan) {
       return null
     }
@@ -174,6 +196,7 @@ export class RuntimeMobileTerminalCommands {
       launchAgent: record.agent,
       startupCommandDelivery: startupPlan.startupCommandDelivery,
       launchRuntime,
+      ...(workerBrief ? { startupPromptCarried: true as const } : {}),
       resumeProviderSession: providerSession
     }
   }
@@ -198,7 +221,16 @@ export class RuntimeMobileTerminalCommands {
     }
     const stored = store.getSettings()
     assertManagedAgentAllowed(opts.agent)
+    if (!isTuiAgentEnabled(opts.agent, stored.disabledTuiAgents)) {
+      throw new Error('Selected agent is disabled. Choose an enabled agent before creating.')
+    }
+    const launchRuntime = this.host.resolveAgentLaunchRuntime(workspace, opts.agent)
     const recorded = opts.recordedLaunch
+      ? resolveRecordedFreshLaunch(opts.recordedLaunch, agentLaunchQuotingShell(launchRuntime))
+      : undefined
+    if (recorded === null) {
+      throw new Error('custom_agent_unavailable')
+    }
     // A recorded launch replays its own command and model; the recipe keeps no effort, so today's options stay.
     const settings = recorded
       ? {
@@ -217,10 +249,6 @@ export class RuntimeMobileTerminalCommands {
             : {})
         }
       : stored
-    if (!isTuiAgentEnabled(opts.agent, settings.disabledTuiAgents)) {
-      throw new Error('Selected agent is disabled. Choose an enabled agent before creating.')
-    }
-    const launchRuntime = this.host.resolveAgentLaunchRuntime(workspace, opts.agent)
     const plannedInputs = resolveWslHostAgentLaunchInputs(
       resolveAgentStartupPlanInputs({
         agent: opts.agent,

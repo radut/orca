@@ -19,6 +19,9 @@ import { glassSurface } from '../../components/glass/glass-surface'
 import { pressFeedbackStyle } from '../../components/controls/press-feedback'
 import { DIM_FADE } from '../../components/motion/dim-fade'
 import { StatusDot } from '../../components/feedback/StatusDot'
+import { TransientToast, useTransientToast } from '../../components/feedback/TransientToast'
+import { MobileNextNeedsYouButton } from '../../needs-you/MobileNextNeedsYouButton'
+import { usePhoneNeedsYouCount } from '../../needs-you/use-open-next-needs-you'
 import { useNow } from '../../hooks/use-now'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useReduceMotion } from '../../platform/accessibility/use-reduced-motion'
@@ -98,6 +101,9 @@ export function MobileSessionSidebar({
   const { askAboutUnsavedNote, handleCloseSessionTab } = controller.closeActions
   const { handleOpenNewTab, createTabBusy } = controller.panelRoutes
   const { statusDot } = controller.presentation
+  // The session's own toast sits under this pane, so the pane raises its own.
+  const nextToast = useTransientToast()
+  const needsYouCount = usePhoneNeedsYouCount(sidebar.open, now)
   const stopConfirm = useMobileSessionTabStopConfirm(
     handleCloseSessionTab,
     tabs,
@@ -126,18 +132,13 @@ export function MobileSessionSidebar({
   const handlers = {
     pick,
     ask: stopConfirm.ask,
-    askNote: askAboutUnsavedNote,
-    close: handleCloseSessionTab
+    askNote: askAboutUnsavedNote
   }
   const latest = useRef(handlers)
   useEffect(() => {
     latest.current = handlers
   })
   const onPick = useCallback((tab: MobileSessionTabSummary['tab']) => latest.current.pick(tab), [])
-  const closeTab = useCallback<typeof handleCloseSessionTab>(
-    (tab, closingTogether) => latest.current.close(tab, closingTogether),
-    []
-  )
   const askNote = useCallback<typeof askAboutUnsavedNote>((tab) => latest.current.askNote(tab), [])
   const keepsRunningOnClose = useMobileSessionKeepRunningOnClose(client, tabs)
   const holdsUnsent = useCallback(
@@ -222,17 +223,24 @@ export function MobileSessionSidebar({
           { paddingTop: insets.top + spacing.md }
         ]}
       >
-        <Text style={styles.titleText} numberOfLines={2} accessibilityRole="header">
-          {worktreeName || t('session.header.terminalTitle', 'Terminal')}
-        </Text>
-        <View style={styles.placeRow}>
-          {connectionIssue ? (
-            <StatusDot state={statusDot.state} verdict={statusDot.verdict} />
-          ) : null}
-          <Text style={styles.placeText} numberOfLines={1}>
-            {place}
+        <View style={styles.headerText}>
+          <Text style={styles.titleText} numberOfLines={2} accessibilityRole="header">
+            {worktreeName || t('session.header.terminalTitle', 'Terminal')}
           </Text>
+          <View style={styles.placeRow}>
+            {connectionIssue ? (
+              <StatusDot state={statusDot.state} verdict={statusDot.verdict} />
+            ) : null}
+            <Text style={styles.placeText} numberOfLines={1}>
+              {place}
+            </Text>
+          </View>
         </View>
+        <MobileNextNeedsYouButton
+          count={needsYouCount}
+          onNothingWaiting={nextToast.showToast}
+          onOpening={sidebar.docked ? undefined : sidebar.close}
+        />
       </View>
       <Animated.ScrollView
         ref={scrollRef}
@@ -261,7 +269,7 @@ export function MobileSessionSidebar({
             <MobileSessionSidebarTabs
               activeSessionTabId={activeSessionTabId}
               askAboutUnsavedNote={askNote}
-              handleCloseSessionTab={closeTab}
+              handleCloseSessionTab={handleCloseSessionTab}
               tabs={tabs}
               drag={drag}
               onMoveTab={onMoveTab}
@@ -311,6 +319,10 @@ export function MobileSessionSidebar({
         )}
       </Pressable>
       {stopConfirm.confirm}
+      <TransientToast
+        message={nextToast.message}
+        bottomInset={pillBottom + PILL_HEIGHT + spacing.sm}
+      />
     </View>
   )
 }
@@ -324,14 +336,17 @@ const stylesSheet = themedStyleSheet((colors, scheme) => ({
   content: { paddingLeft: spacing.sm, paddingRight: spacing.xs },
   // A drawer's title, not a page's: 18 pt on the 20 pt rail, with a hairline only once scrolled.
   header: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.sm,
     paddingLeft: spacing.sm + spacing.md,
     paddingRight: spacing.xs + spacing.sm,
     paddingBottom: spacing.sm,
-    gap: spacing.xxs,
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderBottomColor: 'transparent'
   },
   headerScrolled: { borderBottomColor: colors.separator },
+  headerText: { flex: 1, minWidth: 0, gap: spacing.xxs },
   titleText: { ...type.detailTitle, color: colors.textPrimary },
   placeRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xsm, minWidth: 0 },
   placeText: { fontSize: 13, lineHeight: 18, flexShrink: 1, color: colors.textMuted },
