@@ -102,11 +102,8 @@ export const CLIENT_READABLE_SETTINGS = {
   // Paired clients render the same + menu customization they can edit.
   newTabMenuLayout: { read: normalizeNewTabMenuLayout },
   floatingTerminalNewTabMenuLayout: { read: normalizeNewTabMenuLayout },
-  nativeChatTurnDiffSummary: {
-    ...ON_UNLESS_OFF,
-    leftOutOfUpdateReply: true,
-    windowMustSendBoolean: true
-  },
+  // The phone changes it through settings.update, so update replies carry it.
+  nativeChatTurnDiffSummary: { ...ON_UNLESS_OFF, windowMustSendBoolean: true },
   nativeChatLinkBareGitHubReferences: {
     ...ON_UNLESS_OFF,
     leftOutOfUpdateReply: true,
