@@ -16,6 +16,10 @@ import type {
   AgentSessionAttachmentUploadStartResult
 } from '../../agent-session/agent-session-attachments'
 import type { AgentSessionWorkflowAgentTranscript } from '../../agent-session/background-tasks/agent-session-workflow-agent-transcript'
+import type {
+  AgentSessionReadCardStatesResult,
+  AgentSessionWriteCardStateResult
+} from './agent-session-card-state-params'
 import type { AgentSessionSkillReloadResult } from '../../agent-session/options/protocol/agent-session-skill-reload'
 import type { OrcaChatDeleteResult } from '../../agent-session/chat-deletion/orca-chat-delete'
 import type { AgentSessionConversationCommandResult } from '../../agent-session/conversation-context/agent-session-conversation-command'
@@ -128,6 +132,7 @@ export type AgentSessionRpcResults = {
   'agentSession.queuedMessagesResume': AgentSessionMutationResult<AgentSessionQueuedMessagesResumeResult>
   'agentSession.queuedMessagesSendAll': AgentSessionMutationResult<AgentSessionQueuedMessagesSendAllResult>
   'agentSession.queuedMessageUpdate': AgentSessionMutationResult<AgentSessionQueuedMessageUpdateResult>
+  'agentSession.readCardStates': AgentSessionReadCardStatesResult
   'agentSession.readVisual': AgentSessionReadVisualResult
   'agentSession.readVisualImage': AgentSessionReadVisualImageResult
   'agentSession.regenerateName': { accepted: boolean }
@@ -164,6 +169,7 @@ export type AgentSessionRpcResults = {
   'agentSession.skipAsyncQuestions': { ok: true }
   'agentSession.threadGoal': AgentSessionMutationResult<AgentSessionThreadGoalResult>
   'agentSession.workflowAgentTranscript': AgentSessionWorkflowAgentTranscript
+  'agentSession.writeCardState': AgentSessionWriteCardStateResult
   'agentSessionAttachment.read': RuntimeFilePreviewResult
   'agentSessionAttachment.readTextChunk': AttachmentTextChunk
   'agentSessionAttachment.uploadAbort': { aborted: true }

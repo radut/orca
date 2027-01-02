@@ -16,7 +16,6 @@ import {
 } from 'react-native'
 import type { NativeChatVisualDirective } from '#shared/native-chat/visuals/native-chat-visual-directive'
 import { isMobileMermaidLanguage } from './mobile-mermaid-language'
-import { renderMobileMarkdownCarouselCode } from './MobileMarkdownImageCarousel'
 import { renderTable } from './mobile-markdown-table'
 import {
   mobileMarkdownCardPlaceholderIndex,
@@ -24,6 +23,7 @@ import {
 } from './mobile-markdown-visual-lines'
 import { MobileMarkdownBotCard } from './MobileMarkdownBotCard'
 import type { NativeChatDirectiveBotCard } from '#shared/native-chat/bot-cards/native-chat-bot-card-kind'
+import { mobileMarkdownFenceOf } from './mobile-markdown-orca-ui'
 import {
   openMarkdownHref,
   renderInline,
@@ -121,22 +121,19 @@ function renderCodeBlock(
   ctx: MarkdownBlockContext,
   closed: boolean
 ): ReactNode {
-  return (
-    (!ctx.growing && closed
-      ? renderMobileMarkdownCarouselCode(node.lang, node.value, key, ctx.textScale, ctx.renderImage)
-      : null) ?? (
-      <MobileMarkdownCodeBlock
-        key={key}
-        code={node.value}
-        language={node.lang ?? undefined}
-        codeText={ctx.styles.codeText}
-        textScale={ctx.textScale}
-        sourceLine={node.position?.start.line}
-        fadeColor={String(ctx.styles.codeFade.backgroundColor)}
-        streaming={ctx.growing && !closed}
-      />
-    )
+  const code = (
+    <MobileMarkdownCodeBlock
+      key={key}
+      code={node.value}
+      language={node.lang ?? undefined}
+      codeText={ctx.styles.codeText}
+      textScale={ctx.textScale}
+      sourceLine={node.position?.start.line}
+      fadeColor={String(ctx.styles.codeFade.backgroundColor)}
+      streaming={ctx.growing && !closed}
+    />
   )
+  return mobileMarkdownFenceOf(node, key, ctx, closed, code) ?? code
 }
 
 function renderList(node: List, key: number, ctx: MarkdownBlockContext, depth: number): ReactNode {
