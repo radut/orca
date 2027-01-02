@@ -1,6 +1,6 @@
 import { lazy, useEffect } from 'react'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
 const FleetPage = lazy(() => import('./FleetPage'))
 
