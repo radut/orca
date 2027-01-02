@@ -722,6 +722,7 @@ const NOT_FOLLOWED_BY_WINDOW = new Set([
   'network.portForward',
   'notifications.subscribe',
   'orcaAccount.subscribe',
+  'orchestration.fleetSubscribe',
   // The review hook resubscribes on its own after a lost stream.
   'review.subscribe',
   'runtime.clientEvents.subscribe',
