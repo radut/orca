@@ -15,6 +15,7 @@ export type RepositoryPaneRepoUpdate = Omit<
   | 'workspaceCleanupPolicy'
   | 'browserProfileId'
   | RepoAgentAccountField
+  | 'agentSandbox'
 > &
   HookSettingsChange &
   AgentAccountPinUpdates & {
@@ -23,4 +24,5 @@ export type RepositoryPaneRepoUpdate = Omit<
     ghAccount?: GhAccountBinding | null
     workspaceCleanupPolicy?: Repo['workspaceCleanupPolicy'] | null
     browserProfileId?: string | null
+    agentSandbox?: Repo['agentSandbox'] | null
   }
