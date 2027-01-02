@@ -4,7 +4,6 @@ import { printResult } from '../output/command-result-output'
 import { RuntimeClient } from '../runtime/client'
 import { listEnvironments } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import type { RuntimeRpcSuccess } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
-import type { RuntimeTerminalFocus } from '#shared/terminal/runtime/runtime-terminal-contracts'
 import {
   nextNeedsYou,
   orderNeedsYou,
@@ -86,7 +85,7 @@ async function focusAgent(
     return undefined
   }
   try {
-    const { result } = await client.call<{ focus: RuntimeTerminalFocus }>('terminal.focus', {
+    const { result } = await client.call('terminal.focus', {
       terminal: entry.terminalHandle,
       navigation: 'host'
     })
