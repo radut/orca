@@ -39,6 +39,10 @@ export class FakeApp {
   refreshTokens = true
   /** The authorization server its resource metadata names; its own origin when empty. */
   authorizationServer = ''
+  /** The client id `/register` issues. */
+  clientId = 'orca-client'
+  /** Client ids the token endpoint answers `invalid_client` for, as if deleted on the server. */
+  deletedClients = new Set<string>()
 
   async start(): Promise<void> {
     this.server = createServer((req, res) => void this.handle(req, res))
@@ -143,7 +147,7 @@ export class FakeApp {
         ...rest,
         ...(keepsScope && scope ? { scope } : {}),
         ...(!scope && this.defaultScope ? { scope: this.defaultScope } : {}),
-        client_id: 'orca-client'
+        client_id: this.clientId
       })
     } else if (path === '/token') {
       const params = form(body)
@@ -151,6 +155,10 @@ export class FakeApp {
         namesClientDocument(params) &&
         !clientDocumentAllows(params, params.get('grant_type') ?? '')
       ) {
+        json(401, { error: 'invalid_client' })
+        return
+      }
+      if (this.deletedClients.has(params.get('client_id') ?? '')) {
         json(401, { error: 'invalid_client' })
         return
       }
