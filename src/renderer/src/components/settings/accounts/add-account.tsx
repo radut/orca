@@ -160,5 +160,6 @@ export function useAddAccount(
       />
     )
   const signInNew = { start: add, disabled: pending || Boolean(disabledReason) }
-  return { button, row, pending, signInNew, otherHostPrompt: here ? null : hostPrompt }
+  // Why the section for any host sign-in: Sign in again starts one without an addition, and its link must show by the row.
+  return { button, row: hostPrompt ?? row, pending, signInNew }
 }

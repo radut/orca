@@ -172,8 +172,6 @@ export function AccountDirectory({
         automaticSwitching={automaticSwitching}
         rotates={rotates}
       />
-      {codex.otherHostPrompt}
-      {claude.otherHostPrompt}
       {!searchingSettings && (
         <div className="flex items-center gap-2">
           <div className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-border bg-input/30 pl-2.5 pr-1 text-muted-foreground focus-within:ring-2 focus-within:ring-ring/50">
