@@ -17,6 +17,8 @@ import type {
   PaneRestartSession
 } from './projection/restart-agent-pane-types'
 import type { RestartedPaneRows } from './projection/restarted-pane-rows'
+import { structuredResumeAllowed } from './projection/restart-structured-ownership'
+import { stillCurrentLater } from './projection/restart-still-current'
 
 /** Replaces a pane's terminal with one that continues its conversation. */
 export class InPlacePaneRestarts {
@@ -32,6 +34,7 @@ export class InPlacePaneRestarts {
       | 'resume'
       | 'mobileTerminals'
       | 'recovery'
+      | 'chatHost'
     >,
     private readonly admission: PaneRestartAdmission,
     private readonly paneRows: RestartedPaneRows
@@ -56,7 +59,8 @@ export class InPlacePaneRestarts {
       this.admission,
       inspected,
       session,
-      beforeStop
+      beforeStop,
+      stillCurrent
     )
     try {
       const starter = restoredPanes.paneStarter()
@@ -72,6 +76,13 @@ export class InPlacePaneRestarts {
       const command = await launches.paneRestartCommands.resolve(pty, session)
       if (!command) {
         return { ok: false, reason: 'no_resume_command' }
+      }
+      // A chat's own resume names its conversation directly, past the terminal input checks.
+      if (
+        session.keepLaunchModel &&
+        !(await structuredResumeAllowed(command.command, this.deps.chatHost))
+      ) {
+        return { ok: false, reason: 'busy' }
       }
       if (!attempt.claimConversation()) {
         noteHold(session, 'shared_session')
@@ -96,13 +107,7 @@ export class InPlacePaneRestarts {
         noteHold(session, 'history_timeout')
         return attempt.refuse(manual ? 'history_unavailable' : 'busy')
       }
-      const isCurrent = await Promise.resolve()
-        .then(stillCurrent)
-        .catch(() => {
-          noteHold(session, 'move_error')
-          return false
-        })
-      if (!isCurrent) {
+      if (!(await stillCurrentLater(stillCurrent, () => noteHold(session, 'move_error')))) {
         return attempt.refuse(manual ? 'foreground_unverified' : 'busy')
       }
       const rootPid = session.promptEditorChecked
