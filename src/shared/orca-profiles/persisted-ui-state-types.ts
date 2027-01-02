@@ -120,6 +120,8 @@ export type PersistedUIState = {
   threadRecordsFloor?: number
   /** Orca Mobile's What's new announcements this person has had, on whichever of their phones. */
   mobileAnnouncementsSeen?: string[]
+  /** Per-tab notification mute. Missing entries inherit the default: not muted. */
+  notificationsMutedByTabId?: Record<string, boolean>
   filterRepoIds: string[]
   /** Agents host scope stays separate from navigation filters; null means all hosts. */
   agentsVisibleHostIds?: VisibleWorkspaceHostIds
