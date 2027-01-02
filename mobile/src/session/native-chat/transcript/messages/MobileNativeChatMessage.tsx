@@ -296,6 +296,7 @@ function MobileNativeChatMessageImpl({
           text={groupPostText ?? text}
           growing={block === growingBlock}
           revealing={revealing}
+          settledReply={message.role === 'assistant' && growingBlock === undefined}
         />
       </View>
     )
