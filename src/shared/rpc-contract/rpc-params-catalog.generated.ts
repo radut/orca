@@ -1379,6 +1379,7 @@ import {
   EarlierOperationsParams,
   SendRecordedParams
 } from './structured-agent-session/structured-agent-session-send-recorded-params'
+import { AgentSessionReloadSkillsParams } from './structured-agent-session/structured-agent-session-skill-reload-params'
 import {
   LiveTextShownParams,
   SubscribeParams
@@ -1704,6 +1705,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentSession.readVisualImage': ReadVisualImageParams,
   'agentSession.regenerateName': OptionsParams,
   'agentSession.release': HoldParams,
+  'agentSession.reloadSkills': AgentSessionReloadSkillsParams,
   'agentSession.rename': RenameParams,
   'agentSession.respondToApproval': RespondParams,
   'agentSession.respondToQuestion': RespondToQuestionParams,

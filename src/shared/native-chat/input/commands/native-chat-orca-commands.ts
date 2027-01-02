@@ -15,6 +15,7 @@ export function withNativeChatOrcaCommands(
     fork?: string
     export?: string
     exportArgumentHint?: string
+    reload?: string
   }
 ): SlashCommandSuggestion[] {
   const resume: SlashCommandSuggestion = {
@@ -26,7 +27,7 @@ export function withNativeChatOrcaCommands(
     orcaOwned: true
   }
   let rows = [...commands]
-  for (const name of ['usage', 'fork', 'export'] as const) {
+  for (const name of ['usage', 'fork', 'export', 'reload'] as const) {
     const description = copy[name]
     if (description !== undefined) {
       const argumentHint = name === 'export' ? copy.exportArgumentHint : undefined
