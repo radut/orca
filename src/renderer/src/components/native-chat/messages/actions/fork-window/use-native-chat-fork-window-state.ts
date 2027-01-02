@@ -43,7 +43,8 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 /** Every field of the Fork window: what was picked, else its default, kept valid as other picks change. */
 export function useNativeChatForkWindowState(
   source: NativeChatForkWindowSource,
-  preset: NativeChatForkWindowPreset
+  preset: NativeChatForkWindowPreset,
+  defaultChatName: string
 ) {
   const sourceHostId = getRuntimeTargetHostId(source.target)
   const [start] = useState(() => nativeChatForkWindowStart(preset, source.newWorktreeOffered))
@@ -55,6 +56,7 @@ export function useNativeChatForkWindowState(
   const [name, setName] = useState(plan?.name ?? '')
   const [base, setBase] = useState<NativeChatWorktreeForkBase>('main')
   const [task, setTask] = useState('')
+  const [chatName, setChatName] = useState(defaultChatName)
   const [surfacePick, setSurfacePick] = useState<ChatForkSurface | undefined>(undefined)
   const [recapScope, setRecapScope] = useState<ChatForkRecapScope>('history')
   const preferred = useAppStoreKey('settings', (settings) => settings?.defaultTuiAgent)
@@ -63,13 +65,13 @@ export function useNativeChatForkWindowState(
     AI_VAULT_CHAT_FORK_EXPORT_CAPABILITY
   )
   const hosts = useNativeChatForkHosts()
-  const pickedWorktrees = useNativeChatForkHostWorktrees(hostPick, source.worktreeId)
-  // Another workspace defaults to the host's first one by name.
+  const pickedWorktrees = useNativeChatForkHostWorktrees(hostPick, sourceHostId, source.worktreeId)
+  // Another workspace defaults to the host's first one; a picked one that is gone must be picked again.
   const pickedExisting =
     workspacePick.kind === 'existing'
-      ? ((
-          pickedWorktrees.find((worktree) => worktree.id === workspacePick.worktreeId) ??
-          pickedWorktrees[0]
+      ? ((workspacePick.worktreeId === ''
+          ? pickedWorktrees[0]
+          : pickedWorktrees.find((worktree) => worktree.id === workspacePick.worktreeId)
         )?.id ?? null)
       : null
   const { agents, chatAgents, cliAgents, detecting } = useNativeChatForkAgents(
@@ -148,6 +150,8 @@ export function useNativeChatForkWindowState(
     !host.disabled &&
     openAs !== null &&
     settled &&
+    // Only the exact copy into this workspace starts without the destination's detection.
+    (!detecting || (workspace.kind === 'this' && route === 'same')) &&
     (workspace.kind !== 'existing' || existingId !== null) &&
     (workspace.kind !== 'new-worktree' || slug.length > 0) &&
     (runAs !== 'subagent' || task.trim().length > 0)
@@ -169,7 +173,8 @@ export function useNativeChatForkWindowState(
       displayName: slug === plan?.name ? plan.displayName : name.trim(),
       base
     },
-    task: task.trim()
+    task: task.trim(),
+    chatName: chatName.trim()
   })
   return {
     route,
@@ -220,6 +225,8 @@ export function useNativeChatForkWindowState(
     },
     task,
     setTask,
+    chatName,
+    setChatName,
     ready,
     selection
   }

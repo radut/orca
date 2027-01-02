@@ -62,7 +62,7 @@ export function MobileNativeChatMessageActionsSheet({
   const [sheetVisible, setSheetVisible] = useState(true)
   const [selecting, setSelecting] = useState(false)
   // Wait for the drawer to unmount before presenting another native modal.
-  const rewindAfterClose = useRef(false)
+  const afterCloseAction = useRef<'rewind' | 'fork' | null>(null)
   // Streaming updates must not reset an active native text selection.
   const [text] = useState(() =>
     mobileNativeChatDisplayCopyText(message, t('bots.chat.nothingToReport', 'Nothing to report'))
@@ -146,7 +146,7 @@ export function MobileNativeChatMessageActionsSheet({
     hint: rewindDisabledReason ?? undefined,
     hintLines: 4,
     accessibilityLabel: rewindDisabledReason ? `${editLabel}, ${rewindDisabledReason}` : undefined,
-    onPress: () => void (rewindAfterClose.current = true)
+    onPress: () => void (afterCloseAction.current = 'rewind')
   }
   const copyAction: ActionSheetAction = {
     id: 'copyMessage',
@@ -230,8 +230,7 @@ export function MobileNativeChatMessageActionsSheet({
                         ? { hint: t('chat.message.forking', 'Forking this chat…') }
                         : {}),
                       // The fork sheet asks where and with which agent; it opens once this sheet is gone.
-                      closeBeforePress: true,
-                      onPress: () => fork.openSheet(message)
+                      onPress: () => void (afterCloseAction.current = 'fork')
                     }
                   ]
                 : [])
@@ -245,9 +244,13 @@ export function MobileNativeChatMessageActionsSheet({
       visible={sheetVisible}
       onClose={closeSheet}
       onAfterClose={() => {
+        const next = afterCloseAction.current
+        afterCloseAction.current = null
         onClose()
-        if (rewindAfterClose.current) {
+        if (next === 'rewind') {
           openRewind(message.id)
+        } else if (next === 'fork') {
+          fork?.openSheet(message)
         }
       }}
       dragContentToDismiss
