@@ -4,7 +4,7 @@ import {
   type HostTerminalPreferenceKey,
   type HostTerminalPreferenceSpec,
   type HostTerminalPreferenceValue
-} from '../../../src/shared/settings/host-terminal-preferences'
+} from '#shared/settings/host-terminal-preferences'
 import type { HostTerminalThemeSettings } from './host-terminal-theme-model'
 import { numberOptions, type HostSettingGroup, type HostSettingRow } from './host-setting-rows'
 import { shellArgRows } from './host-terminal-shell-arg-rows'

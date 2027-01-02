@@ -1,6 +1,6 @@
 import type { PickerOption } from '../components/sheets/PickerModal'
 import type { Translate } from '../i18n/mobile-i18n'
-import { RUN_SESSION_CLOSE_CHOICES } from '../../../src/shared/automations/history/automation-run-session'
+import { RUN_SESSION_CLOSE_CHOICES } from '#shared/automations/history/automation-run-session'
 import type { HostChatAutomationKey } from './host-chat-settings-model'
 
 const MINUTES_PER_DAY = 24 * 60

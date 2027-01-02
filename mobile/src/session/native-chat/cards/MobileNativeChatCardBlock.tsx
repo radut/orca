@@ -8,10 +8,10 @@ import {
   ORCA_UI_FILE_MAX_LENGTH,
   orcaUiIssue,
   type OrcaUiIssue
-} from '../../../../../src/shared/native-chat/cards/orca-ui-block'
-import { orcaUiBlockView } from '../../../../../src/shared/native-chat/cards/orca-ui-chat-surfaces'
-import type { OrcaUiSurface } from '../../../../../src/shared/native-chat/cards/orca-ui-surface'
-import { orcaUiRootScope } from '../../../../../src/shared/native-chat/cards/orca-ui-resolve'
+} from '#shared/native-chat/cards/orca-ui-block'
+import { orcaUiBlockView } from '#shared/native-chat/cards/orca-ui-chat-surfaces'
+import type { OrcaUiSurface } from '#shared/native-chat/cards/orca-ui-surface'
+import { orcaUiRootScope } from '#shared/native-chat/cards/orca-ui-resolve'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import { useThemedStyles } from '../../../theme/themed-styles'
 import { useMobileColors } from '../../../theme/use-mobile-color-scheme'

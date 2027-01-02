@@ -10,7 +10,7 @@ import { intlLocaleFor, uiDateTimeFormat } from '../i18n/ui-intl-locale'
 import { useMobileTranslation, useMobileUiLocale } from '../i18n/use-mobile-translation'
 import type { BotAutomationDraft } from './bot-automation-edit-draft'
 import type { PresentAutomationSheet } from './AutomationSheets'
-import { CLOCK_TIME } from '../../../src/shared/i18n/regional-date-time-format'
+import { CLOCK_TIME } from '#shared/i18n/regional-date-time-format'
 
 /** A row naming its choice; tapping it opens the choices in a sheet. */
 export function PickerRow<Value extends string>(props: {

@@ -32,7 +32,7 @@ import { usePhoneWebhookCalls } from './use-phone-webhooks'
 import { copyPhoneWebhookUrl } from './mobile-webhook-url-copy'
 import { visibleWithOverflow } from '../../../../src/shared/list-overflow'
 import { failToast } from '../../components/feedback/fail-toast'
-import { CLOCK_TIME } from '../../../../src/shared/i18n/regional-date-time-format'
+import { CLOCK_TIME } from '#shared/i18n/regional-date-time-format'
 
 const URL_KEY_MASK = '••••••••'
 // Closed lists show this many; Show all reveals the rest the host returned.

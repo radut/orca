@@ -3,14 +3,14 @@
 
 import { createElement, useState } from 'react'
 import { Pressable, ScrollView, Text, View, type ViewStyle } from 'react-native'
-import type { OrcaUiComponent } from '../../../../../src/shared/native-chat/cards/orca-ui-catalog'
+import type { OrcaUiComponent } from '#shared/native-chat/cards/orca-ui-catalog'
 import {
   orcaUiAccessibility,
   orcaUiChildren,
   orcaUiIsRow,
   orcaUiTabs
-} from '../../../../../src/shared/native-chat/cards/orca-ui-component-view'
-import type { OrcaUiScope } from '../../../../../src/shared/native-chat/cards/orca-ui-resolve'
+} from '#shared/native-chat/cards/orca-ui-component-view'
+import type { OrcaUiScope } from '#shared/native-chat/cards/orca-ui-resolve'
 import { useThemedStyles } from '../../../theme/themed-styles'
 import {
   useMobileNativeChatCardRender,

@@ -61,7 +61,7 @@ import { FEED_PREVIEW_LAYOUT_KEY, seedFeedPreviewLayout } from '../src/home/feed
 import { HOME_BOT_PINS_KEY, seedHomeBotPins } from '../src/home/bots/home-bot-pins'
 import { HOME_TAB_ORDER_KEY, seedHomeTabOrder } from '../src/home/tabs/home-tab-order'
 import { readDeviceDateTimeRegion } from '../src/i18n/device-date-time-region'
-import { setOsDateTimeRegion } from '../../src/shared/i18n/regional-date-time-format'
+import { setOsDateTimeRegion } from '#shared/i18n/regional-date-time-format'
 import { subscribeMobileUiLanguage } from '../src/i18n/mobile-i18n'
 import { startDeviceStore } from '../src/device-store/device-store'
 import { publishContainedFaultReporter } from '../src/diagnostics/contained-fault'

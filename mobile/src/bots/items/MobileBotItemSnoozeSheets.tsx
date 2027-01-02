@@ -15,7 +15,7 @@ import { useMobileTranslation, useMobileUiLocale } from '../../i18n/use-mobile-t
 import type { Translate } from '../../i18n/mobile-i18n'
 import { formatPhoneSnoozeTime } from './bot-item-snooze-time'
 import { useNow } from '../../hooks/use-now'
-import { CLOCK_TIME } from '../../../../src/shared/i18n/regional-date-time-format'
+import { CLOCK_TIME } from '#shared/i18n/regional-date-time-format'
 
 export type BotItemSnoozeSheet =
   | { kind: 'snooze'; items: readonly BotItem[] }

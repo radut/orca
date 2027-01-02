@@ -13,8 +13,8 @@ import {
   runCodeBlockScript,
   type CodeBlockRunState,
   type CodeBlockScriptRunner
-} from '../../../../../src/shared/code-block-terminal-run'
-import type { CodeBlockScript } from '../../../../../src/shared/code-block-terminal-script'
+} from '#shared/code-block-terminal-run'
+import type { CodeBlockScript } from '#shared/code-block-terminal-script'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
 import { isMobileMethodUnavailableError } from '../../../transport/rpc/mobile-method-unavailable'
 

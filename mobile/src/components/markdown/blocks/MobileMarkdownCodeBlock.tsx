@@ -24,7 +24,7 @@ import {
   codeBlockTerminalScript,
   unlabeledCodeBlockShellScript,
   type CodeBlockScript
-} from '../../../../../src/shared/code-block-terminal-script'
+} from '#shared/code-block-terminal-script'
 import {
   MobileCodeBlockRunContext,
   startMobileCodeBlockRun,

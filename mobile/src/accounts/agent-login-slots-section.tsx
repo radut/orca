@@ -2,7 +2,7 @@
 // points at, and turn automatic switching on, all on the host this screen shows.
 import { View } from 'react-native'
 import { MobileSwitch } from '../components/controls/MobileSwitch'
-import type { AgentLoginSlotView } from '../../../src/shared/agent-logins/agent-login-slot-types'
+import type { AgentLoginSlotView } from '#shared/agent-logins/agent-login-slot-types'
 import { ListGroup, ListRow, SectionHeader } from '../components/list/ListGroup'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'

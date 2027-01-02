@@ -1,17 +1,14 @@
 import { useMemo } from 'react'
-import type { ExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
-import {
-  indexHiddenProjects,
-  type HiddenProjects
-} from '../../../../src/shared/project/catalog/hidden-projects'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../src/shared/execution-host/execution-host'
-import type { Repo } from '../../../../src/shared/repository/repo-types'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import { indexHiddenProjects, type HiddenProjects } from '#shared/project/catalog/hidden-projects'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import type { Repo } from '#shared/repository/repo-types'
 import type { HostScreenState } from '../use-host-screen-state'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
 import { filterWorktreesForSearch } from '../../worktree/workspace-list/workspace-row-filtering'
 import { getWorktreeRowIdentity } from '../../worktree/row-presentation/worktree-host-row-identity'
 import { resolveWorktreeHostId } from '../../worktree/row-presentation/worktree-host-context-labels'
-import { composeWorktreeHostIdentity } from '../../../../src/shared/worktree/host-qualified-identity'
+import { composeWorktreeHostIdentity } from '#shared/worktree/host-qualified-identity'
 import {
   rowFiltersForView,
   type MobileViewState

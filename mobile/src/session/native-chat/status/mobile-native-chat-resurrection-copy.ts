@@ -1,4 +1,4 @@
-import type { AgentSessionResurrection } from '../../../../../src/shared/agent-session/lifecycle/agent-session-resurrection'
+import type { AgentSessionResurrection } from '#shared/agent-session/lifecycle/agent-session-resurrection'
 import type { Translate } from '../../../i18n/mobile-i18n'
 import { formatEventTime } from '../../../i18n/event-time-format'
 import type { MobileNativeChatCardAction } from '../transcript/kit/MobileNativeChatCardButton'

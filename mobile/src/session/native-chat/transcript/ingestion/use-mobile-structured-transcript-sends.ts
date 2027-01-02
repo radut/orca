@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
-import type { AgentJournalSubmission } from '../../../../../../src/shared/agent-session/journal/agent-session-journal-types'
-import type { AgentSessionQueuedMessage } from '../../../../../../src/shared/agent-session/requests/agent-session-queued-message-wire'
-import type { StructuredAgentSessionOptimisticMessage } from '../../../../../../src/shared/agent-session/view/structured-agent-session-message-projection'
-import { steeringQueuedMessageEchoes } from '../../../../../../src/shared/agent-session/view/structured-agent-session-steering-echoes'
+import type { AgentJournalSubmission } from '#shared/agent-session/journal/agent-session-journal-types'
+import type { AgentSessionQueuedMessage } from '#shared/agent-session/requests/agent-session-queued-message-wire'
+import type { StructuredAgentSessionOptimisticMessage } from '#shared/agent-session/view/structured-agent-session-message-projection'
+import { steeringQueuedMessageEchoes } from '#shared/agent-session/view/structured-agent-session-steering-echoes'
 
 /** This phone's sends in flight, plus steers the host holds for the running turn: drawn as sent
  *  messages, never as queue cards, as on desktop. */

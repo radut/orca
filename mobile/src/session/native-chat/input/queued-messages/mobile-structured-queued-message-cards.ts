@@ -24,7 +24,7 @@ import {
   type QueuedMessageCard
 } from '../../../../../../src/shared/agent-session/view/structured-agent-session-queued-cards'
 import { mobileScheduledSendCaption } from './mobile-scheduled-send-caption'
-import type { SupportedUiLocale } from '../../../../../../src/shared/i18n/ui-locale'
+import type { SupportedUiLocale } from '#shared/i18n/ui-locale'
 // The shared projection decides each card's hold; this layer words it for the phone.
 
 export type MobileQueuedMessageCard = QueuedMessageCard & {

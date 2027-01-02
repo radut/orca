@@ -14,7 +14,7 @@ import {
   SYSTEM_DEFAULT_ACCOUNT_PIN,
   agentAccountPinField,
   type AgentAccountPinAgent
-} from '../../../../src/shared/agent-accounts/agent-account-pin'
+} from '#shared/agent-accounts/agent-account-pin'
 import {
   readWorkspaceAccountState,
   writeAccountPin,

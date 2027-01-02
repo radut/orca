@@ -1,5 +1,5 @@
 import type { Translate } from '../i18n/mobile-i18n'
-import type { HostTerminalPreferenceKey } from '../../../src/shared/settings/host-terminal-preferences'
+import type { HostTerminalPreferenceKey } from '#shared/settings/host-terminal-preferences'
 
 // The computer's desktop terminal settings, worded as its Settings shows them.
 export function hostTerminalEnumLabel(

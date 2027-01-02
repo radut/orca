@@ -1,6 +1,6 @@
 import { createContext, useContext, type ReactNode } from 'react'
 import type { Code } from 'mdast'
-import { isOrcaUiFenceLanguage } from '../../../../../src/shared/native-chat/cards/orca-ui-fence'
+import { isOrcaUiFenceLanguage } from '#shared/native-chat/cards/orca-ui-fence'
 import { renderMobileMarkdownCarouselCode } from './MobileMarkdownImageCarousel'
 import { ORCA_UI_FILE_FENCE_LANGUAGE } from './mobile-markdown-orca-ui-fence'
 
