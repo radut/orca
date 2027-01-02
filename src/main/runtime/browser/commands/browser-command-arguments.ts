@@ -59,6 +59,7 @@ export const browserCommandArguments = {
   browserFullScreenshot: 'data',
   browserCookieGet: 'data',
   browserCookieSet: 'data',
+  browserCookieImport: 'data',
   browserCookieDelete: 'data',
   browserSetViewport: 'data',
   browserSetGeolocation: 'data',
