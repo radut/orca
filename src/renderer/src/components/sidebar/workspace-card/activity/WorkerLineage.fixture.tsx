@@ -83,3 +83,25 @@ export const workerHostChip = defineFixture({
     </div>
   )
 })
+
+const localTabs: Tab[] = tabs.map((tab) => ({ ...tab, executionHostId: 'local' }))
+function localWorkerHostChip(width: number) {
+  return defineFixture({
+    width,
+    store: {
+      agentActivityDisplayMode: 'compact',
+      unifiedTabsByWorktree: { 'fixture-workspace': localTabs },
+      agentStatusByPaneKey: acceptedAgentStatuses(entries.map((entry) => [entry.paneKey, entry]))
+    },
+    render: () => (
+      <div className="flex min-w-0 flex-col gap-0.5 bg-sidebar p-2 text-sidebar-foreground">
+        <div className="flex min-w-0 items-center gap-1 text-[13px]">
+          <span className="min-w-0 truncate">Verify the worker result</span>
+          <WorkerHostChip worktreeId="fixture-workspace" />
+        </div>
+      </div>
+    )
+  })
+}
+export const localWorkerHostChipWide = localWorkerHostChip(380)
+export const localWorkerHostChipNarrow = localWorkerHostChip(190)
