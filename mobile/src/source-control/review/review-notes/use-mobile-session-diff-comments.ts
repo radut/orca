@@ -458,10 +458,12 @@ export function useMobileSessionDiffComments(
             })
         })
       } catch {
-        // clearDeliveredReviewNotes already restored the delivered notes.
+        // clearDeliveredReviewNotes already restored the delivered notes; say they were still delivered.
+        const message = "Notes sent, but they're still in the list."
+        showToast(translate('session.useDiffComments.sentNotesStillListed', message), 1600)
       }
     },
-    [client, isFloatingWorkspaceRoute, notesSync, showDiffComments, withBusy, worktreeId]
+    [client, isFloatingWorkspaceRoute, notesSync, showDiffComments, showToast, withBusy, worktreeId]
   )
   return {
     loadDiffComments,
