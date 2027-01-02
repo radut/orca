@@ -8,7 +8,11 @@ import { ShortcutFilterRail } from './ShortcutFilterRail'
 import type { ShortcutFilter } from './ShortcutFilterRail'
 import { ShortcutRowsList } from './ShortcutRowsList'
 import { ShortcutTerminalPolicyControl } from './ShortcutTerminalPolicyControl'
-import { getTerminalShortcutPolicySearchEntry } from './shortcuts-search'
+import { ShortcutIndexHintsControl } from './ShortcutIndexHintsControl'
+import {
+  getAlwaysShowIndexShortcutHintsSearchEntry,
+  getTerminalShortcutPolicySearchEntry
+} from './shortcuts-search'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { clearRecordingActionForShortcutMutation } from './shortcut-recording-state'
 import { adjustRecordingIndexAfterRemove, removeBindingAt } from './shortcut-binding-list-mutations'
@@ -176,17 +180,24 @@ export function ShortcutsPane(): React.JSX.Element {
   }
 
   const showPolicy = matchesSettingsSearch(searchQuery, getTerminalShortcutPolicySearchEntry())
+  const showIndexHints = matchesSettingsSearch(
+    searchQuery,
+    getAlwaysShowIndexShortcutHintsSearchEntry()
+  )
 
   return (
     <div className="@container/shortcuts flex h-full min-h-0 flex-col gap-6 overflow-hidden">
       <section className="flex min-h-0 flex-1 flex-col space-y-3 @max-[720px]/shortcuts:overflow-y-auto @max-[720px]/shortcuts:scrollbar-sleek">
-        {showPolicy ? (
+        {showPolicy || showIndexHints ? (
           <SettingsGroup>
-            <ShortcutTerminalPolicyControl
-              terminalShortcutPolicy={terminalShortcutPolicy}
-              keywords={getTerminalShortcutPolicySearchEntry().keywords}
-              updateSettings={updateSettings}
-            />
+            {showPolicy ? (
+              <ShortcutTerminalPolicyControl
+                terminalShortcutPolicy={terminalShortcutPolicy}
+                keywords={getTerminalShortcutPolicySearchEntry().keywords}
+                updateSettings={updateSettings}
+              />
+            ) : null}
+            {showIndexHints ? <ShortcutIndexHintsControl /> : null}
           </SettingsGroup>
         ) : null}
 
