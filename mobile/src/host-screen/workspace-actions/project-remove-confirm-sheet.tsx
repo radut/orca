@@ -5,10 +5,12 @@ import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 export function ProjectRemoveConfirmSheet(props: {
   projectName: string
   hostName: string
+  /** The server's capabilities are still being read, so whether it can remove is not known yet. */
+  waiting?: boolean
   onCancel: () => void
   onRemove: () => void
 }) {
-  const { projectName, hostName, onCancel, onRemove } = props
+  const { projectName, hostName, waiting = false, onCancel, onRemove } = props
   const t = useMobileTranslation()
   return (
     <ConfirmContent
@@ -25,6 +27,7 @@ export function ProjectRemoveConfirmSheet(props: {
         )
       ]}
       confirmLabel={t('common.remove', 'Remove')}
+      confirmInSheet={{ ready: !waiting, busy: false }}
       destructive
       onConfirm={onRemove}
       onCancel={onCancel}

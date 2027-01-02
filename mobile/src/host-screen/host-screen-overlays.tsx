@@ -214,6 +214,7 @@ export function HostScreenOverlays({
             <ProjectRemoveConfirmSheet
               projectName={actionTarget.repo}
               hostName={actionHostName}
+              waiting={actionServer.server?.gates.statusPending === true}
               onCancel={() => setRemoveProjectTarget(null)}
               onRemove={() => {
                 void actions.removeProject(
@@ -221,7 +222,7 @@ export function HostScreenOverlays({
                   {
                     hostName: actionHostName,
                     desktopName: hostDisplay.title,
-                    serverCapabilities: actionServer.server?.gates.hostCapabilities ?? null
+                    serverGates: actionServer.server?.gates ?? null
                   },
                   t
                 )
