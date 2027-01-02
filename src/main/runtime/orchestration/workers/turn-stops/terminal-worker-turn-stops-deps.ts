@@ -3,6 +3,8 @@ import type { WorkerApprovalPayload } from '../../../../../shared/orchestration/
 import type { WorkerBackgroundWaitsDeps } from './worker-background-waits'
 
 export type TerminalWorkerTurnStopsDeps = WorkerBackgroundWaitsDeps & {
+  /** When Orca resumes this stopped turn by itself, if it does. */
+  limitResumeAt?: (paneKey: string, stateStartedAt: number) => number | undefined
   readScreen: (handle: string) => Promise<RuntimeTerminalRead>
   /** The pane's open approval Orca can answer. */
   takeOpenApproval: (paneKey: string, dispatchId: string) => Promise<WorkerApprovalPayload | null>
