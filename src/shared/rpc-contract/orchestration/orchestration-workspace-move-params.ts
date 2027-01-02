@@ -28,6 +28,11 @@ export const WorkspaceMoveParams = lazyZodSchema(() =>
   })
 )
 
+/** Where a moved workspace first came from, for Bring back; nothing changes. */
+export const WorkspaceMoveOriginParams = lazyZodSchema(() =>
+  z.object({ worktree: workspaceId(), from: z.string().min(1).optional() })
+)
+
 /** The source reads what a move of the workspace would carry; nothing changes. */
 export const WorkspaceMoveDescribeParams = lazyZodSchema(() =>
   z.object({ worktree: workspaceId() })
