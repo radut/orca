@@ -949,6 +949,7 @@ import { FederationAttachStartParams } from './orchestration/orchestration-feder
 import {
   FleetComputerUseOfferParams,
   FleetEventsParams,
+  FleetHistoryParams,
   FleetHostAwayParams,
   FleetHostDrainParams,
   FleetHostMemoryParams,
@@ -2635,6 +2636,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.federationStop': FederationDispatchParams,
   'orchestration.fleetComputerUseOffer': FleetComputerUseOfferParams,
   'orchestration.fleetEvents': FleetEventsParams,
+  'orchestration.fleetHistory': FleetHistoryParams,
   'orchestration.fleetHostAway': FleetHostAwayParams,
   'orchestration.fleetHostDrain': FleetHostDrainParams,
   'orchestration.fleetHostMemory': FleetHostMemoryParams,

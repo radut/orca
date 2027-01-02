@@ -45,6 +45,7 @@ const Details = lazyZodSchema(() =>
   z.object({
     name: z.string().nullable().optional(),
     fromName: z.string().nullable().optional(),
+    fromDispatchId: z.string().nullable().optional(),
     toName: z.string().nullable().optional(),
     turn: z.number().nullable().optional(),
     reason: z.string().nullable().optional()
@@ -73,6 +74,7 @@ export function insertFleetEvent(db: OrchestrationDb, event: FleetEventInput): F
   const details = {
     name: event.name,
     ...(event.fromName !== undefined ? { fromName: event.fromName } : {}),
+    ...(event.fromDispatchId !== undefined ? { fromDispatchId: event.fromDispatchId } : {}),
     ...(event.toName !== undefined ? { toName: event.toName } : {}),
     ...(event.turn !== undefined ? { turn: event.turn } : {}),
     ...(event.reason !== undefined ? { reason: fleetReason(event.reason) } : {})
@@ -157,6 +159,7 @@ function toEvent(value: unknown): FleetEvent | null {
     pool: row.pool,
     dispatchId: row.dispatch_id,
     ...(d.fromName !== undefined ? { fromName: d.fromName } : {}),
+    ...(d.fromDispatchId !== undefined ? { fromDispatchId: d.fromDispatchId } : {}),
     ...(d.toName !== undefined ? { toName: d.toName } : {}),
     ...(d.turn !== undefined ? { turn: d.turn } : {}),
     ...(d.reason !== undefined ? { reason: d.reason } : {})
