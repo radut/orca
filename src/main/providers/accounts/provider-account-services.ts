@@ -33,6 +33,7 @@ import { installAgentLoginSlots } from '../../agent-logins/agent-login-slot-regi
 import { resolveLinkedClaudeUsage, resolveLinkedCodexUsage } from './linked-account-usage'
 import { providerLiveUsageAccounts } from './provider-live-usage-accounts'
 import { readMiniMaxUsageConfig } from '../../minimax/minimax-usage-config'
+import { installWorkspaceAccountPinStore } from './workspace-account-pin'
 
 export type { ProviderAccountStatusBarVisibilitySource }
 
@@ -72,6 +73,7 @@ export async function createProviderAccountServices(
     return method === 'gemini-api-key' || method === 'agent-platform' ? method : undefined
   }, onAntigravityChatAuthChanged)
   setAntigravityAccountSwitchingEnabled(accountSwitchingEnabled)
+  installWorkspaceAccountPinStore(store)
   const codexRuntimeHome = new CodexRuntimeHomeService(store)
   const lifecycle: ConstructorParameters<typeof CodexAccountService>[3] = {
     ...options.codexAccountLifecycle,

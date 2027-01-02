@@ -2,6 +2,7 @@ import { composeWorktreeId } from '#shared/worktree/id'
 import type { WorktreeMeta } from '#shared/worktree/meta-types'
 import type { GitWorktreeInfo, Worktree } from '#shared/worktree/types'
 import { DEFAULT_WORKSPACE_STATUS_ID } from '#shared/workspace/status/workspace-statuses'
+import { pickAgentAccountPins } from '../../../shared/agent-accounts/agent-account-pin'
 import { getLinkedWorkItemMetadata } from './worktree-linked-work-item-metadata'
 import { normalizeWorkspaceCreatorProvenance } from '#shared/workspace/identity/workspace-creator-provenance'
 import { createWorktreeIdentity } from '#shared/worktree/identity'
@@ -86,6 +87,7 @@ export function mergeWorktree(
       : {}),
     ...recordedFields(meta, ['baseRef', 'pushTarget', 'priorWorktreeIds']),
     workspaceStatus: meta?.workspaceStatus ?? DEFAULT_WORKSPACE_STATUS_ID,
+    ...pickAgentAccountPins(meta),
     diffComments: meta?.diffComments,
     mobileDiffReview: meta?.mobileDiffReview
   }
