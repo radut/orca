@@ -47,7 +47,6 @@
 1 src/renderer/src/components/agent/launch-menu/use-agent-menu-settings-subscription.ts:wildcard
 2 src/renderer/src/components/agent/launch-menu/use-new-tab-agent-menu-rows.ts:wildcard
 3 src/renderer/src/components/agent/settings-dialog/AgentSettingsDialog.tsx:wildcard
-1 src/renderer/src/components/ai-review/use-ai-review.ts:wildcard
 7 src/renderer/src/components/app-rail/AppRail.tsx:wildcard
 1 src/renderer/src/components/automations/authoring/AutomationAgentLaunchPicker.tsx:wildcard
 1 src/renderer/src/components/automations/authoring/AutomationEditorDialog.tsx:wildcard
