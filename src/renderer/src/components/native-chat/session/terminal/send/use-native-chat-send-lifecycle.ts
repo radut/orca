@@ -95,7 +95,8 @@ export function useNativeChatSendLifecycle(
     cardOwnership?.inputOwnedByCard === true || cardOwnership?.sendBlocked === true
   const onPendingSendRetired = cardOwnership?.onPendingSendRetired ?? onPendingSendCanceled
   const onPendingSendUncertain = cardOwnership?.onPendingSendUncertain ?? onPendingSendRetired
-  // Card ownership makes a pending Enter an answer; retire it without typing a line-clear under the dialog.
+  // Card ownership makes a pending Enter an answer; retire it without typing a line-clear under the dialog. A send
+  // whose Enter went out may have reached the agent, so it is uncertain rather than unsent.
   useLayoutEffect(() => {
     if (writesRetired) {
       settlePendingSends(
