@@ -42,9 +42,7 @@ export class ChatAgentWatchdog {
   /** The shell's last reported exit code per terminal, for an exit a later read confirms; it knows a Ctrl+Z'd agent. */
   readonly finishes = new ChatAgentShellFinishes()
   private ticking = false
-  private readonly generations = new ChatAgentPaneGenerations((ptyId, agent) =>
-    this.deps.readForeground(ptyId, agent)
-  )
+  private readonly generations = new ChatAgentPaneGenerations((pane) => this.readForeground(pane))
 
   constructor(private readonly deps: ChatAgentWatchdogDeps) {}
 
@@ -70,6 +68,25 @@ export class ChatAgentWatchdog {
   }
 
   /** The chat must not type into this pane: its agent left and is not back yet. */
+  /** Any program in front passes for a running agent, but only the agent itself clears a recorded exit: an editor
+   *  opened after it left must not receive the chat's text. A restart Orca launched is proven by its own read. */
+  private async readForeground(
+    pane: ChatAgentWatchdogPane
+  ): Promise<'agent' | 'shell' | 'unknown'> {
+    const foreground = await this.deps.readForeground(pane.ptyId, pane.agent)
+    if (
+      foreground !== 'agent' ||
+      !this.deps.readExactForeground ||
+      !this.isAgentGone(pane.paneKey) ||
+      this.restartProofDeadline.has(pane.paneKey)
+    ) {
+      return foreground
+    }
+    return (await this.deps.readExactForeground(pane.ptyId, pane.agent)) === 'agent'
+      ? 'agent'
+      : 'unknown'
+  }
+
   isAgentGone(paneKey: string): boolean {
     const phase = this.records.get(paneKey)?.state.phase
     return phase !== undefined && phase !== 'running'
@@ -324,7 +341,7 @@ export class ChatAgentWatchdog {
     this.restartsInFlight.add(paneKey)
     try {
       // Someone resumed it by hand meanwhile: never two agents on one session.
-      const foreground = await this.deps.readForeground(pane.ptyId, pane.agent)
+      const foreground = await this.readForeground(pane)
       if (this.records.get(paneKey) !== record || !stillWanted()) {
         return
       }

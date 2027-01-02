@@ -192,6 +192,8 @@ export const TERMINAL_SEND_METHODS = [
                 await assertSendPreconditions?.(ptyId)
                 await promptGuard?.beforeWrite?.(ptyId)
                 await assertChatAgentPresent?.()
+                // That read awaited too: a question drawn meanwhile was never shown to the sender.
+                promptGuard?.confirmUnchanged?.(ptyId)
                 assertSequenceBinding?.(ptyId)
                 assertCodeBlockRunGoing?.(ptyId)
                 if (orchestrationMutation && params.agentPrompt === true) {

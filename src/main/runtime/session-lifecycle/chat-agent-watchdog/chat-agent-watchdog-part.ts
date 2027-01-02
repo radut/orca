@@ -221,6 +221,8 @@ export class ChatAgentWatchdogPart implements ChatAgentWatch {
       censusComplete: isLocalPtyCensusComplete,
       readForeground: (ptyId, agent) =>
         this.suspensions.readAgentForeground(ptyId, agent, watchdog.finishes.isSuspended(ptyId)),
+      readExactForeground: (ptyId, agent) =>
+        this.deps.agents.readCommandMarkForeground(ptyId, agent),
       readOomKill: readKernelOomKillSince,
       restart: (pane, record, stillWanted) => this.restartChatAgentPane(pane, record, stillWanted),
       autoRestartEnabled: () =>

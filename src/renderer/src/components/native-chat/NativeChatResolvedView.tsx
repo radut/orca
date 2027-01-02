@@ -66,6 +66,8 @@ import { appStoreActions } from '@/store/actions'
 import { useLatestHandler } from '@/lib/use-latest-handler'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { useNativeChatAgentPresenceStatus } from './session/status/use-native-chat-agent-presence'
+import { nativeChatCardDismissKey } from '#shared/native-chat/input/approvals/native-chat-prompt-dismiss-key'
+import type { InteractivePromptCard } from '#shared/native-chat/input/native-chat-interactive-prompt'
 
 export function NativeChatResolvedView({
   paneKey,
@@ -229,7 +231,12 @@ export function NativeChatResolvedView({
     terminalScreen
   )
   // A transcript card only appears once its read settles, so an absent card is unknown until then.
-  const memoryKey = mountedPromptCard && promptCardPresentation.occurrenceKey
+  const memoryKey = nativeChatPromptCardMemoryOwner(
+    mountedPromptCard,
+    promptCardPresentation.occurrenceKey,
+    paneKey,
+    sessionId
+  )
   const settled = canSend && !agentPresence.sendBlocked && session.readPhase === 'ready'
   const promptCardMemory = terminalPromptCard.useNativeChatPromptCardMemory(memoryKey, settled)
   const composerReady = shownPromptCard === null && targetPtyId !== null && canSend
@@ -462,4 +469,19 @@ export function NativeChatResolvedView({
       </NativeChatSubagentSheetLayer>
     </NativeChatSurface>
   )
+}
+
+/** A question's unsent answer outlives a same-session restart's new PTY; the PTY-scoped key still guards submission. */
+function nativeChatPromptCardMemoryOwner(
+  card: InteractivePromptCard,
+  occurrenceKey: string | null,
+  paneKey: string,
+  sessionId: string | null | undefined
+): string | null {
+  if (card === null || occurrenceKey === null) {
+    return null
+  }
+  return card.kind === 'question'
+    ? JSON.stringify([paneKey, sessionId ?? null, nativeChatCardDismissKey(card)])
+    : occurrenceKey
 }

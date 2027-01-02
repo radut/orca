@@ -83,6 +83,8 @@ export function useMobileNativeChatAgentPresence(args: {
     const read = async (): Promise<void> => {
       const sequence = ++issuedReads
       const askedAt = Date.now()
+      // A late answer belongs to the session it was asked about, not to one that started since.
+      const requestedSessionId = sessionIdRef.current
       let running: boolean
       let chatAgent: MobileChatAgentWatchdog | null
       let suspended: boolean
@@ -135,10 +137,11 @@ export function useMobileNativeChatAgentPresence(args: {
           // A Ctrl+Z'd agent still holds its session: no exit to offer a Resume for.
           ...(suspended ? { suspended: true } : {}),
           ...(chatAgent?.exit ? { exitCode: chatAgent.exit.exitCode } : {}),
-          sessionId: exitedSession?.sessionId ?? sessionIdRef.current,
+          sessionId: exitedSession?.sessionId ?? requestedSessionId,
           ...(exitedSession?.transcriptPath
             ? { transcriptPath: exitedSession.transcriptPath }
             : {}),
+          ...(exitedSession ? { hostNamedExit: true } : {}),
           now: Date.now()
         })
       )
