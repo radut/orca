@@ -14,6 +14,7 @@ import { resolvePtySpawnStartupTarget } from '../../../pty/host-env/spawn-startu
 import type { PtyIpcSpawnState } from './spawn-state'
 import { localPtySpawnCwd } from '../../../pty/host-env/spawn-cwd'
 import { getConnectionExecutionHostId } from '#shared/execution-host/execution-host'
+import { applyRepoDefaultFolderCwd } from '../../../pty/host-env/repo-default-folder-cwd'
 
 export async function preparePtyIpcSpawnPreflight(ctx: PtyIpcSpawnState): Promise<void> {
   const args = ctx.args
@@ -89,7 +90,17 @@ export async function preparePtyIpcSpawnPreflight(ctx: PtyIpcSpawnState): Promis
   // Stable caller IDs preserve reconnect state; failure cleanup must remove only IDs minted by this request.
   const target = await resolvePtySpawnStartupTarget({
     worktreeId: args.worktreeId,
-    cwd: args.cwd,
+    // A reattach or agent resume keeps its own folder; only a fresh start uses the repo's default.
+    cwd:
+      ctx.preAdoptedStablePane || args.sessionId || args.resumeProviderSession
+        ? args.cwd
+        : await applyRepoDefaultFolderCwd(
+            ctx.deps.store,
+            args.worktreeId,
+            args.cwd,
+            args.connectionId,
+            args.wslPassiveRestore === true
+          ),
     sessionId: ctx.effectiveSessionId,
     connectionId: args.connectionId,
     shellOverride: args.shellOverride,
