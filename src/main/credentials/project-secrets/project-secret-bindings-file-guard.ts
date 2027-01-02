@@ -1,7 +1,7 @@
 import fs from 'node:fs/promises'
 import path from 'node:path'
 import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
-import type { HostProjectSecretBinding } from '../../../shared/project/secrets/project-secret-types'
+import type { HostProjectSecretBinding } from '#shared/project/secrets/project-secret-types'
 import { foldLegacyRemoteBindings } from './bitbucket-binding-fold'
 
 export type PersistedSecretBindingsFile = {
