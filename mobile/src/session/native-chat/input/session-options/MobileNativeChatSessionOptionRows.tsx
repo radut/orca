@@ -29,6 +29,7 @@ import { MobileSwitch } from '../../../../components/controls/MobileSwitch'
 import { HostUpdateNotice } from '../../../../host-update-notice/HostUpdateNotice'
 import { LEGACY_HOST_PERMISSION_VALUE } from '#shared/agent-session/options/permissions/structured-agent-session-permission-option'
 import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '#shared/agent-launch/permissions/agent-chat-permission-mode-option-id'
+import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 
 export function SessionOptionCaption({ children }: { children: string }): React.JSX.Element {
   const styles = useThemedStyles(stylesSheet)
