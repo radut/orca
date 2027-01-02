@@ -3,6 +3,11 @@ import { AGENT_CHAT_PERMISSION_MODE_OPTION_ID } from '../../../../../../shared/a
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../../../core'
 import { typedByOf } from '../../../callers/rpc-caller-typed-by'
 import { isPersonRpcCaller } from '../../../callers/rpc-caller-identity'
+import {
+  isBypassPermissionsBlockedByPolicy,
+  ManagedPolicyRefusalError,
+  managedBypassRefusal
+} from '../../../../../orca-profiles/managed-policy/managed-runtime-policy'
 import { clientReadsOptionsWithoutModel } from '../structured-agent-session-policy'
 import {
   requireStructuredAgentAudience,
@@ -69,6 +74,12 @@ export const STRUCTURED_AGENT_SESSION_PROMPT_RESPONSE_METHODS = [
     handler: async (params, ctx): Promise<RpcResultByMethod['agentSession.setOption']> => {
       if (params.key === AGENT_CHAT_PERMISSION_MODE_OPTION_ID) {
         requirePersonInteractionCaller(ctx, 'change agent session permission mode')
+        if (params.value === 'full-access' && isBypassPermissionsBlockedByPolicy()) {
+          const agent = requireSessionHost(ctx, params.envelope.sessionId).reads.sessionAgent(
+            params.envelope.sessionId
+          )
+          throw new ManagedPolicyRefusalError(managedBypassRefusal(agent ?? 'this agent'))
+        }
       }
       return requireSessionHost(ctx, params.envelope.sessionId).mutations.setOption(
         { ...callerFor(ctx), readsOptionsWithoutModel: clientReadsOptionsWithoutModel(ctx) },
