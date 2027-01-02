@@ -7,6 +7,7 @@ import { useHomePanes } from '../src/layout/use-home-panes.web'
 import { SideRailProvider } from '../src/layout/side-rail'
 import { SideSafeArea } from '../src/layout/side-safe-area'
 import { isAppPagePathname } from '../src/mobile-web-shell/page-storage/page-storage-keys'
+import { PageAlertHost } from '../src/platform/alerts/PageAlertHost'
 import { usePageBridgeClient } from '../src/transport/connection/client-context.web'
 import { themedStyleSheet, useThemedStyles } from '../src/theme/themed-styles'
 import { isOverlayPageRoute } from '../src/new-workspace/overlay-page-route'
@@ -37,6 +38,7 @@ export default function PageRootLayout() {
           <SideRailProvider>
             <SideSafeArea>{homePanes ? homePanes(<Slot />) : <Slot />}</SideSafeArea>
           </SideRailProvider>
+          <PageAlertHost />
         </View>
       </SafeAreaInsetsContext.Provider>
     </SafeAreaFrameContext.Provider>
