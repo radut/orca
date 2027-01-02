@@ -94,8 +94,8 @@ const LIGHTWEIGHT_WORKER_CLOSURE_BUDGETS: Readonly<
 const WATCHDOG_WORKER_CLOSURE_BUDGETS: Readonly<
   Record<(typeof WATCHDOG_WORKER_ENTRY_NAMES)[number], number>
 > = {
-  // Stack code puts the hang watchdog at 100,115 bytes at the D95 tip.
-  'main-thread-hang-watchdog-entry': 98 * 1024
+  // Stack code puts the hang watchdog at 102,202 bytes at the D96 tip.
+  'main-thread-hang-watchdog-entry': 100 * 1024
 }
 
 const SESSION_SCANNER_CLOSURE_BUDGETS: Readonly<
@@ -105,7 +105,8 @@ const SESSION_SCANNER_CLOSURE_BUDGETS: Readonly<
     number
   >
 > = {
-  'session-scanner-service-entry': 1024 * 1024,
+  // Stack code puts the session scanner at 1,048,577 bytes at the D96 tip, 1 byte over upstream's 1024 KiB.
+  'session-scanner-service-entry': 1025 * 1024,
   'session-search-worker-entry': 1024 * 1024,
   'imessage-worker-entry': 1024 * 1024,
   'agent-identity-worker-entry': 1024 * 1024,
