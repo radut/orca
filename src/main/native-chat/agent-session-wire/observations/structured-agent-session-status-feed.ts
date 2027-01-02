@@ -15,6 +15,7 @@ import {
   structuredAgentSessionNamingSnapshots,
   notifyStructuredStatusObservers,
   notifyStructuredStatusPublication,
+  statusResurrection,
   type StatusFeedSession,
   type StatusPublication,
   type StructuredAgentSessionStatusSubscriber,
@@ -135,10 +136,7 @@ export class StructuredAgentSessionStatusFeed {
       return
     }
     const { children: _children, backgroundTasks: _backgroundTasks, ...rest } = previous
-    const retained = {
-      ...rest,
-      ...this.childWorkFields(sessionId, previous.agent)
-    }
+    const retained = { ...rest, ...this.childWorkFields(sessionId, previous.agent) }
     this.published.set(sessionId, {
       summary: retained,
       firstInputSubmissionKey: publication?.firstInputSubmissionKey ?? null
@@ -249,6 +247,7 @@ export class StructuredAgentSessionStatusFeed {
       sessionId,
       session,
       starting: this.deps.starting?.(sessionId),
+      resurrection: statusResurrection(this.deps, sessionId, session, projection.state),
       lastActivityAt: projection.lastActivityAt,
       record,
       state: projection.state,

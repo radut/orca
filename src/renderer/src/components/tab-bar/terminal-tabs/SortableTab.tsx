@@ -50,10 +50,10 @@ import {
 import { useTabChatHeartbeatTarget } from '@/runtime/native-chat/chat-heartbeat/use-tab-chat-heartbeat-target'
 
 import {
-  LazyNativeChatNamingErrorBlock,
   LazyNativeChatNamingFailedDialog,
   LazySortableTabContextMenu
 } from './sortable-tab-lazy-surfaces'
+import { sortableTabHoverAlert } from './sortable-tab-hover-alert'
 
 export default function SortableTab({
   tab,
@@ -87,6 +87,7 @@ export default function SortableTab({
   canSplitTerminal = true,
   nativeChat,
   namingFailure,
+  resurrection,
   closable = true,
   canPin = true,
   canMuteNotifications = true,
@@ -394,15 +395,11 @@ export default function SortableTab({
                     )
                   : undefined
               }
-              alert={
-                naming
-                  ? (dismiss) => (
-                      <React.Suspense fallback={null}>
-                        <LazyNativeChatNamingErrorBlock naming={naming} onDismiss={dismiss} />
-                      </React.Suspense>
-                    )
-                  : undefined
-              }
+              alert={sortableTabHoverAlert(
+                naming,
+                resurrection,
+                tabAgent ? getAgentLabel(tabAgent) : ''
+              )}
             >
               {tabRoot}
             </TabHoverCard>

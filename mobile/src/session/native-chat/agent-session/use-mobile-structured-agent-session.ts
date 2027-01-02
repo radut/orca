@@ -2,7 +2,7 @@ import { useMobileStructuredAsyncQuestions } from './use-mobile-structured-async
 import { useMobileStructuredReadError } from './use-mobile-structured-read-error'
 import { useMobileChatAttentionReadState } from '../status/use-mobile-chat-attention-read'
 import { useMobileStartFailureId } from '../status/use-mobile-start-failure-id'
-import { useMobileUnresolvedFailureRows } from '../status/use-mobile-unresolved-failure-rows'
+import { useMobileNativeChatDownRows } from '../status/use-mobile-native-chat-down-rows'
 import { structuredChatTranscriptIdentity } from '../transcript/persistence/mobile-native-chat-transcript-store'
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { useMobileTuiAgentLabel } from '../../../agents/use-mobile-tui-agent-label'
@@ -329,7 +329,7 @@ export function useMobileStructuredAgentSession(
       busy: sendsWait || sendsOut.sending(),
       send: rewindState.sendWithOutcome
     }),
-    unresolvedFailureRows: useMobileUnresolvedFailureRows(state.items),
+    ...useMobileNativeChatDownRows(args, state.items),
     startFailureId: useMobileStartFailureId(state, {
       client,
       sessionId,
