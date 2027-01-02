@@ -74,6 +74,7 @@ export type MobileSessionHeaderMoreMenuController = Pick<
   | 'route'
   | 'terminalFind'
   | 'connection'
+  | 'feedback'
   | 'tabState'
   | 'terminalState'
   | 'documents'
