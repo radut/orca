@@ -230,13 +230,7 @@ const KnownItemBody = lazyZodSchema(() => {
       kind: z.literal('status'),
       text: z.string(),
       presentation: z.string().optional(),
-      contextClear: z
-        .object({
-          operationId: z.string().min(1).max(512),
-          afterFence: z.number().int().nonnegative(),
-          clearedAt: z.number().int().nonnegative()
-        })
-        .optional(),
+      contextClear: StatusRowSchemas.AgentJournalContextClearSchema.optional(),
       tone: z.string().optional(),
       turnLifecycle: z.object(turnLifecycleFields).optional(),
       providerFrame: ProviderFrame.optional(),
@@ -252,6 +246,7 @@ const KnownItemBody = lazyZodSchema(() => {
         })
         .optional(),
       harnessSwitch: StatusRowSchemas.AgentJournalHarnessSwitchSchema.optional(),
+      contextHandoff: StatusRowSchemas.AgentJournalContextHandoffSchema.optional(),
       compaction: StatusRowSchemas.AgentJournalCompactionTokensSchema.optional(),
       liveRetryShown: z.literal(true).optional(),
       ciResultAt: z.number().int().nonnegative().optional()

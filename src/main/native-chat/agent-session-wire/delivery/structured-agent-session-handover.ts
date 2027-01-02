@@ -31,13 +31,13 @@ import {
   isPromptCommand,
   withStoppedHistory
 } from '#shared/agent-session/lifecycle/stopping/agent-session-stopped-history'
-import { noteChatSwitchHandover } from '../../../telemetry/native-chat-switch-outcome'
 import { errorMessage } from '#shared/errors/error-message'
+import { noteChatSwitchHandover } from '../../../telemetry/native-chat-switch-outcome'
 import {
-  buildStructuredAgentSessionProviderHandoffText as buildHandoffText,
-  hasConversationHistorySinceClear,
-  hasProviderHandoffBeenConsumed
-} from '../operations/structured-agent-session-provider-handoff'
+  loadProviderHandoffForSend,
+  recordDeliveredProviderHandoff,
+  type ProviderHandoffContext
+} from '../operations/structured-agent-session-provider-handoff-text'
 import { structuredAgentSessionRideAlong } from '../structured-agent-session-ride-along'
 import {
   markStructuredAgentSessionInputUnadmitted,
@@ -88,47 +88,28 @@ export async function beginSubmissionHandover(
   tellPickedMessageAdmitted(ctx, submission, body, turnScope.kind !== 'thread')
   const executionOptions = effectiveHandoverExecutionOptions(ctx.record?.(), submission)
   let carried: StoppedHistoryDelivery | null = null
-  let providerHandoffText: string | null = null
+  let providerHandoff: ProviderHandoffContext | null = null
   let providerHandoffPending = false
   const rideAlong = structuredAgentSessionRideAlong(ctx, submission, body)
   const outgoing = (): AgentJournalMessageItem =>
     rideAlong.outgoing(
       carried ? withStoppedHistory(body, carried.messages) : body,
-      providerHandoffText
+      providerHandoff?.text ?? null
     )
   const loadProviderHandoff = async (): Promise<void> => {
     const rec = ctx.record?.()
-    const boundary = rec?.providerContextBoundary
-    const switched = boundary?.operationId.startsWith('switch:') ? boundary.afterFence : undefined
-    const pending = rec?.providerHandoff?.contextRequired === true
-    const fence = pending ? rec?.providerSwitchedAtFence : switched
-    const retained = ctx.journal.retainedHandoffs
-    let needsHandoff = (pending || switched !== undefined) && !isPromptCommand(body)
-    if (needsHandoff && fence !== undefined) {
-      if (
-        retained.switchFence === fence ||
-        (await hasProviderHandoffBeenConsumed(ctx.journal, fence, clientMessageId, ctx.fence))
-      ) {
-        retained.switchFence = fence
-        if (pending) {
-          await ctx.clearProviderHandoff?.()
-        }
-        needsHandoff = false
-      } else if (!pending) {
-        // An empty switch never owed history. Ignore messages written by the destination itself.
-        needsHandoff = await hasConversationHistorySinceClear(ctx.journal, fence - 1)
-      }
-    }
-    providerHandoffPending = pending && needsHandoff
-    providerHandoffText = needsHandoff
-      ? await buildHandoffText(
+    const loaded = isPromptCommand(body)
+      ? null
+      : await loadProviderHandoffForSend(
           ctx.journal,
-          clientMessageId,
-          ctx.fence,
+          rec,
+          { sessionId: ctx.sessionId, clientMessageId, fence: ctx.fence },
+          ctx.clearProviderHandoff,
           carried?.messages.map((message) => message.clientMessageId)
         )
-      : null
-    noteChatSwitchHandover(ctx.sessionId, submission, needsHandoff && !providerHandoffText)
+    providerHandoffPending = loaded?.pending === true
+    providerHandoff = loaded?.handoff ?? null
+    noteChatSwitchHandover(ctx.sessionId, submission, loaded?.owed === true && !providerHandoff)
   }
   let ownsChild = stillCurrent
   let closing: UnsentSendHold['cause'] | undefined
@@ -309,6 +290,9 @@ export async function beginSubmissionHandover(
               executed: outcome.ranOptions
             })
             await rideAlong.taken(ctx.fence)
+            if (providerHandoffPending) {
+              await recordDeliveredProviderHandoff(ctx.journal, providerHandoff, ctx.fence)
+            }
           }
           // Clear providerHandoff only once accepted (late rejections with neverReachedAgent retry with context).
           if (outcome?.state === 'accepted' && providerHandoffPending) {
