@@ -2,7 +2,10 @@ import { normalizeSwitchingByProvider } from '#shared/settings/automatic-account
 import { normalizeAgentDefaultSurface } from '../../../../shared/native-chat/settings/native-chat-providers'
 import { normalizeUsageLimitAutoContinueDefaultOn } from '../../../../shared/native-chat/settings/native-chat-usage-limit-auto-continue'
 import { normalizeNativeChatAppearanceSettings } from '../../../../shared/native-chat/settings/native-chat-appearance-settings'
-import { getDefaultVoiceSettings } from '../../../../shared/orca-profiles/constants'
+import {
+  getDefaultVoiceSettings,
+  getDefaultVoiceControlSettings
+} from '../../../../shared/orca-profiles/constants'
 import { DEFAULT_UNLOAD_MODEL_AFTER_MINUTES } from '#shared/speech/models/voice-model-unload'
 import { normalizePRBotAuthorOverrides } from '../../../../shared/source-control/review-comments/pr-bot-author-overrides'
 import { normalizeGiteaApiBaseUrlSetting } from '../../../../shared/source-control/gitea-settings'
@@ -280,7 +283,11 @@ export function normalizeLoadedGlobalSettings(
       ...(parsed.settings?.voiceModelUnloadDefaultedToFive !== true &&
       salvaged.voice.unloadModelAfterMinutes === 15
         ? { unloadModelAfterMinutes: DEFAULT_UNLOAD_MODEL_AFTER_MINUTES }
-        : {})
+        : {}),
+      control: {
+        ...getDefaultVoiceControlSettings(),
+        ...salvaged.voice.control
+      }
     },
     voiceDictationModeDefaultedToAuto: true,
     voiceModelUnloadDefaultedToFive: true
