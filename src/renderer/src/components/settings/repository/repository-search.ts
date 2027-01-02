@@ -16,6 +16,7 @@ import {
 import { getRepositoryFormatterSearchEntry } from './RepositoryFormatterSection'
 import { getRepositoryAgentTrustSearchEntry } from './RepositoryAgentTrustSection'
 import { getRepositoryToolAllowlistSearchEntry } from './RepositoryToolAllowlistSection'
+import { getRepositoryAgentSandboxSearchEntry } from './RepositoryAgentSandboxSection'
 import { getRepositoryBrowserProfileSearchEntry } from './RepositoryBrowserProfileSection'
 import {
   getProjectEnvVarsSearchEntry,
@@ -166,6 +167,7 @@ function getRepositorySearchParts(
   return {
     agentTrust: getRepositoryAgentTrustSearchEntry(),
     toolAllowlist: getRepositoryToolAllowlistSearchEntry(t),
+    agentSandbox: getRepositoryAgentSandboxSearchEntry(),
     browserProfile: getRepositoryBrowserProfileSearchEntry(t),
     agentAccount: getRepositoryAgentAccountSearchEntry(t),
     jira,
@@ -200,7 +202,14 @@ export function getRepositoryPaneSearchEntries(
     }
   }
   add('worktrees', getRepositoryFormatterSearchEntry(t))
-  add('agents', parts.agentTrust, parts.agentAccount, parts.toolAllowlist, parts.browserProfile)
+  add(
+    'agents',
+    parts.agentTrust,
+    parts.agentAccount,
+    parts.toolAllowlist,
+    parts.agentSandbox,
+    parts.browserProfile
+  )
   add('general', parts.jira, parts.displayName, parts.icon)
   add('members', getProjectMembersSearchEntry(t))
   add(

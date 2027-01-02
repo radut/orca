@@ -55,6 +55,7 @@ describe('which project fields an update may clear', () => {
       ...all(
         [
           ...UNCHECKED,
+          'agentSandbox',
           'agentWorkspaceTrust',
           'agentWorktreeVisibility',
           'browserProfileId',
