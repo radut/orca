@@ -1,3 +1,4 @@
+import { AgentLoginSystemDefaultName } from '../login-slots/AgentLoginSystemDefaultName'
 import type { Translate } from '@/i18n/use-translate'
 import { selectCodexProviderAccount } from '@/runtime/provider-accounts/observations/runtime-provider-account-selection'
 import { AddCliLoginButton, cliLoginIsSaved, NoCliLoginButton } from '../add-cli-login'
@@ -115,7 +116,9 @@ export function renderCodexSystemDefaultButton(
   const hint = codexSystemDefaultHint(model, t)
   return (
     <AccountCard
-      title={email ?? name}
+      title={
+        <AgentLoginSystemDefaultName agent="codex" target={accountOwner} fallback={email ?? name} />
+      }
       offer={
         canAdd && <AddCliLoginButton provider="codex" identity={systemDefaultIdentity(model, t)} />
       }

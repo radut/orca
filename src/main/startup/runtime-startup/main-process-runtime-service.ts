@@ -1,4 +1,5 @@
 import { installDesktopServerLayouts } from './desktop-server-layouts'
+import { bindAgentLoginNotices } from '../../agent-logins/agent-login-slot-registry'
 import {
   desktopWorkspaceSleepPlatform,
   installDesktopWorkspaceVmWaker
@@ -193,6 +194,14 @@ export function initializeMainProcessRuntime(
     desktopHost: deps.desktopHost
   })
   runtime.parts.orchestration.startupWorkerAuthority.begin()
+  bindAgentLoginNotices(
+    (notice) =>
+      runtime.parts.events.mobileNotifications.dispatchOwnerNotice(
+        notice,
+        store.getSettings().notifications
+      ),
+    (agent) => runtime.parts.records.hasRunningAccountTerminal(agent)
+  )
   return runtime
 }
 

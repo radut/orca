@@ -44,7 +44,7 @@ export async function initializeMainProcessAccountServices(
   )
   // Start the new-profile check before the account services can write Agent View settings.
   void ensureAgentHookBirthProof(store)
-  const services = createProviderAccountServices(store, {
+  const services = await createProviderAccountServices(store, {
     resolveBaseEnvironment: () => resolveHostAgentBaseEnvironment(store.getSettings()),
     ...desktopAccountOptions(core.codexSessionMigration),
     setClaudeStatusLineListener: (listener) =>
