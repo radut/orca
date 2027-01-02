@@ -161,7 +161,11 @@ export function registerRuntimeEnvironmentConnectivityHandlers(
   // The new server's state only; the resolved link (with its token) never leaves main.
   ipc.handle(
     'runtimeEnvironments:probeBootstrapPairing',
-    async (_event, args: { pairingCode: unknown }): Promise<BootstrapPairingProbe> => {
+    async (event, args: { pairingCode: unknown }): Promise<BootstrapPairingProbe> => {
+      // It reaches the link's server, so only a full Orca window may ask, as for adding one.
+      if (!isFullTrustDocument(event)) {
+        throw new Error('Checking a pairing link requires a full Orca window.')
+      }
       const code = typeof args?.pairingCode === 'string' ? args.pairingCode : ''
       const resolved = await resolveBootstrapPairing(code)
       if (resolved.state === 'not-bootstrap') {
