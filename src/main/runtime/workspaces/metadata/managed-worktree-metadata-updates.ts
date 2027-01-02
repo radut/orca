@@ -43,7 +43,8 @@ export class ManagedWorktreeMetadataUpdates {
   async update(
     worktreeSelector: string,
     requested: RequestedWorktreeMetadata,
-    writer: RpcCallerScope | undefined
+    writer: RpcCallerScope | undefined,
+    options?: { beforeCommit?: () => void }
   ) {
     if (!this.store) {
       throw new Error('runtime_unavailable')
@@ -104,7 +105,8 @@ export class ManagedWorktreeMetadataUpdates {
       updates: nextUpdates,
       currentBranch,
       store: this.store,
-      ports: this.ports
+      ports: this.ports,
+      ...(options?.beforeCommit ? { beforeCommit: options.beforeCommit } : {})
     })
   }
 
