@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type ComponentProps } from 'react'
 import { useWindowDimensions, View } from 'react-native'
+import { errorMessage } from '#shared/errors/error-message'
 import { translate } from '../i18n/mobile-i18n'
 import type { BridgeBrowserViewEnding } from '../mobile-web-shell/bridge/native-capabilities/bridge-browser-verbs'
 import { useShellLocalBrowser } from '../platform/shell-local-browser'
@@ -23,7 +24,6 @@ import {
   canRenderBrowserLocally,
   useMobileBrowserLocalTunnel
 } from './use-mobile-browser-local-tunnel'
-import { errorMessage } from '../../../src/shared/errors/error-message'
 
 type Props = ComponentProps<typeof MobileBrowserPane> & { hostId: string }
 
