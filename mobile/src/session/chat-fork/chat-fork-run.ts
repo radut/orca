@@ -10,6 +10,9 @@ import type {
   MobileWorktreeForkMode
 } from '../mobile-structured-chat-worktree-fork'
 import { chatForkCopy } from './chat-fork-copy'
+import { chatForkSourceReason } from '../../../../src/shared/ai-vault/fork-transfer/chat-fork-source-reason'
+import { RpcRefusedError } from '../../transport/rpc/rpc-refused-error'
+import { chatForkSourceGuidance } from '../../terminal/session/creation/mobile-chat-fork-create-feedback'
 import type { ChatForkRecapScope } from '../../../../src/shared/agent-session/conversation-context/chat-fork-recap'
 import type {
   ChatForkPath,
@@ -266,8 +269,11 @@ function relayFailureMessage(error: unknown, host: string): string {
       return chatForkCopy.busy(host)
     case 'chat_fork_import_target_unsupported':
       return chatForkCopy.targetUnsupported()
-    case 'chat_fork_source_unavailable':
-      return chatForkCopy.sourceUnavailable()
+    case 'chat_fork_source_unavailable': {
+      // The host's reason, as the direct fork shows it.
+      const reason = chatForkSourceReason(error instanceof RpcRefusedError ? error.data : undefined)
+      return reason ? chatForkSourceGuidance(reason) : chatForkCopy.sourceUnavailable()
+    }
     case 'chat_fork_transfer_integrity_failed':
     case 'chat_fork_transfer_not_found':
     case 'chat_fork_transfer_offset_mismatch':
