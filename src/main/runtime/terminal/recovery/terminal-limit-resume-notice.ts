@@ -1,6 +1,6 @@
-import { formatUsageLimitResetClock } from '../../../../shared/agent-session/failures/agent-session-usage-limit'
-import { englishTranslate } from '../../../../shared/i18n/english-translate'
-import type { TerminalLimitResume } from '../../../../shared/terminal/limit-resume/terminal-limit-resume'
+import { formatUsageLimitResetClock } from '#shared/agent-session/failures/agent-session-usage-limit'
+import { englishTranslate } from '#shared/i18n/english-translate'
+import type { TerminalLimitResume } from '#shared/terminal/limit-resume/terminal-limit-resume'
 import type { OwnerNotice } from '../../push/notifications/runtime-mobile-notification-controller'
 
 type Translate = (key: string, fallback: string, values?: Record<string, unknown>) => string

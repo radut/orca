@@ -9,7 +9,7 @@ import {
   type LocalChatEventSource
 } from '../../../shared/automation-event-triggers'
 import { isGoogleTrigger } from '../../../shared/automation-google-triggers'
-import { isFleetTrigger } from '../../../shared/automation-fleet-triggers'
+import { isFleetTrigger } from '#shared/automation-fleet-triggers'
 import type { Automation } from '../../../shared/automations/automation-definition'
 import {
   BOT_AVATAR_FILE,

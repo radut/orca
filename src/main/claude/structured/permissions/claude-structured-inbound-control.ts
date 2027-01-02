@@ -36,7 +36,7 @@ import {
   AGENT_TOOL_ALLOWLIST_DENIAL,
   decideAgentToolAllowlist,
   type AgentToolAllowlistRule
-} from '../../../../shared/agent-launch/permissions/agent-tool-allowlist'
+} from '#shared/agent-launch/permissions/agent-tool-allowlist'
 
 export type ClaudeLiveFullAccess = {
   /** The chat's latest pick (from its pick sequencer); Full access watches stdout from here on. */

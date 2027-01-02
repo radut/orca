@@ -2,7 +2,7 @@ import type {
   ChatHeartbeat,
   ChatHeartbeatSetInput,
   ChatHeartbeatSetResult
-} from '../../../../shared/native-chat/chat-heartbeat/chat-heartbeat-contract'
+} from '#shared/native-chat/chat-heartbeat/chat-heartbeat-contract'
 import type { RuntimeHost } from '../../construction/runtime-host-contract'
 import type { AgentMail } from '../../orchestration/mailbox/agent-mail-contract'
 import type { StructuredChatHost } from '../../session-tabs/chat/structured-chat-host-contract'

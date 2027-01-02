@@ -1,13 +1,13 @@
 import { useId, useState } from 'react'
-import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 import {
   normalizeSharedInstructions,
   SHARED_INSTRUCTIONS_CHAT_FOLDER_ONLY_AGENTS,
   SHARED_INSTRUCTIONS_MAX_LENGTH,
   SHARED_INSTRUCTIONS_TERMINAL_AGENTS
-} from '../../../../../../shared/agent-instructions/shared-instructions'
-import { tuiAgentDisplayName } from '../../../../../../shared/agent-launch/catalog/tui-agent-display-names'
-import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
+} from '#shared/agent-instructions/shared-instructions'
+import { tuiAgentDisplayName } from '#shared/agent-launch/catalog/tui-agent-display-names'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { useTranslate } from '@/i18n/use-translate'
 import { getIntlLocale } from '@/i18n/i18n'
 import { uiNumberFormat } from '@/i18n/ui-intl-formatters'

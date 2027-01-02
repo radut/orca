@@ -13,7 +13,7 @@ import {
   getHostRuntimeLabel
 } from '../../../../lib/provider-accounts/account-runtime-label'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
-import { SHORT_MONTH_DAY_TIME } from '../../../../../../shared/i18n/regional-date-time-format'
+import { SHORT_MONTH_DAY_TIME } from '#shared/i18n/regional-date-time-format'
 
 export const EMPTY_WSL_DISTROS: string[] = []
 

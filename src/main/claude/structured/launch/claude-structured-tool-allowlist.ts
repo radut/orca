@@ -1,4 +1,4 @@
-import { agentToolAllowlistRule } from '../../../../shared/agent-launch/permissions/agent-tool-allowlist'
+import { agentToolAllowlistRule } from '#shared/agent-launch/permissions/agent-tool-allowlist'
 import type { StructuredChatWorkspaceTrust } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
 import type { StructuredAgentLaunchPartResolver } from '../../../runtime/agent-session/launch/structured-agent-launch-composition'
 import type { ClaudeStructuredLaunch } from './claude-structured-launch-types'

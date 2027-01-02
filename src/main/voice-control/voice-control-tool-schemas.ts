@@ -12,7 +12,7 @@ import {
   START_AGENT_TOOL_NAME,
   TYPE_INTO_TOOL_NAME,
   VOICE_NAVIGATE_VERBS
-} from '../../shared/voice-control-types'
+} from '#shared/voice-control-types'
 
 /**
  * Function tools declared on the control's realtime session. The audio model IS the

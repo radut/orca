@@ -1,12 +1,12 @@
 // A client from before Google (or fleet) rules counts each such rule as a missing connector and
 // throws naming it, so it gets each automation without them. Local callers and newer clients see all.
-import { isGoogleTrigger } from '../../../shared/automation-google-triggers'
+import { isGoogleTrigger } from '#shared/automation-google-triggers'
 import {
   FLEET_TRIGGERS_RUNTIME_CAPABILITY,
   isFleetTrigger
 } from '#shared/automation-fleet-triggers'
-import type { Automation } from '../../../shared/automations/automation-definition'
-import { GOOGLE_TRIGGERS_RUNTIME_CAPABILITY } from '../../../shared/google/google-connect-types'
+import type { Automation } from '#shared/automations/automation-definition'
+import { GOOGLE_TRIGGERS_RUNTIME_CAPABILITY } from '#shared/google/google-connect-types'
 import type { RpcContext } from './core'
 
 function reads(context: Pick<RpcContext, 'clientCapabilities'>, capability: string): boolean {

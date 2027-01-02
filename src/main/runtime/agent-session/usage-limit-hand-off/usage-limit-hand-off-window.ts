@@ -1,4 +1,4 @@
-import type { AgentSessionStatusSummary } from '../../../../shared/agent-session/agent-session-wire'
+import type { AgentSessionStatusSummary } from '#shared/agent-session/agent-session-wire'
 
 /** The usage-limit stop a chat waits on: one hand-off may answer it. */
 export type UsageLimitHandOffWindow = { turnItemId: string; resetsAt: number }

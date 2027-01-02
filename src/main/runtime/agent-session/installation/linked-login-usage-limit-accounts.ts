@@ -1,4 +1,4 @@
-import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
 import { linkedLoginSelection } from '../../../agent-logins/agent-login-selection-route'
 import {
   linkedChatAccount,

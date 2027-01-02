@@ -1,6 +1,6 @@
 import type { OrchestrationDb } from '../orchestration-db'
 import { noteHostStateWritten } from './host-state-observers'
-import type { PlacementExplanation } from '../../../../../shared/orchestration/hosts/host-placement-explain'
+import type { PlacementExplanation } from '#shared/orchestration/hosts/host-placement-explain'
 import type { WorkWeight } from '#shared/orchestration/hosts/host-registry-contract'
 import {
   DEFAULT_RESOURCE_POLICY,

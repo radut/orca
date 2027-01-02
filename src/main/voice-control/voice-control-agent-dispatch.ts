@@ -6,10 +6,10 @@ import {
   type DispatchPreambleSendOptions
 } from '../runtime/orchestration/workers/launch/worker-dispatch-preamble'
 import { sendAgentTurn } from '../runtime/orchestration/turn-delivery/send-agent-turn'
-import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type { VoiceRosterEntry } from './voice-control-roster'
 import { VOICE_CONTROL_HANDLE } from './voice-control-participant'
-import { errorMessage } from '../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 /**
  * Sends the user's spoken message into one terminal agent as a full dispatch: task row →

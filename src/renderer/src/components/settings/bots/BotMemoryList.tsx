@@ -30,7 +30,7 @@ import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import {
   SHORT_MONTH_DAY,
   type RegionalDateTimeFormat
-} from '../../../../../shared/i18n/regional-date-time-format'
+} from '#shared/i18n/regional-date-time-format'
 
 function shortDate(date: string, formatter: RegionalDateTimeFormat): string {
   const [year, month, day] = date.split('-').map(Number)

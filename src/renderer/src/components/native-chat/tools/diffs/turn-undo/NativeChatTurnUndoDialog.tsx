@@ -19,7 +19,7 @@ import type {
   AgentSessionTurnUndoFile,
   AgentSessionTurnUndoMode,
   AgentSessionTurnUndoResult
-} from '../../../../../../../shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'
+} from '#shared/agent-session/lifecycle/turn-undo/agent-session-turn-undo'
 import type { NativeChatTurnUndoSurface } from './native-chat-turn-undo-context'
 import {
   sayTurnUndoAction,

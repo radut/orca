@@ -1,11 +1,11 @@
 // Tracks own-host waiting/blocked agent panes incrementally with a min-heap so updates stay O(1)/O(log W).
-import { parseExecutionHostId } from '../../../shared/execution-host/execution-host'
+import { parseExecutionHostId } from '#shared/execution-host/execution-host'
 import {
   AGENT_STATUS_STALE_AFTER_MS,
   agentStatusEvidenceObservedAt,
   isAgentStatusFresh
-} from '../../../shared/agent-status/contracts/agent-status-freshness'
-import type { AgentStatusIpcPayload } from '../../../shared/agent-status/contracts/agent-status-ipc-payload'
+} from '#shared/agent-status/contracts/agent-status-freshness'
+import type { AgentStatusIpcPayload } from '#shared/agent-status/contracts/agent-status-ipc-payload'
 import { isHostListAgentPane } from '../terminal/records/pty-audience'
 
 export type HostListRowPredicate = (row: AgentStatusIpcPayload) => boolean

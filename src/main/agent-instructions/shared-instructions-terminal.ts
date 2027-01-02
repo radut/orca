@@ -3,20 +3,20 @@
 import { createHash, randomUUID } from 'node:crypto'
 import { mkdir, readdir, rename, rm, stat, utimes, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
-import type { AgentStartupPlanInputs } from '../../shared/agent-launch/startup/agent-startup-plan-inputs'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import type { AgentStartupPlanInputs } from '#shared/agent-launch/startup/agent-startup-plan-inputs'
 import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
 import {
   quoteStartupArg,
   resolveStartupShell,
   tokenizeStartupCommand,
   type AgentStartupShell
-} from '../../shared/agent-launch/startup/tui-agent-startup-shell'
+} from '#shared/agent-launch/startup/tui-agent-startup-shell'
 import {
   SHARED_INSTRUCTIONS_TERMINAL_AGENTS,
   sharedInstructionsFor,
   type SharedInstructionsSettings
-} from '../../shared/agent-instructions/shared-instructions'
+} from '#shared/agent-instructions/shared-instructions'
 
 const FOLDER_NAME = 'shared-instructions'
 // A file no launch has named for this long is no running agent's.

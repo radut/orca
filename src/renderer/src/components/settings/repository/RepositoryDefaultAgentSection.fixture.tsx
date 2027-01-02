@@ -1,4 +1,4 @@
-import type { Repo } from '../../../../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { RepositoryDefaultAgentSection } from './RepositoryDefaultAgentSection'
 

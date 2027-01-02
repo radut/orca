@@ -1,4 +1,4 @@
-import type { WithholdableHostOwnedSettingKey } from '../../../../shared/settings/host-owned-settings'
+import type { WithholdableHostOwnedSettingKey } from '#shared/settings/host-owned-settings'
 import type { RuntimeSharingServicePresence } from './runtime-client-settings-shape'
 
 export type { RuntimeSharingServicePresence }
