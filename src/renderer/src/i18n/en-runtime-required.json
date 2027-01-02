@@ -2997,6 +2997,7 @@
         "permissionNextMessage": "{{mode}} applies from your next message. Stop this reply to apply it now.",
         "permissionOwnNextMessage": "{{agent}} settings apply from your next message. Stop this reply to apply them now.",
         "plan": "Plan",
+        "repeatedToolCall": "Repeated the same call 20 times.",
         "stoppedBeforeStart": "Stopped manually"
       },
       "openedPullRequests": {

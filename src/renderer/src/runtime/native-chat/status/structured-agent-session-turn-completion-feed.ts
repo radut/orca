@@ -1,7 +1,10 @@
 // Share host completion/prompt edges per target without snapshots, buffers or reconnect catch-up. Status feed retains state; this feed intentionally loses outage edges. Retention would create unread obligations with nothing to retire them and relight already-read work.
 
 import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
-import type { AgentSessionTurnCompletionEvent } from '#shared/agent-session/view/agent-session-turn-completion-wire'
+import type {
+  AgentSessionRepeatedCallAttention,
+  AgentSessionTurnCompletionEvent
+} from '#shared/agent-session/view/agent-session-turn-completion-wire'
 import type { AgentSessionAttentionEdge } from '#shared/agent-session/view/agent-session-attention'
 import { AGENT_SESSION_TURN_COMPLETION_RUNTIME_CAPABILITY } from '#shared/agent-session/view/agent-session-attention-capabilities'
 import { runtimeEnvironmentSupportsCapability } from '../../rpc/compatibility/runtime-capability-proof'
@@ -11,9 +14,13 @@ import { subscribeStructuredAgentSessionTurnCompletions } from '../requests/stru
 
 type StructuredAgentSessionTurnCompletionListener = (edge: AgentSessionAttentionEdge) => void
 
+type RepeatedCallListener = (repeated: AgentSessionRepeatedCallAttention) => void
+
 type StructuredAgentSessionTurnCompletionFeedOwner = {
   activate: () => () => void
   subscribe: (listener: StructuredAgentSessionTurnCompletionListener) => () => void
+  /** Rides the same subscription: hears only while the feed is active. */
+  subscribeRepeatedCalls: (listener: RepeatedCallListener) => () => void
 }
 
 const RECONNECT_MAX_DELAY_MS = 5_000
@@ -51,6 +58,7 @@ function createOwner(target: RuntimeClientTarget, key: string): OwnedTurnComplet
       }
     }
   }
+  const repeatedCallListeners = new Set<RepeatedCallListener>()
   const active = (candidate: number): boolean => live && candidate === generation
   const clearReconnect = (): void => {
     if (reconnectTimer) {
@@ -109,6 +117,11 @@ function createOwner(target: RuntimeClientTarget, key: string): OwnedTurnComplet
         // An arm this build cannot name is dropped, not handed on half-read.
         if (activations.size > 0 && (event.type === 'completion' || event.type === 'prompt')) {
           deliver(event)
+        }
+        if (activations.size > 0 && event.type === 'repeated-call') {
+          for (const listener of Array.from(repeatedCallListeners)) {
+            listener(event.repeated)
+          }
         }
       },
       (error) => {
@@ -222,9 +235,14 @@ function createOwner(target: RuntimeClientTarget, key: string): OwnedTurnComplet
         flush()
       }
     },
+    subscribeRepeatedCalls: (listener) => {
+      repeatedCallListeners.add(listener)
+      return () => void repeatedCallListeners.delete(listener)
+    },
     stop: () => {
       stop()
       listeners.clear()
+      repeatedCallListeners.clear()
       activations.clear()
       pendingFlush = false
     }
@@ -246,6 +264,7 @@ export function getStructuredAgentSessionTurnCompletionFeed(
   }
   return {
     activate: () => acquire().activate(),
-    subscribe: (listener) => acquire().subscribe(listener)
+    subscribe: (listener) => acquire().subscribe(listener),
+    subscribeRepeatedCalls: (listener) => acquire().subscribeRepeatedCalls(listener)
   }
 }

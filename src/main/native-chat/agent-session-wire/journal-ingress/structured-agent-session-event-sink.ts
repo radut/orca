@@ -13,7 +13,10 @@ import * as dispatch from './structured-agent-session-dispatch'
 import type { SqlAgentSessionJournal } from '../../agent-session-journal/store/journal-sql-store'
 import type { JournalLifecycleIdentityMutationInput } from '../../agent-session-journal/writing/journal-lifecycle-mutation'
 import type { JournalTimelineItemResolution } from '../../agent-session-journal/writing/journal-timeline-resolution'
-import type { JournalStepOutcome } from '../../agent-session-journal/writing/journal-writer-step'
+import type {
+  JournalStepOutcome,
+  JournalWriterStep
+} from '../../agent-session-journal/writing/journal-writer-step'
 import { StructuredAgentSessionSinkQueue } from './structured-agent-session-event-sink-queue'
 import { structuredAgentSessionEphemeralPublications } from './structured-agent-session-ephemeral-publications'
 import type {
@@ -187,6 +190,11 @@ export type StructuredAgentSessionEventTarget = {
   observeSettledTurns?: (listener: (turnItemIds: readonly string[]) => void) => () => void
   /** `live`: the agent running here did it; imported history can come from a run without our prompt. */
   onCompacted?: (live: boolean) => void
+  /** Every provider write this sink committed, in order. */
+  observeCommittedSteps?: (
+    steps: readonly JournalWriterStep[],
+    outcomes: readonly JournalStepOutcome[]
+  ) => void
 }
 
 export type DeferredStructuredAgentSessionEventSink = {

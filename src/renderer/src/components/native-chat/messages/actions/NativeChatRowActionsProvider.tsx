@@ -9,6 +9,7 @@ import {
   NativeChatForkedFromContext,
   NativeChatSideChatForkPointContext
 } from '@/components/native-chat/messages/actions/native-chat-fork-context'
+import { NativeChatTurnStopContext } from '@/components/native-chat/messages/notices/native-chat-turn-stop-context'
 import { NativeChatRewindContext } from '@/components/native-chat/messages/actions/native-chat-rewind-context'
 import { useNativeChatTabOwnerWorktreeId } from '@/lib/agent-session/tab-identity/use-native-chat-tab-owner'
 import type { NativeChatStructuredViewProps } from '@/components/native-chat/native-chat-view-types'
@@ -67,6 +68,7 @@ export function NativeChatRowActionsProvider({
   hasOlder,
   usageLimited,
   handOff,
+  stopTurn,
   children
 }: {
   /** With the composer's transport: card clicks and other transcript sends go through it. */
@@ -90,6 +92,8 @@ export function NativeChatRowActionsProvider({
   usageLimited: boolean
   /** The pane's Hand off to agent, which a declined turn's notice offers. */
   handOff: NativeChatHandOff
+  /** The composer's Stop, for a notice that offers it. */
+  stopTurn?: () => void
   children: React.ReactNode
 }): React.JSX.Element {
   const worktreeId = useNativeChatTabOwnerWorktreeId(pane.tabId)
@@ -136,7 +140,9 @@ export function NativeChatRowActionsProvider({
                 <NativeChatHandOffContext.Provider value={handOffAction}>
                   <NativeChatFollowUpSendContext value={followUp}>
                     <NativeChatTurnUndoContext value={turnUndo}>
-                      {children}
+                      <NativeChatTurnStopContext.Provider value={stopTurn}>
+                        {children}
+                      </NativeChatTurnStopContext.Provider>
                     </NativeChatTurnUndoContext>
                   </NativeChatFollowUpSendContext>
                 </NativeChatHandOffContext.Provider>

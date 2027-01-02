@@ -1,4 +1,5 @@
 import { noteStructuredAgentSessionCompacted } from '../host/structured-agent-session-compacted-context'
+import { createRepeatedToolCallWatch } from '../journal-ingress/structured-agent-session-repeated-tool-calls'
 import { providerRelayRebinding } from '../../../provider-relay/provider-relay-kept-rebind'
 import { withAttachAbort } from './structured-agent-session-acquisition'
 import { readAttachTelemetryCaller } from './structured-agent-session-attach-telemetry'
@@ -267,7 +268,10 @@ async function runAttachUnderAbort(
           onCompacted: (live) => {
             const source = live ? 'live' : undefined
             void noteStructuredAgentSessionCompacted(context.deps, sessionId, fence, source)
-          }
+          },
+          observeCommittedSteps: createRepeatedToolCallWatch(() =>
+            context.noteRepeatedToolCalls?.(sessionId)
+          )
         })
         const bound = { acquisitionGeneration, owner, fence, journal, current, eventSink }
         attempt.bound = { ...bound, ...launched }

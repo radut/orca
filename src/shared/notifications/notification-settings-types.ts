@@ -148,6 +148,8 @@ export type NotificationDispatchRequest = {
   agentRepliesInSlack?: true
   /** The chat belongs to a bot, whose quiet NO_REPLY marker is never shown in notifications. */
   agentBotSession?: true
+  /** An agent made the same tool call this many times in a row; its turn still runs. */
+  agentRepeatedCalls?: number
   /** The verdict on the turn this notification reports, which picks its wording. */
   agentTurnOutcome?: AgentTurnOutcome
   /** Why a failed turn failed, typed: its body says so instead of the last message. */

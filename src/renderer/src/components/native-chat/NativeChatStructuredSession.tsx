@@ -353,6 +353,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                         <NativeChatRowActionsProvider
                           pane={{ ...activeProps, transport }}
                           chat={submits.rows}
+                          stopTurn={bot.stopControls.composer.onStop}
                           // Read here: the stop context's provider sits inside this one.
                           usageLimited={continuation.view.usageLimitCut != null}
                           {...{
