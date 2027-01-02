@@ -92,7 +92,11 @@ export function NativeChatRowActionsProvider({
   const worktreeId = useNativeChatTabOwnerWorktreeId(pane.tabId)
   const handOffAction = useNativeChatHandOffContextValue(handOff)
   const { agent, target } = pane
-  useNativeChatWorktreeForkRequest(pane.tabId, forks.fork?.openWorktreeForkLatest)
+  const subagentOffered =
+    forks.fork !== undefined &&
+    forks.fork.support.kind !== 'none' &&
+    forks.fork.subagentOffered !== false
+  useNativeChatWorktreeForkRequest(pane.tabId, forks.fork?.openWorktreeForkLatest, subagentOffered)
   const followUp = useNativeChatFollowUpSend(pane.transport, agent)
   const turnUndo = useNativeChatTurnUndoSurface(target, pane.sessionId, agent, working)
   // An unreachable host cannot open the source, so its divider shows plain words until it returns.
@@ -148,8 +152,7 @@ export function NativeChatRowActionsProvider({
                   target,
                   label: chatTabLabel(pane.tabId, worktreeId) ?? agent,
                   usageLimited,
-                  subagentOffered:
-                    forks.fork.support.kind !== 'none' && forks.fork.subagentOffered !== false,
+                  subagentOffered,
                   newWorktreeOffered:
                     forks.fork.worktreeForkOffered === true &&
                     nativeChatWorktreeForkSource(worktreeId) !== null,
