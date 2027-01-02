@@ -5,6 +5,7 @@ import type { AutomationRunEvent } from '../../automation-event-triggers'
 import type { AutomationTriggeredBy } from '../../bots/access/bot-acts-for'
 import { AUTOMATION_RUN_FAILURE_COPY } from './automation-run-failure-copy'
 import type { AutomationRunSessionState } from './automation-run-session'
+import type { AutomationRunPlacement } from '../automation-runs-on'
 
 export type AutomationRunStatus =
   | 'pending'
@@ -220,6 +221,8 @@ export type AutomationRun = {
   waiting?: AutomationRunWaiting
   /** Its session's idle/waiting timer, or why it was closed. Older hosts omit it. */
   session?: AutomationRunSessionState
+  /** The fleet host it ran on, when it ran on one; absent ran on this computer. */
+  ranOn?: AutomationRunPlacement
 }
 
 /** What this version stores and sends, with the fields older hosts omit. */
@@ -274,6 +277,7 @@ export type AutomationDispatchResult = Pick<
   setupSkippedReason?: AutomationRunSetupSkippedReason
   setupSkippedContent?: SetupTrustMismatch
   session?: AutomationRunSessionState
+  ranOn?: AutomationRunPlacement
 }
 
 /** Merge durable pre-start failure flags onto a run update; late results never flip a cancelled run to retryable. */
