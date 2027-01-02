@@ -69,7 +69,8 @@ function createFixture(stopReceipt: unknown) {
         getOrchestrationDb: () => db,
         resolveOrchestrationWorkerServer: async () => SERVER,
         callOrchestrationWorkerServer,
-        coordinatorApprovalsEnabled: () => false
+        coordinatorApprovalsEnabled: () => false,
+        getFederationLeases: vi.fn()
       },
       mail: { notifyMessageArrived: vi.fn(), getPeerServerAnswerStatus: () => undefined }
     }
