@@ -1,3 +1,5 @@
+import { replaceMergedSpans, type RedactionSpan } from './known-secret-redaction'
+
 const LINE_END = /[\r\n\u2028\u2029]/
 export const HORIZONTAL_SPACE = String.raw`[^\S\r\n\u2028\u2029]*`
 const START_OF_LINE = String.raw`(?<=${LINE_END.source}${HORIZONTAL_SPACE})`
@@ -143,23 +145,12 @@ export function wrappedValueStart(
   }
 }
 
-/** Run after every other rule: a value taken here could otherwise hide the start of a longer secret from them. */
-export function redactShortPasswordAssignments(input: string): string {
-  return SHORT_PASSWORD_LABEL.test(input)
-    ? redactCredentialAssignments(
-        input,
-        (name, valueStart) =>
-          isShortPasswordName(name) && !input.startsWith('[redacted:', valueStart)
-      )
-    : input
-}
-
-export function redactCredentialAssignments(
+/** Assignment values to mask, plus the label when it is a bare credential name. */
+export function findCredentialAssignmentSpans(
   input: string,
   isCredential: (name: string, valueStart: number) => boolean = isCredentialName
-): string {
-  const parts: string[] = []
-  let copiedThrough = 0
+): RedactionSpan[] {
+  const spans: RedactionSpan[] = []
   let nextLabelAt = -1
   CREDENTIAL_ASSIGNMENT.lastIndex = 0
   for (
@@ -198,20 +189,38 @@ export function redactCredentialAssignments(
       !BARE_CREDENTIAL_NAME.test(match[1]!) ||
       (match.index === nextLabelAt &&
         (ENV_LABEL.test(match[0]) || (span.end < input.length && !LINE_END.test(input[span.end]!))))
+    const marker = envMarker ? '[redacted:env-value]' : '[redacted:labeled-kv]'
     // Keep the standalone Bearer rule from taking "BEARER =" before the environment pass.
-    const label = preserveLabel ? match[0].replace(/(\bBearer)\s+=/i, '$1=') + quote : ''
-    parts.push(
-      input.slice(copiedThrough, match.index),
-      label,
-      envMarker ? '[redacted:env-value]' : '[redacted:labeled-kv]',
-      preserveLabel && span.closed ? quote : ''
-    )
-    copiedThrough = span.end
+    const label = match[0].replace(/(\bBearer)\s+=/i, '$1=')
+    // A kept label stays outside the span unless it is rewritten, so other spans can still cover it.
+    const labelStart = !preserveLabel || label !== match[0] ? match.index : start
+    const closing = span.closed ? quote : ''
+    spans.push({
+      start: labelStart,
+      end: span.end,
+      mask: !preserveLabel
+        ? marker
+        : `${labelStart === start ? '' : label}${quote}${marker}${closing}`
+    })
     CREDENTIAL_ASSIGNMENT.lastIndex = span.end
   }
-  if (parts.length === 0) {
-    return input
-  }
-  parts.push(input.slice(copiedThrough))
-  return parts.join('')
+  return spans
+}
+
+/** Run after every other rule: a value taken here could otherwise hide the start of a longer secret from them. */
+export function redactShortPasswordAssignments(input: string): string {
+  return SHORT_PASSWORD_LABEL.test(input)
+    ? redactCredentialAssignments(
+        input,
+        (name, valueStart) =>
+          isShortPasswordName(name) && !input.startsWith('[redacted:', valueStart)
+      )
+    : input
+}
+
+export function redactCredentialAssignments(
+  input: string,
+  isCredential?: (name: string, valueStart: number) => boolean
+): string {
+  return replaceMergedSpans(input, findCredentialAssignmentSpans(input, isCredential))
 }
