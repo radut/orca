@@ -123,7 +123,8 @@ export type LegacyGitDiffText = Partial<EncodingGuess> & { text?: string }
 /** Undefined for Unicode, and when nobody may guess. */
 export async function decodeLegacyGitDiffText(
   bytes: Buffer,
-  { fileEncoding, guessFileEncoding = true }: GitDiffEncodingOptions
+  { fileEncoding, guessFileEncoding = true }: GitDiffEncodingOptions,
+  minimumConfidence = MINIMUM_GUESS_CONFIDENCE
 ): Promise<LegacyGitDiffText | undefined> {
   if (beginsWith(bytes, UTF8_BOM) || utf16BomEncoding(bytes) || isUtf8(bytes)) {
     return undefined
@@ -146,7 +147,7 @@ export async function decodeLegacyGitDiffText(
   if (lateSample && isMostlyUtf8(lateSample)) {
     return undefined
   }
-  const late = lateSample && (await guessEncoding(lateSample))
+  const late = lateSample && (await guessEncoding(lateSample, minimumConfidence))
   // Short French and Portuguese score as ISO-8859-2, so Latin text keeps the guess from the file's start.
   if (late && late.encoding !== 'iso88592') {
     const text = await decodeGitDiffTextAs(bytes, late.encoding)
@@ -155,7 +156,7 @@ export async function decodeLegacyGitDiffText(
     }
   }
 
-  const guess = await guessEncoding(head)
+  const guess = await guessEncoding(head, minimumConfidence)
   if (guess?.encoding.startsWith('utf')) {
     return undefined
   }
@@ -164,6 +165,18 @@ export async function decodeLegacyGitDiffText(
     return { text, ...guess }
   }
   return isMostlyUtf8(head) ? undefined : {}
+}
+
+/** Non-UTF-8 text and the encoding it decoded as: the explicit one, else a guess of at least `minimumConfidence`. */
+export async function decodeLegacyText(
+  bytes: Buffer,
+  options: GitDiffEncodingOptions,
+  minimumConfidence = MINIMUM_GUESS_CONFIDENCE
+): Promise<{ text: string; encoding: string } | undefined> {
+  const decoded = await decodeLegacyGitDiffText(bytes, options, minimumConfidence)
+  return decoded?.text !== undefined && decoded.encoding
+    ? { text: decoded.text, encoding: decoded.encoding }
+    : undefined
 }
 
 function sampleAroundFirstNonAscii(bytes: Buffer): Buffer {
@@ -183,10 +196,13 @@ function isMostlyUtf8(sample: Buffer): boolean {
   return nonAscii.length > invalid * 2
 }
 
-async function guessEncoding(sample: Buffer): Promise<EncodingGuess | undefined> {
+async function guessEncoding(
+  sample: Buffer,
+  minimumConfidence: number
+): Promise<EncodingGuess | undefined> {
   const { analyse } = await import('chardet')
   const match = analyse(sample)[0]
-  if (!match || match.confidence < MINIMUM_GUESS_CONFIDENCE) {
+  if (!match || match.confidence < minimumConfidence) {
     return undefined
   }
   const detected = match.name.toLowerCase().replace(/[^a-z0-9]/g, '')
