@@ -38,13 +38,25 @@ export function prepareNameSearchQuery(search: string): NameSearchQuery | null {
   return prepared.state === 'empty' || !normalized ? null : { kind: 'literal', normalized }
 }
 
+/** Field indexes whose `left/right` query tokens must span both fields, as desktop's `repo/name`. */
+export type NameSearchFieldPair = readonly [left: number, right: number]
+
+/** For workspace rows searched as `[name, branch, repo, ...]`: `repo/branch` and `repo/name`. */
+export const WORKSPACE_NAME_SEARCH_PAIRS: readonly NameSearchFieldPair[] = [
+  [2, 1],
+  [2, 0]
+]
+
 const DOCUMENT_CACHE_LIMIT = 4000
 // Rows keep their names across keystrokes, so each one is segmented once.
 const documentCache = new Map<string, PaletteDocument>()
 
-function documentFor(fields: readonly (string | null | undefined)[]): PaletteDocument {
+function documentFor(
+  fields: readonly (string | null | undefined)[],
+  pairs: readonly NameSearchFieldPair[]
+): PaletteDocument {
   const texts = fields.map((field) => foldSearchVariants(field ?? ''))
-  const key = texts.join('\u0000')
+  const key = `${pairs.join(';')}\u0000${texts.join('\u0000')}`
   let document = documentCache.get(key)
   if (!document) {
     if (documentCache.size >= DOCUMENT_CACHE_LIMIT) {
@@ -58,6 +70,10 @@ function documentFor(fields: readonly (string | null | undefined)[]): PaletteDoc
         text,
         role: index === 0 ? 'primary' : 'secondary',
         destinationEligible: index === 0
+      })),
+      compositePairs: pairs.map(([left, right]) => ({
+        leftFieldId: `field-${left}`,
+        rightFieldId: `field-${right}`
       })),
       evidence: []
     })
@@ -73,7 +89,8 @@ function documentFor(fields: readonly (string | null | undefined)[]): PaletteDoc
  */
 export function nameSearchMatches(
   query: NameSearchQuery,
-  fields: readonly (string | null | undefined)[]
+  fields: readonly (string | null | undefined)[],
+  pairs: readonly NameSearchFieldPair[] = []
 ): boolean {
   if (query.kind === 'literal') {
     return fields.some(
@@ -82,7 +99,7 @@ export function nameSearchMatches(
         normalizePaletteText(foldSearchVariants(field)).normalized.includes(query.normalized)
     )
   }
-  const document = documentFor(fields)
+  const document = documentFor(fields, pairs)
   const { prepared, compact } = query
   if (
     matchPaletteDocument({
