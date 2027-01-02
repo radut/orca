@@ -6,15 +6,18 @@ import { stylesSheet } from '../mobile-native-chat-view-styles'
 import { MobileNativeChatNoticeRow } from '../transcript/notices/MobileNativeChatNoticeRow'
 import { MobileNativeChatInputLockStatus } from '../composer/field/MobileNativeChatInputLockStatus'
 import { MobileNativeChatSendErrorBanner } from './MobileNativeChatSendErrorBanner'
+import type { MobileNativeChatAgentNotice } from './mobile-native-chat-agent-presence-copy'
 
-/** What the composer says about the chat right now: its lock, a failed start, a failed send. */
+/** What the composer says about the chat right now: its lock or agent, a failed start, a failed send. */
 export function MobileNativeChatComposerNotices({
   lock,
+  agentNotice,
   startFailure,
   sendError,
   fontScale
 }: {
   lock: ComponentProps<typeof MobileNativeChatInputLockStatus>
+  agentNotice: MobileNativeChatAgentNotice | null
   startFailure: NativeChatMessage | null
   sendError: ComponentProps<typeof MobileNativeChatSendErrorBanner>
   fontScale: number
@@ -22,7 +25,7 @@ export function MobileNativeChatComposerNotices({
   const styles = useThemedStyles(stylesSheet)
   return (
     <>
-      <MobileNativeChatInputLockStatus {...lock} />
+      <MobileNativeChatInputLockStatus {...lock} agentNotice={agentNotice} />
       {startFailure ? (
         <View style={styles.startFailure} accessibilityLiveRegion="polite">
           <MobileNativeChatNoticeRow
