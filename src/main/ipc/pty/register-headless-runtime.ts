@@ -60,10 +60,10 @@ export function registerHeadlessPtyRuntime(
     admitOwnership: admitPtySpawnOwnership,
     resolveSavedPaneOwner: resolvePersistedStablePaneOwner
   })
-  if (!store) {
-    return Promise.resolve()
-  }
-  return desktop
-    ? hydrateDesktopPtyRegistry(store, runtime, desktop.trustSavedRows)
-    : hydrateLocalPtyRegistryAtBoot(store)
+  const hydrated = !store
+    ? Promise.resolve()
+    : desktop
+      ? hydrateDesktopPtyRegistry(store, runtime, desktop.trustSavedRows)
+      : hydrateLocalPtyRegistryAtBoot(store)
+  return hydrated.finally(() => runtime.parts.chatAgentWatchdog.kickChatAgentHeartbeat())
 }
