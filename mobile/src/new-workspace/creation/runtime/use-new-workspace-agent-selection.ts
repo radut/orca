@@ -1,5 +1,6 @@
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import { useMemo, useState } from 'react'
+import { withProjectDefaultAgent } from '../../../session/agent-launch/mobile-new-tab-settings-operations'
 import { isMobileTuiAgentEnabled } from '../../../agents/mobile-tui-agents'
 import {
   NEW_WORKTREE_BLANK_AGENT,
@@ -26,6 +27,8 @@ export function useNewWorkspaceAgentSelection(args: {
   runtimeSettings: NewWorktreeRuntimeSettings | null
   /** Still being read, and never read before: they name the default agent. */
   settingsPending: boolean
+  /** The picked project's own default agent, which wins over the host's global one. */
+  projectDefaultAgent?: unknown
   detection: WorkspaceAgentDetection
   /** The agent picked last time: null when none was, undefined until that is read. */
   lastAgentId: string | null | undefined
@@ -40,6 +43,7 @@ export function useNewWorkspaceAgentSelection(args: {
   formNotice?: string
 } {
   const t = useMobileTranslation()
+  const runtimeSettings = withProjectDefaultAgent(args.runtimeSettings, args.projectDefaultAgent)
   const { ids: installed, failed, unconfirmed, retry } = args.detection
   const [selectedAgentState, setSelectedAgent] =
     useState<NewWorktreeAgentOption>(NEW_WORKTREE_BLANK_AGENT)
@@ -51,7 +55,7 @@ export function useNewWorkspaceAgentSelection(args: {
     visible: args.visible,
     selectedAgent: selectedAgentState,
     agentOverridden: agentOverriddenState,
-    runtimeSettings: args.runtimeSettings,
+    runtimeSettings,
     // An explicit pick outlives a pending check; only the automatic pick waits for the answer.
     detectedAgentIds: ids ?? (agentOverriddenState ? null : UNVERIFIED_AGENTS)
   })
@@ -62,7 +66,7 @@ export function useNewWorkspaceAgentSelection(args: {
       setAgentOverridden(true)
     }
   }
-  const disabled = args.runtimeSettings?.disabledTuiAgents
+  const disabled = runtimeSettings?.disabledTuiAgents
   const blankLabel = t('components.newWorktreeAgentSelection.blankTerminal', 'Blank terminal')
   const blankAgent = useMemo(
     () => ({ ...NEW_WORKTREE_BLANK_AGENT, label: blankLabel }),
@@ -86,7 +90,7 @@ export function useNewWorkspaceAgentSelection(args: {
   const canStartBlank = ids !== null || resolution.agentOverridden
   const canCreateWithAgent =
     resolution.selectedAgent.id === '__blank__'
-      ? canStartBlank || args.runtimeSettings?.defaultTuiAgent === 'blank'
+      ? canStartBlank || runtimeSettings?.defaultTuiAgent === 'blank'
       : ids !== null && !unconfirmed
   const notice = failed
     ? t('components.newWorktreeModal.agentDetectionFailed', 'Couldn’t check installed agents')

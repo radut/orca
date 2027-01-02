@@ -25,6 +25,7 @@ import {
   getProjectSecretsSearchEntry
 } from './project/project-configuration-search-entries'
 import { getRepositoryAgentAccountSearchEntry } from './RepositoryAgentAccountSection'
+import { getRepositoryDefaultAgentSearchEntry } from './RepositoryDefaultAgentSection'
 import { getRepositoryWorkspaceCleanupSearchEntries } from './workspace-cleanup/repository-workspace-cleanup-search'
 
 type RepositoryPaneSearchOptions = {
@@ -170,6 +171,7 @@ function getRepositorySearchParts(
     agentSandbox: getRepositoryAgentSandboxSearchEntry(),
     browserProfile: getRepositoryBrowserProfileSearchEntry(t),
     agentAccount: getRepositoryAgentAccountSearchEntry(t),
+    defaultAgent: getRepositoryDefaultAgentSearchEntry(t),
     jira,
     displayName,
     icon,
@@ -204,6 +206,7 @@ export function getRepositoryPaneSearchEntries(
   add('worktrees', getRepositoryFormatterSearchEntry(t))
   add(
     'agents',
+    parts.defaultAgent,
     parts.agentTrust,
     parts.agentAccount,
     parts.toolAllowlist,
@@ -240,6 +243,7 @@ export function getRepositoryPaneSearchMetadata(
   const parts = getRepositorySearchParts(repo, options, t)
   const worktrees = isFolderRepo(repo) ? undefined : getRepositoryGitWorktreeSearchMetadata(repo, t)
   const identity = [
+    parts.defaultAgent,
     parts.agentTrust,
     parts.agentAccount,
     parts.toolAllowlist,

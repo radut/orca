@@ -179,6 +179,7 @@ export class RepoUpdatePersistenceOperations {
     }
     const nullClears = [
       'browserProfileId',
+      'defaultTuiAgent',
       'agentWorkspaceTrust',
       'agentSandbox',
       'ghAccount',
