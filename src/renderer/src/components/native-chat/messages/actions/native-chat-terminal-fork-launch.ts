@@ -112,7 +112,10 @@ export async function launchNativeChatTerminalFork(input: {
 }): Promise<NativeChatForkOutcome> {
   const state = useAppStore.getState()
   const worktreeId = input.destinationWorktreeId ?? input.source.worktreeId
-  const worktree = state.getKnownWorktreeById(worktreeId)
+  // The copy is cut and resumed on the chat's host; a destination id can repeat on another.
+  const executionHostId =
+    getExecutionHostIdForWorktree(state, input.source.worktreeId) ?? LOCAL_EXECUTION_HOST_ID
+  const worktree = state.getKnownWorktreeById(worktreeId, executionHostId)
   // Without the destination's folder the copy would land where Claude in that worktree can't find it.
   if (input.destinationWorktreeId && !worktree) {
     failure(
@@ -125,8 +128,6 @@ export async function launchNativeChatTerminalFork(input: {
     )
     return {}
   }
-  const executionHostId =
-    getExecutionHostIdForWorktree(state, input.source.worktreeId) ?? LOCAL_EXECUTION_HOST_ID
   try {
     const prepared = await window.api.aiVault.prepareSessionResume({
       agent: 'claude',
@@ -156,10 +157,11 @@ export async function launchNativeChatTerminalFork(input: {
       ...(input.draft ? { draft: input.draft } : {}),
       ...(input.name ? { name: input.name } : {})
     })
+    return { started: true }
   } catch (error) {
     failure(error)
+    return {}
   }
-  return {}
 }
 
 /** Resumes a copied Claude conversation, already placed on `executionHostId`, in a new terminal tab;

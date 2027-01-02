@@ -146,17 +146,19 @@ export function MobileChatForkSheet(props: {
             }
           )
       : null
+  // The sheet is gone once whichever drawer was showing has closed: the form, or a picker over it.
+  const afterClose = (): void => {
+    if (!props.visible) {
+      props.onAfterClose()
+    }
+  }
   // iOS can't present a picker's Modal while the sheet's is closing; both share one host instead.
   return (
     <BottomDrawerModalHost>
       <BottomDrawer
         visible={props.visible && view === null}
         onClose={props.onClose}
-        onAfterClose={() => {
-          if (!props.visible) {
-            props.onAfterClose()
-          }
-        }}
+        onAfterClose={afterClose}
       >
         <View style={styles.header}>
           <SheetHeader
