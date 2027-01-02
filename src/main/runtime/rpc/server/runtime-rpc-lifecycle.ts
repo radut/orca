@@ -91,7 +91,8 @@ export class RuntimeRpcLifecycle {
         endpoint: transportMeta.endpoint,
         kind: transportMeta.kind as 'unix' | 'named-pipe',
         keepaliveIntervalMs: options.keepaliveIntervalMs,
-        allowStreaming: isBrowserEngineSidecarLaunch()
+        allowStreaming: isBrowserEngineSidecarLaunch(),
+        allowJsonStreaming: true
       },
       host.localRequests.receive
     )
