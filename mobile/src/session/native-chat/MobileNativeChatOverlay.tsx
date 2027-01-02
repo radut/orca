@@ -6,7 +6,7 @@ import { MobileQueuedMessageComposerContext } from './input/queued-messages/mobi
 import { nativeChatInvocations } from '#shared/native-chat/input/commands/native-chat-skill-visibility'
 import { MobileNativeChatInvocationsContext } from './transcript/message-content/MobileNativeChatProse'
 import { MobileMarkdownSlackPeopleContext } from '../../components/markdown/parsing/mobile-markdown-mentions'
-import { useCallback, useContext, useLayoutEffect, useMemo, useRef } from 'react'
+import { useContext, useLayoutEffect, useMemo } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { MobileNativeChatView, type MobileNativeChatInputLockReason } from './MobileNativeChatView'
 import { useMobileStreamedTranscript } from './transcript/ingestion/mobile-streamed-reply'
@@ -19,8 +19,8 @@ import { useMobileNativeChatFiles } from './links/use-mobile-native-chat-files'
 import type { MobileNativeChatStructuredComposer } from './composer/commands/mobile-native-chat-structured-composer'
 import { useMobileNativeChatControllerTray } from './composer/menus/use-mobile-native-chat-controller-tray'
 import { MobileAgentMessageContext } from './transcript/agent-messages/mobile-agent-message-context'
-import { useMobileNativeChatVisualRenderer } from './visual/MobileNativeChatVisual'
-import { MobileNativeChatVisualContext } from './visual/mobile-native-chat-visual-context'
+import { MobileNativeChatVisualScope } from './visual/MobileNativeChatVisualScope'
+import { useLatestHandler } from '../../hooks/use-latest-handler'
 import { MobileNativeChatRootItemSourceContext } from './transcript/projection/mobile-native-chat-item-read'
 import {
   useMobileNativeChatDetailSource,
@@ -173,7 +173,6 @@ export function MobileNativeChatOverlayContent({
     taskList,
     useMobileWorkerDockOwner(controller.nativeChatItemSource, onToast)
   )
-  const visuals = useMobileNativeChatVisualRenderer(controller.nativeChatVisualSource)
   const replyReveals = useMobileNativeChatReplyReveals(folded, streaming !== null, sendSurfaceId)
   const itemSource = controller.nativeChatItemSource
   const detailSource = useMobileNativeChatDetailSource(itemSource, fullContent.detail)
@@ -225,12 +224,8 @@ export function MobileNativeChatOverlayContent({
       onMicPressOut
     ]
   )
-  // Why a ref: rows read this through context, and the route's callback changes every render.
-  const runInTerminalRef = useRef(onRunInTerminal)
-  useLayoutEffect(() => {
-    runInTerminalRef.current = onRunInTerminal
-  }, [onRunInTerminal])
-  const runInTerminal = useCallback((command: string) => runInTerminalRef.current(command), [])
+  // Rows read this through context, and the route's callback changes every render.
+  const runInTerminal = useLatestHandler(onRunInTerminal)
   const t = useMobileTranslation()
   const continuation = controller.nativeChatInterruptedContinue
   const usageLimit = controller.nativeChatUsageLimit
@@ -304,7 +299,12 @@ export function MobileNativeChatOverlayContent({
       <MobileMarkdownLinksContext.Provider value={markdownLinks}>
         <MobileQueuedMessageComposerContext.Provider value={queuedComposerContext}>
           <View style={styles.overlay}>
-            <MobileNativeChatVisualContext.Provider value={visuals}>
+            <MobileNativeChatVisualScope
+              source={controller.nativeChatVisualSource}
+              messages={fullContent.messages}
+              chat={controller}
+              sessionId={sessionId}
+            >
               <MobileNativeChatRootItemSourceContext.Provider value={detailSource}>
                 <MobileNativeChatReplyRevealsContext.Provider value={replyReveals}>
                   <MobileNativeChatNoticeContext.Provider value={noticeView}>
@@ -423,7 +423,7 @@ export function MobileNativeChatOverlayContent({
                   </MobileNativeChatNoticeContext.Provider>
                 </MobileNativeChatReplyRevealsContext.Provider>
               </MobileNativeChatRootItemSourceContext.Provider>
-            </MobileNativeChatVisualContext.Provider>
+            </MobileNativeChatVisualScope>
           </View>
         </MobileQueuedMessageComposerContext.Provider>
       </MobileMarkdownLinksContext.Provider>

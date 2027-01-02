@@ -395,8 +395,7 @@ async function streamStatus(): Promise<string[]> {
   return streamed
 }
 
-const errorCode = (response: Awaited<ReturnType<typeof call>>) =>
-  response.ok ? null : response.error.code
+const errorCode = (r: Awaited<ReturnType<typeof call>>) => (r.ok ? null : r.error.code)
 
 describe('the share guard', () => {
   // A trusted teammate reaches every chat of the shared agent, whoever it is for; never another agent's.
@@ -649,6 +648,7 @@ describe('the share guard', () => {
         'agentSession.queuedMessageUpdate',
         'agentSession.queuedMessagesResume',
         'agentSession.queuedMessagesSendAll',
+        'agentSession.readCardStates',
         'agentSession.readVisual',
         'agentSession.readVisualImage',
         'agentSession.respondToApproval',
@@ -660,6 +660,7 @@ describe('the share guard', () => {
         'agentSession.subscribeStatus',
         'agentSession.subscribeTurnCompletions',
         'agentSession.unsubscribe',
+        'agentSession.writeCardState',
         'agentSessionAttachment.read',
         'agentSessionAttachment.readTextChunk',
         'agentSessionAttachment.uploadAbort',

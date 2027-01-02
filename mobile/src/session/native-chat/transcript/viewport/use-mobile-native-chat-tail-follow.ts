@@ -7,6 +7,7 @@ import { forgetMobileNativeChatPlace } from './use-mobile-native-chat-place-keep
 import { useMobileNativeChatPinnedTurn } from './use-mobile-native-chat-pinned-turn'
 import { useMobileNativeChatRowToggle } from './use-mobile-native-chat-row-toggle'
 import { useMobileNativeChatSendWithPin } from './use-mobile-native-chat-send-with-pin'
+import { useMobileNativeChatFollowUpReveal } from '../follow-up/mobile-native-chat-follow-up-send'
 import {
   createMobileNativeChatTailViewport,
   type MobileNativeChatTailViewport
@@ -277,6 +278,7 @@ export function useMobileNativeChatTailFollow(args: {
     forgetMobileNativeChatPlace(scopeKeyRef.current)
     followTail(true)
   }, [followTail])
+  useMobileNativeChatFollowUpReveal(jumpToTail)
 
   // A send from further up still brings its message into view.
   const watchReaderLeaving = useCallback(() => {

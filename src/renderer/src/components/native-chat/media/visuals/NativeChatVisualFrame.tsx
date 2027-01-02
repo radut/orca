@@ -10,6 +10,7 @@ import {
   readNativeChatVisualFrameMessage,
   readNativeChatVisualPong
 } from '../../../../../../shared/native-chat/visuals/native-chat-visual-shell'
+import { createNativeChatVisualActionGate } from '../../../../../../shared/native-chat/visuals/native-chat-visual-prompt'
 import type { NativeChatVisualDocument } from './native-chat-visual-read-client'
 import { createNativeChatVisualHeightGovernor } from '../../../../../../shared/native-chat/visuals/native-chat-visual-height-governor'
 import type { ReaderGesture } from '../../viewport/scroll/native-chat-autoscroll'
@@ -38,8 +39,6 @@ function rememberVisualHeight(key: string, height: number): void {
     keptVisualHeights.delete(oldest)
   }
 }
-// Allow one link per Chromium activation window so one click cannot open multiple pages.
-const LINK_COOLDOWN_MS = 5_000
 
 /** Use an opaque script-only frame and restyle in place; unanswered later loads retire it as a tripwire, not a security boundary. */
 export function NativeChatVisualFrame({
@@ -48,7 +47,8 @@ export function NativeChatVisualFrame({
   themeScope,
   heightMemoryKey,
   onRetired,
-  onReaderGesture
+  onReaderGesture,
+  onPrompt
 }: {
   document: NativeChatVisualDocument
   title: string
@@ -59,6 +59,8 @@ export function NativeChatVisualFrame({
   onRetired: () => void
   /** Uncancelled input; the transcript owner checks whether the conversation moved. */
   onReaderGesture?: (gesture: ReaderGesture) => void
+  /** Sends a visual's `sendPrompt` text as the user's message; absent where this chat can't take one. */
+  onPrompt?: (text: string) => Promise<boolean>
 }): React.JSX.Element {
   const frameRef = useRef<HTMLIFrameElement | null>(null)
   const theme = useNativeChatVisualTheme(themeScope)
@@ -67,14 +69,16 @@ export function NativeChatVisualFrame({
   // The latest theme for the next document build and the load-time post, without rebuilding on it.
   const themeRef = useRef(theme)
   const onReaderGestureRef = useRef(onReaderGesture)
+  const onPromptRef = useRef(onPrompt)
   const revisionRef = useRef(visual.revision)
   const heightMemoryKeyRef = useRef(heightMemoryKey)
   useLayoutEffect(() => {
     themeRef.current = theme
     onReaderGestureRef.current = onReaderGesture
+    onPromptRef.current = onPrompt
     revisionRef.current = visual.revision
     heightMemoryKeyRef.current = heightMemoryKey
-  }, [heightMemoryKey, onReaderGesture, theme, visual.revision])
+  }, [heightMemoryKey, onPrompt, onReaderGesture, theme, visual.revision])
   const loadsRef = useRef(0)
   // The latest later load still awaiting an answer, and the timer that retires the frame.
   const unansweredRef = useRef<{ id: number; timer: ReturnType<typeof setTimeout> } | null>(null)
@@ -91,11 +95,14 @@ export function NativeChatVisualFrame({
   // Built once per revision: the theme at build time paints first, later themes arrive by message.
   const built = useMemo(() => {
     const channel = newNativeChatVisualChannel()
+    const gestureKey = newNativeChatVisualChannel()
     return {
       channel,
+      gestureKey,
       srcDoc: buildNativeChatVisualDocument({
         html: visual.html,
         channel,
+        gestureKey,
         theme: themeRef.current,
         allowExternalOrigins
       })
@@ -119,7 +126,9 @@ export function NativeChatVisualFrame({
     const governor = createNativeChatVisualHeightGovernor()
     let deferred: ReturnType<typeof setTimeout> | null = null
     let latestReported: number | null = null
-    let lastLinkAt = -Infinity
+    const act = createNativeChatVisualActionGate(built.channel, (url) =>
+      openHttpLink(url, { forceSystemBrowser: true })
+    )
     const applyHeight = (): void => {
       deferred = null
       if (latestReported === null) {
@@ -169,22 +178,24 @@ export function NativeChatVisualFrame({
         )
         return
       }
-      // Require recent input in this focused frame; this blocks load-time opens but cannot prove the gesture named this link.
-      // When isolated, restrict opens to static <a href> URLs from the pre-inlining HTML to prevent forged dynamic URLs
-      // (static-anchor selection still requires a user gesture and opens a visible system browser tab).
-      if (!allowExternalOriginsRef.current && !staticLinksRef.current?.has(message.url)) {
-        return
-      }
-      const now = performance.now()
+      // When isolated, restrict opens to static <a href> URLs from the pre-inlining HTML to prevent forged dynamic URLs.
       if (
-        window.document.activeElement !== frame ||
-        navigator.userActivation?.isActive !== true ||
-        now - lastLinkAt < LINK_COOLDOWN_MS
+        message.kind === 'open-link' &&
+        !allowExternalOriginsRef.current &&
+        !staticLinksRef.current?.has(message.url)
       ) {
         return
       }
-      lastLinkAt = now
-      openHttpLink(message.url, { forceSystemBrowser: true })
+      // The key proves a trusted press inside this document; focus and activation back it up.
+      const target = frame?.contentWindow
+      act(message, {
+        gestured:
+          message.gesture === built.gestureKey &&
+          window.document.activeElement === frame &&
+          navigator.userActivation?.isActive === true,
+        send: onPromptRef.current,
+        post: (reply) => target?.postMessage(reply, '*')
+      })
     }
     window.addEventListener('message', onMessage)
     return () => {
@@ -193,7 +204,7 @@ export function NativeChatVisualFrame({
         clearTimeout(deferred)
       }
     }
-  }, [built.channel])
+  }, [built.channel, built.gestureKey])
 
   // A frame rebuilt for a new revision, hidden, or unmounted owes no answer.
   useEffect(
