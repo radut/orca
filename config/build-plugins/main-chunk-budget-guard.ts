@@ -142,7 +142,7 @@ const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
   'bots-db-worker-entry': 1350 * 1024,
   'foreign-sqlite-reader-entry': 1600 * 1024,
   'journal-sql-worker-entry': 2650 * 1024,
-  // Stack code puts the journal reader at 2,840,694 bytes with the D93 late entries; 4 KiB headroom over that.
+  // The stack adds 19 KiB to upstream's journal reader budget.
   'journal-sql-reader-entry': 2619 * 1024,
   // Own node-cli-profile-startup chunk keeps unrelated CLI startup code out (~2,170 KiB closure).
   'orca-profiles/profile-index-store': 2400 * 1024
