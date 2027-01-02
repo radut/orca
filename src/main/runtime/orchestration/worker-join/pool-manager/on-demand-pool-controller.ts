@@ -22,15 +22,10 @@ import { listJoinablePools, noteRunningImage } from '../../db/hosts/joinable-poo
 import { notePodSizes } from './pool-pod-sizes'
 import { membersByPod, poolManager, syncPodsSlots } from './pool-pod-members'
 import { noteRoomFreed } from '../../hosts/host-placement-wait'
+import { forgetUnjoinableVolumes, planVolumesToDelete, poolReuseVolumes } from './pool-volume-reuse'
 import { freePlannedPods } from './pool-pod-free'
 import { reopenPodHost } from './pool-pod-closing'
-import {
-  closeHosts,
-  freeVolumes,
-  podStates,
-  volumesToDelete,
-  type ControllerRuntime
-} from './pool-plan-effects'
+import { closeHosts, podStates, type ControllerRuntime } from './pool-plan-effects'
 import { settleMembers } from './pool-member-pruning'
 import { forgetPodTokens, notePodTokens } from './pool-pod-tokens'
 import { notePoolPodChanges, poolPodChanges } from './pool-pod-changes'
@@ -131,6 +126,13 @@ async function tickPool(runtime: ControllerRuntime, pool: JoinablePool): Promise
   const persistence = observed.chart?.persistence ?? pool.persistentStorage === true
   const reuse = persistence && observed.chart?.volumeRetire !== 'delete'
   const demands = [...state.demands.values()]
+  const volumes = poolReuseVolumes(
+    runtime.parts.orchestration.getOrchestrationDb(),
+    pool.name,
+    reuse,
+    observed,
+    byName
+  )
   const agentsPerPod = pool.memberMaxWorkers ?? observed.chart?.agentsPerPod ?? null
   syncPodsSlots(
     runtime.parts.orchestration.getOrchestrationDb(),
@@ -149,8 +151,7 @@ async function tickPool(runtime: ControllerRuntime, pool: JoinablePool): Promise
       demands,
       nowMs,
       agentsPerPod,
-      // A volume whose member was removed cannot join again: it is deleted, never reused.
-      freeVolumes: reuse ? freeVolumes(observed).filter((v) => byName.has(v)) : []
+      freeVolumes: volumes.free
     }),
     byName,
     envByName
@@ -164,7 +165,7 @@ async function tickPool(runtime: ControllerRuntime, pool: JoinablePool): Promise
     }
   }
   const freed = await freePlannedPods(runtime, state.freeing, plan.free, envByName)
-  const deleteVolumes = volumesToDelete({
+  const deleteVolumes = planVolumesToDelete(pool.name, volumes.removed, {
     result: observed,
     members: byName,
     plan,
@@ -340,4 +341,5 @@ export function poolManagerStatus(pool: string): PoolManagerStatus | null {
 export function forgetPoolController(pool: string): void {
   states.delete(pool)
   forgetPodTokens(pool)
+  forgetUnjoinableVolumes(pool)
 }
