@@ -22,6 +22,7 @@ import {
   resolveWindowsBriefPointerSandboxHint
 } from './windows-brief-pointer-sandbox-hint'
 import { buildDispatchPreamble } from './worker-dispatch-preamble'
+import { startedWithNoPush } from './worker-no-push-git-env'
 
 export { buildWindowsDispatchBriefPointer }
 
@@ -128,7 +129,8 @@ export function buildStoredDispatchBriefPreamble(args: {
     ...cliTarget,
     ...(briefContext?.baseDrift ? { baseDrift: briefContext.baseDrift } : {}),
     unreadMail:
-      db.directMail.getLatestUnreadMessageSequence(`dispatch:${dispatch.id}`) !== undefined
+      db.directMail.getLatestUnreadMessageSequence(`dispatch:${dispatch.id}`) !== undefined,
+    noPush: startedWithNoPush(db, dispatch.id)
   })
   return briefContext?.gateContext ? `${preamble}${briefContext.gateContext}` : preamble
 }
