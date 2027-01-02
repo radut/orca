@@ -9,21 +9,13 @@ import type { Repo } from '../../repository/repo-types'
 import { getLogicalRepoOrderRankById } from '../sections/project-section-order'
 import type { SidebarFeedCatalog } from '../catalog/sidebar-feed-catalog'
 import type { ProjectOrderBy } from '../../ui-chrome/ui-chrome-types'
-import { isWorkspaceOwnedBySomeoneElse } from '../../workspace-view/workspace-creator-visibility'
-import {
-  sweepsSleepingMainWorktrees,
-  type WorkspaceRowFilters,
-  worktreeFacts
-} from '../../workspace-view/workspace-row-filters'
+import { sweepsSleepingMainWorktrees } from '../../workspace-view/workspace-row-filters'
+import type { WorkspaceRowFilters } from '../../workspace-view/workspace-row-filters'
 import type { WorkspaceSortBy as SortBy } from '../../workspace-view/workspace-row-sort'
 import { withoutRelayedWslCopies } from '../../remote-runtime/relay/relayed-wsl-listed-copies'
 import { getFolderWorkspaceHostIdentity } from '../../folder-workspaces/folder-workspace-worktree'
 import { getWorktreeHostIdentity } from '../../worktree/host-qualified-identity'
-import {
-  hiddenProjectRowFacts,
-  indexHiddenProjects,
-  NO_HIDDEN_PROJECTS
-} from '../../project/catalog/hidden-projects'
+import { indexHiddenProjects, NO_HIDDEN_PROJECTS } from '../../project/catalog/hidden-projects'
 import {
   buildFeedHostOptions,
   feedPairedDeviceIdsByEnvironment,
@@ -50,7 +42,7 @@ import {
   selectVisibleSidebarWorktreesMarkingHidden,
   withoutBotListedWorktrees
 } from '../selection/visible-worktrees'
-import { isIdleWorkspaceActivity } from '../feed-facts/workspace-activity-facts'
+import { feedWorktreeRowFacts } from './sidebar-feed-worktree-facts'
 import { prGroupOfReviewFact } from '../feed-facts/workspace-review-facts'
 import { resolveFeedFolderScope, shouldSkipBotHiddenFilter } from '../project-window-folder-scope'
 import {
@@ -148,8 +140,9 @@ export function planSidebarFeedRows(
     forcedVisibleWorktreeIds: extras.forcedVisibleWorktreeIds,
     lineageParentIdentities: index.lineageParentIdentities
   })
+  const feedHostId = (worktree: Worktree) => feedWorktreeHostId(index, worktree, defaultHostId)
   const resolveWorktreeHostId = (worktree: Worktree): ExecutionHostId =>
-    feedWorktreeHostId(index, worktree, defaultHostId) ?? defaultHostId
+    feedHostId(worktree) ?? defaultHostId
 
   const botListed = skipBotHiddenFilter ? undefined : extras.botListedWorktreeIdentities
   const projectWorktrees = withoutBotListedWorktrees(scopedWorktrees, botListed)
@@ -163,28 +156,17 @@ export function planSidebarFeedRows(
       botListedWorktreeIdentities: botListed,
       rankOf: (worktree) => rankByIdentity.get(getWorktreeHostIdentity(worktree)),
       filters: effectiveFilters,
-      facts: {
-        isArchived: (worktree) => worktree.isArchived,
-        ...hiddenProjectRowFacts(hiddenProjects),
-        isFolderWorkspace: () => false,
-        repoId: (worktree) => worktree.repoId,
-        hostId: (worktree) => feedWorktreeHostId(index, worktree, defaultHostId),
-        isOtherClient: (worktree) =>
-          isWorkspaceOwnedBySomeoneElse(worktree, pairedDeviceIdsByEnvironment),
-        isDefaultBranch,
-        isAutomationCreated: (worktree) => factsOf(worktree)?.automationCreated === true,
-        isCliCreated: (worktree) => factsOf(worktree)?.cliCreated === true,
-        isDetachedHead: (worktree) => factsOf(worktree)?.detachedHead === true,
-        ...worktreeFacts(view.workspaceStatuses),
-        isSleeping: (worktree) => {
-          if (ownershipFilter.isWorktreeForeignOwned(worktree, resolveWorktreeHostId(worktree))) {
-            return false
-          }
-          const identity = getWorktreeHostIdentity(worktree)
-          const activity = domains.activity.get(identity)
-          return !retained.has(identity) && (!activity || isIdleWorkspaceActivity(activity))
-        }
-      },
+      facts: feedWorktreeRowFacts({
+        domains,
+        index,
+        defaultHostId,
+        hiddenProjects,
+        workspaceStatuses: view.workspaceStatuses,
+        factsOf,
+        ownershipFilter,
+        resolveWorktreeHostId,
+        retained
+      }),
       worktreeLineageById: lineageById,
       lineageParentIdentities: index.lineageParentIdentities,
       isFolderProjectAnchor: hiddenProjects.isFolderProjectAnchor,
@@ -225,7 +207,9 @@ export function planSidebarFeedRows(
     visibleHostIdSet,
     defaultHostId,
     hideWorkspacesFromOtherDevices: view.filters.hideWorkspacesFromOtherDevices,
-    pairedDeviceIdsByEnvironment
+    pairedDeviceIdsByEnvironment,
+    statusFilters: effectiveFilters,
+    workspaceStatuses: view.workspaceStatuses
   })
   const foldersHere = ownershipFilter.filterFolders(folderScope.visibleFolderWorkspaces)
   const visibleFolderWorkspaces = orderFolderWorkspaces(
