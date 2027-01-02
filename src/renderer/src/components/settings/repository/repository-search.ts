@@ -15,6 +15,7 @@ import {
 } from './worktrees/repository-git-worktree-search-entries'
 import { getRepositoryFormatterSearchEntry } from './RepositoryFormatterSection'
 import { getRepositoryAgentTrustSearchEntry } from './RepositoryAgentTrustSection'
+import { getRepositoryToolAllowlistSearchEntry } from './RepositoryToolAllowlistSection'
 import { getRepositoryBrowserProfileSearchEntry } from './RepositoryBrowserProfileSection'
 import {
   getProjectEnvVarsSearchEntry,
@@ -164,6 +165,7 @@ function getRepositorySearchParts(
   const { removeProject, sidebarVisibility } = getRepositoryPresenceSearchEntries(repo, t)
   return {
     agentTrust: getRepositoryAgentTrustSearchEntry(),
+    toolAllowlist: getRepositoryToolAllowlistSearchEntry(t),
     browserProfile: getRepositoryBrowserProfileSearchEntry(t),
     agentAccount: getRepositoryAgentAccountSearchEntry(t),
     jira,
@@ -198,7 +200,7 @@ export function getRepositoryPaneSearchEntries(
     }
   }
   add('worktrees', getRepositoryFormatterSearchEntry(t))
-  add('agents', parts.agentTrust, parts.agentAccount, parts.browserProfile)
+  add('agents', parts.agentTrust, parts.agentAccount, parts.toolAllowlist, parts.browserProfile)
   add('general', parts.jira, parts.displayName, parts.icon)
   add('members', getProjectMembersSearchEntry(t))
   add(
@@ -231,6 +233,7 @@ export function getRepositoryPaneSearchMetadata(
   const identity = [
     parts.agentTrust,
     parts.agentAccount,
+    parts.toolAllowlist,
     parts.browserProfile,
     parts.jira,
     parts.displayName,
