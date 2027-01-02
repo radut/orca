@@ -27,7 +27,7 @@ function TranscriptEntryRow({ entry }: { entry: VoiceTranscriptEntry }) {
       return (
         <div data-testid="transcript-entry-user" className="text-popover-foreground">
           <span className="font-medium text-muted-foreground">
-            {t('auto.components.voice.control.VoiceControlTranscriptPanel.510ef08415', 'You:')}
+            {t('voiceControl.transcript.youLabel', 'You:')}
           </span>{' '}
           {entry.text}
         </div>
@@ -129,27 +129,18 @@ export function VoiceControlTranscriptPanel() {
     <div
       data-testid="voice-control-transcript-panel"
       role="log"
-      aria-label={t(
-        'auto.components.voice.control.VoiceControlTranscriptPanel.8aeb00a62d',
-        'Voice transcript'
-      )}
+      aria-label={t('voiceControl.transcript.title', 'Voice transcript')}
       className="fixed bottom-24 left-1/2 z-50 flex max-h-80 w-[min(32rem,calc(100vw-2rem))] -translate-x-1/2 flex-col overflow-hidden rounded-xl border border-border bg-popover/95 text-sm text-popover-foreground shadow-floating backdrop-blur"
     >
       <div className="flex items-center justify-between border-b border-border px-3 py-1.5">
         <span className="font-medium">
-          {t(
-            'auto.components.voice.control.VoiceControlTranscriptPanel.8aeb00a62d',
-            'Voice transcript'
-          )}
+          {t('voiceControl.transcript.title', 'Voice transcript')}
         </span>
         <Button
           type="button"
           variant="ghost"
           size="icon-xs"
-          aria-label={t(
-            'auto.components.voice.control.VoiceControlTranscriptPanel.6ccf1cddd4',
-            'Close transcript'
-          )}
+          aria-label={t('voiceControl.transcript.close', 'Close transcript')}
           onClick={() => setVoiceControlTranscriptPanelOpen(false)}
         >
           <X className="size-3" />
@@ -184,13 +175,10 @@ export function VoiceControlTranscriptPanel() {
             value={draft}
             onChange={(event) => setDraft(event.target.value)}
             placeholder={t(
-              'auto.components.voice.control.VoiceControlTranscriptPanel.ab8ecc45ba',
+              'voiceControl.transcript.messagePlaceholder',
               'Type or paste a message…'
             )}
-            aria-label={t(
-              'auto.components.voice.control.VoiceControlTranscriptPanel.ab8ecc45ba',
-              'Type or paste a message…'
-            )}
+            aria-label={t('voiceControl.transcript.messagePlaceholder', 'Type or paste a message…')}
             className="h-7"
           />
           <Button
@@ -198,10 +186,7 @@ export function VoiceControlTranscriptPanel() {
             variant="ghost"
             size="icon-xs"
             disabled={!draft.trim()}
-            aria-label={t(
-              'auto.components.voice.control.VoiceControlTranscriptPanel.a9a6d9904a',
-              'Send message'
-            )}
+            aria-label={t('voiceControl.transcript.sendMessage', 'Send message')}
           >
             <SendHorizontal className="size-3" />
           </Button>
