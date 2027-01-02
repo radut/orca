@@ -30,7 +30,7 @@ import {
   withoutPoppedOutRepos
 } from '../../../../../../shared/sidebar-list/windows/popped-out-workspace-filter'
 import { withoutBotListedFolderWorkspaces } from '../../../../../../shared/sidebar-list/selection/visible-worktrees'
-import { keepForcedFolderWorkspaces } from '../../../../../../shared/sidebar-list/project-window-folder-scope'
+import { keepForcedFolderWorkspaces } from '#shared/sidebar-list/project-window-folder-scope'
 import {
   filterProjectGroupsForVisibleHosts,
   filterReposForVisibleHosts,
