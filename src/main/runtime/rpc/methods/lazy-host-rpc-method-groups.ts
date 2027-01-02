@@ -70,7 +70,9 @@ export const LAZY_HOST_RPC_METHOD_GROUPS = [
         'workspaceSpace.analyzeStream',
         'workspaceSpace.cancel',
         'workspaceSpace.getCachedAnalysis',
-        'workspaceSpace.getAnalysisPage'
+        'workspaceSpace.getAnalysisPage',
+        'workspaceSpace.listReinstallableFolders',
+        'workspaceSpace.freeReinstallableFolders'
       ]
     }
   )

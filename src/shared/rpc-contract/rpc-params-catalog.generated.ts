@@ -1510,6 +1510,8 @@ import {
   LayoutUnsubscribeParams
 } from './workspace-layout/workspace-layout-params'
 import {
+  ReinstallableFoldersFreeParams,
+  ReinstallableFoldersListParams,
   WorkspaceSpaceAnalysisPageParams,
   WorkspaceSpaceScanParams
 } from './workspace-space/workspace-space-params'
@@ -3202,8 +3204,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'workspaceSpace.analyze': WorkspaceSpaceScanParams,
   'workspaceSpace.analyzeStream': WorkspaceSpaceScanParams,
   'workspaceSpace.cancel': WorkspaceSpaceScanParams,
+  'workspaceSpace.freeReinstallableFolders': ReinstallableFoldersFreeParams,
   'workspaceSpace.getAnalysisPage': WorkspaceSpaceAnalysisPageParams,
   'workspaceSpace.getCachedAnalysis': null,
+  'workspaceSpace.listReinstallableFolders': ReinstallableFoldersListParams,
   'workspaceSpace.reclaimApply': SpaceReclaimApplyParams,
   'workspaceSpace.reclaimScan': SpaceReclaimScanParams,
   'worktree.activate': WorktreeActivate,
