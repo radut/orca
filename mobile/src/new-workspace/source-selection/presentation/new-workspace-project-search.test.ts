@@ -28,7 +28,7 @@ describe('searchNewWorkspaceProjectOptions', () => {
       hostLabelFor
     )
     expect(rest).toEqual([])
-    expect(only).toMatchObject({ label: 'orca', detail: 'build-box · stablyai/orca' })
+    expect(only).toMatchObject({ label: 'orca', detail: 'build-box · /home/dev/orca' })
     expect(getRepoExecutionHostId(only.repo)).toBe(getRepoExecutionHostId(repos[1]))
   })
 
