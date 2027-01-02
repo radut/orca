@@ -19,6 +19,21 @@ export function forkWorkspaceName(sourceName: string): string {
   return slugifyForWorkspaceName(`${sourceName}-fork`) || 'session-fork'
 }
 
+function forkDisplayNameTemplate(name: string): string {
+  return translate(
+    'auto.components.terminal.pane.terminal.agent.session.fork.displayName',
+    'Fork of {{name}}',
+    { name }
+  )
+}
+
+/** A fork's default title: the source's, marked as a fork and capped at 120 code units. */
+export function forkDisplayName(sourceName: string): string {
+  return forkDisplayNameTemplate(
+    sliceAtCodeUnitLimit(sourceName, Math.max(1, 120 - forkDisplayNameTemplate('').length))
+  )
+}
+
 /** The source's branch when it is a git worktree a fork can branch from; null otherwise. */
 export function forkableWorktreeBranch(
   worktree:
@@ -58,20 +73,6 @@ export function forkCreationHostId(
 type CreatedForkWorktree = Awaited<
   ReturnType<ReturnType<typeof useAppStore.getState>['createWorktree']>
 > & { executionHostId: ExecutionHostId | undefined }
-
-const forkNameTemplate = (name: string): string =>
-  translate(
-    'auto.components.terminal.pane.terminal.agent.session.fork.displayName',
-    'Fork of {{name}}',
-    { name }
-  )
-
-/** "Fork of <source>", with the source cut so the whole title stays within 120 code units. */
-function forkDisplayName(sourceName: string): string {
-  return forkNameTemplate(
-    sliceAtCodeUnitLimit(sourceName, Math.max(1, 120 - forkNameTemplate('').length))
-  )
-}
 
 /** Creates a sibling worktree for a fork on its source's host, returning it with that host; throws what creation threw.
  *  Without `baseBranch` the new branch starts from the project's default base.

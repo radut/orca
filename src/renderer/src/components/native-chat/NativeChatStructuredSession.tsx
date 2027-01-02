@@ -134,10 +134,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const agentLabel = recomputeOn([agentsVersion], () =>
     structuredAgentLabel(activeAgent, executionHostId)
   )
-  const startingActivity = useNativeChatStartingActivity(
-    hostExecution.startingMcpServers,
-    agentLabel
-  )
+  const launching = useNativeChatStartingActivity(hostExecution.startingMcpServers, agentLabel)
   const home = ownerWorktreeId ? { worktreeId: ownerWorktreeId, target: props.target } : null
   const pausedReason = usePausedBotSendHold(home, props.sessionId)
   const hostSendGate = useNativeChatHostSendGate(
@@ -361,6 +358,8 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                       <NativeChatRowActionsProvider
                         pane={{ ...activeProps, transport }}
                         chat={submits.rows}
+                        // Read here: the stop context's provider sits inside this one.
+                        usageLimited={continuation.view.usageLimitTurnItemId !== null}
                         {...{ forks, messages: controller.messages, working: controller.isWorking }}
                       >
                         <NativeChatOrcaStopContext.Provider value={continuation.view}>
@@ -394,7 +393,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                                     workingStartedAt={controller.workingStartedAt}
                                     settledTurns={controller.settledTurns}
                                     awaitingInput={prompt === null ? null : 'shown'}
-                                    turnActivity={controller.turnActivity ?? startingActivity}
+                                    turnActivity={controller.turnActivity ?? launching}
                                     stopping={bot.stopControls.stopping}
                                     structuredAttachments
                                     runtimeContext={imageRuntimeContext}

@@ -4,7 +4,7 @@ import {
 } from '../permissions/agent-full-access-args'
 import { isAgentFullAccessBlocked } from '../permissions/agent-full-access-policy'
 import { argvPromptSeparator } from './argv-prompt-separator'
-import { getAgentForkArgv, getAgentResumeArgv } from './agent-resume-argv'
+import { getAgentForkArgv, getAgentResumeArgv, getAgentSessionNameArgv } from './agent-resume-argv'
 import type {
   AgentProviderSessionMetadata,
   ResumableTuiAgent
@@ -82,6 +82,8 @@ export function buildAgentResumeStartupPlan(requested: {
   forkParentSessionId?: string | null
   /** OS that runs the agent when `platform` only picks quoting; null when unreported. */
   agentHostPlatform?: NodeJS.Platform | null
+  /** The session's display name, for agents whose CLI takes one. */
+  displayName?: string | null
   /** Claude only: the folder this one launch runs in, over the pane's selected account. */
   claudeResumeFolder?: ClaudeResumeFolder
   /** The shell typing the launch line, by name (`zsh`, `fish`); unset when unknown. */
@@ -218,8 +220,8 @@ export function buildAgentResumeStartupPlan(requested: {
   const codexCd = codexFolder
     ? ['--cd', parseWslUncPath(codexFolder)?.linuxPath ?? codexFolder]
     : []
-  const argv =
-    args.agent === 'codex' && (args.resumeInLaunchCwd || args.resumeInSessionCwd)
+  const argv = [
+    ...(args.agent === 'codex' && (args.resumeInLaunchCwd || args.resumeInSessionCwd)
       ? [
           effectiveResumeArgv[0],
           '-c',
@@ -227,7 +229,9 @@ export function buildAgentResumeStartupPlan(requested: {
           ...codexCd,
           ...effectiveResumeArgv.slice(1)
         ]
-      : effectiveResumeArgv
+      : effectiveResumeArgv),
+    ...getAgentSessionNameArgv(args.agent, args.displayName)
+  ]
   const launchConfig = buildSleepingAgentLaunchConfig({
     ...args,
     agentArgs: recorded.agentArgs,

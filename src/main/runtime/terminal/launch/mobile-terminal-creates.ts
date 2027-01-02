@@ -31,6 +31,7 @@ type MobileSessionTerminalCreateRequest = {
   sourceChatFork?: { sessionId: string; throughEntryId?: string }
   sourceChatImport?: ChatForkImportLaunchRef
   teammateCaller?: boolean
+  forkName?: string
   targetGroupId?: string
   command?: string
   shellOverride?: string

@@ -32,6 +32,7 @@ import {
 } from './tabs/pending-session-selection'
 import { releaseTerminalCreateLock } from '../terminal/session/creation/terminal-create-lock'
 import { showPendingTerminal } from '../terminal/session/creation/pending-terminal-tab'
+import { nameMobileForkedChat } from './chat-fork/chat-fork-name'
 import type { ToastContent } from '../components/feedback/toast-content'
 import { chatForkCopy } from './chat-fork/chat-fork-copy'
 
@@ -125,6 +126,7 @@ export async function forkMobileStructuredChat(
   forkFrom: StructuredAgentSessionForkSource,
   /** Another agent's fork: a fresh chat whose first message recaps this one. */
   recap?: string,
+  name?: string,
   /** Offered beside a refusal; an unconfirmed fork may exist, so it gets none. */
   retry?: () => void
 ): Promise<void> {
@@ -158,6 +160,7 @@ export async function forkMobileStructuredChat(
           forkFrom,
           tabPlacement
         )
+    nameMobileForkedChat(client, result, name)
     if (result.kind === 'created') {
       scope.selection.pendingSelectionRef.current = withLaunchReply(
         scope.selection.pendingSelectionRef.current,
