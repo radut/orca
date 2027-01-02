@@ -3,6 +3,7 @@ import { act, cleanup, renderHook } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useUnsentReviewText } from '@/lib/source-control/review/comments/use-unsent-review-text'
 import { diffCommentEditKey } from './diff-comment-owner'
+import type { AiReviewNoteTag } from '#shared/ai-review/ai-review-types'
 import { createStore, host, note, OWNER, shown, WT } from './diff-comment-host.test-fixture'
 
 type ToastOptions = { action?: { label: string; onClick: () => void } }
