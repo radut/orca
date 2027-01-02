@@ -42,10 +42,16 @@ import { useSessionPageMotion } from './motion/use-session-page-motion'
 import { SessionThreads, type SessionThreadsController } from './threads/SessionThreads'
 import { SESSION_PANE_INTENT_PARAM } from './session-pane-intent'
 import { useSessionRouteRequest } from './use-session-route-request'
+import {
+  MobileSessionCodeBlockRunnerContext,
+  useMobileCodeBlockRunner
+} from '../components/markdown/blocks/mobile-code-block-run'
+import { useMobileCodeBlockRunTerminalView } from './use-mobile-code-block-run-terminal-view'
 
 type MobileSessionSurfaceController = Pick<
   MobileSessionGroups,
   | 'route'
+  | 'connection'
   | 'workspace'
   | 'tabState'
   | 'selection'
@@ -146,82 +152,95 @@ export function MobileSessionSurface({
     besideHome && alone && controller.nativeChat.showNativeChat
       ? Math.max(0, (layout.width - layout.contentMaxWidth) / 2)
       : 0
+  // Play runs a settled agent reply's block in this workspace on a background terminal, output under it.
+  const runTerminalView = useMobileCodeBlockRunTerminalView({
+    sessionTabs: controller.tabState.sessionTabs,
+    activeSessionTab: controller.selection.activeSessionTab,
+    switchSessionTab: controller.tabSwitching.switchSessionTab
+  })
+  const runCodeBlock = useMobileCodeBlockRunner(
+    controller.connection.client,
+    controller.route.worktreeId,
+    runTerminalView
+  )
   return (
-    <View ref={setMobileSessionRootRef} style={styles.container}>
-      <MobileSessionSidebarStage
-        sidebar={sidebar}
-        cardLabel={
-          controller.selection.activeSessionTab?.title || controller.workspace.worktreeName
-        }
-        panel={
-          <MobileSessionSidebar
-            controller={controller}
-            sidebar={sidebar}
-            summaries={summaries}
-            place={
-              besideOutage
-                ? (controller.presentation.place ?? '')
-                : controller.presentation.terminalSummary
-            }
-            connectionIssue={connectionIssue && !besideOutage}
-          />
-        }
-      >
-        <SessionStepStage
-          tabId={controller.tabState.activeSessionTabId}
-          step={controller.fileActions.chatReturn.stepRef}
-        >
-          <KeyboardYieldingHeader
-            column={columnRef}
-            keeps={controller.screenLayout.insets.top}
-            margin={margin}
-          >
-            <TerminalRailScheme controller={controller}>
-              <MobileSessionHeader
-                controller={controller}
-                summaries={summaries}
-                sidebar={sidebar}
-                motion={motion}
-                connectionIssue={connectionIssue}
-              />
-            </TerminalRailScheme>
-          </KeyboardYieldingHeader>
-          <MobileWorkerAutoCloseStrip controller={controller} />
-          {/* A chat's item chips and `item:<n>` links open the item's page in the bot panel. */}
-          <BotItemOpenContext.Provider value={openItem}>
-            <BotItemNumberOpenContext.Provider value={openItemNumber}>
-              <BotChatOpenContext.Provider value={openChat}>
-                <BotPanelOpenContext.Provider value={panelOpener}>
-                  <SidebarPageDragContext.Provider value={sidebar.pageDrag}>
-                    {/* Split pane headings read their agent marks from the bar's summaries. */}
-                    <MobileSessionTabSummariesContext.Provider value={summaries}>
-                      <MobileSessionContentRow
-                        controller={controller}
-                        columnRef={columnRef}
-                        margin={margin}
-                        motion={motion}
-                        connectionIssue={connectionIssue}
-                      />
-                    </MobileSessionTabSummariesContext.Provider>
-                  </SidebarPageDragContext.Provider>
-                </BotPanelOpenContext.Provider>
-              </BotChatOpenContext.Provider>
-            </BotItemNumberOpenContext.Provider>
-          </BotItemOpenContext.Provider>
-        </SessionStepStage>
-      </MobileSessionSidebarStage>
-      {/* On an opened iPhone Duo Home's list and tabs are right here. */}
-      {inRail && !keysInRail && !opensBeside ? (
-        <SessionThreads controller={controller} covered={sidebar.open && !sidebar.docked} />
-      ) : null}
-      <MobileSessionSheets
-        controller={controller}
-        onShowNote={() => {
-          if (!sidebarDocked) {
-            closeSidebar()
+    <MobileSessionCodeBlockRunnerContext.Provider value={runCodeBlock}>
+      <View ref={setMobileSessionRootRef} style={styles.container}>
+        <MobileSessionSidebarStage
+          sidebar={sidebar}
+          cardLabel={
+            controller.selection.activeSessionTab?.title || controller.workspace.worktreeName
           }
-        }}
-      />
-    </View>
+          panel={
+            <MobileSessionSidebar
+              controller={controller}
+              sidebar={sidebar}
+              summaries={summaries}
+              place={
+                besideOutage
+                  ? (controller.presentation.place ?? '')
+                  : controller.presentation.terminalSummary
+              }
+              connectionIssue={connectionIssue && !besideOutage}
+            />
+          }
+        >
+          <SessionStepStage
+            tabId={controller.tabState.activeSessionTabId}
+            step={controller.fileActions.chatReturn.stepRef}
+          >
+            <KeyboardYieldingHeader
+              column={columnRef}
+              keeps={controller.screenLayout.insets.top}
+              margin={margin}
+            >
+              <TerminalRailScheme controller={controller}>
+                <MobileSessionHeader
+                  controller={controller}
+                  summaries={summaries}
+                  sidebar={sidebar}
+                  motion={motion}
+                  connectionIssue={connectionIssue}
+                />
+              </TerminalRailScheme>
+            </KeyboardYieldingHeader>
+            <MobileWorkerAutoCloseStrip controller={controller} />
+            {/* A chat's item chips and `item:<n>` links open the item's page in the bot panel. */}
+            <BotItemOpenContext.Provider value={openItem}>
+              <BotItemNumberOpenContext.Provider value={openItemNumber}>
+                <BotChatOpenContext.Provider value={openChat}>
+                  <BotPanelOpenContext.Provider value={panelOpener}>
+                    <SidebarPageDragContext.Provider value={sidebar.pageDrag}>
+                      {/* Split pane headings read their agent marks from the bar's summaries. */}
+                      <MobileSessionTabSummariesContext.Provider value={summaries}>
+                        <MobileSessionContentRow
+                          controller={controller}
+                          columnRef={columnRef}
+                          margin={margin}
+                          motion={motion}
+                          connectionIssue={connectionIssue}
+                        />
+                      </MobileSessionTabSummariesContext.Provider>
+                    </SidebarPageDragContext.Provider>
+                  </BotPanelOpenContext.Provider>
+                </BotChatOpenContext.Provider>
+              </BotItemNumberOpenContext.Provider>
+            </BotItemOpenContext.Provider>
+          </SessionStepStage>
+        </MobileSessionSidebarStage>
+        {/* On an opened iPhone Duo Home's list and tabs are right here. */}
+        {inRail && !keysInRail && !opensBeside ? (
+          <SessionThreads controller={controller} covered={sidebar.open && !sidebar.docked} />
+        ) : null}
+        <MobileSessionSheets
+          controller={controller}
+          onShowNote={() => {
+            if (!sidebarDocked) {
+              closeSidebar()
+            }
+          }}
+        />
+      </View>
+    </MobileSessionCodeBlockRunnerContext.Provider>
   )
 }
