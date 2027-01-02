@@ -489,6 +489,9 @@ async function recordTurn(
   await rig.settleAccepted(id, id)
 }
 
+// Party facts at rest, shared by both reconcilers below.
+const IDLE = { terminalHandingOver: () => false, botDeleted: () => false, shellOpen: () => false }
+
 /** A real chat that coordinates a worker and took its ask in a turn still running. */
 async function setupAskedChat({
   receives = true,
@@ -508,8 +511,7 @@ async function setupAskedChat({
       chatReceiving: () => (receives ? DOCS_CHAT : null),
       chatHandingOver: () => false,
       terminal: () => null,
-      terminalHandingOver: () => false,
-      botDeleted: () => false
+      ...IDLE
     },
     notices: async (taker) => {
       duringDecision()
@@ -770,8 +772,7 @@ it.each(['running', 'completed'] as const)(
         chatReceiving: () => null,
         chatHandingOver: () => false,
         terminal: () => null,
-        terminalHandingOver: () => false,
-        botDeleted: () => false
+        ...IDLE
       },
       notices: async (taker) => workerAskNotices(runtime, taker),
       sessionParty: (sessionId) => `session:${sessionId}`,
