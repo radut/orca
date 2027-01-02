@@ -1,6 +1,7 @@
 import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { desktopRuntimeRpcOptions } from '../../runtime/rpc/server/desktop-runtime-rpc-options'
 import { OrcaRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
+import { setPortShareHostKey } from '../../ports/port-shares'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { OrcadOptions } from '../serve-startup/orcad-start-contract'
 import { orcadCandidateUncommitted } from '../host-lifecycle/orcad-supervisor-channel'
@@ -26,7 +27,7 @@ export function createOrcadRuntimeRpcServer(
     })
   }
   clearDesktopRuntimeFallbackPort(userDataPath)
-  return new OrcaRuntimeRpcServer({
+  const server = new OrcaRuntimeRpcServer({
     runtime,
     userDataPath,
     enableWebSocket: true,
@@ -45,4 +46,6 @@ export function createOrcadRuntimeRpcServer(
     webClientRoot: resolveOrcadWebClientRoot(options.webClientRoot),
     ...orcadWsPortOptions(options.port)
   })
+  setPortShareHostKey(() => server.getE2EEPublicKey())
+  return server
 }
