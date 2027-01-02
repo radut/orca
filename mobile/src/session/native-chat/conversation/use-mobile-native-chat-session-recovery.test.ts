@@ -23,9 +23,13 @@ const renderers: ReactTestRenderer[] = []
 
 afterEach(() => {
   act(() => renderers.splice(0).forEach((renderer) => renderer.unmount()))
+  vi.useRealTimers()
 })
 
+// A stream ends on its error or end frame; recovery frames arrive on the one its retry reopens.
+
 async function mount() {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   let state: MobileNativeChatSession | undefined
   let emit: (frame: unknown) => void = () => {}
   let resolvePage: (response: RpcResponse) => void = () => {}
@@ -63,8 +67,13 @@ async function mount() {
     }
     return state
   }
-  const frame = async (value: unknown) => {
+  const frame = async (value: { type: string } & Record<string, unknown>) => {
     await act(async () => emit(value))
+    if (value.type === 'error' || value.type === 'end') {
+      await act(async () => {
+        vi.advanceTimersToNextTimer()
+      })
+    }
   }
   const startPage = () => act(() => current().loadEarlier())
   const finishPage = async (result: unknown) => {
@@ -93,7 +102,7 @@ async function mount() {
 
 describe('same-session mobile transcript recovery', () => {
   it.each(['snapshot', 'replacement', 'appended'])(
-    'clears the earlier error on a readable %s without resubscribing',
+    'clears the earlier error on a readable %s on the reopened stream',
     async (type) => {
       const harness = await mount()
       await harness.frame({ type, messages: [message('recovered')] })
@@ -101,7 +110,7 @@ describe('same-session mobile transcript recovery', () => {
       expect(harness.current().error).toBeUndefined()
       expect(harness.current().status).toBe('ready')
       expect(harness.current().messages.some((entry) => entry.id === 'recovered')).toBe(true)
-      expect(harness.subscribe).toHaveBeenCalledTimes(1)
+      expect(harness.subscribe).toHaveBeenCalledTimes(2)
     }
   )
 
@@ -176,6 +185,7 @@ describe('same-session mobile transcript recovery', () => {
       'retained',
       'live'
     ])
-    expect(harness.subscribe).toHaveBeenCalledTimes(1)
+    // Mount's error and this test's stream end each reopen once.
+    expect(harness.subscribe).toHaveBeenCalledTimes(3)
   })
 })
