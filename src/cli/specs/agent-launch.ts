@@ -10,7 +10,7 @@ export const AGENT_LAUNCH_COMMAND_SPECS: CommandSpec[] = [
       summary: 'Start an agent in a worktree, as a chat or terminal per your settings'
     },
     usage:
-      'orca agent launch --agent <id> [--worktree <selector>] [--account <id|email|label|none>] [--prompt <text>] [--model <id>] [--effort <level>] [--surface chat|terminal] [--focus] [--retry-launch <operationId>] [--json]',
+      'orca agent launch --agent <id> [--worktree <selector>] [--account <id|email|label|system|none>] [--prompt <text>] [--model <id>] [--effort <level>] [--surface chat|terminal] [--focus] [--retry-launch <operationId>] [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'agent',
