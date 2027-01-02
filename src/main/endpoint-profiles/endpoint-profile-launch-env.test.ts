@@ -35,10 +35,14 @@ import {
 } from './endpoint-profile-commands'
 import {
   chatEndpointProfileEnv,
+  chatHoldsProfileClosedToAutomations,
   endpointProfileLaunchEnv,
   terminalHoldsProfileClosedToAutomations
 } from './endpoint-profile-launch-env'
-import { resetEndpointProfileSessionBindingsForTests } from './endpoint-profile-session-binding'
+import {
+  recordEndpointProfileTerminalLaunch,
+  resetEndpointProfileSessionBindingsForTests
+} from './endpoint-profile-session-binding'
 import { runUnattendedLaunch } from './unattended-launch-scope'
 import { buildPiRpcLaunch } from '../pi/rpc/launch/rpc-launch'
 import { piEndpointProfileLaunch } from '../pi/rpc/launch/pi-endpoint-profile'
@@ -363,6 +367,16 @@ describe('endpoint profile launch env', () => {
       await updateEndpointProfile({ id, allowAutomations: true }, selection)
       const allowed = await runUnattendedLaunch(() => endpointProfileLaunchEnv('claude', settings))
       expect(allowed.env.ANTHROPIC_AUTH_TOKEN).toBe(KEY)
+
+      // A later keyless launch may only reattach the kept agent, which still holds the key.
+      const automation = () =>
+        runUnattendedLaunch(() =>
+          chatEndpointProfileEnv('claude', settings, { bot: false, sessionId: 'auto-chat' })
+        )
+      expect((await automation()).ANTHROPIC_AUTH_TOKEN).toBe(KEY)
+      await updateEndpointProfile({ id, allowAutomations: false }, selection)
+      expect(await automation()).toEqual({})
+      expect(await chatHoldsProfileClosedToAutomations('auto-chat')).toBe(true)
     })
 
     it('keeps a chat on the profile and automation flag of its first launch', async () => {
@@ -409,6 +423,7 @@ describe('endpoint profile launch env', () => {
       await selectEndpointProfile({ agent: 'claude', id }, selection)
 
       // Two spawns of one terminal at once: when the first one's save fails, neither gets the key.
+      const other = await addClaude()
       const bindingsFile = join(userData, 'endpoint-profile-session-bindings.json')
       rmSync(bindingsFile)
       mkdirSync(bindingsFile)
@@ -419,7 +434,32 @@ describe('endpoint profile launch env', () => {
         )
       )
       expect(spawned.map((env) => env.ANTHROPIC_AUTH_TOKEN)).toEqual([undefined, undefined])
+      // Likewise for two launches of one chat whose key mark cannot be saved; a later one tries again.
+      const chatLaunch = () =>
+        chatEndpointProfileEnv('claude', settings, { bot: false, sessionId: 'claude-chat-2' })
+      const chats = await Promise.all([chatLaunch(), chatLaunch()])
+      expect(chats.map((env) => env.ANTHROPIC_AUTH_TOKEN)).toEqual([undefined, undefined])
       rmSync(bindingsFile, { recursive: true })
+      expect((await chatLaunch()).ANTHROPIC_AUTH_TOKEN).toBe(KEY)
+      const saved = () => JSON.parse(readFileSync(bindingsFile, 'utf8'))
+      expect(saved()['claude-chat-2']).toMatchObject({ profileId: id, keyed: true })
+      // Spawns of one terminal on two profiles whose saves both fail: a retry of the first saves again.
+      rmSync(bindingsFile)
+      mkdirSync(bindingsFile)
+      const failed = await Promise.allSettled([
+        recordEndpointProfileTerminalLaunch('pty-5', id),
+        recordEndpointProfileTerminalLaunch('pty-5', other)
+      ])
+      expect(failed.map((result) => result.status)).toEqual(['rejected', 'rejected'])
+      rmSync(bindingsFile, { recursive: true })
+      const retried: Record<string, string> = {}
+      await applyEndpointProfileEnvironment(retried, {
+        launchAgent: 'claude',
+        settings,
+        ptyId: 'pty-5'
+      })
+      expect(retried.ANTHROPIC_AUTH_TOKEN).toBe(KEY)
+      expect(saved()['terminal:pty-5']).toMatchObject({ profileId: id, keyed: true })
 
       // After a restart an unreadable store is not an empty one: no terminal reads as safe, a new
       // launch gets no key, and nothing writes over the saved bindings.
