@@ -73,7 +73,14 @@ export function mobileNativeChatAgentWatchdogText(
       { cause }
     )
   }
-  if (state.phase === 'gave-up') {
+  // Only a spent budget gave up on repeated stops; a Stop retrying or a refusal is a plain pause.
+  if (
+    state.phase === 'gave-up' &&
+    (state.lastFailure === 'no_resume' ||
+      // A refusal on the last attempt is a refusal, not one more stop.
+      (state.attempts.length >= CHAT_AGENT_RESTART_MAX_ATTEMPTS &&
+        state.lastFailure !== 'held_elsewhere'))
+  ) {
     return state.lastFailure === 'no_resume'
       ? t(
           'chat.agentWatchdog.resumeFailed',
