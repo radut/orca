@@ -33,19 +33,15 @@ import {
 export const MAX_WORKSPACE_HISTORY = 50
 
 // Why: entries may be page sentinels, not just worktree IDs; names keep the "worktree" prefix for call-site stability.
-type WorktreeNavHistorySimpleViewEntry =
-  | 'tasks'
-  | 'automations'
-  | 'artifacts'
-  | 'skills'
-  | 'plugins'
-const SIMPLE_VIEW_ENTRIES: readonly WorktreeNavHistorySimpleViewEntry[] = [
+const SIMPLE_VIEW_ENTRIES = [
   'tasks',
   'automations',
   'artifacts',
   'skills',
-  'plugins'
-]
+  'plugins',
+  'agents'
+] as const
+type WorktreeNavHistorySimpleViewEntry = (typeof SIMPLE_VIEW_ENTRIES)[number]
 type WorktreeNavHistoryTaskDetailEntry =
   | {
       kind: 'task-detail'
@@ -127,10 +123,7 @@ export function setWorktreeNavViewActivator(fn: ViewActivateFn | null): void {
 function isSimpleViewEntry(
   entry: WorktreeNavHistoryEntry
 ): entry is WorktreeNavHistorySimpleViewEntry {
-  return (
-    typeof entry === 'string' &&
-    SIMPLE_VIEW_ENTRIES.includes(entry as WorktreeNavHistorySimpleViewEntry)
-  )
+  return typeof entry === 'string' && SIMPLE_VIEW_ENTRIES.some((view) => view === entry)
 }
 
 export function isViewEntry(entry: WorktreeNavHistoryEntry): entry is WorktreeNavHistoryViewEntry {

@@ -20,7 +20,8 @@ const CLOSES_TO = {
   skills: 'previousViewBeforeSkills',
   space: 'previousViewBeforeSpace',
   mobile: 'previousViewBeforeMobile',
-  fleet: 'previousViewBeforeFleet'
+  fleet: 'previousViewBeforeFleet',
+  agents: 'previousViewBeforeAgentWall'
 } as const
 
 /** The view Plugins opened over, unless closing on from it never reaches the workspace. */
@@ -226,6 +227,23 @@ export function createUiViewActions(set: AppStoreSet, get: AppStoreGet): Partial
     closeFleetPage: () =>
       set((state) => ({
         activeView: state.previousViewBeforeFleet
+      })),
+    openAgentWallPage: () => {
+      if (!isMainWindow()) {
+        routeAppViewToMainWindow({ view: 'agents' })
+        return
+      }
+      get().recordViewVisit('agents')
+      set((state) => ({
+        activeView: 'agents',
+        previousViewBeforeAgentWall:
+          state.activeView === 'agents' ? state.previousViewBeforeAgentWall : state.activeView
+      }))
+    },
+    closeAgentWallPage: () =>
+      set((state) => ({
+        activeView: state.previousViewBeforeAgentWall,
+        worktreeNavHistoryIndex: rewindHistoryIndexPastView(state, 'agents')
       })),
     openPluginsPage: () => {
       if (!isMainWindow()) {
