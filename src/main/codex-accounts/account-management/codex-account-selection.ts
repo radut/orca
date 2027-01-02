@@ -21,6 +21,7 @@ import {
 import type { CodexAccountServiceLifecycle } from './codex-account-service-types'
 import { toCodexManagedAccountSummary } from './codex-account-service-types'
 import * as removal from './codex-removal-identity'
+import type { ManagedHomeRemoval } from '../managed-homes/codex-managed-home-lifecycle'
 import {
   normalizeManagedAccountDisplayName,
   withManagedAccountDisplayName
@@ -132,38 +133,43 @@ export class CodexAccountSelection {
       this.dependencies.lifecycle.onHostSystemDefaultSelected?.()
     }
 
-    // The row goes only after its home's cleanup ran, so an interrupted removal can be retried.
-    const homeRemoval = await removal.removeCodexHome(this.dependencies, account)
-    // Flushed too, so a stop after the cleanup cannot bring back a row without its login.
-    await this.dependencies.store.updateSettingsAndFlush(
-      {},
-      {
-        notifyListeners: true,
-        deriveUpdates: ({ codexManagedAccounts, managedAccountDisplayNames: display }) => {
-          const names = withManagedAccountDisplayName(display, 'codex', accountId, null)
-          return {
-            codexManagedAccounts: codexManagedAccounts.filter((entry) => entry.id !== accountId),
-            ...(names ? { managedAccountDisplayNames: names } : {})
+    let homeRemoval: ManagedHomeRemoval
+    try {
+      // The row goes only after its home's cleanup ran, so an interrupted removal can be retried.
+      homeRemoval = await removal.removeCodexHome(this.dependencies, account)
+      // Flushed too, so a stop after the cleanup cannot bring back a row without its login.
+      await this.dependencies.store.updateSettingsAndFlush(
+        {},
+        {
+          notifyListeners: true,
+          deriveUpdates: ({ codexManagedAccounts, managedAccountDisplayNames: display }) => {
+            const names = withManagedAccountDisplayName(display, 'codex', accountId, null)
+            return {
+              codexManagedAccounts: codexManagedAccounts.filter((entry) => entry.id !== accountId),
+              ...(names ? { managedAccountDisplayNames: names } : {})
+            }
           }
         }
-      }
-    )
-    this.dependencies.rateLimits.evictInactiveCodexCache(accountId)
-    this.dependencies.rateLimits.deleteAccountReadings?.('codex', accountId)
-    try {
-      await this.dependencies.discardResetAttempts(accountId)
-    } catch (error) {
-      // Removal already succeeded; retain the ledger's safety guards if cleanup fails.
-      console.warn('[codex-accounts] Removed account, but credit ledger cleanup failed:', error)
-    }
-    if (selectionChanged) {
-      const accountTarget = getCodexSelectionTargetForAccount(account)
-      this.startQuotaRefresh(
-        getSelectedCodexAccountIdForTarget(settings, accountTarget) === accountId
-          ? accountId
-          : undefined,
-        accountTarget
       )
+      this.dependencies.rateLimits.evictInactiveCodexCache(accountId)
+      this.dependencies.rateLimits.deleteAccountReadings?.('codex', accountId)
+      try {
+        await this.dependencies.discardResetAttempts(accountId)
+      } catch (error) {
+        // Removal already succeeded; retain the ledger's safety guards if cleanup fails.
+        console.warn('[codex-accounts] Removed account, but credit ledger cleanup failed:', error)
+      }
+    } finally {
+      // A failed cleanup or save keeps the cleared selection, so its usage must not stay the removed account's.
+      if (selectionChanged) {
+        const accountTarget = getCodexSelectionTargetForAccount(account)
+        this.startQuotaRefresh(
+          getSelectedCodexAccountIdForTarget(settings, accountTarget) === accountId
+            ? accountId
+            : undefined,
+          accountTarget
+        )
+      }
     }
     return removal.withCodexHomeLeftWarning(await this.snapshot(), account, homeRemoval)
   }
