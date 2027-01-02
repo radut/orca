@@ -31847,6 +31847,7 @@
   },
   "automations": {
     "botPaused": "{{bot}} は一時停止中です",
+    "turnedOff": "{{failedRuns}} 回連続で失敗したためオフにしました",
     "runFailures": {
       "botProviderErrorNotSaved": "ボットのターンは失敗しましたが、この実行ではプロバイダーのエラーが保存されませんでした。元のチャットに詳細が残っている可能性があります。",
       "providerDetail": "エラー: {{detail}}",
@@ -36194,6 +36195,9 @@
       "webhookNeedsLook": "{{bot}} の Webhook を確認してください",
       "webhookRefusals": "「{{automation}}」は直近 10 分間に {{refused}} 件の呼び出しを拒否しました。想定外であれば一時停止してください。",
       "webhookHourlyCap": "「{{automation}}」は 1 時間あたり {{limit}} 回の実行上限に達しました。以降の呼び出しは待機します。止めるには一時停止してください。",
+      "automationTurnedOff": "「{{automation}}」をオフにしました",
+      "automationTurnedOffBody": "{{failedRuns}} 回連続で失敗しました。最後のエラー: {{error}} オートメーションで再びオンにできます。",
+      "automationTurnedOffBodyNoError": "{{failedRuns}} 回連続で失敗しました。オートメーションで再びオンにできます。",
       "notDelivered": "「{{automation}}」は結果を配信できませんでした。"
     },
     "tools": {

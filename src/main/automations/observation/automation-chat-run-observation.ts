@@ -17,6 +17,7 @@ import {
 } from '#shared/automations/history/automation-run-failure-copy'
 import {
   structuredAgentSessionFailureDetail,
+  structuredAgentSessionTurnFailure,
   structuredAgentSessionTurnFailureDetail
 } from '#shared/agent-session/requests/structured-agent-session-turn-failure'
 
@@ -160,6 +161,9 @@ export async function withProviderDetail(
     ).requestFailure('turn', turnItem.itemId)
     return {
       ...observation,
+      ...(structuredAgentSessionTurnFailure(items, turnItem.itemId)?.kind === 'usageLimitReached'
+        ? { usageLimited: true as const }
+        : {}),
       ...automationRunProviderDetail(
         structuredAgentSessionTurnFailureDetail(items, turnItem.itemId),
         [observation.error, observation.outputSnapshot?.content]

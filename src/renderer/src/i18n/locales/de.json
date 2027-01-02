@@ -31745,6 +31745,7 @@
   },
   "automations": {
     "botPaused": "{{bot}} ist pausiert",
+    "turnedOff": "Nach {{failedRuns}} fehlgeschlagenen Ausführungen ausgeschaltet",
     "runFailures": {
       "botProviderErrorNotSaved": "Der Durchgang des Bots ist fehlgeschlagen, aber diese Ausführung hat den Fehler des Anbieters nicht gespeichert. Der ursprüngliche Chat enthält möglicherweise weitere Details.",
       "providerDetail": "Fehler: {{detail}}",
@@ -35941,6 +35942,9 @@
       "webhookNeedsLook": "Der Webhook von {{bot}} braucht deine Aufmerksamkeit",
       "webhookRefusals": "„{{automation}}“ hat in den letzten 10 Minuten {{refused}} Aufrufe abgelehnt. Wenn du sie nicht erwartest, pausiere die Automatisierung.",
       "webhookHourlyCap": "„{{automation}}“ hat die Grenze von {{limit}} Ausführungen pro Stunde erreicht; weitere Aufrufe warten. Um sie zu stoppen, pausiere die Automatisierung.",
+      "automationTurnedOff": "„{{automation}}“ wurde ausgeschaltet",
+      "automationTurnedOffBody": "{{failedRuns}} Ausführungen sind nacheinander fehlgeschlagen. Letzter Fehler: {{error}} Schalte sie unter Automatisierungen wieder ein.",
+      "automationTurnedOffBodyNoError": "{{failedRuns}} Ausführungen sind nacheinander fehlgeschlagen. Schalte sie unter Automatisierungen wieder ein.",
       "notDelivered": "„{{automation}}“ konnte das Ergebnis nicht zustellen."
     },
     "tools": {

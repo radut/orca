@@ -235,6 +235,7 @@ export async function runAutomationLaunch<Target extends RunTarget>(
             errorCode: completion.errorCode ?? null,
             errorParams: completion.errorParams ?? null,
             providerDetail: completion.providerDetail ?? null,
+            ...(completion.usageLimited ? { usageLimited: true as const } : {}),
             ...(completion.notStarted ? { notStarted: true as const } : {}),
             ...(completion.retryableStartFailure ? { retryableStartFailure: true as const } : {}),
             ...(completion.ranOn ? { ranOn: completion.ranOn } : {})

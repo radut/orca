@@ -4,6 +4,7 @@ import type { PublishAutomationsChanged } from '#shared/remote-runtime/session-g
 import type { BotPrecheckHomeOf, BotPrecheckRefusal } from './dispatch/bot-automation-precheck-env'
 import type * as Launch from './launch/automation-launch'
 import type { AutomationRunTerminalObserver } from './observation/run-completion-watcher'
+import type { OnAutomationTurnedOff } from './run-history/run-writer'
 import type { RunTerminalRetention } from './terminal-retention/run-terminal-retention'
 import type { AutomationService } from './automation-service'
 
@@ -20,6 +21,8 @@ export type AutomationServiceOptions = {
   /** A run that never started its agent: a launch step timed out or a restart stranded it. One
    *  notice per automation, so repeated failures update it instead of stacking. */
   onRunNotLaunched?: (automation: Automation) => void
+  /** The host turned a recurring automation off after failed runs in a row. */
+  onAutomationTurnedOff?: OnAutomationTurnedOff
   chatDispatcher?: Launch.AutomationLauncher
   terminalObserver?: AutomationRunTerminalObserver
   isHostQuitting?: () => boolean

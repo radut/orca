@@ -129,6 +129,8 @@ export type AutomationRunFailureCodeFields = {
   errorCode?: string
   errorParams?: Record<string, string | number>
   providerDetail?: string
+  /** The agent stopped on a usage limit: not the automation's own failure. */
+  usageLimited?: true
 }
 
 export type AutomationRunFailure = { error: string } & AutomationRunFailureCodeFields

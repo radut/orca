@@ -10595,6 +10595,7 @@
   },
   "automations": {
     "botPaused": "{{bot}} is paused",
+    "turnedOff": "Turned off after {{failedRuns}} failed runs",
     "mobile": {
       "wslBridgeOffline": "Projects in {{distro}} opened from Windows are offline. On your computer, move them to the {{distro}} host, or remove them from Orca. If {{distro}} uses WSL 1, convert it there first: {{command}}",
       "wslBridgeOfflineDrive": "Windows-drive projects opened through {{distro}} are offline. On your computer, open them at their Windows drive path, or remove them from Orca.",

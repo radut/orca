@@ -6,12 +6,24 @@ import { uiDateTimeFormat } from '../i18n/ui-intl-locale'
 import { automationDate } from './automation-run-presentation'
 import { CLOCK_TIME } from '#shared/i18n/regional-date-time-format'
 
-type NextRunFields = Pick<MobileAutomation, 'enabled' | 'nextRunAt' | 'dtstart'> &
+type NextRunFields = Pick<MobileAutomation, 'enabled' | 'nextRunAt' | 'dtstart' | 'turnedOff'> &
   Parameters<typeof waitRunsAt>[0]
 
 /** Why an automation that is on won't run, in the desktop list's words. */
 export function automationBotPausedLabel(bot: string, t: Translate): string {
   return t('automations.botPaused', '{{bot}} is paused', { bot })
+}
+
+/** Why an automation is off, when its host turned it off after failed runs in a row. */
+export function automationTurnedOffLabel(
+  automation: Pick<MobileAutomation, 'enabled' | 'turnedOff'>,
+  t: Translate
+): string | undefined {
+  return !automation.enabled && automation.turnedOff
+    ? t('automations.turnedOff', 'Turned off after {{failedRuns}} failed runs', {
+        failedRuns: automation.turnedOff.failedRuns
+      })
+    : undefined
 }
 
 const DAY_MS = 24 * 60 * 60 * 1000
@@ -31,7 +43,10 @@ export function automationNextRunShortLabel(
   now = Date.now()
 ): string | undefined {
   if (!automation.enabled) {
-    return t('automations.mobile.noNextScheduledRun', 'No next scheduled run')
+    return (
+      automationTurnedOffLabel(automation, t) ??
+      t('automations.mobile.noNextScheduledRun', 'No next scheduled run')
+    )
   }
   if (pausedBot) {
     return automationBotPausedLabel(pausedBot, t)

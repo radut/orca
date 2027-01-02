@@ -11,6 +11,7 @@ import type {
 } from '#shared/agent-session/journal/agent-session-journal-types'
 import { rootAssistantProseWithPages } from '#shared/agent-session/requests/structured-agent-session-assistant-prose'
 import {
+  structuredAgentSessionTurnFailure,
   structuredAgentSessionTurnFailureDetail,
   structuredAgentSessionTurnFailureLine
 } from '#shared/agent-session/requests/structured-agent-session-turn-failure'
@@ -79,6 +80,8 @@ export type BotTurnEnd = {
       backgroundTimedOut?: true
       /** Its turn was cut before recording an outcome, as when its agent exits with Orca. */
       interrupted?: true
+      /** Its turn failed on the agent's usage limit. */
+      usageLimited?: true
     }
   | { unavailable: BotRunUnavailable }
 )
@@ -246,7 +249,10 @@ async function readRunTurn(
     ...(outcome === 'failure'
       ? {
           error: structuredAgentSessionTurnFailureLine(items, sent.itemId),
-          providerDetail: structuredAgentSessionTurnFailureDetail(items, sent.itemId)
+          providerDetail: structuredAgentSessionTurnFailureDetail(items, sent.itemId),
+          ...(structuredAgentSessionTurnFailure(items, sent.itemId)?.kind === 'usageLimitReached'
+            ? { usageLimited: true as const }
+            : {})
         }
       : {})
   }

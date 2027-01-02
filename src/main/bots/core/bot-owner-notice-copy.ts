@@ -24,7 +24,12 @@ const BOT_OWNER_NOTICE_COPY = {
   webhookRefusals:
     '"{{automation}}" refused {{refused}} calls in the last 10 minutes. If you don\'t expect them, pause it.',
   webhookHourlyCap:
-    '"{{automation}}" reached its {{limit}} runs an hour; more calls wait. To stop them, pause it.'
+    '"{{automation}}" reached its {{limit}} runs an hour; more calls wait. To stop them, pause it.',
+  automationTurnedOff: '"{{automation}}" was turned off',
+  automationTurnedOffBody:
+    'It failed {{failedRuns}} runs in a row. Last error: {{error}} Turn it back on in Automations.',
+  automationTurnedOffBodyNoError:
+    'It failed {{failedRuns}} runs in a row. Turn it back on in Automations.'
 } as const
 
 export type BotOwnerNoticeCode = keyof typeof BOT_OWNER_NOTICE_COPY
