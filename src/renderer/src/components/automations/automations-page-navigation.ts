@@ -67,6 +67,12 @@ export function createAutomationsPageNavigation({
     setIsDetailOpen(false)
     setActivePaneTab('overview')
   }
+  const showFlows = (): void => {
+    leaveRun()
+    setPageView('flows')
+    setIsDetailOpen(false)
+    setActivePaneTab('overview')
+  }
   /** The selected automation's detail, or its run history page. */
   const showSelectedAutomation = (paneTab: 'overview' | 'runs' = 'overview'): void => {
     leaveRun()
@@ -99,6 +105,9 @@ export function createAutomationsPageNavigation({
         showAllHosts()
         showRuns()
         return
+      case 'flows':
+        showFlows()
+        return
       case 'external':
         leaveRun()
         selectAutomationRow(null)
@@ -130,6 +139,7 @@ export function createAutomationsPageNavigation({
   return {
     showList,
     showRuns,
+    showFlows,
     showSelectedAutomation,
     openSelectedAutomationRun,
     returnFromRun,

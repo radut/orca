@@ -72,6 +72,9 @@ function currentAutomationsPageLocation({
   if (local.pageView === 'runs') {
     return { page: 'runs' }
   }
+  if (local.pageView === 'flows') {
+    return { page: 'flows' }
+  }
   const { selected, selectedExternal } = list
   const hostId = automationRowHostId(list.selectedRow)
   if (local.pageView === 'run') {
@@ -134,6 +137,8 @@ function automationsPageFocusTarget(
           : (runId, runKey) =>
               isAutomationRunHiddenByFilter(runsDashboard.entries, local.runsFilter, runId, runKey)
       }
+    case 'flows':
+      return { key: page, page, parents: [], returnSelector: null }
     case 'detail':
       return {
         key: `detail:${rowKey ?? location.automationId}`,
