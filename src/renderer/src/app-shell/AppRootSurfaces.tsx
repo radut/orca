@@ -53,7 +53,6 @@ import { useLocalAgentCliUpdateCheck } from '../components/agent-cli-update/use-
 import * as surfaceSettings from './root-surfaces/app-root-surface-settings'
 import type { FloatingWorkspacePanelState } from '../components/floating-terminal/workspace/use-floating-workspace-panel'
 import type { OnboardingGate } from './startup/use-onboarding-and-feature-tips'
-
 import {
   AddProjectFromFolderDialog,
   AddRepoDialog,
@@ -80,7 +79,8 @@ import {
   SshPassphraseDialog,
   StatusBar,
   WorkspaceCleanupDialog,
-  WorkspaceCleanupSetupDialog
+  WorkspaceCleanupSetupDialog,
+  WorkspaceStatusPicker
 } from './root-surfaces/app-root-lazy-surfaces'
 
 const isLeftColumnOpener = (opener: HTMLElement | null): boolean =>
@@ -125,9 +125,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
   const persistedUIReady = useAppStoreKey('persistedUIReady')
   useWorkspaceDialogPreloads(persistedUIReady)
   const petVisible = useAppStoreKey('petVisible')
-  const shouldMountUpdateCard = useAppStoreKey('updateStatus', (updateStatus) =>
-    shouldMountUpdateCardForStatus(updateStatus)
-  )
+  const shouldMountUpdateCard = useAppStoreKey('updateStatus', shouldMountUpdateCardForStatus)
   const activeContextualTourId = useAppStoreKey('activeContextualTourId')
   const hasSshCredentialRequest = useAppStoreKey(
     'sshCredentialQueue',
@@ -247,6 +245,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
             <QuickOpen />
           </ModalBoundary>
         ) : null}
+        {mountedLazyModalIds.has('workspace-status-picker') ? <WorkspaceStatusPicker /> : null}
         {mountedLazyModalIds.has('setup-guide') ? (
           <ModalBoundary boundaryId="modal.setup-guide" resetKey={activeModal === 'setup-guide'}>
             <SetupGuideModal onCloseAutoFocus={returnSetupGuideFocus} />
