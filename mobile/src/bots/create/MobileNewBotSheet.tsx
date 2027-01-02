@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNewBotFleetHost } from './use-new-bot-fleet-host'
 import { Keyboard, View } from 'react-native'
 import { BottomDrawer } from '../../components/bottom-drawer/BottomDrawer'
 import { BottomDrawerModalHost } from '../../components/bottom-drawer/bottom-drawer-modal-host'
@@ -111,9 +112,9 @@ function NewBotForm(props: NewBotSheetProps) {
   const proposal = seed?.proposal ?? choice?.proposal
   const name = typedName ?? proposal?.name ?? ''
   const avatar = choice?.avatar ?? draftAvatar
-  const [picking, setPicking] = useState<'template' | 'computer' | 'agent' | null>(null)
+  const [picking, setPicking] = useState<'template' | 'computer' | 'agent' | 'fleet' | null>(null)
   // While the computer makes the bot the form stays as it is, as the desktop dialog does.
-  const pick = (next: 'template' | 'computer' | 'agent') => {
+  const pick = (next: 'template' | 'computer' | 'agent' | 'fleet') => {
     if (!creating) {
       setPicking(next)
     }
@@ -142,6 +143,15 @@ function NewBotForm(props: NewBotSheetProps) {
   const computer = listed ?? (computerId === lastChosen?.id ? lastChosen : undefined)
   const client = listed && listed.refusal === undefined ? props.clientFor(listed.id) : null
   const answer = useNewBotAgentChoices(client)
+  const fleetHost = useNewBotFleetHost({
+    client,
+    computerId,
+    visible: props.visible && picking === 'fleet',
+    busy: creating,
+    onOpen: () => pick('fleet'),
+    onClose: () => setPicking(null)
+  })
+  const { runsOn } = fleetHost
   const choices = answer?.agents ?? null
   const importRead = useBotImportSources(seed ? null : client)
   // The kept agent moves to the computer's default (else by rank) when it lacks it, as does none
@@ -193,6 +203,7 @@ function NewBotForm(props: NewBotSheetProps) {
                       })
                     : { name: trimmed, agent }),
                   avatar,
+                  ...(runsOn ? { runsOn } : {}),
                   ...(seed?.takingOver ? { takingOver: true as const } : {})
                 })
           })
@@ -259,7 +270,8 @@ function NewBotForm(props: NewBotSheetProps) {
       loading={client !== null && choices === null}
       busy={creating}
       onPick={() => pick('agent')}
-    />
+    />,
+    ...(fleetHost.row ? [fleetHost.row] : [])
   ]
   const note =
     computer?.refusal ??
@@ -316,6 +328,7 @@ function NewBotForm(props: NewBotSheetProps) {
         onPick={setPicked}
         onClose={() => setPicking(null)}
       />
+      {fleetHost.sheet}
       <MobileBotImportSheet
         // A folder or pick from one computer never goes to another.
         key={computerId ?? ''}

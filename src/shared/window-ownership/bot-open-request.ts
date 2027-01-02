@@ -19,7 +19,8 @@ const BOT_OPEN_SETTINGS_PLACES = [
   'tools',
   'skills',
   'sharing',
-  ...BOT_WORK_TOPICS
+  ...BOT_WORK_TOPICS,
+  'runsOn'
 ] as const
 
 type BotOpenSettingsPlace = (typeof BOT_OPEN_SETTINGS_PLACES)[number]

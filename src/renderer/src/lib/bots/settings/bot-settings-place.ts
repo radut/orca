@@ -23,6 +23,9 @@ export type BotSettingsPage =
 
 export type BotSettingsHost = 'panel' | 'page'
 
+/** A root row a link can light: how the bot works, or where its runs go. */
+export type BotSettingsLitRow = BotWorkTopic | 'runsOn'
+
 /**
  * The bot a settings view names. Ids are random per host but can match across two, so a paired
  * server's bot carries its host; this computer's stays its bare id.
@@ -36,8 +39,8 @@ export type BotSettingsPlace = {
   botKey: string
   page: BotSettingsPage | null
   memoryTab?: 'history'
-  /** The root's row on how the bot works to light up, as a link named it. */
-  lit?: BotWorkTopic
+  /** The root's row to light up, as a link named it. */
+  lit?: BotSettingsLitRow
 }
 
 // As long as settings-target-highlight fades.

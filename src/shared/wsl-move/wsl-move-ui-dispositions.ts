@@ -191,6 +191,7 @@ const UI_STATE_GLOBAL_FIELDS = [
   'worktreeCardsMinimalDisplayIntroSeen',
   'appRailIntroSeen',
   'claudeDiffPanelNoticeSeen',
+  'fleetRunsOnIntroSeen',
   'wslMovedSectionCollapsed',
   'browserDefaultUrl',
   'browserDefaultSearchEngine',

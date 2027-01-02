@@ -12,6 +12,7 @@ import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { CodexSharedSettingsNoticeCard } from '../../components/terminal-pane/provider-notices/codex-settings/CodexSharedSettingsNoticeCard'
 import { AppRailIntroHost } from '../../components/app-rail/intro/AppRailIntroHost'
 import { BotWorkIntroHost } from '../../components/bot-work-intro/BotWorkIntroHost'
+import { FleetRunsOnIntroHost } from '../../components/fleet-runs-on-intro/FleetRunsOnIntroHost'
 import { SidebarSectionsIntroHost } from '../../components/sidebar/sections-intro/SidebarSectionsIntroHost'
 import { UnifiedSidebarIntroHost } from '../../components/sidebar/unified-intro/UnifiedSidebarIntroHost'
 import { useMediaQuery } from '@/hooks/use-media-query'
@@ -218,6 +219,14 @@ export function AppNotificationCards({
         {mainWindow ? (
           <OverlayBoundary boundaryId="overlay.bot-work-intro" resetKey={activeView}>
             <BotWorkIntroHost
+              onboarded={typeof onboardingClosedAt === 'number'}
+              noticeDue={chatUiHereCornerCardOpen || autoUpdate.due}
+            />
+          </OverlayBoundary>
+        ) : null}
+        {mainWindow ? (
+          <OverlayBoundary boundaryId="overlay.fleet-runs-on-intro" resetKey={activeView}>
+            <FleetRunsOnIntroHost
               onboarded={typeof onboardingClosedAt === 'number'}
               noticeDue={chatUiHereCornerCardOpen || autoUpdate.due}
             />

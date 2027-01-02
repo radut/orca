@@ -306,6 +306,8 @@ export type PersistedUIState = {
   appRailIntroSeen?: boolean
   /** One-shot pane banner explaining Claude Code's own diff panel; set when the user closes it. */
   claudeDiffPanelNoticeSeen?: boolean
+  /** One-shot "New in Fleet" card on a bot's Runs on choice; set when closed or followed. */
+  fleetRunsOnIntroSeen?: boolean
   /** URL for new browser tabs; null = blank tab. */
   browserDefaultUrl?: string | null
   browserDefaultSearchEngine?: 'google' | 'duckduckgo' | 'bing' | 'kagi' | null

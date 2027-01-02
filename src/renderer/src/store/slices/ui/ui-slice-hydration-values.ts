@@ -138,6 +138,7 @@ export function hydrateOneShotNoticesSeen(
   | 'worktreeCardsMinimalDisplayIntroSeen'
   | 'appRailIntroSeen'
   | 'claudeDiffPanelNoticeSeen'
+  | 'fleetRunsOnIntroSeen'
 > {
   return {
     // Default false so existing users still see the usage CTA.
@@ -148,7 +149,8 @@ export function hydrateOneShotNoticesSeen(
     worktreeCardsV2IntroNoticeSeen: ui.worktreeCardsV2IntroNoticeSeen === true,
     worktreeCardsMinimalDisplayIntroSeen: ui.worktreeCardsMinimalDisplayIntroSeen === true,
     appRailIntroSeen: ui.appRailIntroSeen === true,
-    claudeDiffPanelNoticeSeen: ui.claudeDiffPanelNoticeSeen === true
+    claudeDiffPanelNoticeSeen: ui.claudeDiffPanelNoticeSeen === true,
+    fleetRunsOnIntroSeen: ui.fleetRunsOnIntroSeen === true
   }
 }
 
