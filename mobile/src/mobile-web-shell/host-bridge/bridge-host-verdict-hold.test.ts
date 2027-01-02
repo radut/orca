@@ -91,7 +91,8 @@ it('keeps a lost delete back while shared agents load, and sends only the shared
 it('holds every native verb the host serves until the verdict opens, and lets phone-only ones pass', () => {
   const hold = createBridgeVerdictHold(
     () => null,
-    () => {}
+    () => {},
+    () => true
   )
   const request = (method: string, id: string) => ({
     v: 1 as const,
@@ -108,7 +109,8 @@ it('holds every native verb the host serves until the verdict opens, and lets ph
 it('lets a view hide clear a drawn view while the verdict is closed, but queues it behind its own parked show', () => {
   const hold = createBridgeVerdictHold(
     () => null,
-    () => {}
+    () => {},
+    () => true
   )
   const view = (id: string, params: Record<string, unknown>) => ({
     v: 1 as const,
