@@ -62,21 +62,27 @@ export class AgentSuspensions {
     const agent = this.agentAtFinish.get(ptyId) ?? this.agentOfPty(ptyId)
     this.agentAtFinish.delete(ptyId)
     if (agent && isChatAgentSuspension(exitCode)) {
-      // The same job stopped again (`fg`, then Ctrl+Z before any read) replaces its own record.
       const stopped = { ...agent, stoppedAt: markedAt }
+      // The same job stopped again (`fg`, then Ctrl+Z before any read), proven by process or conversation, replaces
+      // its own record.
       const others = this.stoppedJobs(ptyId).filter((job) => !isSameJob(job, stopped))
       this.suspendedAgents.set(ptyId, [...others, stopped])
     }
   }
 
   noteCommandStarted(ptyId: string): void {
-    for (const stopped of this.stoppedJobs(ptyId)) {
+    const jobs = this.stoppedJobs(ptyId)
+    for (const stopped of jobs) {
       if (stopped.process) {
         continue
       }
       stopped.commandSince = true
       // `fg` starts a command too: once the agent itself is in front its next finish is a real exit. Another
-      // program (vim) leaves it stopped, and its finish is never read as the agent's.
+      // program (vim) leaves it stopped, and its finish is never read as the agent's. Fixed here, so a sibling's
+      // end during the reads cannot make this command clear a second hold.
+      if (!isOnlyUnnamedJobOfAgent(jobs, stopped)) {
+        continue
+      }
       void this.clearIfAgentInFront(ptyId, stopped).then((cleared) => {
         if (!cleared) {
           setTimeout(() => void this.clearIfAgentInFront(ptyId, stopped), FG_REREAD_MS).unref?.()
@@ -87,9 +93,14 @@ export class AgentSuspensions {
 
   /** The hook server proved the pane's agent gone: its process, probed again at a later mark (`kill %1`), or the
    *  shell alone. Where no host can prove it (SSH, WSL) the stop's own mark stands as an exit, so only a command
-   *  started since then lets the proof end the stop. A proof naming a local process is another agent's end for a
-   *  stopped job that had none. */
-  noteWorkerAgentExit(paneKey: string, endedProcess?: AgentProcessIdentity): void {
+   *  started since then lets the proof end the stop. A stopped job with no process ends only on a proof naming no
+   *  process and the job's own conversation: anything else may be another agent's end, and a lost hold runs it twice.
+   *  `endedSession` is the pane's conversation read before the exit retired its row. */
+  noteWorkerAgentExit(
+    paneKey: string,
+    endedProcess: AgentProcessIdentity | undefined,
+    endedSession: string | null
+  ): void {
     const { records } = this.deps
     const handle = records.getTerminalHandleForPaneKey(paneKey)
     const ptyId = handle ? records.resolveLeafForHandle(handle)?.ptyId : undefined
@@ -103,8 +114,10 @@ export class AgentSuspensions {
     if (endedProcess) {
       return
     }
-    for (const job of jobs.filter((stopped) => !stopped.process && stopped.commandSince)) {
-      this.endStoppedJob(ptyId, job, 'exited')
+    for (const job of jobs) {
+      if (!job.process && job.commandSince && job.sessionId && job.sessionId === endedSession) {
+        this.endStoppedJob(ptyId, job, 'exited')
+      }
     }
   }
 
@@ -169,9 +182,7 @@ export class AgentSuspensions {
     if (!jobs.includes(stopped)) {
       return true
     }
-    // A name tells no two stopped jobs of one agent apart: `fg` brings back the latest.
-    const latest = jobs.findLast((job) => !job.process && job.agent === stopped.agent)
-    if (foreground !== 'agent' || latest !== stopped) {
+    if (foreground !== 'agent' || !isOnlyUnnamedJobOfAgent(jobs, stopped)) {
       return false
     }
     this.endStoppedJob(ptyId, stopped, 'resumed')
@@ -232,21 +243,35 @@ export class AgentSuspensions {
     const process = paneKey ? (this.deps.host.inputs.readHookAgentProcess?.(paneKey) ?? null) : null
     return { agent, process, sessionId: row?.providerSession?.id ?? null, commandSince: false }
   }
+
+  /** The conversation the pane's agent row names, live or kept for its resume. */
+  paneConversation(paneKey: string): string | null {
+    return (
+      this.deps.agents.getAgentStatusRowsForPane(paneKey).find((row) => isTuiAgent(row.agentType))
+        ?.providerSession?.id ?? null
+    )
+  }
 }
 
 /** Its own process tells a job apart. An earlier record without one is the same agent stopped again, which may
- *  now name its process, only if that process already ran when it stopped: a later one is another job. Two named
- *  conversations that differ are two jobs, even when the later process started first (`claude &`). */
+ *  now name its process, only when both name one conversation and that process already ran when it stopped. Start
+ *  order alone proves nothing (`claude &` started first), and without that proof both holds stay: a stale one
+ *  refuses a Resume, a lost one lets it run a stopped agent twice. */
 function isSameJob(earlier: StoppedAgent, later: StoppedAgent): boolean {
   if (earlier.process && later.process) {
     return isSameAgentProcess(earlier.process, later.process)
   }
-  if (earlier.sessionId && later.sessionId && earlier.sessionId !== later.sessionId) {
-    return false
-  }
   return (
     !earlier.process &&
     earlier.agent === later.agent &&
+    earlier.sessionId !== null &&
+    earlier.sessionId === later.sessionId &&
     (!later.process || agentProcessStartedBefore(later.process, earlier.stoppedAt))
   )
+}
+
+/** A name in front proves which job came back only when no other unnamed job of that agent is stopped (`fg %1`
+ *  may bring back any of them). Ambiguous holds stay until each one's own exit is proven. */
+function isOnlyUnnamedJobOfAgent(jobs: StoppedAgent[], stopped: StoppedAgent): boolean {
+  return jobs.every((job) => job === stopped || job.process || job.agent !== stopped.agent)
 }
