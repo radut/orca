@@ -66,6 +66,11 @@ export function buildStreamUnsubscribe(
       ? { method: 'managedRuntime.unsubscribe', params: { agent, subscriptionId: requestId } }
       : null
   }
+  if (method === 'secretRequests.subscribe') {
+    return requestId
+      ? { method: 'secretRequests.unsubscribe', params: { subscriptionId: requestId } }
+      : null
+  }
   if (
     method === 'orchestration.workerApprovalsSubscribe' ||
     method === 'orchestration.workerDockSubscribe' ||
