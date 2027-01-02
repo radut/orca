@@ -12,7 +12,6 @@ export function launchConfigsEqual(
   if (
     a.agentCommand !== b.agentCommand ||
     a.agentArgs !== b.agentArgs ||
-    a.launchModelArgs !== b.launchModelArgs ||
     a.ompResumeFilePath !== b.ompResumeFilePath ||
     a.launchModelArgs !== b.launchModelArgs ||
     a.launchModelCommand !== b.launchModelCommand ||

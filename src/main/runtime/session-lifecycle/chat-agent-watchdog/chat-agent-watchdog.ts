@@ -67,7 +67,6 @@ export class ChatAgentWatchdog {
     return this.records.get(paneKey) ?? null
   }
 
-  /** The chat must not type into this pane: its agent left and is not back yet. */
   /** Any program in front passes for a running agent, but only the agent itself clears a recorded exit: an editor
    *  opened after it left must not receive the chat's text. A restart Orca launched is proven by its own read. */
   private async readForeground(
@@ -87,6 +86,7 @@ export class ChatAgentWatchdog {
       : 'unknown'
   }
 
+  /** The chat must not type into this pane: its agent left and is not back yet. */
   isAgentGone(paneKey: string): boolean {
     const phase = this.records.get(paneKey)?.state.phase
     return phase !== undefined && phase !== 'running'

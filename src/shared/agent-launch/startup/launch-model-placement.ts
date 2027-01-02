@@ -1,5 +1,6 @@
 import {
   agentArgTerminatorIndex,
+  agentRequiredValueOptions,
   insertBeforeAgentArgTerminator
 } from '../../agent-session/options/launch/agent-session-option-agent-args'
 import { sessionModelArgs } from './tui-agent-session-model-args'
@@ -35,7 +36,7 @@ export function launchModelRecipe(input: {
   const model = agent === 'antigravity' ? [] : sessionModelArgs(input.launchArgs)
   // Only the agent's options can name a model; after its `--` a `-m` is a positional.
   const options = resumeTokens.slice(0, agentArgTerminatorIndex(agent, resumeTokens))
-  if (!model.length || sessionModelArgs(options).length) {
+  if (!model.length || sessionModelArgs(options, agentRequiredValueOptions(agent)).length) {
     return null
   }
   const modelText = render(model)

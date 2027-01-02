@@ -26,7 +26,10 @@ import {
   type SleepingAgentLaunchConfig
 } from '../../../../shared/agent-session/lifecycle/agent-session-resume'
 import { isTuiAgentEnabled } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
-import { customAgentIdOfLaunch } from '#shared/agent-session/lifecycle/resume/custom-agent-resume'
+import {
+  customAgentIdOfLaunch,
+  resolveRecordedFreshLaunch
+} from '#shared/agent-session/lifecycle/resume/custom-agent-resume'
 import { buildAgentResumeStartupPlan } from '../../../../shared/agent-launch/startup/tui-agent-resume-startup'
 import type { ClaudeResumeFolder } from '../../../../shared/agent-launch/startup/claude-resume-folder'
 import { nameLocalTypedLineShell } from './agent-launch-typed-line-shell'
@@ -218,7 +221,16 @@ export class RuntimeMobileTerminalCommands {
     }
     const stored = store.getSettings()
     assertManagedAgentAllowed(opts.agent)
+    if (!isTuiAgentEnabled(opts.agent, stored.disabledTuiAgents)) {
+      throw new Error('Selected agent is disabled. Choose an enabled agent before creating.')
+    }
+    const launchRuntime = this.host.resolveAgentLaunchRuntime(workspace, opts.agent)
     const recorded = opts.recordedLaunch
+      ? resolveRecordedFreshLaunch(opts.recordedLaunch, agentLaunchQuotingShell(launchRuntime))
+      : undefined
+    if (recorded === null) {
+      throw new Error('custom_agent_unavailable')
+    }
     // A recorded launch replays its own command and model; the recipe keeps no effort, so today's options stay.
     const settings = recorded
       ? {
@@ -237,10 +249,6 @@ export class RuntimeMobileTerminalCommands {
             : {})
         }
       : stored
-    if (!isTuiAgentEnabled(opts.agent, settings.disabledTuiAgents)) {
-      throw new Error('Selected agent is disabled. Choose an enabled agent before creating.')
-    }
-    const launchRuntime = this.host.resolveAgentLaunchRuntime(workspace, opts.agent)
     const plannedInputs = resolveWslHostAgentLaunchInputs(
       resolveAgentStartupPlanInputs({
         agent: opts.agent,
