@@ -57,8 +57,7 @@ export function linkedLoginSwitchAdapter(
     return current?.adopted ? current : undefined
   }
   return {
-    provider: agent,
-    label: managed.label,
+    ...managed,
     // Only stops after the last switch count: earlier ones ran on the previous account.
     after: () => {
       const current = record()
