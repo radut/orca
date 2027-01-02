@@ -1,4 +1,4 @@
-import { CheckCheck, Ellipsis, Trash2 } from 'lucide-react-native'
+import { CheckCheck, Ellipsis, Eye, Trash2 } from 'lucide-react-native'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { View, type HostInstance } from 'react-native'
 import { RefreshControl } from '../../components/list/RefreshControl'
@@ -249,6 +249,16 @@ export function MobileHomeAgentsTab(props: {
               icon: Trash2,
               disabled: clearableRows.length === 0,
               onPress: clearFinished
+            }
+          ]
+        : []),
+      ...(props.handlers.onShowHidden
+        ? [
+            {
+              id: 'show-hidden',
+              label: t('agents.options.showHidden', 'Show hidden'),
+              icon: Eye,
+              onPress: props.handlers.onShowHidden
             }
           ]
         : [])

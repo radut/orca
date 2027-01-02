@@ -344,6 +344,7 @@ export function useMobileHomeData(options?: { readAllBotAsks?: boolean }) {
     botsListReady: settledBotsList !== null,
     accountsByHost,
     applyAgentActivity: agentActivity.apply,
+    showHiddenAgents: agentActivity.showHidden,
     changeThread,
     activeAgents,
     activePending: activePending || connecting,

@@ -5,10 +5,12 @@ import {
   DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
+import { ShowHiddenAgentsMenuItem } from '@/components/activity/thread-list/show-hidden-agents-menu-item'
 import { appStoreActions } from '@/store/actions'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -91,6 +93,8 @@ export function ThreadDisplayMenu() {
       <DropdownMenuContent side="right" align="start" sideOffset={14}>
         <DropdownMenuLabel>{label}</DropdownMenuLabel>
         <RowDisplayItems display={display} onChange={enqueueThreadDisplay} />
+        <DropdownMenuSeparator />
+        <ShowHiddenAgentsMenuItem />
       </DropdownMenuContent>
     </DropdownMenu>
   )

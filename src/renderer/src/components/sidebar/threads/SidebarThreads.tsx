@@ -66,7 +66,7 @@ export default function SidebarThreads({
     [allThreads, orchestration]
   )
   const history = useThreadHistory(live, storeData, isBotWorkspace, workers)
-  const { threads, doneThreads } = useWithoutSetAsideThreads(history, storeData.snoozedAtByPaneKey)
+  const { threads, doneThreads } = useWithoutSetAsideThreads(history, storeData)
   const profile = useAppStoreKey('activeOrcaProfileId')
   const tabsRestored = useAppStoreKey('workspaceSessionReady')
   useHostThreadSync(profile, history, tabsRestored)
