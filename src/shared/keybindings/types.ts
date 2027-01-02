@@ -94,6 +94,7 @@ export type KeybindingActionId =
   | 'chat.find'
   | 'chat.increaseEffort'
   | 'chat.decreaseEffort'
+  | 'chat.exportMarkdown'
   | 'browser.back'
   | 'browser.forward'
   | 'browser.reload'
