@@ -1,7 +1,7 @@
-import type { TuiAgent } from '../../../../../src/shared/agent-launch/catalog/tui-agent'
-import type { StructuredAgentSessionForkSource } from '../../../../../src/shared/agent-session/lifecycle/operations/structured-agent-session-create'
-import type { NativeChatMessage } from '../../../../../src/shared/native-chat/native-chat-types'
-import { isRootAgentJournalItem } from '../../../../../src/shared/agent-session/journal/agent-session-journal-producer'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
+import type { StructuredAgentSessionForkSource } from '#shared/agent-session/lifecycle/operations/structured-agent-session-create'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
+import { isRootAgentJournalItem } from '#shared/agent-session/journal/agent-session-journal-producer'
 
 /** The fork a response offers: none, an empty held slot, drawn disabled, its own fork running, or pressable. */
 export type MobileNativeChatForkOffer = 'hidden' | 'reserved' | 'disabled' | 'forking' | 'available'
