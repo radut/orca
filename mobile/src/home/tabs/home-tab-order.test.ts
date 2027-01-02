@@ -14,11 +14,11 @@ it('gives an order saved by Reset before Workspaces was a tab the new default', 
     'agents',
     'workspaces',
     'activity',
-    'fleet',
     'usage',
     'automations',
     'tasks',
-    'artifacts'
+    'artifacts',
+    'fleet'
   ])
 })
 
