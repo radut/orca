@@ -4,7 +4,8 @@ import type { NativeChatWorktreeForkDialog } from './use-native-chat-fork'
 
 /** Which response the Fork window copies through, which menu item opened it, with which draft. */
 export function useNativeChatWorktreeForkDialog(
-  inFlight: { current: boolean },
+  /** Whether a fork through this response is already opening. */
+  busy: (throughItemId: string) => boolean,
   latestForkItemId: () => string | undefined
 ) {
   const [worktreeFork, setWorktreeFork] = useState<{
@@ -14,12 +15,12 @@ export function useNativeChatWorktreeForkDialog(
   } | null>(null)
   const openWorktreeFork = useCallback(
     (throughItemId: string, mode: NativeChatForkWindowPreset = 'worktree', draft?: string) => {
-      // A fork already opening owns the chat's fork; a second dialog would start another.
-      if (!inFlight.current) {
+      // A fork already opening through it owns that point; a second dialog would start another.
+      if (!busy(throughItemId)) {
         setWorktreeFork({ throughItemId, mode, ...(draft ? { draft } : {}) })
       }
     },
-    [inFlight]
+    [busy]
   )
   const openWorktreeForkLatest = useCallback(
     (mode: NativeChatForkWindowPreset = 'worktree'): boolean => {
