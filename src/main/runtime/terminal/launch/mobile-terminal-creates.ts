@@ -30,6 +30,7 @@ type MobileSessionTerminalCreateRequest = {
   afterTabId?: string
   sourceChatFork?: { sessionId: string; throughEntryId?: string }
   sourceChatImport?: ChatForkImportLaunchRef
+  teammateCaller?: boolean
   targetGroupId?: string
   command?: string
   shellOverride?: string
