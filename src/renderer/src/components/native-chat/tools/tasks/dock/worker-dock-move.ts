@@ -17,3 +17,13 @@ export type WorkerDockMove = {
 export const WorkerDockMoveContext = createContext<WorkerDockMove | null>(null)
 
 export const readWorkerDockMoveTargets = readWorkerMoveTargets
+
+/** Present where the dock's owner can start workers as its chat; absent, the panel offers no New worker. */
+export type WorkerDockStart = {
+  /** Pools a new worker can start in; empty with the worker fleet off or none set up. */
+  loadPools: () => Promise<string[]>
+  /** Starts a worker as the chat, here or on a pod of `pool`; rejects with the host's reason. */
+  start: (spec: string, pool: string | null) => Promise<void>
+}
+
+export const WorkerDockStartContext = createContext<WorkerDockStart | null>(null)
