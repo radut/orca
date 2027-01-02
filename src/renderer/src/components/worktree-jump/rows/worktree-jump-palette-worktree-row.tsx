@@ -31,7 +31,7 @@ import {
   useWindowOwnershipIndex
 } from '@/lib/workspace/ownership/window-ownership-index'
 import { useFilterHiddenCopy } from '@/components/sidebar/filter-hidden-badge'
-import { getWorktreeHostIdentity } from '../../../../../shared/worktree/host-qualified-identity'
+import { getWorktreeHostIdentity } from '#shared/worktree/host-qualified-identity'
 
 export function WorktreeJumpPaletteWorktreeRow({
   entry,
