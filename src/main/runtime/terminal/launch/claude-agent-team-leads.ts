@@ -3,6 +3,7 @@ import {
   claudePaneAccountEnv,
   paneOverridesClaudeAccount
 } from '../../../claude-accounts/runtime-auth/pane-launch-account'
+import { LAUNCH_ACCOUNT_GRANT_ENV } from '../../../../shared/agent-accounts/launch-account-pin'
 import {
   ensureClaudeAgentTeamsShimDir,
   resolveClaudeAgentTeamsShimBin
@@ -103,8 +104,12 @@ export class ClaudeAgentTeamLeads {
       ...args.baseEnv
     }
     const paneEnv = args.baseEnv ?? {}
+    // A granted lead already runs on its grant's login, as a pinned `claude` skips the host's.
     const auth =
-      args.prepareAuth && this.prepareClaudeAuth && !paneOverridesClaudeAccount(paneEnv)
+      args.prepareAuth &&
+      this.prepareClaudeAuth &&
+      !paneOverridesClaudeAccount(paneEnv) &&
+      !paneEnv[LAUNCH_ACCOUNT_GRANT_ENV]
         ? await this.prepareClaudeAuth()
         : null
     const account = auth ? claudePaneAccountEnv(paneEnv, auth) : { env: {}, envToDelete: [] }
