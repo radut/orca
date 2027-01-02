@@ -52,6 +52,7 @@ import { NativeChatHostStatusLine, NativeChatModelCliTooOldCard } from './Native
 import { ownCliTooOld } from '#shared/agent-session/failures/agent-session-model-failure-words'
 import * as Details from '../diagnostics/NativeChatProviderDetails'
 import { NativeChatSetupButton } from '../../host-access/NativeChatSetupButton'
+import { NativeChatResurrectionRowSlot } from '../../resurrection/NativeChatResurrection'
 import {
   isNativeChatFailureRowResolved,
   isNativeChatSetupFailureKind,
@@ -389,27 +390,35 @@ export function NativeChatNoticeRow({
       {details}
     </div>
   )
+  // Resurrect now shows on the row that says the agent is down.
+  const resurrection = <NativeChatResurrectionRowSlot rowId={messageId} />
   const row = (resolved: boolean): React.JSX.Element =>
     resolved ? (
-      plainRow
+      <>
+        {plainRow}
+        {resurrection}
+      </>
     ) : (
-      <NativeChatProblemNotice
-        block={block}
-        agentName={agentName}
-        tone={tone}
-        words={stopWords ?? text}
-        detail={shownDetail}
-        action={
-          isNativeChatSetupFailureKind(block.failure?.kind) || continueButton ? (
-            <>
-              {setupButton}
-              {continueButton}
-            </>
-          ) : undefined
-        }
-        messageId={copyId}
-        plain={plainRow}
-      />
+      <>
+        <NativeChatProblemNotice
+          block={block}
+          agentName={agentName}
+          tone={tone}
+          words={stopWords ?? text}
+          detail={shownDetail}
+          action={
+            isNativeChatSetupFailureKind(block.failure?.kind) || continueButton ? (
+              <>
+                {setupButton}
+                {continueButton}
+              </>
+            ) : undefined
+          }
+          messageId={copyId}
+          plain={plainRow}
+        />
+        {resurrection}
+      </>
     )
   if (!orcaStop && failure?.kind === 'notSignedIn') {
     // The fact names the failure, so an older host's longer sentence still reads as the short one;

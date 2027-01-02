@@ -33,6 +33,7 @@ import {
   type MobileSessionSidebarPlacesController
 } from './MobileSessionSidebarPlaces'
 import { MobileSessionSidebarTabs } from './MobileSessionSidebarTabs'
+import { MobileSessionSidebarStatusClient } from './MobileSessionSidebarResurrection'
 import {
   useTabSummaries,
   type MobileSessionTabSummaryChannel
@@ -91,7 +92,7 @@ export function MobileSessionSidebar({
   const now = useNow(60_000)
   const { hostId, worktreeId } = controller.route
   const { worktreeName } = controller.workspace
-  const { client, presentedConnState } = controller.connection
+  const { client, connState, presentedConnState } = controller.connection
   const { activeSessionTabId } = controller.tabState
   const { switchSessionTab } = controller.tabSwitching
   const { askAboutUnsavedNote, handleCloseSessionTab } = controller.closeActions
@@ -254,19 +255,23 @@ export function MobileSessionSidebar({
       >
         <View ref={contentRef}>
           <MobileSessionSidebarPlaces controller={controller} sidebar={sidebar} />
-          <MobileSessionSidebarTabs
-            activeSessionTabId={activeSessionTabId}
-            askAboutUnsavedNote={askNote}
-            handleCloseSessionTab={closeTab}
-            tabs={tabs}
-            drag={drag}
-            onMoveTab={onMoveTab}
-            onPick={onPick}
-            onStopTabs={onStopTabs}
-            keepsRunningOnClose={keepsRunningOnClose}
-            holdsUnsent={holdsUnsent}
-            onCurrentLayout={revealCurrent}
-          />
+          <MobileSessionSidebarStatusClient.Provider
+            value={connState === 'connected' ? client : null}
+          >
+            <MobileSessionSidebarTabs
+              activeSessionTabId={activeSessionTabId}
+              askAboutUnsavedNote={askNote}
+              handleCloseSessionTab={closeTab}
+              tabs={tabs}
+              drag={drag}
+              onMoveTab={onMoveTab}
+              onPick={onPick}
+              onStopTabs={onStopTabs}
+              keepsRunningOnClose={keepsRunningOnClose}
+              holdsUnsent={holdsUnsent}
+              onCurrentLayout={revealCurrent}
+            />
+          </MobileSessionSidebarStatusClient.Provider>
           <MobileSessionOtherWorkspaces
             hostId={hostId}
             worktreeId={worktreeId}
