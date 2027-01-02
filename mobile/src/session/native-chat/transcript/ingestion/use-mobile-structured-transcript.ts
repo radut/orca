@@ -10,6 +10,8 @@ import {
 } from '#shared/agent-session/view/structured-agent-session-streamed-text-rows'
 import type { StructuredAgentSessionState } from '#shared/agent-session/view/live-read/structured-agent-session-reducer'
 import type { StructuredAgentSessionOptimisticMessage } from '#shared/agent-session/view/structured-agent-session-message-projection'
+import { useMobileStructuredTranscriptSends } from './use-mobile-structured-transcript-sends'
+import { mobileStructuredAgentSessionWorking } from '../../agent-session/mobile-structured-agent-session-working'
 import { createStructuredAgentSessionMessageProjection } from '#shared/agent-session/view/structured-agent-session-message-stream'
 import { useMobileTuiAgentLabel } from '../../../../agents/use-mobile-tui-agent-label'
 import { withNativeChatCutTurnNotices } from '#shared/native-chat/transcript/turns/native-chat-cut-turn-notice'
@@ -22,10 +24,13 @@ import { mobileStructuredTranscript } from '../projection/mobile-structured-tran
  * the host stops the old agent before it writes the divider. */
 export function useMobileStructuredTranscript(
   agent: string | null,
-  state: Pick<StructuredAgentSessionState, 'epoch' | 'items' | 'submissions'>,
-  optimistic: readonly StructuredAgentSessionOptimisticMessage[],
+  state: StructuredAgentSessionState,
+  sent: readonly StructuredAgentSessionOptimisticMessage[],
   sessionKey: string
 ) {
+  // A steer the host holds for the running turn reads as sent, as on desktop.
+  const working = mobileStructuredAgentSessionWorking(state)
+  const optimistic = useMobileStructuredTranscriptSends(state, sent, working)
   const [clearSent, setClearSent] = useState<{
     sessionKey: string
     epoch: string | null

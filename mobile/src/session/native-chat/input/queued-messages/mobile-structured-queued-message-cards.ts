@@ -137,7 +137,9 @@ export function mobileQueuedMessageCards(
     agentLabel?: (agent: string) => string
   } = {}
 ): MobileQueuedMessageCard[] {
-  return projectQueuedMessageCards(queuedMessages, submissions, facts).map((card) => ({
+  // The transcript draws a steer on its way into the running turn, as on desktop: it gets no card.
+  const session = { ...facts, steersInTranscript: true as const }
+  return projectQueuedMessageCards(queuedMessages, submissions, session).map((card) => ({
     ...card,
     ...queuedMessageCardWords(card, t),
     needsAttention: queuedMessageCardNeedsAttention(card),
