@@ -279,6 +279,7 @@ export function buildDefaultSettings(args: {
     experimentalMobile: false,
     mobileEmulatorEnabled: true,
     botsEnabled: true,
+    botAutoCloseFinishedChats: true,
     mobileEmulatorDefaultDeviceUdid: null,
     androidSdkPath: null,
     mobileEmulatorAndroidClipboardSync: true,
