@@ -4870,6 +4870,7 @@
       "itemsNeedYou": "Itens, {{count}} precisam de você",
       "quickCommands": "Comandos rápidos",
       "items": "Itens",
+      "findInTerminal": "Buscar no terminal",
       "tabsAndFiles": "Abas e arquivos",
       "notPaired": "Não pareado",
       "limitReached": "Limite atingido"
@@ -5589,6 +5590,13 @@
     "terminalInput": {
       "notSentAsking": "Não enviado, o agente tem uma pergunta",
       "notSentReconnecting": "Não enviado, reconectando"
+    },
+    "terminalFind": {
+      "placeholder": "Buscar no terminal",
+      "noResults": "Nenhum resultado",
+      "previous": "Correspondência anterior",
+      "next": "Próxima correspondência",
+      "close": "Fechar busca"
     }
   },
   "settings": {

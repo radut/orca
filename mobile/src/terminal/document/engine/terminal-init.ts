@@ -33,6 +33,7 @@ import {
 import { cancelSelect } from '../selection/selection-mode'
 import { beginTerminalSurfaceSwap, commitTerminalSurfaceSwap } from './surface-swap'
 import { attachTermObservers } from './term-observers'
+import { attachSearchAddon, rerunTerminalFind } from './terminal-find'
 import { applyTerminalTheme } from './terminal-theme'
 import { attachWebglAddon, cancelWebglContextRecovery } from './webgl-recovery'
 import {
@@ -79,6 +80,7 @@ function activateUnicode(scope: TerminalDocumentScope, term: TerminalDocumentTer
       activateOrcaTerminalUnicodeProvider(term)
     }
   } catch {}
+  attachSearchAddon(scope, term)
 }
 
 // Build before ready to report measured cells at the app’s text scale; first init resizes and reuses the engine.
@@ -283,6 +285,7 @@ export function init(
       applyFitScale(scope, 'init-replay')
       // Hidden renderers may not paint yet; report the available box at ready too.
       reportLaidOutCellBox(scope)
+      rerunTerminalFind(scope)
       notify(scope, { type: 'ready', cols, rows })
       scope.onInitShown?.()
     })

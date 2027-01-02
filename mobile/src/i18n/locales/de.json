@@ -4746,6 +4746,7 @@
       "itemsNeedYou": "Einträge, {{count}} brauchen dich",
       "quickCommands": "Schnellbefehle",
       "items": "Einträge",
+      "findInTerminal": "Im Terminal suchen",
       "tabsAndFiles": "Tabs und Dateien",
       "notPaired": "Nicht gekoppelt",
       "limitReached": "Limit erreicht"
@@ -5288,6 +5289,13 @@
       "camera": "Kamera",
       "choosePhotos": "Fotos auswählen",
       "recentPhoto": "Aktuelles Foto"
+    },
+    "terminalFind": {
+      "placeholder": "Im Terminal suchen",
+      "noResults": "Keine Ergebnisse",
+      "previous": "Vorheriger Treffer",
+      "next": "Nächster Treffer",
+      "close": "Suche schließen"
     },
     "nativeChatView": {
       "loading": "Unterhaltung wird geladen…",

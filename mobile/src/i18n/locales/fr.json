@@ -4872,6 +4872,7 @@
       "itemsNeedYou": "Éléments, {{count}} à traiter",
       "quickCommands": "Commandes rapides",
       "items": "Éléments",
+      "findInTerminal": "Rechercher dans le terminal",
       "tabsAndFiles": "Onglets et fichiers",
       "notPaired": "Non appairé",
       "limitReached": "Limite atteinte"
@@ -5415,6 +5416,13 @@
       "camera": "Appareil photo",
       "choosePhotos": "Choisir des photos",
       "recentPhoto": "Photo récente"
+    },
+    "terminalFind": {
+      "placeholder": "Rechercher dans le terminal",
+      "noResults": "Aucun résultat",
+      "previous": "Résultat précédent",
+      "next": "Résultat suivant",
+      "close": "Fermer la recherche"
     },
     "nativeChatView": {
       "loading": "Chargement de la conversation…",
