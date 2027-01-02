@@ -80,14 +80,14 @@ export const AGENT_CONVERSATION_HANDLERS: Record<string, CommandHandler> = {
   }
 }
 
-async function callAgentMethod<Method extends TypedReplyMethod>(
+export async function callAgentMethod<Method extends TypedReplyMethod>(
   client: RuntimeClient,
   method: Method,
   params: Method extends 'agent.list'
     ? RpcSendParamsExcept<'agent.list', 'state'>
     : RpcSendParams<Method>
 ): Promise<RuntimeRpcSuccess<RpcResultByMethod[Method]>>
-async function callAgentMethod(
+export async function callAgentMethod(
   client: RuntimeClient,
   method: string,
   params: unknown
