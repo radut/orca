@@ -5,6 +5,7 @@ import { NativeChatAgentReference } from './native-chat-agent-reference'
 import { nativeChatPromptPills } from './native-chat-prompt-document'
 import { NativeChatSideChat } from './native-chat-side-chat-node'
 import { NativeChatSource } from './native-chat-source-node'
+import { NativeChatSecretReference } from './native-chat-secret-reference-node'
 import { NativeChatUnkernedRunDecorations } from './native-chat-unkerned-run-decorations'
 import { NativeChatHardBreakParagraphs } from './native-chat-hard-break-paragraphs'
 import { NativeChatImeCommitSelection } from './native-chat-ime-commit-selection'
@@ -38,6 +39,7 @@ export function nativeChatPromptExtensions(): Extensions {
     }),
     NativeChatAgentReference,
     ...nativeChatPromptPills,
+    NativeChatSecretReference,
     NativeChatSource,
     NativeChatSideChat.configure({
       placeholder: () =>
