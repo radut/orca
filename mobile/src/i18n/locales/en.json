@@ -1897,7 +1897,12 @@
     },
     "newWorktreeModalDrawers": {
       "runOn": "Run on",
-      "addProject": "Add project…"
+      "addProject": "Add project…",
+      "noMatches": "No matches",
+      "searchHosts": "Search hosts"
+    },
+    "hostPicker": {
+      "search": "Search desktops"
     },
     "newWorktreeProjectTargetFields": {
       "selectProject": "Select a project"
