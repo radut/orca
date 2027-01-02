@@ -40,6 +40,9 @@ import {
 import { addLocalRepoFromPath } from './local-repo-registration'
 import { restoreOrphanedChats } from '../../runtime/repositories/orphaned-chat-restore'
 import { sshHostWithoutServerMessage } from '#shared/project/host-setup/project-host-setup-target'
+import { ProjectHostSetupFindExistingCheckouts } from '../../../shared/rpc-contract/projects/project-runtime-params'
+import { findExistingCheckouts } from '../../git/repositories/discovery/existing-checkout-discovery'
+import type { ExistingCheckoutSuggestion } from '../../../shared/project/host-setup/existing-checkout-suggestions'
 import { getSshTargetRegistryStore } from '../../ssh/targets/ssh-target-registry'
 import {
   assertWslMoveHostSetupIdWritable,
@@ -123,6 +126,18 @@ export function registerProjectHostSetupHandlers(
       }
       notifyReposChanged(mainWindow)
       return result
+    }
+  )
+
+  ipc.handle(
+    'projectHostSetups:findExistingCheckouts',
+    async (_event, rawArgs: unknown): Promise<ExistingCheckoutSuggestion[]> => {
+      const args = parseProjectGroupIpcArgs(
+        ProjectHostSetupFindExistingCheckouts,
+        rawArgs,
+        'project_host_setup_find_checkouts_invalid_args'
+      )
+      return findExistingCheckouts({ ...args, workspaceDir: store.getSettings().workspaceDir })
     }
   )
 
