@@ -21,6 +21,8 @@ import {
   AutomationRuns,
   AutomationUpdate
 } from '../../../../../shared/rpc-contract/automations/automation-params'
+import { AutomationCheckEvent } from '#shared/rpc-contract/automations/automation-event-check'
+import { checkAutomationEvent } from './automation-event-check'
 import type { AddedReplyField } from '#shared/rpc-contract/added-reply-field'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import { recordAutomationSavedCard } from '../../../automation-saved-card'
@@ -150,6 +152,20 @@ export const AUTOMATION_METHODS = [
         ...pausedBotAutomationIds(context, [automation]),
         ...(await shownTriggerOmissions(context, automation))
       }
+    }
+  }),
+  // Read-only: it asks the matchers dispatch uses, and starts, records and sends nothing.
+  defineMethod({
+    name: 'automation.checkEvent',
+    permission: 'workspace',
+    share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
+    params: AutomationCheckEvent,
+    handler: async (params, { runtime }): Promise<RpcResultByMethod['automation.checkEvent']> => {
+      const rules = params.automationId
+        ? (runtime.parts.commands.automations.show(params.automationId).on ?? [])
+        : (params.on ?? [])
+      return checkAutomationEvent(rules, params.event)
     }
   }),
   defineMethod({

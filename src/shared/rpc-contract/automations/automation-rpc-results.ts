@@ -1,6 +1,7 @@
 import type { Automation } from '../../automations/automation-definition'
 import type { ReadonlyAutomationRun } from '../../automations/history/automation-run'
 import type { AutomationListResult } from '../../automations/ownership/automation-list-scope'
+import type { AutomationEventCheckResult } from './automation-event-check'
 import type { AutomationOwnerPrecondition } from '../../automations/ownership/automation-owner-precondition'
 
 type TriggerOmissions = {
@@ -30,6 +31,7 @@ type AutomationRunList = { runs: readonly ReadonlyAutomationRun[]; run?: undefin
 
 export type AutomationRpcResults = {
   'automation.cancelRun': { run: ReadonlyAutomationRun }
+  'automation.checkEvent': AutomationEventCheckResult
   'automation.create': AutomationSaved
   'automation.delete': { removed: boolean; id: string }
   'automation.list': AutomationListed
