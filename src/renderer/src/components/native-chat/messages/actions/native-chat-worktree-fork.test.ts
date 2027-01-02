@@ -82,11 +82,11 @@ describe('runNativeChatWorktreeFork', () => {
           request
         })
       ).resolves.toBe(true)
-      expect(mocks.createWorktree.mock.calls[0]?.slice(0, 3)).toEqual([
-        'repo',
-        'login-fork',
+      expect(mocks.createWorktree.mock.calls[0]?.[0]).toMatchObject({
+        repoId: 'repo',
+        name: 'login-fork',
         baseBranch
-      ])
+      })
       expect(mocks.activate).toHaveBeenCalledWith('repo::/work/login-fork', {
         sidebarRevealBehavior: 'auto'
       })
@@ -142,9 +142,11 @@ describe('runNativeChatWorktreeFork', () => {
       name: 'login-fork-2',
       displayName: 'Fork 2 of Login'
     })
-    const call = mocks.createWorktree.mock.calls[0]!
-    expect([call[1], call[6]]).toEqual(['login-fork-2', 'Fork 2 of Login'])
-    expect(call.at(-1)).toMatchObject({ parentWorktreeId: 'repo::/work/feature' })
+    expect(mocks.createWorktree.mock.calls[0]?.[0]).toMatchObject({
+      name: 'login-fork-2',
+      displayName: 'Fork 2 of Login',
+      options: { parentWorktreeId: 'repo::/work/feature' }
+    })
   })
 
   it('starts a subagent on its task in the background, told to report back to this chat', async () => {
