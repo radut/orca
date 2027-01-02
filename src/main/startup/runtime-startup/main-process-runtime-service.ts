@@ -214,11 +214,13 @@ export function initializeMainProcessRuntime(
     (agent) => runtime.parts.records.hasRunningAccountTerminal(agent)
   )
   wireFleetPieces(runtime)
-  // Off unless ORCA_MODEL_RELAY_LISTEN names where workers' model traffic comes in.
-  void import('../../model-relay/model-relay-runtime')
-    .then(({ startModelRelayFromEnvironment }) => startModelRelayFromEnvironment(runtime))
+  // Off unless ORCA_CREDENTIAL_GATEWAY_LISTEN names where workers' model traffic comes in.
+  void import('../../credential-gateway/credential-gateway-runtime')
+    .then(({ startCredentialGatewayFromEnvironment }) =>
+      startCredentialGatewayFromEnvironment(runtime)
+    )
     .then((stop) => stop && deps.registerCleanup(() => void stop()))
-    .catch(() => console.warn('[model-relay] could not start'))
+    .catch(() => console.warn('[credential-gateway] could not start'))
   return runtime
 }
 
