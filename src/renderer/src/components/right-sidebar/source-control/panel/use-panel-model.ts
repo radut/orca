@@ -21,6 +21,7 @@ import type { OrcaRebaseMarker } from './worktree-operation-store'
 import { resolveSourceControlRebaseModel } from './base-rebase-state'
 import { useSourceControlPanelFoundation } from './use-panel-foundation'
 import { useChangeScopeSync } from './use-change-scope-sync'
+import { useCreateBranchForReview } from '../review/use-create-branch-for-review'
 
 /** Whitespace twins: Pull merges both; a paused merge or rebase owns the panel instead. */
 function resolveDivergedTwinsNextStep(args: {
@@ -204,6 +205,16 @@ export function useSourceControlPanelModel() {
       currentPR: suppressedGitHubPRState.number
     })
   }, [activeWorktree, activeWorktreeId, openModal, suppressedGitHubPRState])
+  const createBranchForReview = useCreateBranchForReview({
+    activeRepoTarget,
+    activeWorktreeId,
+    branchName,
+    operationStore: foundation.operationStore,
+    recordBranchSwitchOutcome: foundation.recordBranchSwitchOutcome,
+    refreshActiveGitStatusAfterMutation,
+    runCreatePrIntent: createPrIntentFlows.runCreatePrIntent,
+    worktreePath
+  })
   const actionDispatch = useSourceControlActionDispatch({
     createPrHeaderAction: actionModel.createPrHeaderAction,
     handleAbortMerge,
@@ -213,6 +224,7 @@ export function useSourceControlPanelModel() {
     handleCreatePullRequest,
     handleStageAllPrimary,
     hostedReviewCreation: actionModel.createReviewEligibility,
+    openCreateBranchForReview: createBranchForReview.openCreateBranchForReview,
     isCreatePrIntentInFlight,
     isCreatingPr,
     primaryAction: actionModel.primaryAction,
@@ -288,6 +300,7 @@ export function useSourceControlPanelModel() {
     baseRebaseState: rebaseModel.baseRebaseState,
     divergedTwinsNextStep,
     ...actionDispatch,
+    ...createBranchForReview,
     ...gitHistoryCommitActions,
     ...noteOpening,
     ...entryMutations,
