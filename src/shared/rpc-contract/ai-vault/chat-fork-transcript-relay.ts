@@ -7,12 +7,12 @@ import {
   type AiVaultCommitChatForkImportResult,
   type AiVaultExportChatForkRequest,
   type AiVaultExportChatForkResult
-} from '../../rpc-contract/ai-vault/ai-vault-fork-transfer-params'
+} from './ai-vault-fork-transfer-params'
 import {
   CHAT_FORK_TRANSFER_CHUNK_BYTES,
   chatForkTransferErrorCode
-} from './chat-fork-transfer-limits'
-import type { RpcMethodName } from '../../rpc-contract/rpc-params-catalog.generated'
+} from '../../ai-vault/fork-transfer/chat-fork-transfer-limits'
+import type { RpcMethodName } from '../rpc-params-catalog.generated'
 import { sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
 
 /** One RPC to a host; the relay parses every reply, trusting neither side. */

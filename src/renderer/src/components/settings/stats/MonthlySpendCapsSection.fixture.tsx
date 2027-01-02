@@ -1,4 +1,4 @@
-import { defineFixture } from '../../component-fixtures/component-fixture'
+import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { getDefaultSettings } from '#shared/orca-profiles/constants'
 import { MonthlySpendCapsSection } from './MonthlySpendCapsSection'
 

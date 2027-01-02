@@ -1,6 +1,6 @@
-import type { SetupScriptImportCandidate } from './setup-script-imports'
-import { normalizeSetupScriptImportCommand } from './setup-script-import-command-limits'
-import type { VibeKanbanRepo } from '../vibe-kanban-import/vibe-kanban-snapshot'
+import type { SetupScriptImportCandidate } from '../workspace-setup/setup-script-imports'
+import { normalizeSetupScriptImportCommand } from '../workspace-setup/setup-script-import-command-limits'
+import type { VibeKanbanRepo } from './vibe-kanban-snapshot'
 
 // cleanup runs after every agent turn and dev/copy have no setup-script equivalent; list them as skipped.
 const UNSUPPORTED_FIELDS = [
