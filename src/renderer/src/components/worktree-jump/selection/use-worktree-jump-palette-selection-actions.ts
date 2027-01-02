@@ -21,6 +21,8 @@ import { errorMessage } from '#shared/errors/error-message'
 import { useAppStore } from '@/store/index'
 import { isEditorTabContentType } from '@/store/slices/editor/tabs/editor-tab-content-type'
 import { focusFrontPane } from '@/components/tab-group/front-pane-focus'
+import { appStoreActions } from '@/store/actions'
+import { toggleSettingsSearchSwitch } from '@/components/settings/search/settings-search-switch'
 import { selectActivityInboxEnabled } from '@/lib/activity-center-enabled'
 import { getPaletteWorktreeExecutionHostId } from '@/lib/workspace/search/palette-repo-resolution'
 import {
@@ -190,6 +192,16 @@ export function useWorktreeJumpPaletteSelectionActions({
   )
   const handleSelectSettings = useCallback(
     (result: CmdJSettingsResult) => {
+      if (result.switchSetting) {
+        // Same write as the Settings switch; the palette stays open so the row shows the new state.
+        const settings = useAppStore.getState().settings
+        if (settings) {
+          void appStoreActions.updateSettings(
+            toggleSettingsSearchSwitch(settings, result.switchSetting)
+          )
+        }
+        return
+      }
       const target = getSettingsTargetFromSectionId(result.sectionId)
       if (result.targetSectionId) {
         target.sectionId = result.targetSectionId

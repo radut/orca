@@ -1,9 +1,11 @@
+import { settingsSwitch } from '../search/settings-search-switch'
 import { searchKeywords } from '../search/settings-search-keywords'
 import { translate } from '@/i18n/i18n'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 
 export const getGeneralConfirmationSearchEntries = createLocalizedCatalog(() => ({
   pinned: {
+    switchSetting: settingsSwitch('confirmClosePinnedTab', true),
     title: translate('settings.general.confirmations.pinned', 'Closing a pinned tab'),
     keywords: searchKeywords([
       ['settings.general.search.keywords.confirmations', 'confirmations'],
@@ -20,6 +22,7 @@ export const getGeneralConfirmationSearchEntries = createLocalizedCatalog(() => 
     ])
   },
   running: {
+    switchSetting: settingsSwitch('skipCloseTerminalWithRunningProcessConfirm', false, 'inverted'),
     title: translate(
       'settings.general.confirmations.running',
       'Closing a running chat or terminal'
@@ -53,6 +56,7 @@ export const getGeneralConfirmationSearchEntries = createLocalizedCatalog(() => 
     ])
   },
   workspace: {
+    switchSetting: settingsSwitch('skipDeleteWorktreeConfirm', false, 'inverted'),
     id: 'general-skip-delete-worktree-confirm',
     title: translate('settings.general.confirmations.workspace', 'Deleting a workspace'),
     keywords: searchKeywords([
@@ -86,6 +90,7 @@ export const getGeneralConfirmationSearchEntries = createLocalizedCatalog(() => 
     ])
   },
   automation: {
+    switchSetting: settingsSwitch('skipDeleteAutomationConfirm', false, 'inverted'),
     id: 'general-skip-delete-automation-confirm',
     title: translate('settings.general.confirmations.automation', 'Deleting an automation'),
     description: translate(
@@ -108,6 +113,7 @@ export const getGeneralConfirmationSearchEntries = createLocalizedCatalog(() => 
     ])
   },
   chat: {
+    switchSetting: settingsSwitch('skipDeleteChatConfirm', false, 'inverted'),
     id: 'general-skip-delete-chat-confirm',
     title: translate('settings.general.confirmations.chat', 'Deleting a chat'),
     keywords: searchKeywords([
@@ -122,6 +128,7 @@ export const getGeneralConfirmationSearchEntries = createLocalizedCatalog(() => 
     ])
   },
   artifact: {
+    switchSetting: settingsSwitch('skipDeleteArtifactConfirm', false, 'inverted'),
     id: 'general-skip-delete-artifact-confirm',
     title: translate('settings.general.confirmations.artifact', 'Deleting an artifact'),
     description: translate(
@@ -146,6 +153,7 @@ export const getGeneralConfirmationSearchEntries = createLocalizedCatalog(() => 
     ])
   },
   phone: {
+    switchSetting: settingsSwitch('skipRemovePhoneConfirm', false, 'inverted'),
     id: 'general-skip-remove-phone-confirm',
     title: translate('settings.general.confirmations.phone', 'Removing a phone'),
     keywords: searchKeywords([

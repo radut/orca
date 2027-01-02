@@ -1,3 +1,4 @@
+import { settingsSwitch } from '../search/settings-search-switch'
 import { translate } from '@/i18n/i18n'
 import { searchKeywords } from '../search/settings-search-keywords'
 import type { Translate } from '@/i18n/use-translate'
@@ -88,6 +89,7 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
     ])
   },
   scrollToLatestOnSend: {
+    switchSetting: settingsSwitch('nativeChatScrollToLatestOnSend', true),
     targetSectionId: 'chat-scroll-to-latest-on-send',
     title: translate(
       'components.settings.nativeChat.scrollToLatestOnSendTitle',
@@ -102,6 +104,7 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
     ])
   },
   markNewMessages: {
+    switchSetting: settingsSwitch('nativeChatMarkNewMessages', true),
     targetSectionId: 'chat-mark-new-messages',
     title: translate('components.settings.nativeChat.markNewMessagesTitle', 'Mark new messages'),
     description: translate(
@@ -113,6 +116,7 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
     ])
   },
   linkPreviews: {
+    switchSetting: settingsSwitch('nativeChatLinkPreviews', true),
     targetSectionId: 'chat-link-previews',
     title: translate('components.settings.nativeChat.linkPreviewsTitle', 'Link previews'),
     description: translate(
@@ -125,6 +129,7 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
     ])
   },
   bareGitHubReferences: {
+    switchSetting: settingsSwitch('nativeChatLinkBareGitHubReferences', true),
     targetSectionId: 'chat-bare-github-references',
     title: translate(
       'components.settings.nativeChat.bareGitHubReferencesTitle',
@@ -141,6 +146,7 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
     ])
   },
   composerSpellcheck: {
+    switchSetting: settingsSwitch('nativeChatComposerSpellcheck', true),
     targetSectionId: 'chat-composer-spellcheck',
     title: translate(
       'components.settings.nativeChat.composerSpellcheckTitle',
@@ -156,6 +162,7 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
     ])
   },
   composerMarkdown: {
+    switchSetting: settingsSwitch('nativeChatComposerMarkdown', true),
     targetSectionId: 'chat-composer-markdown',
     title: translate(
       'components.settings.nativeChat.composerMarkdownTitle',
@@ -171,6 +178,7 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
     ])
   },
   composerDetails: {
+    switchSetting: settingsSwitch('nativeChatComposerDetails', false),
     targetSectionId: 'chat-composer-details',
     title: translate(
       'components.settings.nativeChat.displayFolderAndBranchDetailsTitle',
@@ -184,6 +192,7 @@ export const getChatBehaviorEntriesByKey = createLocalizedCatalog(() => ({
     ])
   },
   continueInTerminalButton: {
+    switchSetting: settingsSwitch('nativeChatContinueInTerminalButton', true),
     targetSectionId: 'chat-continue-in-terminal-button',
     title: translate(
       'components.settings.nativeChat.continueInTerminalButtonTitle',
