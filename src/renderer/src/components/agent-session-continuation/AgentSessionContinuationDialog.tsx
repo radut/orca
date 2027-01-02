@@ -139,7 +139,9 @@ export function AgentSessionContinuationDialog({
     request,
     pickable,
     detectedIds,
-    defaultAgent: agentPreferences.defaultTuiAgent,
+    defaultAgent: request?.keepSourceAgent
+      ? request.source.sourceAgent
+      : agentPreferences.defaultTuiAgent,
     selectionFor: observation.selectionFor,
     onPick: (agent) => setPick({ request, agent })
   })

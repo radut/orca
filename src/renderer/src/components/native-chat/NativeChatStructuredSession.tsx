@@ -10,6 +10,7 @@ import { NativeChatStructuredDockFooter } from './pane/dock/NativeChatStructured
 import { NativeChatOrcaStopContext } from './messages/notices/native-chat-orca-stop-context'
 import { NativeChatResurrectionProvider } from './resurrection/NativeChatResurrection'
 import { useNativeChatHandOff } from './pane/actions/use-native-chat-hand-off'
+import { useNativeChatContextWindowNotice } from './usage/use-native-chat-context-window-notice'
 import { useNativeChatStructuredPaneNotices } from '@/components/native-chat/messages/notices/use-native-chat-structured-pane-notices'
 import { useNativeChatSessionSwapState } from './pane/ownership/use-native-chat-session-swap-state'
 import { useStructuredChatLiveSession } from './session/structured/use-structured-chat-live-session'
@@ -294,7 +295,17 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     kickoffSignIn: bot.signInOwed,
     fork: forks.fork
   })
-  const notices = useWithEndedChatShares(movedPlace?.notices ?? paneNotices, home, props.sessionId)
+  const contextNotice = useNativeChatContextWindowNotice(
+    props.sessionId,
+    controller.contextUsage?.percentage,
+    handOff
+  )
+  // A chat moved elsewhere shows only where it went; its context belongs to the new place.
+  const notices = useWithEndedChatShares(
+    movedPlace?.notices ?? (contextNotice ? [...paneNotices, contextNotice] : paneNotices),
+    home,
+    props.sessionId
+  )
   const usageProviderProps = {
     recovery: controller,
     pane: activeProps,

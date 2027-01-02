@@ -3,6 +3,7 @@ import {
   AlertCircle,
   ChevronDown,
   EyeOff,
+  Gauge,
   MonitorUp,
   Paperclip,
   ServerOff,
@@ -128,13 +129,15 @@ function NoticeRow({ notice }: { notice: NativeChatComposerNotice }): React.JSX.
         ? Smartphone
         : notice.kind === 'hidden-characters'
           ? EyeOff
-          : isError
-            ? AlertCircle
-            : notice.kind === 'move'
-              ? MonitorUp
-              : notice.kind === 'chat-share'
-                ? Users
-                : Paperclip
+          : notice.kind === 'context'
+            ? Gauge
+            : isError
+              ? AlertCircle
+              : notice.kind === 'move'
+                ? MonitorUp
+                : notice.kind === 'chat-share'
+                  ? Users
+                  : Paperclip
   const detailsLabel = t('components.native-chat.notices.details', 'Details')
   const dismissLabel = t('components.native-chat.notices.dismiss', 'Dismiss')
   const controls =
