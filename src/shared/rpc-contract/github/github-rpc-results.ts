@@ -93,6 +93,7 @@ export type GitHubRpcResults = {
   'github.setPRFileViewed': boolean
   'github.submitPRReview': { ok: true } | CodeHostFailure
   'github.updateIssue': GitHubIssueUpdateResult
+  'github.updatePR': GitHubActionResult
   'github.updatePRState': GitHubActionResult
   'github.updatePRTitle': boolean
   'github.uploadAttachment': { url: string }

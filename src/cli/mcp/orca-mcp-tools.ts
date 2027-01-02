@@ -6,10 +6,7 @@ import { callAgentMethod } from '../agents/agent-conversations'
 import { AGENT_WAIT_CLIENT_GRACE_MS, agentMethodMissing } from '../agents/agent-send-wait'
 import { normalizeAgentReference } from '../tab-reference/copied-tab-reference'
 import { RuntimeClientError } from '../runtime/connection/types'
-import {
-  AGENT_READ_MAX_LIMIT,
-  type AgentWaitResult
-} from '#shared/agent-conversations/agent-conversation-contracts'
+import { AGENT_READ_MAX_LIMIT } from '#shared/agent-conversations/agent-conversation-contracts'
 import { AGENT_STATUS_STATES } from '#shared/agent-status/contracts/agent-status-types'
 import { guarded } from './orca-mcp-errors'
 import {
@@ -200,18 +197,24 @@ export function registerOrcaMcpTools(
       annotations: READ
     },
     guarded(async ({ host, requestId, terminal, timeoutSeconds }, { signal }) => {
-      if (!requestId === !terminal) {
+      const waitOn =
+        requestId && !terminal
+          ? { kind: 'request' as const, requestId }
+          : terminal && !requestId
+            ? { kind: 'terminal' as const, terminal }
+            : null
+      if (!waitOn) {
         throw new RuntimeClientError('invalid_argument', 'Pass either `requestId` or `terminal`.')
       }
       const client = await hosts.client(host)
       const timeoutMs = (timeoutSeconds ?? WAIT_DEFAULT_SECONDS) * 1000
-      if (terminal) {
-        return waitForTerminalAgent(client, terminal, timeoutMs, signal)
+      if (waitOn.kind === 'terminal') {
+        return waitForTerminalAgent(client, waitOn.terminal, timeoutMs, signal)
       }
       const { result } = await client
-        .call<AgentWaitResult>(
+        .call(
           'agent.wait',
-          { requestId, timeoutMs },
+          { requestId: waitOn.requestId, timeoutMs },
           { timeoutMs: timeoutMs + AGENT_WAIT_CLIENT_GRACE_MS, signal }
         )
         .catch((error: unknown) => {
