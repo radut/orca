@@ -97,6 +97,7 @@ export function SortableTabContextMenu({
   const splitTerminal = useAppStoreEntry('canExpandPaneByTabId', open && expansion ? tab.id : null)
   const closeShortcut = useOptionalShortcutLabel('tab.close')
   const renameShortcut = useOptionalShortcutLabel('tab.rename')
+  const nativeChatShortcut = useOptionalShortcutLabel('terminal.toggleNativeChat')
   // Keep the route back from chat even while switching terminals into chat is disabled.
   const showTerminalViewSwitch = canToggleViewMode && isChatView && onToggleViewMode !== undefined
 
@@ -150,6 +151,8 @@ export function SortableTabContextMenu({
           tab={tab}
           nativeChat={nativeChat}
           leadingSeparator={!showTerminalViewSwitch}
+          // The shortcut resumes in a new chat only on the active tab that cannot toggle in place.
+          chatShortcut={isActive && !canToggleViewMode ? nativeChatShortcut : null}
           onComplete={onSessionSwitchComplete}
         />
       ) : null}
