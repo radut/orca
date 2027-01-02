@@ -1,3 +1,4 @@
+import { pickAgentAccountPins } from '../../../../../shared/agent-accounts/agent-account-pin'
 import { pickApprovedSetupHashes } from '../../../../../shared/worktree/creation/approved-setup-hashes'
 import { terminalImageViewerSupported } from '../../../terminal/launch/terminal-image-viewer-env'
 import { callerLaunchSource } from '../../../../agent-launch/agent-started-telemetry'
@@ -76,6 +77,7 @@ export function buildManagedWorktreeCreateArgs(
       params.workspaceStatus,
       () => origin?.runtime?.parts.commands.getUIState().workspaceStatuses
     ),
+    ...pickAgentAccountPins(params),
     manualOrder: params.manualOrder,
     ...(params.nestWorkspaces !== undefined ? { nestWorkspaces: params.nestWorkspaces } : {}),
     ...(params.refreshLocalBaseRefOnWorktreeCreate !== undefined

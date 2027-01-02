@@ -15,6 +15,7 @@ import {
 import { preflightWorkerLaunchMode } from './launch/worker-agent-host-preflight'
 import { EXISTING_WORKTREE_SETUP, placeWorkerAgent } from './placement/worker-start-agent-placement'
 import { resolveExistingWorkerWorkspace } from './placement/folder-worktree-placement'
+import { saveWorkerWorkspaceAccountPin } from './placement/worker-workspace-account-pin'
 import { resolveWorkerWorktreeCreationTarget } from './placement/worker-worktree-creation'
 import type { LocalWorkerStartRequest } from './worker-start-input'
 import {
@@ -126,6 +127,9 @@ export async function startLocalWorker(args: LocalWorkerStartRequest): Promise<W
   let { mode } = preflight
   const { warning: retryLaunchWarning } = preflight
   const isAway = await admitAwayFromComputersGitHub(args, mode.mode, workerAgent)
+  if (resolvedWorktree && !createsWorktree) {
+    await saveWorkerWorkspaceAccountPin(runtime, resolvedWorktree.id, params, args.callerScope)
+  }
   if (followUp?.retainedChat) {
     await runtime.parts.chatHost.ensureStructuredAgentSessionHost()
   }
