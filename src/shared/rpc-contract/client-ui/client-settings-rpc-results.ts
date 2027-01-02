@@ -1,4 +1,6 @@
 import type { HostChatPreferences } from '../../settings/host-chat-preferences'
+import type { HostTerminalPreferenceUpdate } from '../../settings/host-terminal-preferences'
+import type { WindowMaterial } from '../../app-lifecycle/windows/window-material'
 import type { AgentLaunchSettings } from '../../agent-launch/choices/agent-launch-settings'
 import type { NativeChatDefaultSettings } from '../../agent-launch/choices/structured-native-chat-launch-route'
 import type { ExecutionHostId } from '../../execution-host/execution-host'
@@ -72,9 +74,12 @@ export type RuntimeClientSettings = Pick<
    *  when setup starts so a later change cannot move the key. Absent on older hosts. */
   trackerAccountHost: ExecutionHostId
   newChatsStartIn: UnifiedSidebarView['newChatsStartIn']
+  /** The window materials this host's OS draws; absent on older hosts. */
+  windowMaterialChoices?: readonly WindowMaterial[]
 } & ReportedHostOwnedSettings &
   ClientReadableSettings &
-  HostChatPreferences
+  HostChatPreferences &
+  HostTerminalPreferenceUpdate
 
 /** An older host omits the settings it does not know. */
 export type HostSettingsReply = Partial<
