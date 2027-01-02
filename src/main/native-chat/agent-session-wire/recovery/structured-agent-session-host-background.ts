@@ -33,8 +33,6 @@ import {
   createScheduledSendRelease,
   type ScheduledSendReleaseDeps
 } from './structured-agent-session-scheduled-sends'
-export type { AccountSwitchVerdict } from './structured-agent-session-switch-verdicts'
-
 export type UsageLimitMailHoldWake = {
   resetsAt: number
   /** Returns true when a chat's mail release actually activated and woke waiting mail. */

@@ -8,7 +8,6 @@ import { ORCA_UI_CATALOG_ID, OrcaUiMetadata, orcaUiComponentSchema } from './orc
 
 export { ORCA_UI_PROTOCOL_VERSION } from './orca-ui-fence'
 export {
-  A2UI_BASIC_CATALOG_ID,
   ORCA_UI_CATALOG_ID,
   ORCA_UI_UNSUPPORTED_COMPONENTS,
   isOrcaUiCatalogId,
