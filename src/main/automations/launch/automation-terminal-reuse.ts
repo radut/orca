@@ -13,6 +13,7 @@ import { windowsDriveSeparatorKey } from '#shared/terminal/pty/lifecycle/pty-ses
 import { readCodexPaneAccount } from '../../codex/configuration/homes/codex-pane-account-registry'
 import { isStaleCodexPaneRecord } from '../../codex/configuration/homes/codex-stale-pane-accounts'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import { terminalHoldsProfileClosedToAutomations } from '../../endpoint-profiles/endpoint-profile-launch-env'
 import { deliverTerminalAgentLaunchPrompt } from '../../runtime/rpc/methods/agent-launch/agent-launch-terminal-prompt'
 import { AutomationDispatchRefusedError } from '../dispatch/automation-launch-runner'
 import type { AutomationRepoRunTarget } from '../ownership/run-target-resolution'
@@ -192,6 +193,12 @@ export async function sendToReusableSession(
   const staleCodexAccount = await launchedOnAnotherCodexAccount(runtime, agentId, ptyId)
   request.gate.check()
   if (staleCodexAccount) {
+    return null
+  }
+  // A fresh launch starts without the key of a profile now closed to automations.
+  const closedProfile = await terminalHoldsProfileClosedToAutomations(ptyId)
+  request.gate.check()
+  if (closedProfile) {
     return null
   }
 
