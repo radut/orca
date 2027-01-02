@@ -1,6 +1,10 @@
 import { StringDecoder } from 'node:string_decoder'
 import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
-import { detachInheritedReadable, type ProviderChild } from './provider-child'
+import {
+  detachInheritedReadable,
+  type ProviderChild,
+  ignoreProviderTransportError
+} from './provider-child'
 
 export const STDERR_TAIL_MAX_CHARS = 8192
 const STDERR_DETAIL_MAX_CHARS = 400
@@ -34,6 +38,8 @@ export class ProviderStderrTail {
     private readonly options: ProviderStderrTailOptions
   ) {
     this.lineMaxChars = options.stderrLineMaxChars ?? STDERR_TAIL_MAX_CHARS
+    child.stderr.off('error', ignoreProviderTransportError)
+    child.stderr.on('error', ignoreProviderTransportError)
     this.detachStdoutOutput = options.onOutput
       ? observeReaderOutput(child.stdout, options.onOutput)
       : null
