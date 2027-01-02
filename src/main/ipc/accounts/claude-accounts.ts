@@ -1,4 +1,4 @@
-import { withLinkedAccountView } from '../../agent-logins/agent-login-account-view'
+import { withLinkedAccountView } from '../../runtime/agent-logins/agent-login-account-view'
 import type { ClaudeAccountService } from '../../claude-accounts/service'
 import type { ClaudeAccountSelectionTarget } from '../../claude-accounts/selection/runtime-selection'
 import type { ClaudeHostRunningSessionsMove } from '../../../shared/agent-accounts/managed-account-types'

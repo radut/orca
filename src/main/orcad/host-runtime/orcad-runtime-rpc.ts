@@ -1,7 +1,7 @@
 import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { desktopRuntimeRpcOptions } from '../../runtime/rpc/server/desktop-runtime-rpc-options'
 import { OrcaRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
-import { setPortShareHostKey } from '../../ports/port-shares'
+import { setPortShareHostKey } from '../../runtime/environments/catalog/port-share-host-key'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import type { OrcadOptions } from '../serve-startup/orcad-start-contract'
 import { orcadCandidateUncommitted } from '../host-lifecycle/orcad-supervisor-channel'

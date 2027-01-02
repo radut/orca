@@ -5,7 +5,7 @@ import { registerAppMenu, rebuildAppMenu } from '../../menu/register-app-menu'
 import { isAppearanceSettingVisible } from '#shared/settings/appearance-menu'
 import { toggleAppearanceSetting } from '../../persistence/applying-settings/toggle-appearance-setting'
 import { createBackendDesktopCoreCalls } from '../../ipc/runtime-client/backend-core-calls'
-import { getOsDateTimeRegion } from '../../i18n/os-date-time-region'
+import { getOsDateTimeRegion } from '../locale/os-date-time-region'
 import { scheduleRebuildAppMenu } from '../../menu/app-menu-rebuild-scheduler'
 import { syncAppWindowMenuFocusState } from '../../menu/app-menu-window'
 import {

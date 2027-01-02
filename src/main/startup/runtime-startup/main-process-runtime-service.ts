@@ -1,5 +1,5 @@
 import { installDesktopServerLayouts } from './desktop-server-layouts'
-import { bindAgentLoginNotices } from '../../agent-logins/agent-login-slot-registry'
+import { bindAgentLoginNotices } from '../../runtime/agent-logins/agent-login-slot-registry'
 import {
   desktopWorkspaceSleepPlatform,
   installDesktopWorkspaceVmWaker

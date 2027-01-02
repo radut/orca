@@ -3,8 +3,8 @@ import { launchAccountFencedError } from '../../native-chat/agent-session-wire/p
 import type { RuntimeAccountServices } from '../../runtime/agent-session/environment/runtime-account-services'
 import type { StructuredCodexLaunchHomeInput } from '../../runtime/agent-session/environment/structured-agent-account-home'
 import type { Store } from '../../persistence/loading-store/store'
+import { bindAgentLoginNotices } from '../../runtime/agent-logins/agent-login-slot-registry'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
-import { bindAgentLoginNotices } from '../../agent-logins/agent-login-slot-registry'
 import type {
   GetSelectedCodexHomePath,
   PrepareClaudeAuth,

@@ -6,7 +6,7 @@ import {
   setOsDateTimeRegion,
   type OsDateTimeRegion
 } from '#shared/i18n/regional-date-time-format'
-import { loadWindowsNativeRegistry, WINDOWS_REG_SZ } from '../windows/windows-native-registry'
+import { loadWindowsNativeRegistry, WINDOWS_REG_SZ } from '../../windows/windows-native-registry'
 
 let snapshot: OsDateTimeRegion | undefined
 

@@ -3,7 +3,7 @@
 // signed in again) counts as the person being someone else.
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
-import { updateClaudeGlobalConfig } from '../claude/configuration/claude-folder-trust-file'
+import { updateClaudeGlobalConfig } from '../../claude/configuration/claude-folder-trust-file'
 import type { AgentLoginEntry } from './agent-login-catalog'
 import type { AgentLoginStoredLogin } from './agent-login-state-file'
 
