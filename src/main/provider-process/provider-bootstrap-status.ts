@@ -127,10 +127,10 @@ export function readBootstrapStatus(
       fail()
     }
   })
-  // Why the owner ended before its status line is in its exit code.
+  // Why the owner ended is in its exit code; one cut off by our own timeout has none to wait for.
   const explained = owner
     ? initial.catch(async (error: unknown) => {
-        throw await withOwnerExitCode(owner, error)
+        throw endedNormally ? await withOwnerExitCode(owner, error) : error
       })
     : initial
   // A spawn that fails before start() awaits the status line must not leave this unhandled.
