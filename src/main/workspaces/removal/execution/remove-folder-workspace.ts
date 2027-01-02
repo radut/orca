@@ -58,8 +58,8 @@ export async function removeFolderWorkspace(
       taskFolderRoot: existingMeta.taskFolderRoot,
       members: existingMeta.taskFolderMembers,
       anchorCheckoutPath: '',
+      discardSubmoduleWork: args.discardSubmoduleWork,
       worktreeId: args.worktreeId,
-      discardSubmoduleWork: args.allowUnverifiedPtyStop,
       force: args.force
     })
   }
@@ -115,8 +115,8 @@ export async function removeFolderWorkspace(
         taskFolderRoot: existingMeta.taskFolderRoot,
         members: existingMeta.taskFolderMembers,
         anchorCheckoutPath: '',
+        discardSubmoduleWork: args.discardSubmoduleWork,
         worktreeId: args.worktreeId,
-        discardSubmoduleWork: args.allowUnverifiedPtyStop,
         force: args.force,
         deleteBranch: shouldDeleteWorkspaceBranch(existingMeta),
         onRemainingMembers: (taskFolderMembers) => {

@@ -50,6 +50,8 @@ export type RemoveManagedWorktreeOptions = {
   keepCompanionChanges?: boolean
   /** The person was shown no changes in this checkout: refuse, before any hook, if it has some. */
   keepUncommittedChanges?: boolean
+  /** Discards unpushed submodule commits; explicit Force Delete only, never the saved always-force preference. */
+  discardSubmoduleWork?: boolean
   /** Waives a FAILED archive hook (#19334). Never implied by `force`, never by `runHooks`. */
   allowFailedArchiveHook?: boolean
   hostId?: string
@@ -94,6 +96,7 @@ export function getRuntimeWorktreeRemovalOptionsKey(
     | 'runHooks'
     | 'approvedArchiveHash'
     | 'allowUnverifiedPtyStop'
+    | 'discardSubmoduleWork'
     | 'allowFailedArchiveHook'
     | 'keepCompanionChanges'
     | 'keepUncommittedChanges'
@@ -123,6 +126,8 @@ export function getRuntimeWorktreeRemovalOptionsKey(
   const companionKey = options.keepCompanionChanges ? ':keep-companion-changes' : ''
   const uncommittedKey = options.keepUncommittedChanges ? ':keep-uncommitted-changes' : ''
   const missingKey = options.requireMissingCheckout ? ':require-missing' : ''
+  // A removal that keeps submodule commits must not join one that discards them.
+  const submoduleKey = options.discardSubmoduleWork ? ':discard-submodules' : ''
   const mergedKey = options.verifiedMergedBranch
     ? `:merged=${options.verifiedMergedBranch.branchName}@${options.verifiedMergedBranch.headOid}`
     : ''
@@ -134,7 +139,7 @@ export function getRuntimeWorktreeRemovalOptionsKey(
   const shownKey = options.shownCheckoutId
     ? `:shown=${JSON.stringify(options.shownCheckoutId)}`
     : ''
-  const removalKey = `${options.force ? 'force' : 'normal'}:${hooksKey}:${ptyKey}:${archiveKey}:${branchKey}${missingKey}${companionKey}${uncommittedKey}${mergedKey}${vetoKey}${callerKey}${shownKey}`
+  const removalKey = `${options.force ? 'force' : 'normal'}:${hooksKey}:${ptyKey}:${archiveKey}:${branchKey}${missingKey}${submoduleKey}${companionKey}${uncommittedKey}${mergedKey}${vetoKey}${callerKey}${shownKey}`
   // An archive keeps the metadata a plain delete purges; they must never share one reply.
   return options.archive ? `archive:${removalKey}` : removalKey
 }

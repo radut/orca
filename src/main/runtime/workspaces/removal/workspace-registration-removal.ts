@@ -73,7 +73,7 @@ export async function removeOrphanOrFolderWorktree({
   approvedArchiveHash,
   repo,
   force = false,
-  allowUnverifiedPtyStop = false,
+  discardSubmoduleWork = false,
   keepCompanionChanges,
   archive,
   beforeCallerStop
@@ -89,6 +89,7 @@ export async function removeOrphanOrFolderWorktree({
   force?: boolean
   allowUnverifiedPtyStop?: boolean
   keepCompanionChanges?: boolean
+  discardSubmoduleWork?: boolean
   /** Same opt-in as worktree removal: archive runs only when the caller asked for hooks. */
   archive: { runHooks: boolean; allowFailedArchiveHook: boolean }
   /** Replies to a caller inside the target after every refusal, just before the PTY teardown. */
@@ -179,8 +180,8 @@ export async function removeOrphanOrFolderWorktree({
         taskFolderRoot: existingMeta.taskFolderRoot,
         members: existingMeta.taskFolderMembers,
         anchorCheckoutPath: '',
+        discardSubmoduleWork,
         worktreeId: removalTarget.id,
-        discardSubmoduleWork: allowUnverifiedPtyStop,
         force,
         checkForcedChanges: keepCompanionChanges
       })
@@ -243,8 +244,8 @@ export async function removeOrphanOrFolderWorktree({
         taskFolderRoot: existingMeta.taskFolderRoot,
         members: existingMeta.taskFolderMembers,
         anchorCheckoutPath: '',
+        discardSubmoduleWork,
         worktreeId: removalTarget.id,
-        discardSubmoduleWork: allowUnverifiedPtyStop,
         keepCompanionChanges,
         force,
         deleteBranch: shouldDeleteWorkspaceBranch(existingMeta),

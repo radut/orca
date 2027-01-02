@@ -192,6 +192,7 @@ async function finishInterruptedLocalWorktreeRemoval(
     repo,
     localOptions,
     force: record.force,
+    discardSubmoduleWork: args.discardSubmoduleWork,
     keepCompanionChanges: record.keepCompanionChanges,
     // Companions can change while the primary goes. No signal: a quit must not strand the ones left.
     beforeCompanionDelete: mustKeepNewEdits(args)
@@ -201,7 +202,6 @@ async function finishInterruptedLocalWorktreeRemoval(
           await assertCheckoutUneditedSince(path, record.requestedAt, {})
         }
       : undefined,
-    allowUnverifiedPtyStop: args.discardSubmoduleWork,
     backgroundBranchProof,
     deleteBranch: record.deleteBranch,
     target: { id: record.worktreeId, instanceId: args.removedMeta?.instanceId }
