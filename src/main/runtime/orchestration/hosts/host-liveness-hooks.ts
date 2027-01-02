@@ -13,7 +13,9 @@ import type { FederationAwayReason } from '#shared/orchestration/federation/fede
 import { COORDINATOR_HOST_ID } from '#shared/orchestration/hosts/host-registry-contract'
 
 /** A runtime with its liveness lease monitor. */
-export type LivenessRuntime = Pick<OrcaRuntimeService, 'parts'> & FederationLeasesHost
+export type LivenessRuntime = {
+  parts: { orchestration: Pick<OrcaRuntimeService['parts']['orchestration'], 'getOrchestrationDb'> }
+} & FederationLeasesHost
 
 const hooked = new WeakSet<object>()
 

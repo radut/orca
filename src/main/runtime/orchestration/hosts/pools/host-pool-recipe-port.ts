@@ -1,9 +1,16 @@
-import type { FederationLeasesHost } from '../../federation-leases-host'
+import type { LeaseSourceRuntime } from '../host-lease-states'
 import type { HostPool } from '#shared/orchestration/hosts/host-pool-contract'
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 
 /** What pool steps need of the runtime: its DB and its paired servers. */
-export type PoolRuntime = Pick<OrcaRuntimeService, 'parts'> & FederationLeasesHost
+export type PoolRuntime = {
+  parts: {
+    orchestration: Pick<
+      OrcaRuntimeService['parts']['orchestration'],
+      'getOrchestrationDb' | 'resolveOrchestrationWorkerServer'
+    >
+  }
+} & LeaseSourceRuntime
 
 /** The recipe has no room now (its create or resume exited 75); not a failure of the member. */
 export class PoolCapacityError extends Error {}
