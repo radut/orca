@@ -4,9 +4,12 @@ import { useTranslate } from '@/i18n/use-translate'
 
 export function ArtifactSharingOffNotice({
   teamBlocked,
+  managed,
   onOpenSettings
 }: {
   teamBlocked: boolean
+  /** This device's managed policy turns publishing off; outranks the team's switch. */
+  managed: boolean
   onOpenSettings: () => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -14,12 +17,17 @@ export function ArtifactSharingOffNotice({
     <div className="space-y-2">
       <div className="space-y-0.5">
         <p className="text-xs font-medium">
-          {teamBlocked
-            ? t('settings.artifacts.teamDisabled', 'Artifact sharing is turned off by your team.')
-            : t(
-                'auto.components.artifacts.ArtifactPublishButton.publishingOffTitle',
-                'Artifact sharing is off'
-              )}
+          {managed
+            ? t(
+                'settings.managedPolicy.artifactsDisabled',
+                'Managed by your organization. Publishing artifacts is turned off on this device.'
+              )
+            : teamBlocked
+              ? t('settings.artifacts.teamDisabled', 'Artifact sharing is turned off by your team.')
+              : t(
+                  'auto.components.artifacts.ArtifactPublishButton.publishingOffTitle',
+                  'Artifact sharing is off'
+                )}
         </p>
         {!teamBlocked && (
           <p className="text-[11px] leading-4 text-muted-foreground">

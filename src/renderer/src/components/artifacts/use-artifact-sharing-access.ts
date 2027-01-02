@@ -1,14 +1,16 @@
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
-import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
+import { useManagedFeatureSwitch, useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '#shared/orca-profiles/orca-cloud-team-policy'
 
-/** What stands between this user and a public link: account, team policy and the sharing setting. */
+/** What stands between this user and a public link: account, managed and team policy, and the sharing setting. */
 export function useArtifactSharingAccess(): {
   signedIn: boolean
   signingIn: boolean
   signInUnavailable: boolean
   teamBlocked: boolean
+  /** This device's managed policy turns publishing off; counted in teamBlocked too. */
+  managed: boolean
   sharingEnabled: boolean
   canTurnOnSharing: boolean
   sharingAllowed: boolean
@@ -20,7 +22,9 @@ export function useArtifactSharingAccess(): {
   const signedIn = authStatus?.state === 'connected'
   const signingIn = useAppStoreKey('orcaProfileSignInProgress', Boolean)
   const signInUnavailable = authStatus?.configured === false && !signedIn
-  const teamBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.artifactSharing)
+  const managed = useManagedFeatureSwitch('disableArtifactPublishing')
+  const teamBlocked =
+    useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.artifactSharing) || managed
   const sharingEnabled = !teamBlocked && settings?.artifactSharingEnabled === true
   // A web client cannot grant this; only its host's Settings can.
   const canTurnOnSharing =
@@ -41,6 +45,7 @@ export function useArtifactSharingAccess(): {
     signingIn,
     signInUnavailable,
     teamBlocked,
+    managed,
     sharingEnabled,
     canTurnOnSharing,
     sharingAllowed,

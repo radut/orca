@@ -85,6 +85,7 @@ function ArtifactShareControl({
     signingIn,
     signInUnavailable,
     teamBlocked,
+    managed,
     sharingEnabled,
     canTurnOnSharing,
     sharingAllowed,
@@ -258,6 +259,7 @@ function ArtifactShareControl({
           <div className={cn('p-4', publishedLink && 'border-t border-border/60')}>
             <ArtifactSharingOffNotice
               teamBlocked={teamBlocked}
+              managed={managed}
               onOpenSettings={openArtifactsSettings}
             />
           </div>
