@@ -2,6 +2,7 @@ import type { OrcaRuntimeService } from '../../orca-runtime'
 import { COORDINATOR_HOST_ID } from '#shared/orchestration/hosts/host-registry-contract'
 import { readHostIncarnation } from '../../hosts/host-incarnation'
 import { OrchestrationError } from '../orchestration-error'
+import { isRecord } from '#shared/validation/record'
 
 /** Where a job runs, as placed: every call there is fenced to this pairing. */
 export type JobTarget = {
@@ -59,10 +60,6 @@ function sentLine(send: unknown): void {
       `The host refused to type the job's command${typeof reason === 'string' ? ` (${reason})` : ''}.`
     )
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null
 }
 
 function field(value: unknown, key: string): unknown {
