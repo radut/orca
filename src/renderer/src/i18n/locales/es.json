@@ -46,6 +46,7 @@
     "range": {
       "branch": "Rama frente a {{baseRef}}",
       "branchUnavailable": "Rama (sin base de comparación)",
+      "snapshot": "Instantánea {{treeish}}",
       "uncommitted": "Cambios sin confirmar"
     },
     "run": {
