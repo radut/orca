@@ -1,15 +1,19 @@
 import { useMemo } from 'react'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
+import { copyClipboardText } from '@/lib/clipboard/copy-clipboard-text'
 import { useAppStore } from '@/store'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
+import { ensureWorktreeHasInitialTerminal } from '@/lib/workspace/activation/initial-surface/worktree-initial-terminal-seeding'
+import { mountCreatedWorktreeStartupTabsInBackground } from '@/lib/workspace/creation/worktree-creation-background-mount'
 import {
   createForkWorktree,
   forkCreationHostId,
   forkableWorktreeBranch,
   forkDisplayName,
-  forkWorkspaceName
+  forkWorkspaceName,
+  isForkableGitWorktree
 } from '@/lib/workspace/creation/fork-worktree'
 import { WORKSPACE_NAME_MAX_LENGTH } from '#shared/workspace/naming/workspace-name'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
@@ -34,7 +38,8 @@ export type NativeChatWorktreeForkSource = {
   hostId?: ExecutionHostId
   repoId: string
   displayName: string
-  branch: string
+  /** Null for a detached checkout, which can still fork from the project's default base. */
+  branch: string | null
 }
 
 /** The source worktree when it can be forked into a sibling worktree; null otherwise. */
@@ -46,15 +51,14 @@ export function nativeChatWorktreeForkSource(
   const hostId = forkCreationHostId(state, sourceWorktreeId)
   const worktree = state.getKnownWorktreeById(sourceWorktreeId, hostId)
   const repo = worktree ? state.repos.find((entry) => entry.id === worktree.repoId) : undefined
-  const branch = forkableWorktreeBranch(worktree, repo, sourceWorktreeId)
-  if (!worktree || !branch) {
+  if (!worktree || !isForkableGitWorktree(worktree, repo, sourceWorktreeId)) {
     return null
   }
   return {
     ...(hostId ? { hostId } : {}),
     repoId: worktree.repoId,
     displayName: worktree.displayName,
-    branch
+    branch: forkableWorktreeBranch(worktree, repo, sourceWorktreeId)
   }
 }
 
@@ -81,13 +85,13 @@ export function useNativeChatWorktreeForkOffered(
     executionHostId ? rowTarget : ownerTarget,
     AGENT_SESSION_CREATE_FORK_WORKTREE_RUNTIME_CAPABILITY
   )
-  // Selected from the store, so a branch Git refresh adds later shows the menu.
-  const branch = useAppStore((state) => {
+  // Selected from the store, so a worktree Git refresh adds later shows the menu.
+  const forkable = useAppStore((state) => {
     const worktree = state.getKnownWorktreeById(worktreeId, executionHostId)
     const repo = worktree ? state.repos.find((entry) => entry.id === worktree.repoId) : undefined
-    return forkableWorktreeBranch(worktree, repo, worktreeId)
+    return isForkableGitWorktree(worktree, repo, worktreeId)
   })
-  return host === 'supported' && branch !== null
+  return host === 'supported' && forkable
 }
 
 /** The name a fork gets and where it should land, as the dialog shows it before confirming. */
@@ -104,7 +108,7 @@ function shortBranch(ref: string): string {
 export function nativeChatWorktreeForkPlan(
   source: NativeChatWorktreeForkSource
 ): NativeChatWorktreeForkPlan {
-  const sourceTitle = source.displayName || shortBranch(source.branch)
+  const sourceTitle = source.displayName || (source.branch ? shortBranch(source.branch) : '')
   const taken = new Set(
     (selectWorktreesByRepo(useAppStore.getState())[source.repoId] ?? []).flatMap((worktree) => [
       worktree.path.split(/[\\/]/).at(-1) ?? '',
@@ -170,6 +174,17 @@ export async function createNativeChatForkWorktree(input: {
   name?: string
   displayName?: string
 }): Promise<string | null> {
+  return (await createNativeChatForkWorktreeWithSetup(input))?.id ?? null
+}
+
+/** The created fork worktree with its host and the approved setup its creator runs. */
+async function createNativeChatForkWorktreeWithSetup(
+  input: Parameters<typeof createNativeChatForkWorktree>[0]
+): Promise<{
+  id: string
+  hostId: ExecutionHostId | undefined
+  setup: NonNullable<Awaited<ReturnType<typeof createForkWorktree>>>['setup']
+} | null> {
   const worktree = input.source
   if (!worktree) {
     toast.error(
@@ -193,9 +208,9 @@ export async function createNativeChatForkWorktree(input: {
       sourceWorktreeId: input.sourceWorktreeId,
       ...(worktree.hostId ? { executionHostId: worktree.hostId } : {}),
       repoId: worktree.repoId,
-      sourceName: worktree.displayName || worktree.branch,
+      sourceName: worktree.displayName || (worktree.branch ?? ''),
       sourceDisplayName: worktree.displayName,
-      ...(input.base === 'current' ? { baseBranch: worktree.branch } : {}),
+      ...(input.base === 'current' && worktree.branch ? { baseBranch: worktree.branch } : {}),
       ...(input.name ? { name: input.name } : {}),
       ...(input.displayName ? { displayName: input.displayName } : {}),
       agent: input.agent,
@@ -226,7 +241,8 @@ export async function createNativeChatForkWorktree(input: {
       description: `${forked.path}${forked.branch ? ` · ${shortBranch(forked.branch)}` : ''}`
     }
   )
-  return forked.id
+  // The same worktree ID can exist on another host, so the fork's own host is always named.
+  return { id: forked.id, hostId: created.executionHostId ?? worktree.hostId, setup: created.setup }
 }
 
 /** Creates the fork's worktree, nested under its source, then opens the copied chat there.
@@ -256,13 +272,34 @@ export async function runNativeChatWorktreeFork(input: {
     return false
   }
   const shownAtClick = useAppStore.getState().activeWorktreeId
-  const createdId = await createNativeChatForkWorktree(input)
-  if (createdId === null) {
+  const createdFork = await createNativeChatForkWorktreeWithSetup(input)
+  if (createdFork === null) {
     return false
   }
+  const { id: createdId, hostId: destinationHostId, setup } = createdFork
   // Moves to the new worktree only if you're still where you forked from; its toast says when it's ready.
   if (!subagent && useAppStore.getState().activeWorktreeId === shownAtClick) {
-    activateAndRevealWorktree(createdId, { sidebarRevealBehavior: 'auto' })
+    activateAndRevealWorktree(createdId, {
+      sidebarRevealBehavior: 'auto',
+      ...(destinationHostId ? { executionHostId: destinationHostId } : {}),
+      ...(setup ? { setup } : {})
+    })
+  } else if (setup) {
+    // A background subagent leaves you here, so its setup runs in a tab that is never shown.
+    ensureWorktreeHasInitialTerminal(
+      useAppStore.getState(),
+      createdId,
+      undefined,
+      setup,
+      undefined,
+      undefined,
+      {
+        activateCreatedTabs: false,
+        callerProvidesSurface: true,
+        ...(destinationHostId ? { executionHostId: destinationHostId } : {})
+      }
+    )
+    mountCreatedWorktreeStartupTabsInBackground(createdId)
   }
   const draft = subagent ? undefined : input.draft
   const side = question === null ? undefined : { question }
@@ -270,13 +307,39 @@ export async function runNativeChatWorktreeFork(input: {
   const outcome = input.chatName
     ? await input.request(input.throughItemId, side, destination, draft, input.chatName)
     : await input.request(input.throughItemId, side, destination, ...(draft ? [draft] : []))
+  // The dialog closes either way, so a task that never went out stays copyable.
+  const taskAction =
+    subagent && (outcome === undefined || outcome.question === 'failed')
+      ? {
+          action: {
+            label: translate('components.native-chat.fork.worktree.copyTask', 'Copy task'),
+            onClick: () =>
+              void copyClipboardText({
+                text: subagent.task,
+                failureMessage: translate(
+                  'components.native-chat.fork.worktree.copyTaskFailed',
+                  'Couldn’t copy the task'
+                )
+              })
+          }
+        }
+      : undefined
   // A launch failure is already reported; a fork that never started says so here.
   if (outcome === undefined) {
     toast.error(
       translate(
         'components.native-chat.fork.worktree.forkNotStarted',
         'The worktree was created, but the chat could not be forked into it.'
-      )
+      ),
+      taskAction
+    )
+  } else if (taskAction) {
+    toast.message(
+      translate(
+        'components.native-chat.fork.worktree.taskNotSent',
+        'The subagent’s task wasn’t sent'
+      ),
+      taskAction
     )
   }
   // The worktree exists now, so the dialog is done: retrying would create a second one.
