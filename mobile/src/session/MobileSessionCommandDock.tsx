@@ -261,6 +261,7 @@ export function MobileSessionCommandDock({
             buttonStyle={inputStyles.controlButton}
             disabledButtonStyle={offStyle}
             onAttachImage={() => void attachImage('library')}
+            onTakePhoto={() => void attachImage('camera')}
             onAttachFile={() => void attachImage('files')}
             onDismissKeyboard={controller.terminalSend.dismissSoftwareKeyboard}
           />

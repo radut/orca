@@ -5,8 +5,8 @@ import type { NativeChatContextUsageSummary } from '#shared/native-chat/native-c
 import type { MobileNativeChatSessionOptionsController } from '../../input/session-options/use-mobile-native-chat-session-options'
 import type { MobileNativeChatContext } from './MobileNativeChatContextUsage'
 import type { MobileNativeChatSendIntent } from '../delivery/mobile-native-chat-send'
-import type { MobileNativeChatPlanSwitch } from '../attachments/MobileNativeChatComposerAttachButton'
 import { createNonSecureContextUuid } from '#shared/identifiers/non-secure-context-uuid'
+import type { MobileNativeChatPlanSwitch } from '../attachments/MobileNativeChatAddContextRows'
 
 /** The + sheet's Plan first switch and Set a goal (while goal mode is off), and the context line's /compact where the chat has it. */
 export function mobileNativeChatComposerModes(args: {
