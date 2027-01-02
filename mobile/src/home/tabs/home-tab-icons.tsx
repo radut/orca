@@ -6,6 +6,7 @@ import Files01Icon from '@hugeicons/core-free-icons/Files01Icon'
 import Folder02Icon from '@hugeicons/core-free-icons/Folder02Icon'
 import InboxIcon from '@hugeicons/core-free-icons/InboxIcon'
 import MoreHorizontalIcon from '@hugeicons/core-free-icons/MoreHorizontalIcon'
+import NetworkIcon from '@hugeicons/core-free-icons/NetworkIcon'
 import Notification02Icon from '@hugeicons/core-free-icons/Notification02Icon'
 import ZapIcon from '@hugeicons/core-free-icons/ZapIcon'
 import type { IconSvgObject } from '@hugeicons/core-free-icons/types'
@@ -83,5 +84,6 @@ export const HOME_TAB_ICONS: Record<HomeBarItemId, (props: HomeTabIconProps) => 
     activity: tabIcon(Notification02Icon, BELL_SOLID),
     automations: tabIcon(ZapIcon, ZAP_SOLID),
     tasks: tabIcon(CheckListIcon),
-    artifacts: tabIcon(Files01Icon, FILES_SOLID)
+    artifacts: tabIcon(Files01Icon, FILES_SOLID),
+    fleet: tabIcon(NetworkIcon)
   }
