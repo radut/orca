@@ -33,6 +33,18 @@ export function fleetHostStateLabel(
   }
 }
 
+/** When the host was last heard from: its lease probe or its latest facts, whichever is newer (an
+ *  idle live host is not probed, so its lease alone goes stale while its facts keep coming). */
+export function fleetHostLastSeenAt(host: Pick<FleetHost, 'lease' | 'facts'>): string | null {
+  const seen = [host.lease?.lastSeenAt, host.facts?.observedAt].filter(
+    (iso): iso is string => typeof iso === 'string' && Number.isFinite(Date.parse(iso))
+  )
+  return seen.reduce<string | null>(
+    (latest, iso) => (latest === null || Date.parse(iso) > Date.parse(latest) ? iso : latest),
+    null
+  )
+}
+
 /** "4 s ago", "12 min ago", "3 h ago", "2 d ago"; null input is "not available". */
 export function fleetAge(t: FleetTranslate, iso: string | null | undefined, nowMs: number): string {
   if (!iso) {
@@ -216,7 +228,11 @@ function fleetMoveText(t: FleetTranslate, event: FleetEvent, here: string): stri
       })
 }
 
-/** A trust tier's name and what it lets the coordinator do there, for the trust choice. */
+/** What a person picks for a host: how its agents sign in. `none` is no choice, only the state of a
+ *  host nobody approved yet (it takes no work). */
+export const FLEET_TRUST_CHOICES = ['restricted', 'owner'] as const
+
+/** A trust tier as people see it: how agents sign in there, and what that hands the host. */
 export function fleetTrustChoice(
   t: FleetTranslate,
   tier: 'owner' | 'restricted' | 'none'
@@ -224,24 +240,27 @@ export function fleetTrustChoice(
   switch (tier) {
     case 'owner':
       return {
-        label: t('fleet.trustDialog.owner', 'Owner'),
+        label: t('fleet.trustDialog.coordinatorLogins', 'Logins from coordinator'),
         help: t(
-          'fleet.trustDialog.ownerHelp',
-          'Full access: runs workers, gets lent logins and takes every move.'
+          'fleet.trustDialog.coordinatorLoginsHelp',
+          'This coordinator lends its Claude and Codex logins to every agent it starts there. Full access.'
         )
       }
     case 'restricted':
       return {
-        label: t('fleet.trustDialog.restricted', 'Restricted'),
+        label: t('fleet.trustDialog.systemLogin', 'Worker system login'),
         help: t(
-          'fleet.trustDialog.restrictedHelp',
-          'Runs workers, but gets no lent logins and no moves that need more trust.'
+          'fleet.trustDialog.systemLoginHelp',
+          'Agents use the Claude or Codex login signed in on that host itself; this coordinator hands it no logins.'
         )
       }
     case 'none':
       return {
-        label: t('fleet.trustDialog.none', 'None'),
-        help: t('fleet.trustDialog.noneHelp', 'No work goes there until trust is raised.')
+        label: t('fleet.trustDialog.notApproved', 'Not approved yet'),
+        help: t(
+          'fleet.trustDialog.notApprovedHelp',
+          'Not approved yet: choose how agents sign in. It takes no work until then.'
+        )
       }
   }
 }
