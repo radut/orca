@@ -75,7 +75,9 @@ export async function reopenWorkerTerminal(
   dispatchId: string,
   launchPreferences?: AgentLaunchPreferences,
   /** The start's resolved account env, so the resumed agent signs in as a fresh launch would. */
-  accountEnv?: Record<string, string>
+  accountEnv?: Record<string, string>,
+  /** An archived turn from another host: its transcript names that host's folder. */
+  options: { resumeInWorktree?: boolean } = {}
 ): Promise<ReopenedWorker | null> {
   const resumed = await mobileTerminals.resumeAgentSessionInWorkspace(worktreeId, {
     ...session,
@@ -84,7 +86,8 @@ export async function reopenWorkerTerminal(
     ...(launchPreferences ? { launchPreferences } : {}),
     // A retry of this follow-up reconciles the pane it may have started.
     mutationId: dispatchId,
-    ...(accountEnv ? { accountEnv } : {})
+    ...(accountEnv ? { accountEnv } : {}),
+    ...(options.resumeInWorktree ? { resumeInWorktree: true } : {})
   })
   if (resumed.ok) {
     return {
