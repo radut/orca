@@ -35,14 +35,14 @@ export async function stagedChatForkExportSize(
   directory: string
 ): Promise<number> {
   if (dirname(filePath) !== directory) {
-    throw new ChatForkTransferError('chat_fork_source_unavailable')
+    throw new ChatForkTransferError('chat_fork_source_unavailable', 'copy-failed')
   }
   const { size } = await stat(filePath)
   if (size > CHAT_FORK_TRANSFER_MAX_BYTES) {
     throw new ChatForkTransferError('chat_fork_transfer_too_large')
   }
   if (size === 0) {
-    throw new ChatForkTransferError('chat_fork_source_unavailable')
+    throw new ChatForkTransferError('chat_fork_source_unavailable', 'copy-failed')
   }
   return size
 }
