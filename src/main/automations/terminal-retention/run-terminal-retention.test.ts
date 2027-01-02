@@ -25,9 +25,9 @@ function completedRun(): AutomationRun {
   }
 }
 
-function drainWith(overrides: Partial<RunTerminalRetentionDeps> = {}): Promise<number> {
-  return createRunTerminalRetention({
-    listRuns: () => [completedRun()],
+function retentionDeps(run: AutomationRun): RunTerminalRetentionDeps {
+  return {
+    listRuns: () => [run],
     ownsRunChat: () => false,
     findAutomation: () => undefined,
     closeDefaults: () => ({}),
@@ -35,7 +35,7 @@ function drainWith(overrides: Partial<RunTerminalRetentionDeps> = {}): Promise<n
       throw new Error('drain reads no session timers')
     },
     viewedNow: () => false,
-    closeRunTab: async () => false,
+    closeRunTab: async () => 'closed',
     recordRunSession: async () => {},
     terminalClientUse: () => 'unused',
     runTerminalAlive: () => true,
@@ -46,9 +46,12 @@ function drainWith(overrides: Partial<RunTerminalRetentionDeps> = {}): Promise<n
     runOwnsWorkspace: () => false,
     sleepRunWorkspace: async () => true,
     forgetRunTerminal: async () => {},
-    inAutomationLane: (_id, operation) => operation(),
-    ...overrides
-  }).drain()
+    inAutomationLane: (_id, operation) => operation()
+  }
+}
+
+function drainWith(overrides: Partial<RunTerminalRetentionDeps> = {}): Promise<number> {
+  return createRunTerminalRetention({ ...retentionDeps(completedRun()), ...overrides }).drain()
 }
 
 describe('run terminal retention', () => {
@@ -72,5 +75,27 @@ describe('run terminal retention', () => {
     expect(
       await drainWith({ runPaneHoldsLiveWork: () => true, shellAloneAtPrompt: async () => true })
     ).toBe(1)
+  })
+
+  it('ends a run chat session once its tab is gone, even while the run is still dispatched', async () => {
+    const forgotten: string[] = []
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: retention reads only these fields.
+    const chatRun = {
+      ...completedRun(),
+      status: 'dispatched',
+      terminalPaneKey: null,
+      terminalPtyId: null,
+      sessionKind: 'chat',
+      chatSessionId: 'chat'
+    } as AutomationRun
+    await createRunTerminalRetention({
+      ...retentionDeps(chatRun),
+      ownsRunChat: () => true,
+      runTerminalAlive: () => false,
+      forgetRunTerminal: async (run) => {
+        forgotten.push(run.id)
+      }
+    }).sweep()
+    expect(forgotten).toEqual(['run'])
   })
 })
