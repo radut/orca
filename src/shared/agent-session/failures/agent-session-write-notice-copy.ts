@@ -46,6 +46,7 @@ export const AGENT_SESSION_WRITE_NOTICE_COPY = {
   diskFull: 'The disk on the computer running this chat is full.',
   freeDiskSpace: AGENT_SESSION_FAILURE_COPY.freeDiskSpace,
   savedInOtherFolder: 'This conversation was saved in another folder.',
+  continueInSavedFolder: 'Continue it in a terminal, or open it from a workspace for that folder.',
   savedByNewerOrca: 'Chats were saved by a newer Orca.',
   updateOrcaToKeepUsing: 'Update Orca to keep using them.',
   chatSavedByNewerOrca: 'This chat was saved by a newer Orca.',
