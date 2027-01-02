@@ -204,6 +204,8 @@ export function mobileAgentSessionFailureSay(t: Translate): AgentSessionFailureS
         t('session.failure.usageLimitWindowWeeklyModel', 'weekly model', values),
       usageLimitWindowCredits: (values) =>
         t('session.failure.usageLimitWindowCredits', 'extra usage', values),
+      usageLimitWindowSpend: (values) =>
+        t('session.failure.usageLimitWindowSpend', 'API spend', values),
       usageLimitResetsAt: (values) =>
         t('session.failure.usageLimitResetsAt', 'It resets at {{when}}.', values),
       usageLimitSendAfterReset: (values) =>
