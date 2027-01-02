@@ -2,7 +2,6 @@
 // `orca chat attach` once this build has it; a read-only copy stands in until then.
 import type { RuntimeClient } from '../../runtime/client'
 import { dispatch, HANDLER_COMMAND_KEYS } from '../../dispatch/dispatch'
-import type { AgentReadResult } from '#shared/agent-conversations/agent-conversation-contracts'
 import { ORCA_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/orca-session-address-prefix'
 import { cleanBlock } from '../render/tui-text-sanitize'
 import { chatPreviewLines } from '../data/tui-preview-lines'
@@ -61,7 +60,7 @@ async function showReadOnly(target: TuiOpenTarget, client: RuntimeClient): Promi
     })
     out.write(`${read.result.terminal.tail.map((line) => cleanBlock(line)).join('\n')}\n`)
   } else if (target.orcaSessionId) {
-    const read = await client.call<AgentReadResult>('agent.read', {
+    const read = await client.call('agent.read', {
       id: `${ORCA_SESSION_ADDRESS_PREFIX}${target.orcaSessionId}`,
       limit: 50
     })

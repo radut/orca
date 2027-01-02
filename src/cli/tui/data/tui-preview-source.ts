@@ -1,6 +1,5 @@
 // Reads what the right panel shows for a terminal or chat, and keeps the visible one current.
 import type { RuntimeClient } from '../../runtime/client'
-import type { AgentReadResult } from '#shared/agent-conversations/agent-conversation-contracts'
 import { ORCA_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/orca-session-address-prefix'
 import type { TuiNode } from '../model/tui-tree'
 import { cleanRow } from '../render/tui-text-sanitize'
@@ -183,7 +182,7 @@ export class TuiPreviewSource {
         note: 'This chat has no Orca session ID yet; showing its last reply.'
       }
     }
-    const response = await this.client.call<AgentReadResult>('agent.read', {
+    const response = await this.client.call('agent.read', {
       id: `${ORCA_SESSION_ADDRESS_PREFIX}${orcaSessionId}`,
       limit: CHAT_ENTRIES
     })

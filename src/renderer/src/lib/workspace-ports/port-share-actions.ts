@@ -46,7 +46,7 @@ export async function createPortShareLink(
 ): Promise<void> {
   let share: PortShare
   try {
-    share = await callRuntimeRpc<PortShare>(target, 'workspacePorts.share', { port })
+    share = await callRuntimeRpc(target, 'workspacePorts.share', { port })
   } catch (error) {
     toast.error(
       translate('workspacePorts.share.failed', "Couldn't share port {{port}}", { port }),
@@ -91,7 +91,7 @@ export function usePortShares(target: RuntimeClientTarget | null): readonly Port
     const resolved: RuntimeClientTarget = environmentId
       ? { kind: 'environment', environmentId }
       : { kind: 'local' }
-    callRuntimeRpc<PortShare[]>(resolved, 'workspacePorts.listShares', undefined, {
+    callRuntimeRpc(resolved, 'workspacePorts.listShares', undefined, {
       background: true
     }).then(
       (next) => setShares(next.length > 0 ? next : NO_SHARES),

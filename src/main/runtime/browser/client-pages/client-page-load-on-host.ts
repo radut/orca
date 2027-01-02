@@ -15,9 +15,12 @@ import type { RuntimeBrowserClientPage } from './runtime-browser-page-registry'
 
 type LoadOnHostRuntime = {
   parts: {
-    browser: Pick<OrcaRuntimeService['parts']['browser'], 'hostLeases' | 'browserRpcRouting'>
+    browser: Pick<
+      OrcaRuntimeService['parts']['browser'],
+      'hostLeases' | 'browserRpcRouting' | 'edgeCommands'
+    >
   }
-} & Pick<OrcaRuntimeService, 'browserTabCreate' | 'browserCookieImport' | 'browserGoto' | 'parts'>
+} & Pick<OrcaRuntimeService, 'browserTabCreate' | 'browserGoto' | 'parts'>
 
 type TabCreateCaller = NonNullable<Parameters<OrcaRuntimeService['browserTabCreate']>[1]>
 
@@ -75,7 +78,9 @@ export async function loadClientPageOnHost(
   let cookiesCopied: number | null = null
   if (cookies) {
     try {
-      cookiesCopied = (await runtime.browserCookieImport({ ...target, url, cookies })).copied
+      cookiesCopied = (
+        await runtime.parts.browser.edgeCommands.browserCookieImport({ ...target, url, cookies })
+      ).copied
     } catch {
       // The page still opens, signed out.
     }
