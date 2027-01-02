@@ -10,6 +10,7 @@ import {
   Pencil,
   RefreshCw,
   RotateCw,
+  Search,
   SquareChevronRight
 } from 'lucide-react-native'
 import { useAgentHistoryReadAhead } from '../agent-history/use-agent-history-read-ahead'
@@ -63,6 +64,7 @@ type Props = {
 export type MobileSessionHeaderMoreMenuController = Pick<
   MobileSessionGroups,
   | 'route'
+  | 'terminalFind'
   | 'connection'
   | 'tabState'
   | 'terminalState'
@@ -114,6 +116,7 @@ export function MobileSessionHeaderMoreMenu({
     worktreeId
   )
   const { presentedConnState } = controller.connection
+  const { terminalFind } = controller
   const scopeKey = mobileSessionHeaderMenuScopeKey(hostId, worktreeId)
   const menu = resolveMobileSessionHeaderMenu({
     target: headerMoreActionsTarget,
@@ -174,6 +177,17 @@ export function MobileSessionHeaderMoreMenu({
             icon: PanelLeftOpen,
             closeBeforePress: true,
             onPress: onShowTabs
+          }
+        ]
+      : []),
+    ...(terminalFind.available
+      ? [
+          {
+            id: 'findInTerminal',
+            label: t('session.header.findInTerminal', 'Find in terminal'),
+            icon: Search,
+            closeBeforePress: true,
+            onPress: terminalFind.openFind
           }
         ]
       : []),
