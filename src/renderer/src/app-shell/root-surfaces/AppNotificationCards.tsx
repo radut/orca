@@ -156,11 +156,13 @@ export function AppNotificationCards({
       ) : null}
       <NotificationCardStack>
         {railIntroOpen ? railIntro : null}
-        <Suspense fallback={null}>
-          <OverlayBoundary boundaryId="overlay.secret-requests" resetKey={activeView}>
-            <SecretRequestCards />
-          </OverlayBoundary>
-        </Suspense>
+        {mainWindow ? (
+          <Suspense fallback={null}>
+            <OverlayBoundary boundaryId="overlay.secret-requests" resetKey={activeView}>
+              <SecretRequestCards />
+            </OverlayBoundary>
+          </Suspense>
+        ) : null}
         {mainWindow ? (
           <OverlayBoundary boundaryId="overlay.unified-sidebar-intro" resetKey={activeView}>
             <UnifiedSidebarIntroHost />

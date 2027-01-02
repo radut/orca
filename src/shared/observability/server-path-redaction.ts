@@ -1,3 +1,5 @@
+import { hasKnownSecrets, replaceMergedSpans } from './known-secret-redaction'
+
 // Server-bound diagnostic bundles strip local filesystem paths (usernames, workspaces, repo names)
 // while local trace files retain them for self-debugging.
 
@@ -152,12 +154,22 @@ export function redactServerPaths(input: string): string {
   }
   let out = redactStackFramePaths(input, '[redacted:path]')
   for (const pattern of SERVER_PATH_PATTERNS) {
-    out = out.replace(pattern, (path, ...args) =>
-      pattern === LOWERCASE_PROFILE_PATH &&
-      leavesTextToLaterRules(path, Number(args.at(-2)), String(args.at(-1)))
-        ? path
-        : '[redacted:path]'
-    )
+    // With values remembered, a mask goes through the same check, so its edge can't rebuild one.
+    out = hasKnownSecrets()
+      ? replaceMergedSpans(
+          out,
+          [...out.matchAll(pattern)].map((m) => ({
+            start: m.index,
+            end: m.index + m[0].length,
+            mask: '[redacted:path]'
+          }))
+        )
+      : out.replace(pattern, (path, ...args) =>
+          pattern === LOWERCASE_PROFILE_PATH &&
+          leavesTextToLaterRules(path, Number(args.at(-2)), String(args.at(-1)))
+            ? path
+            : '[redacted:path]'
+        )
   }
   return out
 }
