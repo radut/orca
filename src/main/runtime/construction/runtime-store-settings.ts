@@ -18,6 +18,7 @@ export type RuntimeStoreSettings = Partial<
   nativeChatAgentAutoRestart?: GlobalSettings['nativeChatAgentAutoRestart']
   notifications?: GlobalSettings['notifications']
   claudeManagedAccounts?: GlobalSettings['claudeManagedAccounts']
+  activeEndpointProfileIds?: GlobalSettings['activeEndpointProfileIds']
   claudeOAuthUsageEnabled?: GlobalSettings['claudeOAuthUsageEnabled']
   httpProxyUrl?: GlobalSettings['httpProxyUrl']
   httpProxyBypassRules?: GlobalSettings['httpProxyBypassRules']

@@ -3,17 +3,19 @@ import { loadOrchestrationDbClass } from '../../orchestration/db/orchestration-d
 
 export const LAZY_REPOSITORY_RPC_METHOD_GROUPS = [
   group(['accounts.'], async () => {
-    const [accounts, slots, agy, usage] = await Promise.all([
+    const [accounts, slots, agy, usage, endpointProfiles] = await Promise.all([
       import('./accounts/accounts'),
       import('./accounts/agent-login-slot-methods'),
       import('./accounts/antigravity-accounts'),
-      import('./accounts/usage-credentials')
+      import('./accounts/usage-credentials'),
+      import('./accounts/endpoint-profiles')
     ])
     return [
       ...accounts.ACCOUNT_METHODS,
       ...slots.AGENT_LOGIN_SLOT_METHODS,
       ...agy.ANTIGRAVITY_ACCOUNT_METHODS,
-      ...usage.USAGE_CREDENTIAL_METHODS
+      ...usage.USAGE_CREDENTIAL_METHODS,
+      ...endpointProfiles.ENDPOINT_PROFILE_METHODS
     ]
   }),
   group(['orcaAccount.'], async () => (await import('./orca-account')).ORCA_ACCOUNT_METHODS),
