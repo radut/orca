@@ -21,6 +21,7 @@ import {
   type MobileNativeChatReturnedSend
 } from '../../composer/drafts/mobile-native-chat-draft-store'
 import { nativeChatSendTextOwner } from './mobile-native-chat-send-text-owner'
+import { typeMobileNativeChatCodexCommand } from './mobile-native-chat-codex-command'
 import {
   beginMobileNativeChatInFlightSend,
   readMobileNativeChatInFlightSend,
@@ -347,32 +348,21 @@ export function useMobileNativeChatMessageSend(args: {
         return 'rejected'
       }
       try {
+        // The wait for the lock can outlast a tab switch; the command was meant for the old tab.
+        if (terminal && handleRef.current !== terminal) {
+          return 'rejected'
+        }
         if (agentRef.current === 'codex') {
           if (!client || !terminal || !enabled) {
             return 'rejected'
           }
-          const deadline = openMobileNativeChatSendBudget()
-          const mobileClient = deviceTokenRef.current
-            ? { id: deviceTokenRef.current, type: 'mobile' as const }
-            : undefined
-          if (
-            !(await healMobileNativeChatStaleInput({
-              client,
-              terminal,
-              deviceToken: deviceTokenRef.current,
-              deadline
-            }))
-          ) {
-            return 'rejected'
-          }
-          return await typeMobileNativeChatCommandWithOutcome({
+          return await typeMobileNativeChatCodexCommand(
             client,
             terminal,
-            command: text,
-            ...(mobileClient ? { mobileClient } : {}),
-            whole: sendsWhole,
-            deadline
-          })
+            deviceTokenRef.current,
+            text,
+            sendsWhole
+          )
         }
         return await sendMessage(text, undefined, false, false)
       } finally {
