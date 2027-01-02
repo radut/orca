@@ -6,6 +6,7 @@ import {
 } from './automation-schedule-parsing'
 import { cronHasPossibleOccurrence } from './automation-cron-occurrence'
 import { escapeTerminalControlCharacters } from '../../terminal/output/terminal-control-character-escape'
+import { CLOCK_TIME, regionalDateTimeFormat } from '../../i18n/regional-date-time-format'
 
 export type AutomationCronScheduleClassification =
   | { kind: 'hourly'; minute: number; label: string }
@@ -45,22 +46,19 @@ export function formatAutomationScheduleTime(
   return formatTime(hour, minute, hourCycle)
 }
 
-const timeFormats = new Map<string, Intl.DateTimeFormat>()
+// An explicit clock choice keeps one constant options object per cycle for the format cache.
+const CLOCK_TIME_BY_CYCLE: Record<HourCycle, Intl.DateTimeFormatOptions> = {
+  h12: { ...CLOCK_TIME, hourCycle: 'h12' },
+  h23: { ...CLOCK_TIME, hourCycle: 'h23' }
+}
 
 // Why: a UTC instant has no DST gap, so a time skipped today (2:30 on spring-forward day) keeps its saved label.
 function formatTime(hour: number, minute: number, hourCycle?: HourCycle): string {
-  const key = hourCycle ?? 'locale'
-  let timeFormat = timeFormats.get(key)
-  if (!timeFormat) {
-    timeFormat = new Intl.DateTimeFormat(undefined, {
-      hour: 'numeric',
-      minute: '2-digit',
-      timeZone: 'UTC',
-      hourCycle
-    })
-    timeFormats.set(key, timeFormat)
-  }
-  return timeFormat.format(Date.UTC(2000, 0, 1, hour, minute))
+  return regionalDateTimeFormat(
+    hourCycle ? CLOCK_TIME_BY_CYCLE[hourCycle] : CLOCK_TIME,
+    undefined,
+    'UTC'
+  ).format(Date.UTC(2000, 0, 1, hour, minute))
 }
 
 function getSingleSetValue(values: Set<number>): number | null {

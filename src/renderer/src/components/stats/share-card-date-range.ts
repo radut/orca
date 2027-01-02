@@ -1,5 +1,13 @@
 import { getIntlLocale, translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
+import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
+import { SHORT_MONTH_DAY } from '../../../../shared/i18n/regional-date-time-format'
+
+const SHARE_END_DAY: Intl.DateTimeFormatOptions = {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric'
+}
 
 export function formatDateRange(
   range: string,
@@ -7,11 +15,7 @@ export function formatDateRange(
   t: Translate = translate
 ): string {
   const now = new Date()
-  const end = now.toLocaleDateString(intlLocale, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric'
-  })
+  const end = uiDateTimeFormat(SHARE_END_DAY, intlLocale).format(now)
   if (range === 'all') {
     return t('auto.components.stats.share.card.utils.throughDate', 'Through {{date}}', {
       date: end
@@ -22,7 +26,7 @@ export function formatDateRange(
     return end
   }
   const start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (days - 1))
-  const startStr = start.toLocaleDateString(intlLocale, { month: 'short', day: 'numeric' })
+  const startStr = uiDateTimeFormat(SHORT_MONTH_DAY, intlLocale).format(start)
   return `${startStr} – ${end}`
 }
 

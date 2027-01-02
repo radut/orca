@@ -14,6 +14,7 @@ import type {
 } from './bridge-envelope'
 import type { BridgeAppFacts } from '../app-page/bridge-app-page'
 import type { BridgeConnectionSnapshot } from './bridge-connection-snapshot'
+import type { BridgeDateTimeRegion } from './bridge-ui-locale-region'
 import type { BridgeInitRoute } from './bridge-init-route'
 import {
   sameSafeAreaInsets,
@@ -25,12 +26,20 @@ import type { BridgeKeyboardMove } from '../page-geometry/bridge-keyboard-inset'
 import type { BridgeTerminalKeyRail } from '../native-capabilities/bridge-terminal-key'
 import type { HostStatusReply } from '../../../transport/hosts/host-status-reply-schema'
 import { isCompleteShellHostStatus } from '../../../transport/connection/proven-host-status'
+import { currentOsDateTimeRegion } from '../../../../../src/shared/i18n/regional-date-time-format'
 
 // Grant the intersection of implemented capabilities and route declarations, plus protocol fault. Use the same resolved list for init and enforcement; new names need no version bump.
 export const BRIDGE_NATIVE_GRANTS: readonly string[] = [
   ...BRIDGE_SHELL_GRANTS,
   ...MOBILE_WEB_SHELL_GRANTS
 ]
+
+// A device fact the shell set at launch. Omitted when unknown: absent is what older shells send,
+// and the page then keeps the language's own date format.
+function dateTimeRegionField(): { dateTimeRegion?: BridgeDateTimeRegion } {
+  const { region, hourCycle } = currentOsDateTimeRegion()
+  return region || hourCycle ? { dateTimeRegion: { region, hourCycle } } : {}
+}
 
 export function createBridgeInitFrame(args: {
   sessionId: string
@@ -110,6 +119,7 @@ export function createBridgeInitFrame(args: {
     ...(args.fontScale === undefined || args.fontScale === 1 ? {} : { fontScale: args.fontScale }),
     // Sent even for English: an absent field lets the page fall back to the WebView's language.
     ...(args.uiLocale === undefined ? {} : { uiLocale: args.uiLocale }),
+    ...dateTimeRegionField(),
     pageRoutes: [...args.pageRoutes],
     // Copy entries so no frame retains access to the shell’s held route-grant objects.
     ...(args.pageRouteGrants === undefined

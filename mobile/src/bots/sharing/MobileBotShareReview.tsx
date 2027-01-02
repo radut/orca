@@ -19,7 +19,7 @@ import { textLineCount } from '#shared/bots/sharing/bot-text-scan'
 import { ListRow } from '../../components/list/ListGroup'
 import { SheetPrimaryButton } from '../../components/sheets/SheetPrimaryButton'
 import { useMobileTranslation, useMobileUiLocale } from '../../i18n/use-mobile-translation'
-import { intlLocaleFor } from '../../i18n/ui-intl-locale'
+import { intlLocaleFor, uiDateTimeFormat } from '../../i18n/ui-intl-locale'
 import { SettingsSection } from '../../settings/settings-screen-frame'
 import { spacing, type } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
@@ -44,6 +44,12 @@ export type ReviewContext = {
   open: (page: BotShareReviewPage) => void
   /** The tools ticked to contact; null for an original only looked at, where nothing is chosen. */
   consent: { toolIds: string[]; setToolIds: (ids: string[]) => void } | null
+}
+
+const PUBLISHED_DAY: Intl.DateTimeFormatOptions = {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric'
 }
 
 const CONNECTOR_NAMES: Readonly<Record<string, string>> = BOT_CONNECTOR_NAMES
@@ -87,11 +93,7 @@ export function MobileBotShareReviewOverview(props: {
   const count = (value: number) => (value > 0 ? String(value) : none)
   const [first] = spots
   const secret = spots.some((spot) => spot.flag.kind === 'secret')
-  const date = new Intl.DateTimeFormat(intlLocale, {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric'
-  }).format(new Date(review.publishedAt))
+  const date = uiDateTimeFormat(PUBLISHED_DAY, intlLocale).format(new Date(review.publishedAt))
   const row = (
     title: string,
     value: string,

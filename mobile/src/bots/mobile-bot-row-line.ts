@@ -25,6 +25,7 @@ import { botOthersWorkScope, type BotOthersWork } from '#shared/bots/sharing/bot
 import { mobileUsageLimitStopText } from './core/mobile-usage-limit-copy'
 import { botRowMessagePreview } from '#shared/bots/chats/bot-chat-preview-text'
 import { PREVIEW_SOURCE_CHARS } from '../components/markdown/parsing/markdown-preview-line'
+import { regionalDateTimeFormat } from '../../../src/shared/i18n/regional-date-time-format'
 
 const phoneRows = (t: Translate): BotRowLineReader<RuntimeWorktreeAgentRow> => ({
   paneKey: (row) => row.paneKey,
@@ -138,7 +139,7 @@ export function mobileBotRowLineText(
       ? { ...line, text: messagePreview(line.text) }
       : line
   return botRowLineText(shown, t, (by) =>
-    new Intl.DateTimeFormat(intlLocale, botWaitTimeFormat(by, now)).format(by)
+    regionalDateTimeFormat(botWaitTimeFormat(by, now), intlLocale).format(by)
   )
 }
 

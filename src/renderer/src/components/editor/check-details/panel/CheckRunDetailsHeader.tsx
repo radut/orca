@@ -6,6 +6,8 @@ import type { PRCheckDetail, PRCheckRunDetails } from '#shared/github/checks/che
 import { SourceControlFixSplitButton } from '@/components/right-sidebar/source-control/panel/source-control-fix-split-button'
 import { getIntlLocale } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
+import { SHORT_MONTH_DAY_TIME } from '../../../../../../shared/i18n/regional-date-time-format'
 import type { useCheckRunDetailsFixWithAI } from '../actions/check-run-details-fix-with-ai'
 import { getCheckStatusLabel, type CheckStatusLike } from './check-run-status-label'
 
@@ -20,12 +22,7 @@ function formatCheckTimestamp(
   if (Number.isNaN(parsed.getTime())) {
     return value
   }
-  return parsed.toLocaleString(intlLocale, {
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit'
-  })
+  return uiDateTimeFormat(SHORT_MONTH_DAY_TIME, intlLocale).format(parsed)
 }
 
 /** The check's name, its Fix with AI and Refresh buttons, and its status, times and ids. */

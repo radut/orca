@@ -7,7 +7,6 @@ import { Check, ChevronDown, Laptop } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
-import { i18n } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { botSlackCalls } from '@/lib/bot-connector-host-calls'
@@ -25,6 +24,8 @@ import { ConnectorPageBrowserPicker } from '../connectors/ConnectorPageBrowserPi
 import { useBotHostLabel } from '../hosts/use-bot-host-label'
 import { botSlackErrorMessage } from './bot-slack-copy'
 import { SlackPersonPlaceholder } from './SlackPersonPlaceholder'
+import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
+import { CLOCK_TIME } from '../../../../../shared/i18n/regional-date-time-format'
 
 type Installed = Extract<ConnectorBotSlackState, { state: 'installed' }>
 
@@ -242,7 +243,7 @@ function SlackPostPreview({
   onPick: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-  const time = SAMPLE_TIME.toLocaleTimeString(i18n.language, { hour: 'numeric', minute: '2-digit' })
+  const time = uiDateTimeFormat(CLOCK_TIME).format(SAMPLE_TIME)
   return (
     <button
       type="button"

@@ -5,6 +5,8 @@ import { LIST_TABLE_SPAN_TRACKS_CLASS } from '@/lib/list-interaction/list-table-
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { ExternalLink } from 'lucide-react'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
+import { DATE_NUMERIC } from '../../../../../shared/i18n/regional-date-time-format'
 export function TaskPageGitLabTodoList({
   groups
 }: {
@@ -106,7 +108,9 @@ export function TaskPageGitLabTodoList({
                 {todo.projectPath}
               </span>
               <span className="text-xs text-muted-foreground">
-                {todo.updatedAt ? new Date(todo.updatedAt).toLocaleDateString(intlLocale) : ''}
+                {todo.updatedAt
+                  ? uiDateTimeFormat(DATE_NUMERIC, intlLocale).format(new Date(todo.updatedAt))
+                  : ''}
               </span>
               <span className="flex justify-end">
                 <ExternalLink className="size-3.5 text-muted-foreground" />

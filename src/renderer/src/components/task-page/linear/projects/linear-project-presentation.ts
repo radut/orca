@@ -2,6 +2,7 @@ import { getIntlLocale, translate } from '@/i18n/i18n'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
 import type { Translate } from '@/i18n/use-translate'
 import type { LinearProjectDetail, LinearProjectSummary } from '#shared/linear/project-types'
+import { DATE_NUMERIC } from '../../../../../../shared/i18n/regional-date-time-format'
 
 export type LinearProjectPresentation = (LinearProjectDetail | LinearProjectSummary) & {
   summary?: string
@@ -48,9 +49,10 @@ export function linearProjectDateLabel(
     return value
   }
   // Why: Linear sends start/target dates as a bare day, which parses as UTC midnight.
-  return /^\d{4}-\d{2}-\d{2}$/.test(value)
-    ? uiDateTimeFormat(CALENDAR_DAY, intlLocale).format(date)
-    : date.toLocaleDateString(intlLocale)
+  return uiDateTimeFormat(
+    /^\d{4}-\d{2}-\d{2}$/.test(value) ? CALENDAR_DAY : DATE_NUMERIC,
+    intlLocale
+  ).format(date)
 }
 
 export function linearProjectPriorityLabel(

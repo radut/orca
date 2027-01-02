@@ -26,7 +26,7 @@ import {
   ListRow,
   SectionHeader
 } from '../../components/list/ListGroup'
-import { intlLocaleFor } from '../../i18n/ui-intl-locale'
+import { intlLocaleFor, uiDateTimeFormat } from '../../i18n/ui-intl-locale'
 import { useMobileTranslation, useMobileUiLocale } from '../../i18n/use-mobile-translation'
 import { SettingsNote } from '../../settings/settings-screen-frame'
 import { radii, spacing } from '../../theme/mobile-theme'
@@ -41,6 +41,7 @@ import { botMemoryHistory, botMemoryUndo, botSoulHistory } from './bot-memory-op
 import type { MemoryActions } from './MobileBotMemory'
 import { MobileBotChangedLines } from './MobileBotChangedLines'
 import { DisclosureChevron } from '../../components/list/DisclosureChevron'
+import { CLOCK_TIME, SHORT_MONTH_DAY } from '../../../../src/shared/i18n/regional-date-time-format'
 
 const ICONS: Record<BotMemoryHistoryKind, LucideIcon> = {
   'tidy-up': Sparkles,
@@ -66,7 +67,7 @@ function dayLabel(
   if (at >= new Date(year, month, day - 1).getTime()) {
     return t('settings.bots.memoryHistory.yesterday', 'Yesterday')
   }
-  return new Intl.DateTimeFormat(intlLocale, { month: 'short', day: 'numeric' }).format(at)
+  return uiDateTimeFormat(SHORT_MONTH_DAY, intlLocale).format(at)
 }
 
 function HistoryRow(props: {
@@ -83,10 +84,7 @@ function HistoryRow(props: {
   const intlLocale = intlLocaleFor(useMobileUiLocale())
   const { row } = props
   const Icon = ICONS[botMemoryHistoryKind(row)]
-  const time = new Intl.DateTimeFormat(intlLocale, {
-    hour: 'numeric',
-    minute: '2-digit'
-  }).format(row.at)
+  const time = uiDateTimeFormat(CLOCK_TIME, intlLocale).format(row.at)
   // The desktop's tidy-up line explains Undo; on a phone row the name is enough.
   const author =
     row.by.kind === 'tidy-up' && row.undoable

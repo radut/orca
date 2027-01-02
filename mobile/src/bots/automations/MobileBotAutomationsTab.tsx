@@ -15,7 +15,7 @@ import { automationPausedBot } from '#shared/automations/automation-paused-bot'
 import { stripLeadingWaitPrefix } from '#shared/automations/automation-wait-label'
 import { hasAutomationSchedule } from '#shared/automation-event-triggers'
 import { useNow } from '../../hooks/use-now'
-import { intlLocaleFor } from '../../i18n/ui-intl-locale'
+import { intlLocaleFor, uiDateTimeFormat } from '../../i18n/ui-intl-locale'
 import { botWaitTimeFormat } from '#shared/bots/sidebar/bot-row-line'
 import { MobileStateButton, MobileStateView } from '../../components/feedback/MobileStateView'
 import { MobileSwitch } from '../../components/controls/MobileSwitch'
@@ -203,7 +203,7 @@ function WaitRow(props: {
         by === undefined
           ? t('bots.waits.noDeadline', 'No deadline')
           : t('bots.waits.until', 'Until {{time}}', {
-              time: new Intl.DateTimeFormat(intlLocale, botWaitTimeFormat(by, props.now)).format(by)
+              time: uiDateTimeFormat(botWaitTimeFormat(by, props.now), intlLocale).format(by)
             }),
         automation,
         props.bot,
