@@ -5,16 +5,16 @@ import { useOptionalHostProtocolGates } from '../components/host-connection/host
 import { useWorkspaceExecutionHost } from '../navigation/workspace-execution-host'
 import { WorkspaceServerContext } from '../worktree/execution-hosts/workspace-server-context'
 import { fleetHostRegistryRead } from './fleet-operations'
-import { FLEET_DASHBOARD_RUNTIME_CAPABILITY } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+import { FLEET_DASHBOARD_RUNTIME_CAPABILITY } from '#shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import {
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId
-} from '../../../src/shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import {
   resolveHostRunLocation,
   type HostRunLocation,
   type HostRunRegistryFacts
-} from '../../../src/shared/execution-host/host-run-location'
+} from '#shared/execution-host/host-run-location'
 
 const REGISTRY_REFRESH_MS = 60_000
 

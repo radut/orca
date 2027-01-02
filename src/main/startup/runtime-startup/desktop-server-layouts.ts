@@ -1,6 +1,5 @@
 import { forgetServersExcept } from '../../runtime/workspace-layout/remote-server-removed-servers'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
-import { mayHoldGatewayCredentials } from '../../runtime/orchestration/db/hosts/host-gateway-cert-store'
 import { getProfileUserDataPath } from '../../orca-profiles/profile-storage-paths'
 import type { Store } from '../../persistence/loading-store/store'
 import { createRemoteServerLayoutTransport } from '../../runtime/environments/workspace-layout/remote-server-layout-transport'
@@ -20,7 +19,8 @@ export function installDesktopServerLayouts(
   userDataPath: string,
   registerCleanup: (cleanup: () => void) => void,
   getLiveWindowKeys: () => readonly string[],
-  onFreezeChanged: (environmentId: string, frozen: boolean) => void
+  onFreezeChanged: (environmentId: string, frozen: boolean) => void,
+  beforeRemoval?: (environmentId: string) => Promise<void>
 ): void {
   const { remoteServerLayouts } = runtime.parts.layout
   remoteServerLayouts.partitions.initialize(getProfileUserDataPath(), {
@@ -53,14 +53,7 @@ export function installDesktopServerLayouts(
     import('../../runtime/orchestration/federation/paired-server-asks/paired-server-ask-removal')
   // Best effort while the credential still exists: what is owed goes back and the server hears it.
   setBeforeRuntimeEnvironmentRemoval(async (environmentId) => {
-    // An unjoined host's gateway tokens die with it; with none ever issued there is nothing to load.
-    if (
-      mayHoldGatewayCredentials(runtime.parts.orchestration.getOrchestrationDb(), environmentId)
-    ) {
-      const { revokeGatewayLaunchesOfEnvironment } =
-        await import('../../runtime/orchestration/hosts/credential-gateway/credential-gateway-runtime')
-      revokeGatewayLaunchesOfEnvironment(runtime, environmentId)
-    }
+    await beforeRemoval?.(environmentId)
     return (await pairedServerAskRemoval()).settlePairedServerAsksOnRemoval(runtime, environmentId)
   })
   setForgetRemovedRuntimeEnvironments((isKept) => forgetServersExcept(remoteServerLayouts, isKept))
