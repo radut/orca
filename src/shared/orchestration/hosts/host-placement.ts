@@ -7,6 +7,7 @@ import {
 import { formatHostSelector, hostMatchesSelector, type HostSelector } from './host-selector'
 import { agentRefusal, type HostWithLogins } from './host-agent-fit'
 import type { WorkNeeds } from './host-resources-contract'
+import { capabilityRefusal, fleetRoleRefusal } from './host-fleet-role-contract'
 import { fitSummary, hostUtilization, resourceRefusal, type HostFit } from './host-resource-fit'
 
 /** A host as placement sees it: its registry view, its logins, and whether it answered just now. */
@@ -89,8 +90,16 @@ function refusal(
   if (host.draining) {
     return { why: 'is draining', room: false }
   }
+  const role = fleetRoleRefusal(host)
+  if (role) {
+    return { why: role, room: false }
+  }
   if (host.probeError !== null) {
     return { why: `did not answer (${host.probeError})`, room: false }
+  }
+  const capability = capabilityRefusal(host, request.needs?.capabilities)
+  if (capability) {
+    return { why: capability, room: false }
   }
   if (!host.accepts.includes(request.weight)) {
     const why =
