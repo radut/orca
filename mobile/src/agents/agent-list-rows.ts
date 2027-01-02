@@ -92,8 +92,10 @@ export type AgentListInput = Readonly<{
   pendingThreads?: Readonly<Record<string, PendingThread>>
 }>
 
-/** A read or clear the phone asked its desktop for. */
-export type AgentActivityChange = Readonly<{ unread: boolean } | { cleared: true }>
+/** A read, clear or snooze the phone asked its desktop for. */
+export type AgentActivityChange = Readonly<
+  { unread: boolean } | { cleared: true } | { setAside: 'snooze' }
+>
 
 function keyPart(value: string): string {
   return value.replaceAll('%', '%25').replaceAll(':', '%3A')
@@ -161,7 +163,10 @@ export function hostAgents(input: AgentListInput, hostId: string): HostAgents {
       continue
     }
     const change = pending(rowKey(server, entry.agent.paneKey), entry)
-    if (entry.agent.activity?.listed !== false && !(change && 'cleared' in change)) {
+    if (
+      entry.agent.activity?.listed !== false &&
+      !(change && ('cleared' in change || 'setAside' in change))
+    ) {
       entries.push(entry)
     } else if (thread) {
       unlisted.push(entry)

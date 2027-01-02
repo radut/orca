@@ -11,6 +11,7 @@ import {
   isWindowlessAgentCleared,
   isWindowlessAgentUnread
 } from '#shared/agent-status/presentation/agent-turn-unread'
+import { isAgentPaneSetAside } from '../../../../shared/agent-status/presentation/agent-snooze'
 import { formatAgentTypeLabel } from '#shared/agent-status/presentation/agent-type-label'
 import type { RuntimeWorktreeAgentRow } from '#shared/worktree/catalog/runtime-worktree-contracts'
 import type { RuntimeWorktreeAgentSource } from './runtime-worktree-agent-source'
@@ -80,7 +81,10 @@ export function windowlessAgentListVerdict(
   args: WindowlessContext
 ): AgentListVerdict {
   const turn = windowlessAttentionTurn(source)
-  if (isWindowlessAgentCleared(turn, args.marks, row.paneKey)) {
+  if (
+    isWindowlessAgentCleared(turn, args.marks, row.paneKey) ||
+    isAgentPaneSetAside(args.marks, row.paneKey)
+  ) {
     return UNLISTED
   }
   const mark = agentVerdictDisplayMark(row)
