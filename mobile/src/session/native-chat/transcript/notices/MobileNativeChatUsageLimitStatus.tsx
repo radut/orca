@@ -36,7 +36,10 @@ import {
   MobileNativeChatDockedContext,
   MobileNativeChatStateCard
 } from '../../status/MobileNativeChatStateCard'
-import { MobileNativeChatNoticeContext } from './mobile-native-chat-notice-context'
+import {
+  MobileNativeChatNoticeContext,
+  MobileNativeChatSwitchAgentContext
+} from './mobile-native-chat-notice-context'
 import { failToast } from '../../../../components/feedback/fail-toast'
 import { triggerError } from '../../../../platform/haptics/haptics'
 
@@ -75,6 +78,7 @@ function useLimitOffer(notice: NativeChatTextBlock | null) {
   const { usageLimit, openAccounts, openAntigravityAccounts } = useContext(
     MobileNativeChatNoticeContext
   )
+  const switchAgentHere = useContext(MobileNativeChatSwitchAgentContext)
   const failure = readWholeAgentSessionFailureFact(notice?.failure)
   const limit = failure?.kind === 'usageLimitReached' ? failure.usageLimit : undefined
   const actions =
@@ -99,14 +103,18 @@ function useLimitOffer(notice: NativeChatTextBlock | null) {
     answered?.autoContinue && (waiting || answered.autoContinue === 'scheduled') ? answered : null
   const autoOn = auto ? (auto.autoContinuePending ?? auto.autoContinue === 'scheduled') : false
   const continuesItself = autoOn && continueNow === null
+  // While it waits, another agent can take the work on.
+  const switchAgent = answered !== null && waiting ? switchAgentHere : undefined
   const waits =
-    !continuesItself && (auto !== null || switchAccount !== null || continueNow !== null)
+    !continuesItself &&
+    (auto !== null || switchAccount !== null || continueNow !== null || switchAgent !== undefined)
   return {
     ...times,
     failure,
     limit,
     actions,
     switchAccount,
+    switchAgent,
     waiting,
     continueNow,
     auto,
@@ -308,7 +316,7 @@ function UsageLimit({
   const state = useContext(MobileNativeChatStateContext)
   const shared = useContext(LimitDetailsContext)
   const limit = useLimit(notice)
-  const { auto, clock, continueNow, switchAccount, title, meta, refused } = limit
+  const { auto, clock, continueNow, switchAccount, switchAgent, title, meta, refused } = limit
   // The card above the message box says it.
   const said = !docked && state === 'limit' && limit.actions !== null
   if (limit.failure?.kind !== 'usageLimitReached' || said) {
@@ -347,6 +355,10 @@ function UsageLimit({
             switchAccount && {
               label: t('chat.usageLimit.switchAccount', 'Switch account'),
               onPress: switchAccount
+            },
+            switchAgent !== undefined && {
+              label: t('chat.usageLimit.switchAgent', 'Switch agent'),
+              onPress: switchAgent
             }
           ]}
         />
