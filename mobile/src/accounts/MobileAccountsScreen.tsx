@@ -62,6 +62,7 @@ import {
 import { useThemedStyles } from '../theme/themed-styles'
 import { ManageOnDesktopHint, useAccountsScreenSignIn } from './sign-in/use-accounts-screen-sign-in'
 import { LoadedContent } from '../components/motion/LoadedContent'
+import { useSavedAccountRemoval } from './use-saved-account-removal'
 
 type AccountsNotice = { title: string; message: string }
 
@@ -83,6 +84,7 @@ export function MobileAccountsScreen() {
   const [hostError, setHostError] = useState<string | null>(null)
   // The computer took the switch, and the accounts are being read again.
   const [switched, setSwitched] = useState(false)
+  const [removingAccountId, setRemovingAccountId] = useState<string | null>(null)
   const [clockEnabled, setClockEnabled] = useState(false)
   const [notice, setNotice] = useState<AccountsNotice | null>(null)
   const { message: toastMessage, showToast } = useTransientToast()
@@ -124,10 +126,9 @@ export function MobileAccountsScreen() {
   })
   const earlier = !live && offlineBanner !== null
   // Accounts are added and signed in again on the computer, whose login the phone relays.
+  const accountHost = { client, connected: connState === 'connected', hostName }
   const signIn = useAccountsScreenSignIn({
-    client,
-    connected: connState === 'connected',
-    hostName,
+    ...accountHost,
     bottomInset: insets.bottom,
     live,
     earlier,
@@ -135,6 +136,13 @@ export function MobileAccountsScreen() {
   })
   // A slow switch, except where the row itself spins.
   const switching = !switched && [...picks.keys()].some((provider) => provider !== 'antigravity')
+  const removal = useSavedAccountRemoval({
+    ...accountHost,
+    blocked: picks.size > 0 || removingAccountId !== null || !live,
+    onBusyAccountId: setRemovingAccountId,
+    onRemoved: refresh,
+    onNotice: setNotice
+  })
   // Stored accounts wait on the stream's first answer for their usage.
   const showRefreshLine = useRefreshHint(
     showsAccounts && offlineBanner === null && (!live || switching)
@@ -221,7 +229,7 @@ export function MobileAccountsScreen() {
       picked === null ||
       (tickedId === null && (defaultPlace?.runtime === 'host' || !!defaultPlace?.wslDistro))
     // Stored rows may name a selection or Codex target the desktop has since changed.
-    const switchBlocked = resettingCodex || !live
+    const switchBlocked = resettingCodex || removingAccountId !== null || !live
     return (
       <View>
         <SectionHeader
@@ -267,13 +275,17 @@ export function MobileAccountsScreen() {
             ]
               .filter(Boolean)
               .join(' · ')
-            const row = signIn.rowFor(provider, account, activeAccountId, snapshot)
+            const row = signIn.rowFor(provider, account, activeAccountId, snapshot, usage)
             const signedOutRow = {
               ...row,
               label: (...[name, ...rest]: Parameters<typeof row.label>) =>
                 row.label(place ? `${name}, ${place}` : name, ...rest)
             }
             const { signedOut, offerSignIn } = signedOutRow
+            const inlineLabel =
+              provider === 'codex'
+                ? getCodexAccountDisplayLabel(account, state.accounts)
+                : getManagedAccountInlineLabel(account)
             return (
               <ListRow
                 key={account.id}
@@ -285,11 +297,8 @@ export function MobileAccountsScreen() {
                     .join(' · ') || undefined
                 }
                 {...signedOutRow.props}
-                accessibilityLabel={signedOutRow.label(
-                  provider === 'codex'
-                    ? getCodexAccountDisplayLabel(account, state.accounts)
-                    : getManagedAccountInlineLabel(account)
-                )}
+                accessibilityLabel={signedOutRow.label(inlineLabel)}
+                {...removal.rowProps(provider, account.id, inlineLabel)}
                 // A signed-out account has no usage to show until it signs in again.
                 detail={
                   signedOut ? undefined : (
@@ -395,7 +404,7 @@ export function MobileAccountsScreen() {
                 now={now}
                 reloadKey={providerAccountsReload}
                 picks={picks}
-                switchBlocked={resettingCodex || !live}
+                switchBlocked={resettingCodex || removingAccountId !== null || !live}
                 onPick={pick}
                 onToast={showToast}
               />
@@ -410,6 +419,7 @@ export function MobileAccountsScreen() {
         )}
       </ScrollView>
       {signIn.overlay}
+      {removal.overlay}
       <ConfirmModal
         visible={codexResetConfirmation !== null}
         title={codexResetConfirmation?.title ?? ''}

@@ -260,7 +260,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
   defineMethod({
     name: 'accounts.removeClaude',
     ...notShared('accounts-admin'),
-    callers: { phone: 'refused', teammate: 'refused' },
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: RemoveAccountParams,
     handler: async (params, { runtime }): Promise<RpcResultByMethod['accounts.removeClaude']> =>
       runtime.parts.host.accounts.removeClaude(params.accountId)
@@ -268,7 +268,7 @@ const ACCOUNT_METHOD_DEFINITIONS = [
   defineMethod({
     name: 'accounts.removeCodex',
     ...notShared('accounts-admin'),
-    callers: { phone: 'refused', teammate: 'refused' },
+    callers: { phone: 'paired-desktop', teammate: 'refused' },
     params: RemoveAccountParams,
     handler: async (params, { runtime }): Promise<RpcResultByMethod['accounts.removeCodex']> =>
       runtime.parts.host.accounts.removeCodex(params.accountId)
