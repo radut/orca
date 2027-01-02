@@ -1,5 +1,5 @@
 // `orca mcp serve`: Orca as a stdio MCP server, so an outside agent (Claude Code, Codex, Cursor...)
-// can list hosts, projects and workspaces and start, message, read, wait on and stop chats.
+// can find hosts, projects, workspaces and agents, create a workspace, and start, message, read, wait on and stop chats.
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import type { CommandHandler } from '../dispatch/dispatch'
@@ -20,8 +20,9 @@ export function createOrcaMcpServer(
   const server = new McpServer(
     { name: 'orca', version: options.version },
     {
-      instructions:
-        'Orca runs coding agents in workspaces on this computer and on paired Orca servers. Find a workspace with list_projects and list_workspaces, start an agent there with start_chat, then use send_message, wait_for_chat and read_chat to follow it.'
+      instructions: options.readOnly
+        ? 'Orca runs coding agents in workspaces on this computer and on paired Orca servers. This server only reads: list_chats shows each agent and its state, read_chat what it said, workspace_status its workspace’s changes and pull request.'
+        : 'Orca runs coding agents in workspaces on this computer and on paired Orca servers. Usual flow: list_projects, then list_workspaces (or create_workspace), list_agents, start_chat with a prompt, wait_for_chat with its requestId, read_chat for the reply, send_message for the next step, and workspace_status for the changes. Approvals and questions are answered by the person in Orca; list_chats and read_chat show when one is pending.'
     }
   )
   registerOrcaMcpTools(server, hosts, options)

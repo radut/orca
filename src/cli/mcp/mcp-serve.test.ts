@@ -20,11 +20,16 @@ it('offers no tool that changes anything when read-only', async () => {
   const mcp = await connectReadOnly(new RuntimeClient('/mock/orca'))
   const { tools } = await mcp.listTools()
   expect(tools.map((tool) => tool.name).sort()).toEqual([
+    'list_agents',
     'list_chats',
     'list_hosts',
+    'list_models',
     'list_projects',
     'list_workspaces',
     'read_chat',
-    'wait_for_chat'
+    'read_terminal',
+    'wait_for_chat',
+    'workspace_status'
   ])
+  expect(tools.every((tool) => tool.annotations?.readOnlyHint === true)).toBe(true)
 })
