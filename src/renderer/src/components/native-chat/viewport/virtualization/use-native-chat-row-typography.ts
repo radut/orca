@@ -1,7 +1,8 @@
-import { useCallback, useMemo, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useMemo, useState, type RefObject } from 'react'
 import { useMeasuredWidth } from '../../../right-sidebar/layout/right-sidebar-measured-width'
 import { shallow } from '@/store/shallow'
 import { nativeChatColumnWidthBucket } from '../../appearance/native-chat-appearance-style'
+import { ensureEmojiFallbackFont } from '../../appearance/native-chat-emoji-fallback-font'
 import { useNativeChatStoreAppearanceStyle } from '../../appearance/use-native-chat-store-appearance-style'
 import { DEFAULT_ROW_TYPOGRAPHY, nativeChatImagesPerRow } from './native-chat-row-height-estimate'
 
@@ -36,6 +37,7 @@ export function useNativeChatRowTypography(
     },
     [contentRef, measureWidth]
   )
+  useEffect(ensureEmojiFallbackFont, [])
   const typography = useMemo(
     () => ({ lineHeightPx, charsPerLine, imagesPerRow, spacingScale }),
     [lineHeightPx, charsPerLine, imagesPerRow, spacingScale]
