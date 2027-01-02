@@ -40,7 +40,10 @@ it('a read whose captured rows predate a removal made during its yield never ret
   recordServerProjectRemoval('runtime:a', 'repo-1')
   await vi.waitFor(() => expect(failRead).not.toBe(undefined))
   // A newer read settles the removal before the older read fails.
-  settleServerProjectRemovals({ hosts: [host], rows: [[]], hiddenHostIds: [] }, serverReadMark())
+  settleServerProjectRemovals(
+    { writesSeen: 0, hosts: [host], rows: [[]], hiddenHostIds: [] },
+    serverReadMark()
+  )
   failRead?.(null)
 
   expect((await olderRead).worktrees).toEqual([])
