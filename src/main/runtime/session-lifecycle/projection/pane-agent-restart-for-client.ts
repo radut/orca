@@ -96,14 +96,19 @@ export class PaneAgentRestartForClient {
         : ownRecipe
           ? undefined
           : request.launchConfig
-    const refusal = await this.deps
-      .chatAgentWatchdog()
-      .hostPaneRestartRefusal(pty, providerSession?.id ?? null)
+    const sessionId = providerSession?.id ?? null
+    const readRefusal = () => this.deps.chatAgentWatchdog().hostPaneRestartRefusal(pty, sessionId)
+    let refusal = await readRefusal()
     const stop: { refused: PaneAgentRestartRefusal | null } = { refused: null }
     const result = await this.restartInPlace(
       pty.ptyId,
       { agent, providerSession, keepLaunchModel: true, ...(launchConfig ? { launchConfig } : {}) },
-      undefined,
+      // Read again last before the stop: an agent started after the first read is recorded and refused.
+      async () => {
+        refusal = await readRefusal()
+        stop.refused = refusal()
+        return !stop.refused
+      },
       () => {
         stop.refused = refusal()
         return !stop.refused
