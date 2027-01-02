@@ -20,6 +20,7 @@ type StructuredAgentSessionCallOptions = {
   abortableLocal?: boolean
   expectedEnvironmentRuntimeId?: string
   expectedEnvironmentPairingRevision?: number
+  timeoutMs?: number
 }
 
 export async function callStructuredAgentSession<Method extends TypedReplyMethod>(
