@@ -35,7 +35,8 @@ export type JoinablePool = {
   name: string
   /** Seats: members joined and not retired. */
   maxMembers: number
-  memberMaxWorkers: number
+  /** Agents one member runs at once; null: Auto (as many as its free RAM, CPU and disk cover). */
+  memberMaxWorkers: number | null
   accepts: WorkWeight[]
   labels: Record<string, string>
   trust: HostTrustTier
@@ -44,6 +45,8 @@ export type JoinablePool = {
   /** `repository@sha256:...`; the chart refuses a tag-only image. */
   image: string
   namespace: string
+  /** A volume per pod for workspaces and agent state; false: temporary disk. Absent (older pools): true. */
+  persistentStorage?: boolean
   storageClass: string | null
   storageGib: number
   createdAt: string
@@ -59,6 +62,14 @@ export type CoordinatorJoinEndpoint = {
   port: number
   /** The coordinator's pairing public key; workers pin it from the link. */
   publicKeyB64: string
+}
+
+/** The worker image new pools start with; version is the Orca in it. setting: set on this coordinator;
+ *  build: the one this Orca's release was built with. */
+export type WorkerImage = {
+  image: string
+  version: string | null
+  source: 'setting' | 'build'
 }
 
 /** Copy-paste details of a joinable pool (no secret in it). */
@@ -98,4 +109,10 @@ export type WorkerJoinLinkCreateResult = {
 
 export type WorkerJoinLinkListResult = { links: JoinLinkSummary[] }
 export type JoinedWorkerListResult = { workers: JoinedWorker[] }
-export type JoinablePoolListResult = { pools: JoinablePoolDetails[] }
+/** workerImage: what a new pool's image is prefilled with (null: none known); coordinatorVersion: this
+ *  Orca's version, to warn when the image carries another. */
+export type JoinablePoolListResult = {
+  pools: JoinablePoolDetails[]
+  workerImage?: WorkerImage | null
+  coordinatorVersion?: string
+}
