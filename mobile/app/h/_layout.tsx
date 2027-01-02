@@ -50,6 +50,7 @@ import {
   MobileAgentHostContext,
   mobileAgentHostKey
 } from '../../src/agents/mobile-agent-host-context'
+import { MobileSecretRequestLayer } from '../../src/secret-requests/MobileSecretRequestDrawer'
 
 // Keep at least this much room for the detail pane when resizing the sidebar.
 const MIN_DETAIL_WIDTH = 320
@@ -293,6 +294,7 @@ export default function HostGroupLayout() {
             {Platform.OS !== 'web' && <BotCleanupWarning key={hostId} listShown={listShown} />}
             <MobileDictationPillLayer />
             <ThreadPutAsideToast />
+            <MobileSecretRequestLayer hostId={hostId} />
           </MobileDictationHostProvider>
         </StackSideArea>
       </HostProtocolGate>
