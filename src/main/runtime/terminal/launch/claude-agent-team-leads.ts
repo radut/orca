@@ -3,7 +3,7 @@ import {
   claudePaneAccountEnv,
   paneOverridesClaudeAccount
 } from '../../../claude-accounts/runtime-auth/pane-launch-account'
-import { LAUNCH_ACCOUNT_GRANT_ENV } from '../../../../shared/agent-accounts/launch-account-pin'
+import { LAUNCH_ACCOUNT_GRANT_ENV } from '#shared/agent-accounts/launch-account-pin'
 import {
   ensureClaudeAgentTeamsShimDir,
   resolveClaudeAgentTeamsShimBin

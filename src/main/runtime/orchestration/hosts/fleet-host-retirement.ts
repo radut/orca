@@ -1,10 +1,10 @@
 import type { FederationLeasesHost } from '../federation-leases-host'
-import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import {
   listEnvironments,
   removeEnvironment
-} from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
-import type { HostRemovedReason } from '../../../../shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
+} from '#shared/remote-runtime/host-store/runtime-environment-store'
+import type { HostRemovedReason } from '#shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import {
   notifyRuntimeEnvironmentRemoved,
   runAfterRuntimeEnvironmentRemoval
@@ -176,7 +176,7 @@ function revokeJoinIdentity(
 async function revokeGatewayAccess(runtime: RetireRuntime, environmentId: string): Promise<void> {
   try {
     const { revokeGatewayLaunchesOfEnvironment } =
-      await import('../../../credential-gateway/credential-gateway-runtime')
+      await import('./credential-gateway/credential-gateway-runtime')
     revokeGatewayLaunchesOfEnvironment(runtime, environmentId)
   } catch (error) {
     console.warn(

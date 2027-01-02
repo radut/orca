@@ -4,7 +4,7 @@ import {
   desktopWorkspaceSleepPlatform,
   installDesktopWorkspaceVmWaker
 } from '../../runtime/construction/desktop-workspace-services'
-import { wireFleetPieces } from './fleet-integration-wiring'
+import { wireFleetPieces } from '../../fleet/fleet-integration-wiring'
 import { wireRecipeWorkspaceRemoval } from '../../ephemeral-vm/recipe-workspace-removal-wiring'
 import { wireGitHubIssueLinkTitleFill } from '../../github/workspace-links/github-issue-link-title-wiring'
 import {
