@@ -38,13 +38,14 @@ export function useChatForkShellHandoff(input: {
       // The shell's sheet picks copy or recap; a copy's own gate is checked once it comes back.
       const started = fork.forkWith(
         message,
-        async (_agent, forkFrom) => {
+        async (_agent, forkFrom, retry) => {
           try {
             const answer = await call(chatForkShellParams(source, preset, forkFrom, recap))
             await settleShellAnswer(answer, source, forkFrom, {
               copyOffered: fork.copyOffered,
               runHere,
-              showToast: current.feedback.showToast
+              showToast: current.feedback.showToast,
+              retry
             })
           } catch (error) {
             const detail = error instanceof Error ? error.message.trim() : ''
