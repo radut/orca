@@ -1,5 +1,9 @@
 export type Obj = Record<string, unknown>
 const RESERVED = new Set(['__proto__', 'constructor', 'prototype'])
+export function hasOwn(o: object, k: PropertyKey): boolean {
+  // oxlint-disable-next-line eslint/prefer-object-has-own -- the phone page loads this before any route, and must run on iOS 15.1, which predates Object.hasOwn (iOS 15.4).
+  return Object.prototype.hasOwnProperty.call(o, k)
+}
 export const isReservedPrototypeKey = (k: string): boolean => RESERVED.has(k)
 export const isActualPlainObject = (v: unknown): v is Obj =>
   typeof v === 'object' &&
@@ -7,13 +11,13 @@ export const isActualPlainObject = (v: unknown): v is Obj =>
   !Array.isArray(v) &&
   (Object.getPrototypeOf(v) === Object.prototype || Object.getPrototypeOf(v) === null)
 export const ownValue = <T>(o: Readonly<Record<string, T>> | undefined, k: string): T | undefined =>
-  o && Object.hasOwn(o, k) ? o[k] : undefined
+  o && hasOwn(o, k) ? o[k] : undefined
 export function denseEvery(v: unknown, pred: (item: unknown, i: number) => boolean): boolean {
   if (!Array.isArray(v)) {
     return false
   }
   for (let i = 0; i < v.length; i += 1) {
-    if (!Object.hasOwn(v, i) || !pred(v[i], i)) {
+    if (!hasOwn(v, i) || !pred(v[i], i)) {
       return false
     }
   }
@@ -34,7 +38,7 @@ export function stripReservedDeep(v: unknown): unknown {
   if (Array.isArray(v)) {
     let out: unknown[] | null = null
     for (let i = 0; i < v.length; i += 1) {
-      const c = Object.hasOwn(v, i) ? stripReservedDeep(v[i]) : DROP_RESERVED
+      const c = hasOwn(v, i) ? stripReservedDeep(v[i]) : DROP_RESERVED
       out = c === DROP_RESERVED || c !== v[i] ? (out ?? v.slice(0, i)) : out
       if (out && c !== DROP_RESERVED) {
         out.push(c)
@@ -70,8 +74,8 @@ export function splitKnownKeys(
   const nestedExtras: Record<string, Obj> = {}
   for (const [k, e] of Object.entries(raw)) {
     if (!RESERVED.has(k)) {
-      if (Object.hasOwn(shape, k)) {
-        const sub = nested && Object.hasOwn(nested, k) ? splitKnownKeys(e, nested[k]) : null
+      if (hasOwn(shape, k)) {
+        const sub = nested && hasOwn(nested, k) ? splitKnownKeys(e, nested[k]) : null
         known[k] = sub ? sub.known : e
         if (sub) {
           nestedExtras[k] = sub.extras
@@ -86,17 +90,13 @@ export function splitKnownKeys(
 const sameJson = (a: unknown, b: unknown): boolean =>
   Object.is(a, b) ||
   (Array.isArray(a) && Array.isArray(b)
-    ? a.length === b.length && denseEvery(a, (v, i) => Object.hasOwn(b, i) && sameJson(v, b[i]))
+    ? a.length === b.length && denseEvery(a, (v, i) => hasOwn(b, i) && sameJson(v, b[i]))
     : isActualPlainObject(a) &&
       isActualPlainObject(b) &&
       Object.keys(a).length === Object.keys(b).length &&
-      Object.keys(a).every((k) => Object.hasOwn(b, k) && sameJson(a[k], b[k])))
+      Object.keys(a).every((k) => hasOwn(b, k) && sameJson(a[k], b[k])))
 export const isOpaqueEcho = (v: unknown, st: Obj | undefined, k: string) =>
-  v !== undefined &&
-  st !== undefined &&
-  Object.hasOwn(st, k) &&
-  noReservedDeep(v) &&
-  sameJson(v, st[k])
+  v !== undefined && st !== undefined && hasOwn(st, k) && noReservedDeep(v) && sameJson(v, st[k])
 const allEcho = (ex: Obj, prev: Obj | undefined) =>
   Object.entries(ex).every(([k, e]) => isOpaqueEcho(e, prev, k))
 export const splitMatchesStored = (
@@ -117,7 +117,7 @@ export const indexById = (st: unknown) =>
 function carryObj(next: Obj, ex: Obj, nested?: Record<string, Obj>): Obj {
   let out: Obj | undefined
   for (const [k, v] of Object.entries(ex)) {
-    if (v !== undefined && !Object.hasOwn(next, k)) {
+    if (v !== undefined && !hasOwn(next, k)) {
       ;(out ??= { ...next })[k] = v
     }
   }
