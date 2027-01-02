@@ -41,6 +41,8 @@ import type {
   AgentPickerDraft,
   AgentPickerEntry
 } from '../../../../shared/agent-launch/picker/agent-launch-picker'
+import { useAppStoreEntry } from '@/store/use-app-store-keys'
+import { projectAccountSaveKey } from './ProjectAccountRow'
 
 export type AgentLaunchSetupPanelProps = {
   entry: AgentPickerEntry
@@ -90,6 +92,8 @@ export function AgentLaunchSetupPanel(props: AgentLaunchSetupPanelProps) {
   const { entry, draft, getDraft, disabled } = props
   const state = useAgentLaunchSetupState(entry, draft, disabled, props.effortDefault ?? true)
   useDemandSetupModelEfforts(entry, state.currentModel)
+  const accountSaving =
+    useAppStoreEntry('projectAccountPinSaves', projectAccountSaveKey(entry)) === 'saving'
   const editDraft = (edit: AgentPickerEdit) => {
     const current = getDraft()
     if (current) {
@@ -114,7 +118,7 @@ export function AgentLaunchSetupPanel(props: AgentLaunchSetupPanelProps) {
       onPick={pickModel}
       onUse={() => {
         const current = getDraft()
-        if (current) {
+        if (current && !accountSaving) {
           props.onUse({
             ...acceptAgentPickerArguments(entry, current),
             surface: offeredSurface(entry, draft.surface)

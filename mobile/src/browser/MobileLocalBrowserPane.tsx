@@ -87,8 +87,9 @@ export function MobileLocalBrowserPane({
   const [addressFocused, setAddressFocused] = useState(false)
   const addressFocus = useNewBrowserTabAddressFocus(browserPageId)
 
-  const navigateToAddress = (): void => {
-    const next = normalizeBrowserUrl(addressValue)
+  // The submit event includes the final edit even before React renders it.
+  const navigateToAddress = (address: string): void => {
+    const next = normalizeBrowserUrl(address)
     if (!next) {
       return
     }
