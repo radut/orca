@@ -52,6 +52,7 @@ import {
 } from './provider-switch/agent-session-provider-switch'
 import type { AgentJournalCursor } from '#shared/agent-session/journal/agent-session-journal-identity'
 import { isRecord } from '../../validation/record'
+import { isAgentSessionAddedDirectories } from '../options/protocol/agent-session-add-directory'
 import { isNonNegativeSafeInteger } from '../../validation/non-negative-safe-integer'
 export { isAgentSessionOptions }
 export type { AgentSessionForkedFrom, AgentSessionProviderConversationTitle }
@@ -170,6 +171,8 @@ export type AgentSessionRecord = AgentSessionProviderSwitchFields & {
   /** Latest turn edge for lists that must not open conversation history. */
   lastTurn?: AgentSessionLastTurn
   launchArgs?: AgentSessionLaunchArgs
+  /** Absolute folders the user added with `/add-dir`; every later start of this chat passes them. */
+  addedDirectories?: string[]
   /** The chat this one was forked from; the marker after its inherited history derives from it. */
   /** The chat on another computer this one continues; rows up to `through` came along. */
   movedFrom?: {
@@ -344,6 +347,8 @@ export function isPersistedAgentSessionObservationRecord(
     (record.movedFrom === undefined || isMovedFrom(record.movedFrom)) &&
     hasValidOptionalConversationNamingFields(record) &&
     (record.launchArgs === undefined || isAgentSessionLaunchArgs(record.launchArgs)) &&
+    (record.addedDirectories === undefined ||
+      isAgentSessionAddedDirectories(record.addedDirectories)) &&
     hasValidOptionalProviderSwitchFields(record) &&
     !Object.hasOwn(record, 'launchEnv') &&
     isPersistedAgentSessionObservationLease(record.lease) &&
