@@ -1,5 +1,5 @@
 import * as z from 'zod'
-import { moveTabInOrder } from '../../../../src/shared/workspace-layout/tab-groups/tab-strip-rank'
+import { moveTabInOrder } from '#shared/workspace-layout/tab-groups/tab-strip-rank'
 import type { DragReorderMove } from '../../components/reorder/drag-reorder-positions'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../../transport/rpc/rpc-operation'

@@ -9,24 +9,24 @@ import { useThemedStyles } from '../../../theme/themed-styles'
 import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
 import { pressedStyle } from '../../../theme/mobile-theme'
 import { triggerSelection } from '../../../platform/haptics/haptics'
-import type { OrcaUiComponent } from '../../../../../src/shared/native-chat/cards/orca-ui-catalog'
+import type { OrcaUiComponent } from '#shared/native-chat/cards/orca-ui-catalog'
 import {
   orcaUiChoiceKey,
   orcaUiSendsAction
-} from '../../../../../src/shared/native-chat/cards/orca-ui-action-message'
+} from '#shared/native-chat/cards/orca-ui-action-message'
 import {
   orcaUiChoice,
   orcaUiLabel,
   orcaUiSlider,
   orcaUiTypedValue
-} from '../../../../../src/shared/native-chat/cards/orca-ui-component-view'
+} from '#shared/native-chat/cards/orca-ui-component-view'
 import {
   orcaUiBindingPath,
   orcaUiFailedChecks,
   resolveOrcaUiBoolean,
   resolveOrcaUiString,
   type OrcaUiScope
-} from '../../../../../src/shared/native-chat/cards/orca-ui-resolve'
+} from '#shared/native-chat/cards/orca-ui-resolve'
 import { cardStyles } from './mobile-native-chat-card-styles'
 import {
   useMobileNativeChatCardRender,

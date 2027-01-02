@@ -2,7 +2,7 @@ import {
   prepareNameSearchQuery,
   withNameSearchTypos,
   type NameSearchQuery
-} from '../../../../src/shared/palette-match/name-search-match'
+} from '#shared/palette-match/name-search-match'
 import { placeholderProjectRepos } from './placeholder-project-repos'
 import type { ProjectGroupSearchScope } from './workspace-list-search'
 import type { SectionRepo } from './workspace-list-types'

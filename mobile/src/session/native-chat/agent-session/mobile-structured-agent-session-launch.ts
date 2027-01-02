@@ -1,5 +1,5 @@
 import { agentSessionForkSourceFailureWords } from '../../../../../src/shared/agent-session/failures/agent-session-fork-source-failure-words'
-import { AGENT_SESSION_FORK_CREATE_TIMEOUT_MS } from '../../../../../src/shared/agent-session/lifecycle/operations/agent-session-fork-create-timeout'
+import { AGENT_SESSION_FORK_CREATE_TIMEOUT_MS } from '#shared/agent-session/lifecycle/operations/agent-session-fork-create-timeout'
 import { sayMobileAgentSessionFailure } from './agent-session-failure-copy'
 import type { TuiAgent } from '../../../../../src/shared/agent-launch/catalog/tui-agent'
 import type {

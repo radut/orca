@@ -1,8 +1,8 @@
 import {
   getRepoExecutionHostId,
   getSshTargetIdForExecutionHost
-} from '../../../../src/shared/execution-host/execution-host'
-import { isWslUncPath } from '../../../../src/shared/file-access/wsl-paths'
+} from '#shared/execution-host/execution-host'
+import { isWslUncPath } from '#shared/file-access/wsl-paths'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { nativeChatRepoListRead } from './mobile-runtime-repo-operations'
 

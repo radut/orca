@@ -1,4 +1,4 @@
-import type { AgentJournalRenderItem } from '../../../../../src/shared/agent-session/journal/agent-session-journal-types'
+import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import { useMobileUnresolvedFailureRows } from './use-mobile-unresolved-failure-rows'
 import { useMobileNativeChatResurrection } from './use-mobile-native-chat-resurrection'
 

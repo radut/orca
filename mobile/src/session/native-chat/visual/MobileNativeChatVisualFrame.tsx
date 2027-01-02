@@ -7,8 +7,8 @@ import {
   newNativeChatVisualChannel,
   readNativeChatVisualFrameMessage
 } from '../../../../../src/shared/native-chat/visuals/native-chat-visual-shell'
-import { createNativeChatVisualActionGate } from '../../../../../src/shared/native-chat/visuals/native-chat-visual-prompt'
-import { createNativeChatVisualHeightGovernor } from '../../../../../src/shared/native-chat/visuals/native-chat-visual-height-governor'
+import { createNativeChatVisualActionGate } from '#shared/native-chat/visuals/native-chat-visual-prompt'
+import { createNativeChatVisualHeightGovernor } from '#shared/native-chat/visuals/native-chat-visual-height-governor'
 import { openExternalLink } from '../../../platform/external-links/external-link'
 import { MobileNativeChatFollowUpSendContext } from '../transcript/follow-up/mobile-native-chat-follow-up-send'
 import { MotionView } from '../../../components/motion/css-transition'

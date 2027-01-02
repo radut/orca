@@ -2,14 +2,14 @@ import {
   hostAcceptsSettingWrite,
   readHostOwnedSetting,
   type HostOwnedSettings
-} from '../../../src/shared/settings/host-owned-settings'
-import { TERMINAL_THEME_CATALOG } from '../../../src/shared/terminal-themes/terminal-theme-catalog'
+} from '#shared/settings/host-owned-settings'
+import { TERMINAL_THEME_CATALOG } from '#shared/terminal-themes/terminal-theme-catalog'
 import {
   HOST_TERMINAL_PREFERENCE_KEYS,
   readHostTerminalPreference,
   type HostTerminalPreferenceKey,
   type HostTerminalPreferenceValue
-} from '../../../src/shared/settings/host-terminal-preferences'
+} from '#shared/settings/host-terminal-preferences'
 import { settingsField } from './mobile-settings-projection'
 
 export type HostTerminalThemeKey =

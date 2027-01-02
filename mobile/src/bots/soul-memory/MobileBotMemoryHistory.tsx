@@ -41,7 +41,7 @@ import { botMemoryHistory, botMemoryUndo, botSoulHistory } from './bot-memory-op
 import type { MemoryActions } from './MobileBotMemory'
 import { MobileBotChangedLines } from './MobileBotChangedLines'
 import { DisclosureChevron } from '../../components/list/DisclosureChevron'
-import { CLOCK_TIME, SHORT_MONTH_DAY } from '../../../../src/shared/i18n/regional-date-time-format'
+import { CLOCK_TIME, SHORT_MONTH_DAY } from '#shared/i18n/regional-date-time-format'
 
 const ICONS: Record<BotMemoryHistoryKind, LucideIcon> = {
   'tidy-up': Sparkles,

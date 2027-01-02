@@ -1,7 +1,7 @@
 import { act, create } from 'react-test-renderer'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { AI_VAULT_TERMINAL_FORK_CUT_CAPABILITY } from '../../../../../src/shared/ai-vault/resume/ai-vault-resume-preparation'
-import type { NativeChatMessage } from '../../../../../src/shared/native-chat/native-chat-types'
+import { AI_VAULT_TERMINAL_FORK_CUT_CAPABILITY } from '#shared/ai-vault/resume/ai-vault-resume-preparation'
+import type { NativeChatMessage } from '#shared/native-chat/native-chat-types'
 import type { MobileNativeChatFork } from './mobile-native-chat-fork-contract'
 import { useMobileNativeChatFork } from './use-mobile-native-chat-fork'
 

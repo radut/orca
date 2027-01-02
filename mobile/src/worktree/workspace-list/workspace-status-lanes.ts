@@ -1,12 +1,12 @@
-import { prGroupOfPsLinkedPR } from '../../../../src/shared/sidebar-list/feed-facts/workspace-review-facts'
-import type { WorkspaceStatusDefinition } from '../../../../src/shared/worktree/types'
-import { getWorkspaceStatusGroupKey } from '../../../../src/shared/workspace/status/workspace-statuses'
-import { getPlacedWorkspaceStatus } from '../../../../src/shared/workspace/status/workspace-status-placement'
+import { prGroupOfPsLinkedPR } from '#shared/sidebar-list/feed-facts/workspace-review-facts'
+import type { WorkspaceStatusDefinition } from '#shared/worktree/types'
+import { getWorkspaceStatusGroupKey } from '#shared/workspace/status/workspace-statuses'
+import { getPlacedWorkspaceStatus } from '#shared/workspace/status/workspace-status-placement'
 import {
   getPRLaneKey,
   PR_GROUP_ORDER,
   type PRGroupKey
-} from '../../../../src/shared/workspace-view/workspace-pr-groups'
+} from '#shared/workspace-view/workspace-pr-groups'
 import type { Translate } from '../../i18n/mobile-i18n'
 import type { Worktree } from './workspace-list-types'
 import { translateWorkspaceStatusLabel } from './workspace-status-label'

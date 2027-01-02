@@ -11,7 +11,7 @@ import type { RpcResponse } from '../../../transport/rpc/rpc-wire-types'
 import {
   chatForkSourceReason,
   type ChatForkSourceReason
-} from '../../../../../src/shared/ai-vault/fork-transfer/chat-fork-source-reason'
+} from '#shared/ai-vault/fork-transfer/chat-fork-source-reason'
 import { createdTerminalDesktopWarning } from '../mobile-session-terminal-reply-schema'
 
 export function hostSupportsMobileChatFork(

@@ -5,7 +5,7 @@ import { Plus } from 'lucide-react-native'
 import type {
   AgentLoginSlotView,
   AgentLoginView
-} from '../../../src/shared/agent-logins/agent-login-slot-types'
+} from '#shared/agent-logins/agent-login-slot-types'
 import { ListRow } from '../components/list/ListGroup'
 import { ConfirmModal } from '../components/sheets/ConfirmModal'
 import { TextInputModal } from '../components/sheets/TextInputModal'

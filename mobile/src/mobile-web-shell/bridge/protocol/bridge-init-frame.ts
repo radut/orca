@@ -26,7 +26,7 @@ import type { BridgeKeyboardMove } from '../page-geometry/bridge-keyboard-inset'
 import type { BridgeTerminalKeyRail } from '../native-capabilities/bridge-terminal-key'
 import type { HostStatusReply } from '../../../transport/hosts/host-status-reply-schema'
 import { isCompleteShellHostStatus } from '../../../transport/connection/proven-host-status'
-import { currentOsDateTimeRegion } from '../../../../../src/shared/i18n/regional-date-time-format'
+import { currentOsDateTimeRegion } from '#shared/i18n/regional-date-time-format'
 
 // Grant the intersection of implemented capabilities and route declarations, plus protocol fault. Use the same resolved list for init and enforcement; new names need no version bump.
 export const BRIDGE_NATIVE_GRANTS: readonly string[] = [

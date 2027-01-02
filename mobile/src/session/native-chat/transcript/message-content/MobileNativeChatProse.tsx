@@ -9,7 +9,7 @@ import {
 import { MobileNativeChatMarkdown } from './MobileNativeChatMarkdown'
 import { MobileMarkdownRemoteImageGate } from '../../../../components/markdown/blocks/MobileMarkdownRemoteImageGate'
 import { classifyRemoteChatImageUrl } from '#shared/native-chat/media/remote-chat-image-url'
-import { parseOrcaUiActionMessage } from '../../../../../../src/shared/native-chat/cards/orca-ui-action-message'
+import { parseOrcaUiActionMessage } from '#shared/native-chat/cards/orca-ui-action-message'
 import {
   isImageRefBlock,
   isTextBlock,

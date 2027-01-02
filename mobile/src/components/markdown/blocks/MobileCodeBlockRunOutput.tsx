@@ -1,6 +1,6 @@
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { Keyboard } from 'lucide-react-native'
-import type { CodeBlockRunState } from '../../../../../src/shared/code-block-terminal-run'
+import type { CodeBlockRunState } from '#shared/code-block-terminal-run'
 import { MobileOutputLinks } from '../links/MobileOutputLinks'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import { pressedStyle, radii, spacing, typography } from '../../../theme/mobile-theme'

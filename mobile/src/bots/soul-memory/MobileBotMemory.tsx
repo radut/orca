@@ -35,7 +35,7 @@ import { MobileBotTextButton } from '../core/MobileBotTextButton'
 import { botMemoryEdit, botMemoryForget, interpretBotMemoryEdit } from './bot-memory-operations'
 import { MobileBotMemoryHistory } from './MobileBotMemoryHistory'
 import type { BotMemoryTopic, BotMemoryTopics } from './use-bot-home-files'
-import { SHORT_MONTH_DAY } from '../../../../src/shared/i18n/regional-date-time-format'
+import { SHORT_MONTH_DAY } from '#shared/i18n/regional-date-time-format'
 
 // A file name, never translated.
 const MEMORY_FILE = 'MEMORY.md'
