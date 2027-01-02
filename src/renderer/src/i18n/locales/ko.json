@@ -31829,6 +31829,7 @@
   },
   "automations": {
     "botPaused": "{{bot}}이(가) 일시 중지되었습니다",
+    "turnedOff": "{{failedRuns}}번 실패하여 꺼짐",
     "runFailures": {
       "botProviderErrorNotSaved": "봇의 턴이 실패했지만 이번 실행에는 공급자의 오류가 저장되지 않았습니다. 원래 채팅에 더 자세한 내용이 있을 수 있습니다.",
       "providerDetail": "오류: {{detail}}",
@@ -36111,6 +36112,9 @@
       "webhookNeedsLook": "{{bot}}의 웹훅을 확인해야 합니다",
       "webhookRefusals": "\"{{automation}}\"이(가) 최근 10분 동안 호출 {{refused}}건을 거부했습니다. 예상하지 못한 호출이라면 일시 중지하세요.",
       "webhookHourlyCap": "\"{{automation}}\"이(가) 시간당 실행 한도 {{limit}}회에 도달해 이후 호출은 대기합니다. 멈추려면 일시 중지하세요.",
+      "automationTurnedOff": "\"{{automation}}\"이(가) 꺼졌습니다",
+      "automationTurnedOffBody": "{{failedRuns}}번 연속 실패했습니다. 마지막 오류: {{error}} 자동화에서 다시 켤 수 있습니다.",
+      "automationTurnedOffBodyNoError": "{{failedRuns}}번 연속 실패했습니다. 자동화에서 다시 켤 수 있습니다.",
       "notDelivered": "\"{{automation}}\"이(가) 결과를 전달하지 못했습니다."
     },
     "tools": {

@@ -25,6 +25,7 @@ import type { RunAgentShellReturn } from './run-agent-shell-return'
 import type { TerminalLimitSwitchOutcome } from '../../runtime/terminal/recovery/terminal-usage-limit'
 import { isLimitSwitchContinued } from '../../runtime/terminal/recovery/terminal-outcome-tracking'
 import { classifyClaudeTerminalAuthFailure } from '../../claude/structured/journal/claude-auth-error-classification'
+import { claudeStopFailureFact } from '../../claude/structured/journal/claude-usage-limits'
 
 type AutomationRunStatusRow = AgentTurnStatusRow &
   Partial<
@@ -138,7 +139,14 @@ function turnFailure(row: AutomationRunStatusRow): AutomationRunFailure {
   })
   const reported = row.mainAgent?.failure
   const detail = providerDetailLine(reported?.message?.trim() || reported?.error || '')
-  return { ...failure, ...automationRunProviderDetail(detail, [failure.error]) }
+  const usageLimited =
+    reported?.error === 'usage_limit_exceeded' ||
+    claudeStopFailureFact(reported, Date.now())?.kind === 'usageLimitReached'
+  return {
+    ...failure,
+    ...(usageLimited ? { usageLimited: true as const } : {}),
+    ...automationRunProviderDetail(detail, [failure.error])
+  }
 }
 
 /** The run's latest finished turn. Its reply is the full accepted one, else the status preview,

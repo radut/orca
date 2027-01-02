@@ -7460,6 +7460,7 @@
   },
   "automations": {
     "botPaused": "{{bot}} приостановлен",
+    "turnedOff": "Отключена после {{failedRuns}} неудачных запусков",
     "mobile": {
       "wslBridgeOffline": "Проекты {{distro}}, открытые из Windows, в офлайне. На компьютере перенесите их на хост {{distro}} или удалите из Orca. Если {{distro}} использует WSL 1, сначала преобразуйте его там: {{command}}",
       "wslBridgeOfflineDrive": "Проекты на дисках Windows, открытые через {{distro}}, в офлайне. На компьютере откройте их по пути на диске Windows или удалите из Orca.",

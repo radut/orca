@@ -32439,6 +32439,7 @@
   },
   "automations": {
     "botPaused": "{{bot}} está en pausa",
+    "turnedOff": "Desactivada tras {{failedRuns}} ejecuciones fallidas",
     "runFailures": {
       "botProviderErrorNotSaved": "El turno del bot falló, pero esta ejecución no guardó el error del proveedor. El chat original puede contener más detalles.",
       "providerDetail": "Error: {{detail}}",
@@ -36772,6 +36773,9 @@
       "webhookNeedsLook": "El webhook de {{bot}} necesita revisión",
       "webhookRefusals": "«{{automation}}» rechazó {{refused}} llamadas en los últimos 10 minutos. Si no las esperas, ponla en pausa.",
       "webhookHourlyCap": "«{{automation}}» alcanzó su límite de {{limit}} ejecuciones por hora; las demás llamadas esperan. Para detenerlas, ponla en pausa.",
+      "automationTurnedOff": "\"{{automation}}\" se desactivó",
+      "automationTurnedOffBody": "Falló {{failedRuns}} ejecuciones seguidas. Último error: {{error}} Vuelve a activarla en Automatizaciones.",
+      "automationTurnedOffBodyNoError": "Falló {{failedRuns}} ejecuciones seguidas. Vuelve a activarla en Automatizaciones.",
       "notDelivered": "«{{automation}}» no pudo entregar su resultado."
     },
     "tools": {

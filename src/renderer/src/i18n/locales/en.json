@@ -32862,6 +32862,7 @@
   },
   "automations": {
     "botPaused": "{{bot}} is paused",
+    "turnedOff": "Turned off after {{failedRuns}} failed runs",
     "externalManagers": {
       "onThisComputer": "{{providerLabel}} on this computer",
       "cliNotOnPath": "{{providerLabel}} jobs were found, but the {{provider}} CLI is not on PATH."
@@ -37124,7 +37125,10 @@
       "chatStopped": "{{bot}} stopped in a direct chat in {{app}}",
       "webhookNeedsLook": "{{bot}}'s webhook needs a look",
       "webhookRefusals": "\"{{automation}}\" refused {{refused}} calls in the last 10 minutes. If you don't expect them, pause it.",
-      "webhookHourlyCap": "\"{{automation}}\" reached its {{limit}} runs an hour; more calls wait. To stop them, pause it."
+      "webhookHourlyCap": "\"{{automation}}\" reached its {{limit}} runs an hour; more calls wait. To stop them, pause it.",
+      "automationTurnedOff": "\"{{automation}}\" was turned off",
+      "automationTurnedOffBody": "It failed {{failedRuns}} runs in a row. Last error: {{error}} Turn it back on in Automations.",
+      "automationTurnedOffBodyNoError": "It failed {{failedRuns}} runs in a row. Turn it back on in Automations."
     },
     "tools": {
       "pasteInvalid": "The paste is invalid.",

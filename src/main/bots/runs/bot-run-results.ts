@@ -149,6 +149,7 @@ export async function deliverBotRunResult(
     return {
       status: 'dispatch_failed',
       ...failed,
+      ...(ended.usageLimited ? { usageLimited: true as const } : {}),
       error: why ?? error,
       ...automationRunProviderDetail(ended.providerDetail, [why ?? error])
     }

@@ -180,6 +180,8 @@ export type AutomationRun = {
   errorParams?: Record<string, string | number>
   /** Redacted one-line provider error behind a failure's Details; older hosts omit it. */
   providerDetail?: string
+  /** It failed on its agent's usage limit, so it never counts toward turning the automation off. */
+  usageLimited?: true
   startedAt: number | null
   dispatchedAt: number | null
   /**
@@ -270,6 +272,7 @@ export type AutomationDispatchResult = Pick<
   errorCode?: string | null
   errorParams?: Record<string, string | number> | null
   providerDetail?: string | null
+  usageLimited?: true
   /** With `dispatched`: when the agent was handed the run, if not now. */
   dispatchedAt?: number
   /** Dispatch-start time, set once the launch produced a terminal or session; kept once recorded. */

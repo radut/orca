@@ -16,7 +16,7 @@ import { mobileTuiAgentLabel } from '../agents/mobile-tui-agents'
 import { BoldMatches } from '../bots/MobileBotPreviewMatches'
 import { buildAutomationSearchIndex, searchAutomations } from './automation-list-search'
 import { automationScheduleText } from './automation-schedule-label'
-import { automationBotPausedLabel } from './automation-next-run-label'
+import { automationBotPausedLabel, automationTurnedOffLabel } from './automation-next-run-label'
 import type { MobileAutomationRow } from './automation-reply-schema'
 
 /** New automation, for the search bar of a list beside its page: up in that narrow bar it would cut the title. */
@@ -198,6 +198,7 @@ export function automationRowSubtitle(
         subtitle: [
           automationScheduleText(automation, t, intlLocale),
           pausedBot && automationBotPausedLabel(pausedBot, t),
+          automationTurnedOffLabel(automation, t),
           project
         ]
           .filter(Boolean)

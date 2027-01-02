@@ -32897,6 +32897,7 @@
   },
   "automations": {
     "botPaused": "{{bot}} приостановлен",
+    "turnedOff": "Отключена после {{failedRuns}} неудачных запусков",
     "runFailures": {
       "botProviderErrorNotSaved": "Ход бота завершился с ошибкой, но этот запуск не сохранил ошибку провайдера. В исходном чате могут быть подробности.",
       "providerDetail": "Ошибка: {{detail}}",
@@ -37148,6 +37149,9 @@
       "webhookNeedsLook": "Вебхук {{bot}} требует внимания",
       "webhookRefusals": "«{{automation}}» отклонила вызовы ({{refused}}) за последние 10 минут. Если вы их не ждёте, приостановите её.",
       "webhookHourlyCap": "«{{automation}}» достигла предела в {{limit}} запусков в час; остальные вызовы ждут. Чтобы остановить их, приостановите её.",
+      "automationTurnedOff": "«{{automation}}» отключена",
+      "automationTurnedOffBody": "{{failedRuns}} запусков подряд завершились ошибкой. Последняя ошибка: {{error}} Включите её снова в разделе «Автоматизации».",
+      "automationTurnedOffBodyNoError": "{{failedRuns}} запусков подряд завершились ошибкой. Включите её снова в разделе «Автоматизации».",
       "notDelivered": "«{{automation}}» не удалось доставить результат."
     },
     "tools": {

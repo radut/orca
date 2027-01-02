@@ -31599,6 +31599,7 @@
   },
   "automations": {
     "botPaused": "{{bot}} duraklatıldı",
+    "turnedOff": "{{failedRuns}} başarısız çalıştırmadan sonra kapatıldı",
     "runFailures": {
       "botProviderErrorNotSaved": "Botun turu başarısız oldu ancak bu çalıştırmada sağlayıcının hatası kaydedilmedi. Asıl sohbette daha fazla ayrıntı olabilir.",
       "providerDetail": "Hata: {{detail}}",
@@ -34825,6 +34826,9 @@
       "webhookNeedsLook": "{{bot}} webhook’unun kontrol edilmesi gerekiyor",
       "webhookRefusals": "\"{{automation}}\" son 10 dakikada {{refused}} çağrıyı reddetti. Beklemiyorsanız duraklatın.",
       "webhookHourlyCap": "\"{{automation}}\" saatte {{limit}} çalıştırma sınırına ulaştı; diğer çağrılar bekliyor. Durdurmak için duraklatın.",
+      "automationTurnedOff": "\"{{automation}}\" kapatıldı",
+      "automationTurnedOffBody": "Art arda {{failedRuns}} çalıştırma başarısız oldu. Son hata: {{error}} Otomasyonlar bölümünden yeniden açabilirsiniz.",
+      "automationTurnedOffBodyNoError": "Art arda {{failedRuns}} çalıştırma başarısız oldu. Otomasyonlar bölümünden yeniden açabilirsiniz.",
       "notDelivered": "\"{{automation}}\" sonucunu iletemedi."
     },
     "tools": {

@@ -243,7 +243,13 @@ export function updateAutomationRun(
   if ('ignored' in guarded) {
     return guarded.ignored
   }
-  const { errorCode: _c, errorParams: _p, providerDetail: _d, ...current } = guarded.previous
+  const {
+    errorCode: _c,
+    errorParams: _p,
+    providerDetail: _d,
+    usageLimited: _u,
+    ...current
+  } = guarded.previous
   const now = Date.now()
   const workspaceId = result.workspaceId ?? current.workspaceId
   const workspaceDisplayName = Object.hasOwn(result, 'workspaceDisplayName')
@@ -283,6 +289,10 @@ export function updateAutomationRun(
         ? guarded.previous.error
         : (result.error ?? null),
     ...resultErrorCodeFields(result, guarded.previous),
+    ...(result.status === 'dispatch_failed' &&
+    (result.usageLimited ?? guarded.previous.usageLimited)
+      ? { usageLimited: true as const }
+      : {}),
     startedAt: current.startedAt ?? now,
     dispatchedAt:
       result.status === 'dispatched' ? (result.dispatchedAt ?? now) : current.dispatchedAt,

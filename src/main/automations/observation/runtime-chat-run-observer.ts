@@ -286,7 +286,7 @@ function createChatRunReader({
                   agentSessionFailureFact('usageLimitReached', { usageLimit: {} }),
                   'row'
                 )
-              finish({ status: 'dispatch_failed', error })
+              finish({ status: 'dispatch_failed', error, usageLimited: true })
             }
             continue
           }

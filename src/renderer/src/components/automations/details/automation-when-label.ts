@@ -36,6 +36,11 @@ export function automationBotPausedLabel(bot: string, t: Translate = translate):
   return t('automations.botPaused', '{{bot}} is paused', { bot })
 }
 
+/** Why an automation is off: its host turned it off after failed runs in a row. */
+function automationTurnedOffLabel(failedRuns: number, t: Translate = translate): string {
+  return t('automations.turnedOff', 'Turned off after {{failedRuns}} failed runs', { failedRuns })
+}
+
 /** What "Next run" says for a local automation, in the list and on its detail page. */
 export function automationNextRunDisplay(
   automation: Automation,
@@ -47,7 +52,9 @@ export function automationNextRunDisplay(
 ): AutomationNextRunDisplay {
   if (!automation.enabled) {
     return {
-      label: t('auto.components.automations.enablement.paused', 'Paused'),
+      label: automation.turnedOff
+        ? automationTurnedOffLabel(automation.turnedOff.failedRuns, t)
+        : t('auto.components.automations.enablement.paused', 'Paused'),
       scheduledAt: null
     }
   }

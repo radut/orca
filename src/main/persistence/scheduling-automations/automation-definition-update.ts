@@ -216,6 +216,11 @@ export function mergeAutomationUpdate(
     ),
     updatedAt: Date.now()
   } satisfies SentAutomation
+  // An edit is the user's answer to failed runs: the count starts over, and turning it on clears why it was off.
+  merged.failureStreakSince = merged.updatedAt
+  if (merged.enabled) {
+    delete merged.turnedOff
+  }
   if (retainContexts && !Object.hasOwn(current, 'sourceContext')) {
     delete merged.sourceContext
   }
