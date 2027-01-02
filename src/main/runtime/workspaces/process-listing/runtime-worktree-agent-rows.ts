@@ -8,6 +8,7 @@ import {
 import { windowlessAgentListVerdict } from './runtime-windowless-agent-verdict'
 
 import { runtimeWorktreeAgentRowForked } from './runtime-worktree-agent-row-fork'
+import { orderByTabStrip } from '../../../../shared/workspace-layout/tab-groups/tab-strip-rank'
 import type {
   RuntimeWorktreeAgentRow,
   RuntimeWorktreePsSummary
@@ -146,6 +147,8 @@ export function attachRuntimeWorktreeAgentRows(args: {
   threadOf?: ((source: RuntimeWorktreeAgentSource) => ThreadState | undefined) | null
   /** Each row's place in a thread list, given only to the owner. */
   placedAt?: ((source: RuntimeWorktreeAgentSource) => number) | null
+  /** A workspace's tab ranks; its rows follow the tab strip, as the desktop card's do. */
+  tabRanksOf?: (worktreeId: string) => ReadonlyMap<string, number>
 }): void {
   const { rowSources } = args
   const now = Date.now()
@@ -241,7 +244,15 @@ export function attachRuntimeWorktreeAgentRows(args: {
   appendEmptyChatTypes()
   for (const [summary, rows] of rowsBySummary) {
     rows.sort((a, b) => a.stateStartedAt - b.stateStartedAt)
-    summary.agents = rows
+    summary.agents = args.tabRanksOf
+      ? [
+          ...orderByTabStrip(
+            rows,
+            (row) => rowSources.get(row.paneKey)?.tabId,
+            args.tabRanksOf(summary.worktreeId)
+          )
+        ]
+      : rows
     let hasForegroundWorkingAgent = false
     const monitoringSources: RuntimeWorktreeAgentSource[] = []
     for (const row of rows) {
