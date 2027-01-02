@@ -47,6 +47,7 @@ import { MobileRepoIcon } from '../../components/icons/MobileRepoIcon'
 import { WorktreeAgentList } from '../agent-lineage/presentation/WorktreeAgentList'
 import { WorktreeMetaGlyphs, prStateColor } from './WorktreeMetaGlyphs'
 import { worktreeListRowStylesSheet } from './worktree-list-row-styles'
+import { WorktreeFilterHiddenBadge } from './WorktreeFilterHiddenBadge'
 import { PrStateIcon } from '../../source-control/review/status/PrStateIcon'
 import { WorktreeUnsavedName } from './WorktreeUnsavedName'
 import { SwipeRowActions } from '../../components/list/SwipeRowActions'
@@ -327,6 +328,7 @@ function WorktreeListRowComponent({
                     </Text>
                   </View>
                 )}
+                {view.filterHidden && <WorktreeFilterHiddenBadge />}
                 <WorktreeMetaGlyphs
                   presence={{
                     ...getWorktreeMetaGlyphPresence(item, cardDetails),

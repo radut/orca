@@ -133,13 +133,12 @@ function activateRemovalSuccessor(state: AppState, removed: RemovedActiveRow): b
     removed,
     getSidebarSleepingSweepRetainedIds()
   )
-  // Keep successor focus from replacing the removed row's spatial context or the user's filters.
+  // Keep successor focus from replacing the removed row's spatial context.
   return Boolean(
     successor &&
     runAsAutomaticWorkspaceOpen(() =>
       activateAndRevealWorktree(successor.id, {
         revealInSidebar: false,
-        clearSidebarFilters: false,
         executionHostId: successor.hostId
       })
     )
