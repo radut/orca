@@ -47,6 +47,7 @@ The first makes a child here of a parent on a server, the second a child on a se
 ORCA repo add --path <absolute path> --json
 ORCA repo add --path <absolute path> --kind folder --json
 ORCA repo hide --repo id:<repoId> --json
+ORCA repo remove --repo id:<repoId> --json
 ORCA repo set --repo id:<repoId> --external-worktree-visibility show --json
 ORCA repo set --repo id:<repoId> --browser-profile <id> --json
 ORCA repo set --repo id:<repoId> --agent-workspace-trust pre-trust --json
