@@ -74,6 +74,7 @@ export async function setupAskedChat({
       chatHandingOver: () => false,
       terminal: () => null,
       terminalHandingOver: () => false,
+      shellOpen: () => false,
       botDeleted: () => false
     },
     notices: async (taker) => {
