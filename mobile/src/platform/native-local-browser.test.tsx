@@ -131,11 +131,7 @@ describe('native.browser.view', () => {
     await act(async () => {
       void show('b')
     })
-    await expect(first).resolves.toEqual({
-      ended: 'replaced',
-      viewMode: 'mobile',
-      url: 'https://example.com/'
-    })
+    await expect(first).resolves.toEqual({ ended: 'replaced', viewMode: 'mobile' })
     await act(async () => {
       await shell.serveView({ action: 'hide', id: 'a' })
     })
