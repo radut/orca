@@ -9,6 +9,7 @@ import {
 } from './host-chat-settings-model'
 import { hostChatSettingsRead, hostChatSettingWrite } from './host-chat-settings-operations'
 import { createAnswerOrder } from './host-chat-answer-order'
+import { deletionKeys, isCleanupOptOut, replyKeeps } from './host-workspace-settings-sections'
 
 export type HostChatWriteNotice = 'failed' | 'unconfirmed' | 'unreadable'
 
@@ -158,20 +159,28 @@ export function useHostChatSettingsSync({
     }
   }, [unverified, queueUnverified])
 
-  function write<K extends HostChatSettingKey>(key: K, value: HostChatSettings[K]): Promise<void> {
+  // An empty change names no value: the host only finishes saving its current cleanup choice.
+  function write(change: Partial<HostChatSettings> = {}): Promise<void> {
     if (!client || !settings) {
       return Promise.resolve()
     }
+    const keys = Object.keys(change).filter(
+      (key): key is HostChatSettingKey => isHostChatSettingKey(key) && change[key] !== undefined
+    )
+    const optOut = keys.some((key) => isCleanupOptOut(key, change[key]))
     return mutate(async (epoch) => {
       const previous = settingsRef.current
       if (!previous) {
         return
       }
+      const guess = { ...previous, ...change }
+      // Cleanup choices still unsaved must hold too, or an unrelated reply would flip them back unnoticed.
+      const chosen = [...keys, ...(previous.historyCleanupUnsaved ? deletionKeys(previous) : [])]
       answers.landNow()
-      showSettings(client, { ...previous, [key]: value }, epoch)
+      showSettings(client, guess, epoch)
       const writeGeneration = client.getGeneration?.()
       try {
-        const reply = await hostChatSettingWrite.request(client, { [key]: value })
+        const reply = await hostChatSettingWrite.request(client, change)
         const verdict = hostChatSettingWrite.interpret(reply)
         if (!verdict.accepted || !verdict.value) {
           throw new Error('refused')
@@ -183,7 +192,9 @@ export function useHostChatSettingsSync({
           // The reply is current, so a failed reread no longer applies; another editor may have replaced the pick.
           if (epoch === acquisition.current) {
             setReadFailed(false)
-            setWriteNotice((notice) => (verdict.value[key] === value ? notice : 'unconfirmed'))
+            const kept = verdict.value
+            const keepsAll = chosen.every((name) => replyKeeps(kept, name, guess[name]))
+            setWriteNotice((notice) => (keepsAll ? notice : 'unconfirmed'))
           }
           return
         }
@@ -193,6 +204,10 @@ export function useHostChatSettingsSync({
       // A reconnect since started over: this write's outcome belongs to the old connection.
       if (epoch !== acquisition.current) {
         return
+      }
+      if (optOut && settingsRef.current) {
+        // Kept until the host's own snapshot replaces it, in case the reread fails too.
+        showSettings(client, { ...settingsRef.current, historyCleanupUnsaved: true }, epoch)
       }
       // The host may have saved it: keep the lock until it reports what it kept.
       setUnverified(true)
