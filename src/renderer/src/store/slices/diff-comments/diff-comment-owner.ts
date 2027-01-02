@@ -1,5 +1,8 @@
 import type { DiffComment } from '../../../../../shared/file-review/diff-comment-types'
-import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
+import {
+  toRuntimeExecutionHostId,
+  type ExecutionHostId
+} from '../../../../../shared/execution-host/execution-host'
 import {
   authorityKey,
   type HostAuthority
@@ -120,6 +123,15 @@ export function diffCommentOwnerKey(owner: DiffCommentOwner): string {
 /** Where a note's card keeps the text typed into its edit box; the text outlives the card. */
 export function diffCommentEditKey(owner: DiffCommentOwner | null, commentId: string): string {
   return `note-edit:${owner ? diffCommentOwnerKey(owner) : ''}:${commentId}`
+}
+
+/** The host serving the captured copy, so a lookup by workspace id does not fall back to the active selection's host. */
+export function diffCommentOwnerHostId(owner: DiffCommentOwner): ExecutionHostId {
+  if (owner.kind === 'folder') {
+    return owner.executionHostId
+  }
+  const { endpoint, at } = owner.authority
+  return endpoint.kind === 'self' ? at : toRuntimeExecutionHostId(endpoint.environmentId)
 }
 
 /** A captured folder copy's catalog record, only while the captured endpoint still serves it: reads, mutations, the queue and rollback all use this one lookup. */
