@@ -19,6 +19,7 @@ type NewWorkspaceComposerFooterProps = Pick<
   | 'createDisabled'
   | 'creating'
   | 'primaryActionLabel'
+  | 'existingWorkspace'
 > & {
   submitShortcutModifierLabel: string
   createDisabledReason?: string
@@ -33,6 +34,7 @@ export function NewWorkspaceComposerFooter({
   createDisabled,
   creating,
   primaryActionLabel,
+  existingWorkspace,
   submitShortcutModifierLabel,
   createDisabledReason
 }: NewWorkspaceComposerFooterProps): React.JSX.Element {
@@ -105,7 +107,9 @@ export function NewWorkspaceComposerFooter({
                 creating && 'invisible opacity-0'
               )}
             >
-              {t('auto.components.NewWorkspaceComposerFooter.create', 'Create')}
+              {existingWorkspace
+                ? t('auto.components.NewWorkspaceComposerFooter.start', 'Start')
+                : t('auto.components.NewWorkspaceComposerFooter.create', 'Create')}
               <ButtonKeyHint modifierLabel={submitShortcutModifierLabel} />
             </span>
             <span
