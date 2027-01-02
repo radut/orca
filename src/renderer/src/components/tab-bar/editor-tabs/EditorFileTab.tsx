@@ -37,6 +37,7 @@ import { EditorFileTabIcon, TabLeadingIcon, type TabLeadingIconSpec } from '../s
 import type { EditorFileTabProps } from './editor-file-tab-props'
 import { appStoreActions } from '@/store/actions'
 import { focusFrontPane } from '@/components/tab-group/front-pane-focus'
+import { TabShortcutDigitBadge } from '../strip/TabShortcutDigitBadge'
 
 export default function EditorFileTab({
   file,
@@ -369,6 +370,7 @@ export default function EditorFileTab({
             handleMenuOpenChange(true)
           }}
         >
+          <TabShortcutDigitBadge tabId={file.tabId ?? file.id} />
           {isRenaming || menuOpen ? (
             tabRoot
           ) : (
