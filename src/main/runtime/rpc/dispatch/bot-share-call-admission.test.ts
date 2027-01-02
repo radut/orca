@@ -644,6 +644,7 @@ describe('the share guard', () => {
         'agentSession.queuedMessageDelete',
         'agentSession.queuedMessageEditHold',
         'agentSession.queuedMessageMove',
+        'agentSession.queuedMessageSchedule',
         'agentSession.queuedMessageSend',
         'agentSession.queuedMessageUpdate',
         'agentSession.queuedMessagesResume',

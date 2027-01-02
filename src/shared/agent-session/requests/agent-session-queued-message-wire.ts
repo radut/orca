@@ -4,11 +4,30 @@ import type { UnreadAgentSessionFailureFact } from '../failures/agent-session-fa
 import type { AgentJournalMessageItem } from '../journal/agent-session-journal-types'
 import type { StructuredAgentId } from '../lifecycle/provider-handles/agent-session-provider-handle'
 import type { BotItemOwner } from '../../bots/items/bot-item-owner'
+import {
+  readScheduledSendHold,
+  scheduledSendHoldReason,
+  type ScheduledSendHoldReason
+} from './agent-session-scheduled-send'
 
 /** The draft could not be converted into a send; an explicit Send retries it. */
 export const QUEUED_MESSAGE_PAUSED_SEND_FAILED = 'send_failed' as const
 
-export type AgentSessionQueuedMessagePausedReason = typeof QUEUED_MESSAGE_PAUSED_SEND_FAILED
+/** A scheduled reason carries its send time; older clients show it as a plain hold. */
+export type AgentSessionQueuedMessagePausedReason =
+  | typeof QUEUED_MESSAGE_PAUSED_SEND_FAILED
+  | ScheduledSendHoldReason
+
+/** The hold reasons a client is told; unknown stored reasons stay plain holds. */
+export function queuedMessagePausedReasonFields(holdReason: string | null): {
+  pausedReason?: AgentSessionQueuedMessagePausedReason
+} {
+  if (holdReason === QUEUED_MESSAGE_PAUSED_SEND_FAILED) {
+    return { pausedReason: holdReason }
+  }
+  const scheduled = readScheduledSendHold(holdReason)
+  return scheduled ? { pausedReason: scheduledSendHoldReason(scheduled.at, scheduled.missed) } : {}
+}
 
 /** Stop/failure pause automatic sends until Resume or a new turn starts; other agents' mail still runs, except after a usage limit. A restart holds the person's earlier cards until Resume or their next send, while other agents' mail runs. Send-now delivers one card; others wait for that turn. /clear holds are unpublished. Unknown reasons render a plain pause. */
 export type AgentSessionQueuePause = { reason: 'stopped' | 'failed' | 'restarted' }
@@ -107,6 +126,10 @@ export type AgentSessionQueuedMessage = {
   /** Waiting mail with no agent or model of its own. Older hosts omit this even without a pick. */
   unpickedAgentMail?: true
 }
+
+export type AgentSessionQueuedMessageScheduleResult =
+  | { status: 'scheduled'; messageId: string; sendAt: number }
+  | { status: 'gone' | 'not-scheduled'; messageId: string }
 
 /** Removal from the published list is the outcome; no reply body/text or re-ask after a lost answer. */
 export type AgentSessionQueuedMessageDeleteResult =

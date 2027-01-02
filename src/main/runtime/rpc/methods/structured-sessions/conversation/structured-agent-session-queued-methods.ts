@@ -14,6 +14,7 @@ import {
 import { QueuedMessagesResumeParams } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-params'
 import {
   QueuedMessageDeleteParams,
+  QueuedMessageScheduleParams,
   QueuedMessageSendParams,
   QueuedMessagesSendAllParams
 } from '../../../../../../shared/rpc-contract/structured-agent-session/structured-agent-session-core-params'
@@ -115,6 +116,18 @@ export const STRUCTURED_AGENT_SESSION_QUEUED_METHODS = [
     params: QueuedMessageMoveParams,
     handler: async (params, ctx): Promise<RpcResultByMethod['agentSession.queuedMessageMove']> =>
       requireSessionHost(ctx, params.envelope.sessionId).queued.queuedMessageMove(
+        callerFor(ctx),
+        params
+      )
+  }),
+  defineMethod({
+    name: 'agentSession.queuedMessageSchedule',
+    permission: 'workspace',
+    share: SHARE_BY_ENVELOPE_SESSION,
+    callers: { phone: 'execution-host', teammate: MEMBER_SCOPED },
+    params: QueuedMessageScheduleParams,
+    handler: async (params, ctx) =>
+      requireSessionHost(ctx, params.envelope.sessionId).queued.queuedMessageSchedule(
         callerFor(ctx),
         params
       )
