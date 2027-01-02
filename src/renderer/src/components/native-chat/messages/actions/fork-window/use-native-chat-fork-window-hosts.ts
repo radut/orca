@@ -15,14 +15,14 @@ import {
 import {
   isRuntimeHostContactRevoked,
   lastVerifiedRuntimeStatus
-} from '../../../../../../../shared/remote-runtime/host-status/runtime-host-status'
+} from '#shared/remote-runtime/host-status/runtime-host-status'
 import {
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId,
   toRuntimeExecutionHostId,
   type ExecutionHostId
-} from '../../../../../../../shared/execution-host/execution-host'
-import type { Worktree } from '../../../../../../../shared/worktree/types'
+} from '#shared/execution-host/execution-host'
+import type { Worktree } from '#shared/worktree/types'
 import type { FolderWorkspace } from '../../../../../../../shared/folder-workspaces/folder-workspace-types'
 import { getFolderWorkspaceWorktree } from '../../../../../../../shared/folder-workspaces/folder-workspace-worktree'
 import type { ProjectGroup } from '../../../../../../../shared/project/groups/project-group-types'
