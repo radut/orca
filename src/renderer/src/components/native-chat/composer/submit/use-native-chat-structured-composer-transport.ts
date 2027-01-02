@@ -25,6 +25,10 @@ import { useAppStore } from '@/store/index'
 import { structuredAgentSessionDraftScopeKey } from '@/store/native-chat/drafts/native-chat-draft-scope'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { nativeChatShowsPromptSuggestions } from '../../../../../../shared/native-chat/settings/native-chat-appearance-settings'
+import {
+  canSaveNativeChatMarkdown,
+  exportNativeChatMarkdown
+} from '../../pane/actions/native-chat-markdown-export'
 
 function nativeChatSessionAttachmentNotReadyNotice(
   agent: AgentType,
@@ -171,6 +175,18 @@ export function useNativeChatStructuredComposerTransport(args: {
           : undefined,
       mcpPanel,
       fork: nativeChatForkCommand({ fork, sideChat }, controller.isWorking, props.agent),
+      ...(worktreeId && transportEnabled && canSaveNativeChatMarkdown()
+        ? {
+            exportMarkdown: {
+              run: (requestedName?: string) =>
+                void exportNativeChatMarkdown(
+                  { worktreeId, sessionId: props.sessionId },
+                  'save',
+                  requestedName
+                )
+            }
+          }
+        : {}),
       capturePresentation: controller.capturePresentation,
       ...(sideChat ? { sideChat } : {}),
       send: (text, attachments, ...request) => {

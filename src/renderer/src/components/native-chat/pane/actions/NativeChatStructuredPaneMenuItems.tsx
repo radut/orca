@@ -11,6 +11,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { NativeChatProviderSessionIdMenuItem } from './NativeChatProviderSessionIdMenuItem'
 import { NativeChatCopyOrcaSessionIdMenuItem } from './NativeChatCopyOrcaSessionIdMenuItem'
 import { ChatPaneControls } from './ChatPaneControls'
+import { NativeChatMarkdownExportMenuItems } from './NativeChatMarkdownExportMenuItems'
 import { useStructuredChatPaneActions } from './use-structured-chat-pane-actions'
 import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
 
@@ -47,6 +48,11 @@ export function NativeChatStructuredPaneMenuItems({
         {...pane}
         lockedHome={actions.lockedHome}
         showFocus={actions.hasFocusTarget()}
+      />
+      <DropdownMenuSeparator />
+      <NativeChatMarkdownExportMenuItems
+        subject={{ worktreeId: pane.worktreeId, sessionId: pane.sessionId }}
+        menuKind="dropdown"
       />
       {providerSessionId || resolveOrcaSessionId ? (
         <>
