@@ -66,7 +66,6 @@ const StateFile = lazyZodSchema(() =>
 
 export type AgentLoginStoredLogin = z.infer<typeof StoredLogin>
 export type AgentLoginRecord = z.infer<typeof AgentRecord>
-export type AgentLoginCustomAgent = z.infer<typeof CustomAgent>
 export type AgentLoginStateFile = z.infer<typeof StateFile>
 
 const EMPTY: AgentLoginStateFile = { version: 1, agents: {}, custom: [] }
