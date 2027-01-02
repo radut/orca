@@ -326,7 +326,7 @@ export function TerminalPaneSurface({ groups }: { groups: TerminalPaneGroups }):
             }
             onCopyTerminalId={() => void contextMenu.onCopyTerminalId()}
             onCopyPaneId={contextMenu.onCopyPaneId}
-            {...terminalPaneMenuAgentIdProps(contextMenu, menuAgentIds)}
+            {...terminalPaneMenuAgentIdProps(contextMenu, menuAgentIds, worktreeId)}
           />
         </Suspense>
       ) : null}

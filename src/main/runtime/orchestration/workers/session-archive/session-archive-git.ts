@@ -290,3 +290,13 @@ export async function findRestoredWorktree(
   }
   return null
 }
+
+/** The remote default branch a worktree's commits are cut against, so a bundle holds only its own work. */
+export async function defaultBaseRef(cwd: string): Promise<string | null> {
+  const remoteHead = await gitOrNull(cwd, ['rev-parse', '--abbrev-ref', 'origin/HEAD'])
+  if (remoteHead && remoteHead !== 'origin/HEAD') {
+    return remoteHead
+  }
+  const main = await gitOrNull(cwd, ['rev-parse', '--verify', '-q', 'refs/remotes/origin/main'])
+  return main ? 'origin/main' : null
+}
