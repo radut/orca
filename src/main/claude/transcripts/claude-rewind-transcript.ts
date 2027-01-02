@@ -13,6 +13,7 @@ import {
 import { durableWriteTempPath } from '../../filesystem/durable-file-write'
 import type { ClaudeForkCheckpoint } from './claude-conversation-fork-boundary'
 import type { ClaudeConversationForkWork } from './claude-conversation-fork-worker-entry'
+import { ClaudeForkMessageMissingError } from './claude-fork-message-missing-error'
 
 type ConversationCopy = {
   sessionId: string
@@ -74,8 +75,11 @@ export async function materializeClaudeConversationTranscript(input: {
           result?: ConversationCopy | null
           error?: string
           notCopied?: AgentConversationNotCopiedError['reason']
+          messageMissing?: boolean
         }) => {
-          if (message.error) {
+          if (message.error && message.messageMissing && !input.rewind) {
+            reject(new ClaudeForkMessageMissingError())
+          } else if (message.error) {
             reject(
               message.notCopied && !input.rewind
                 ? new AgentConversationNotCopiedError(message.error, message.notCopied)

@@ -19,6 +19,10 @@ import {
 } from '#shared/file-access/wsl-paths'
 import { wslDistroForPath } from '../wsl/filesystem/wsl-unc-access-gate'
 import { historySessionPath } from './discovery/history-session-path'
+import {
+  ChatForkSourceError,
+  ChatForkSourceUnavailableError
+} from './fork-transfer/chat-fork-source-error'
 
 /** A chat saved inside WSL resumes under its distro's Linux path, so its bucket is named from that path. */
 function claudeCwdForSource(filePath: string, cwd: string | undefined): string | undefined {
@@ -39,8 +43,9 @@ export async function copyTerminalChatForkCut(
   }
   // An uncut fallback would hand back messages after the requested point.
   if (!args.fork || args.agent !== 'claude' || !args.sessionId) {
-    throw new Error(
-      'This chat cannot be forked at that message. Open the chat again and try again.'
+    throw new ChatForkSourceError(
+      'This chat cannot be forked at that message. Open the chat again and try again.',
+      'cut-unsupported'
     )
   }
   const sourcePath = await historySessionPath(
@@ -63,8 +68,9 @@ export async function copyTerminalChatForkCut(
     ...(args.destinationCwd !== undefined ? { rewriteCwd: args.destinationCwd } : {})
   })
   if (!copy) {
-    throw new Error(
-      'Claude could not find this message in the saved chat. Open the chat again and try again.'
+    throw new ChatForkSourceError(
+      'Claude could not find this message in the saved chat. Open the chat again and try again.',
+      'message-missing'
     )
   }
   return {
@@ -125,7 +131,7 @@ export async function prepareTerminalChatForkForWorkspace(
       }
     }
   }
-  throw new Error('chat_fork_source_unavailable')
+  throw new ChatForkSourceUnavailableError('transcript-missing')
 }
 
 /** A terminal Claude chat's transcript, found by session id among this host's Claude homes. */
