@@ -2,14 +2,18 @@ import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
 import { launchAgentSessionContinuation } from '@/lib/agent-session/launch/continuation/launch-agent-session-continuation'
-import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
+import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import {
   buildChatForkRecap,
   type ChatForkRecapScope
 } from '#shared/agent-session/conversation-context/chat-fork-recap'
 import type { ChatForkSurface } from '#shared/native-chat/chat-fork-path'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
-import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import {
+  LOCAL_EXECUTION_HOST_ID,
+  parseExecutionHostId,
+  type ExecutionHostId
+} from '#shared/execution-host/execution-host'
 import type { NativeChatForkWindowSource } from './native-chat-fork-window-source'
 
 /** The hand-off recap of the chat through the fork point, built here without asking any model;
@@ -58,10 +62,16 @@ export async function runNativeChatRecapFork(input: {
   if (input.signal?.aborted) {
     return false
   }
-  const worktree = useAppStore.getState().getKnownWorktreeById(input.worktreeId)
+  const { worktree, hostId } = recapWorkspace(input.worktreeId, input.hostId)
   // The launch owns itself from here: showing the destination hides the window, whose cleanup aborts its signal.
-  if (input.reveal !== false) {
-    activateAndRevealWorktree(input.worktreeId, { sidebarRevealBehavior: 'auto' })
+  if (
+    input.reveal !== false &&
+    !activateAndRevealWorkspace(input.worktreeId, {
+      executionHostId: hostId,
+      sidebarRevealBehavior: 'auto'
+    })
+  ) {
+    return false
   }
   return launchAgentSessionContinuation({
     agent: input.agent,
@@ -71,11 +81,26 @@ export async function runNativeChatRecapFork(input: {
     launchChoice: {
       agent: input.agent,
       route: input.openAs === 'chat' ? 'structured-native-chat' : 'terminal-tui',
-      executionHostId: input.hostId,
+      executionHostId: hostId,
       requestedSurface: input.openAs
     },
     launchSource: 'native_chat',
     keepPromptUnsent: true,
     ...(input.name ? { name: input.name } : {})
   })
+}
+
+/** The workspace a recap opens in and the host that owns it: this app's host also runs its SSH
+ *  workspaces, whose rows belong to their `ssh:` host. */
+function recapWorkspace(worktreeId: string, pickedHostId: ExecutionHostId) {
+  const state = useAppStore.getState()
+  const picked = state.getKnownWorktreeById(worktreeId, pickedHostId)
+  if (picked || pickedHostId !== LOCAL_EXECUTION_HOST_ID) {
+    return { worktree: picked, hostId: pickedHostId }
+  }
+  const worktree = state.getKnownWorktreeById(worktreeId)
+  const owner = parseExecutionHostId(worktree?.hostId)
+  return owner?.kind === 'ssh'
+    ? { worktree, hostId: owner.id }
+    : { worktree: undefined, hostId: pickedHostId }
 }

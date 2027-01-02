@@ -1,4 +1,4 @@
-import { activateAndRevealWorktree } from '@/lib/workspace/activation/worktree-activation'
+import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { useAppStore } from '@/store'
 import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import type { ExecutionHostId } from '#shared/execution-host/execution-host'
@@ -85,13 +85,10 @@ async function runSameHostFork(
       await source.request(throughItemId, { question }, destination, undefined, chatName)
     )
   }
-  const opened = started(
-    await source.request(throughItemId, undefined, destination, draft, chatName)
-  )
-  if (opened) {
-    activateAndRevealWorktree(workspace.worktreeId, { sidebarRevealBehavior: 'auto' })
+  if (!activateAndRevealWorkspace(workspace.worktreeId, { sidebarRevealBehavior: 'auto' })) {
+    return false
   }
-  return opened
+  return started(await source.request(throughItemId, undefined, destination, draft, chatName))
 }
 
 /** The workspace a relayed copy or a recap opens in; a new worktree is created for it here. */
