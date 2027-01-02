@@ -59,8 +59,10 @@ export class ChatAgentWatchdogPart implements ChatAgentWatch {
     this.kickChatAgentHeartbeat()
   }
 
+  /** Inventory files a terminal that survived a host restart here, not through a registration. */
   notePtyWorkspaceAssigned(pty: RuntimePtyWorktreeRecord): void {
     this.chatAgentHydration.note(pty)
+    this.kickChatAgentHeartbeat()
   }
 
   noteShellCommandFinished(ptyId: string, exitCode: number | null, markedAt: StopMoment): void {
