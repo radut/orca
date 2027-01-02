@@ -26,6 +26,7 @@ import { mobileTuiAgentLabel } from '../agents/mobile-tui-agents'
 import type { MobileAutomationRow } from './automation-reply-schema'
 import type { AutomationEditorSection } from './AutomationEditor'
 import { automationStylesSheet } from './automation-styles'
+import { mobileRunSessionPolicyText } from './run-session-copy'
 
 export function AutomationDetail(props: {
   row: MobileAutomationRow
@@ -140,6 +141,12 @@ export function AutomationDetail(props: {
               {...drill('where')}
             />
           </>
+        )}
+        {automation.bot ? null : (
+          <ListRow
+            title={t('automations.mobile.runSession.policyRow', 'Close run session')}
+            value={mobileRunSessionPolicyText(automation.runSessionClose, t, intlLocale)}
+          />
         )}
       </SettingsSection>
       <SettingsSection title={t('automations.mobile.instructions', 'Instructions')}>

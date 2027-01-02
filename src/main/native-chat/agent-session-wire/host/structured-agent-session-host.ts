@@ -2,6 +2,7 @@ import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { workspaceConversationKeys } from '../../../runtime/agent-session/records/agent-session-conversation-key-index'
 import type { ChatMoveCut } from '#shared/native-chat/chat-move-reason'
 import * as usageLimit from '../recovery/structured-agent-session-host-background'
+import { readState as readUsageLimitState } from '../recovery/structured-agent-session-usage-limit-read'
 import { createStructuredAgentSessionConversationReads } from './structured-agent-session-conversation-reads'
 import { createStructuredAgentSessionHostContexts } from './structured-agent-session-host-contexts'
 import { continuationContextReader as contextReader } from '../recovery/structured-agent-session-continuation-context'
@@ -409,9 +410,7 @@ export class StructuredAgentSessionHost {
   private readonly idleCompaction = usageLimit.startIdleCompaction(this.mutationContext, this)
   readStatusSummary = this.clientDelivery.readStatusSummary
   willAskAgain = this.clientDelivery.turnCompletionFeed.reopened.willAsk
-  /** The usage-limit continue as the journal stands now, ahead of the next status publish. */
-  readUsageLimitContinue = async (id: string) =>
-    this.usageLimitContinue.readState(id, await this.clientDelivery.readUsageLimitCut(id, true))
+  readUsageLimitContinue = readUsageLimitState(this, this.clientDelivery.readUsageLimitCut)
   publishedWork = this.clientDelivery.readPublishedWork
 
   private collaborators = this.contexts.collaborators
