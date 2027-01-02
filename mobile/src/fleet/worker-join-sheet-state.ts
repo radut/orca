@@ -1,0 +1,28 @@
+import { useMemo, useState } from 'react'
+import type {
+  JoinablePoolDetails,
+  JoinedWorker,
+  WorkerJoinLinkCreateResult
+} from '../../../src/shared/orchestration/worker-join/worker-join-contract'
+
+/** The worker-join sheet open now; Remove and Delete pool pass through a confirm. */
+export type WorkerJoinSheet =
+  | { kind: 'linkTtl' }
+  | { kind: 'linkResult'; result: WorkerJoinLinkCreateResult }
+  | { kind: 'links' }
+  | { kind: 'worker'; worker: JoinedWorker }
+  | { kind: 'remove'; worker: JoinedWorker }
+  | { kind: 'pool'; details: JoinablePoolDetails }
+  | { kind: 'deletePool'; pool: string }
+  | { kind: 'createPool' }
+
+export type WorkerJoinSheets = {
+  sheet: WorkerJoinSheet | null
+  open: (sheet: WorkerJoinSheet) => void
+  close: () => void
+}
+
+export function useWorkerJoinSheets(): WorkerJoinSheets {
+  const [sheet, setSheet] = useState<WorkerJoinSheet | null>(null)
+  return useMemo(() => ({ sheet, open: setSheet, close: () => setSheet(null) }), [sheet])
+}
