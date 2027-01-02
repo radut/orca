@@ -212,7 +212,8 @@
       "skipped_other": "{{count}} transcripts ignorés",
       "title": "Historique des agents",
       "unknownHostPlatform": "Impossible de déterminer la plateforme de l'hôte.",
-      "workspace": "Espace de travail"
+      "workspace": "Espace de travail",
+      "waitingForHost": "En attente de l'hôte…"
     },
     "resumeTarget": {
       "differentHost": "Cette discussion appartient à un autre hôte. Ouvrez un espace de travail sur le même hôte pour la reprendre.",
