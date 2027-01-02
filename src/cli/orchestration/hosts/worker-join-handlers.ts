@@ -7,6 +7,7 @@ import { RuntimeClientError } from '../../runtime/connection/types'
 import { WORKER_JOIN_METHODS } from '../../../shared/orchestration/worker-join/worker-join-methods'
 import type {
   JoinedWorkerListResult,
+  WorkerChart,
   WorkerImage,
   WorkerJoinLinkListResult
 } from '../../../shared/orchestration/worker-join/worker-join-contract'
@@ -59,11 +60,15 @@ function formatWorkers({ workers }: JoinedWorkerListResult): string {
     .join('\n')
 }
 
-type WorkerImageStatus = { workerImage: WorkerImage | null; coordinatorVersion?: string }
+type WorkerImageStatus = {
+  workerImage: WorkerImage | null
+  workerChart?: WorkerChart | null
+  coordinatorVersion?: string
+}
 
-function formatWorkerImage({ workerImage, coordinatorVersion }: WorkerImageStatus): string {
+function imageLine({ workerImage, coordinatorVersion }: WorkerImageStatus): string {
   if (!workerImage) {
-    return 'No worker image: set one with `orca orchestration worker-image-set --image <repository@sha256:digest>`.'
+    return 'Image: none; set one with `orca orchestration worker-image-set --image <repository@sha256:digest>`.'
   }
   const from =
     workerImage.source === 'setting' ? 'set on this coordinator' : 'built with this release'
@@ -72,7 +77,20 @@ function formatWorkerImage({ workerImage, coordinatorVersion }: WorkerImageStatu
     workerImage.version && coordinatorVersion && workerImage.version !== coordinatorVersion
       ? ` (this coordinator runs ${coordinatorVersion})`
       : ''
-  return `${workerImage.image} (${from}${version})${differs}`
+  return `Image: ${workerImage.image} (${from}${version})${differs}`
+}
+
+function chartLine({ workerChart }: WorkerImageStatus): string {
+  if (!workerChart) {
+    return 'Chart: none; set one with `orca orchestration worker-chart-set --chart oci://... --chart-version <version>`.'
+  }
+  const from =
+    workerChart.source === 'setting' ? 'set on this coordinator' : 'published with this release'
+  return `Chart: ${workerChart.ref} ${workerChart.version} (${from})`
+}
+
+function formatWorkerImage(status: WorkerImageStatus): string {
+  return `${imageLine(status)}\n${chartLine(status)}`
 }
 
 export const WORKER_JOIN_HANDLERS: Record<string, CommandHandler> = {
@@ -129,6 +147,22 @@ export const WORKER_JOIN_HANDLERS: Record<string, CommandHandler> = {
       image: clear ? null : image,
       version: getOptionalStringFlag(flags, 'orca-version') ?? null
     })
+    printResult(result, json, formatWorkerImage)
+  },
+  'orchestration worker-chart-set': async ({ flags, client, json }) => {
+    const clear = flags.has('clear')
+    const ref = getOptionalStringFlag(flags, 'chart')
+    const version = getOptionalStringFlag(flags, 'chart-version')
+    if (clear ? ref !== undefined : ref === undefined || version === undefined) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        'Give --chart oci://... with --chart-version <version>, or --clear.'
+      )
+    }
+    const result = await client.call<WorkerImageStatus>(
+      WORKER_JOIN_METHODS.workerChartSet,
+      clear ? { ref: null } : { ref, version }
+    )
     printResult(result, json, formatWorkerImage)
   }
 }
