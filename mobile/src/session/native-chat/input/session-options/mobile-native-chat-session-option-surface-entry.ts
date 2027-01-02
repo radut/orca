@@ -1,10 +1,10 @@
-import { getAgentSessionOptionCatalog } from '../../../../../../src/shared/agent-session/options/agent-session-option-catalog'
-import type { CatalogModel } from '../../../../../../src/shared/agent-session/options/catalog-providers/agent-session-option-catalog-types'
-import { createNativeChatPtySessionOptions } from '../../../../../../src/shared/native-chat/input/session-options/native-chat-pty-session-options'
+import { getAgentSessionOptionCatalog } from '#shared/agent-session/options/agent-session-option-catalog'
+import type { CatalogModel } from '#shared/agent-session/options/catalog-providers/agent-session-option-catalog-types'
+import { createNativeChatPtySessionOptions } from '#shared/native-chat/input/session-options/native-chat-pty-session-options'
 import {
   holdNativeChatOptionPicksDuringTurns,
   type NativeChatTurnHeldOptionSurface
-} from '../../../../../../src/shared/native-chat/input/session-options/native-chat-turn-held-option-surface'
+} from '#shared/native-chat/input/session-options/native-chat-turn-held-option-surface'
 import type { Translate } from '../../../../i18n/mobile-i18n'
 import {
   mobileHeldPickFailedMessage,

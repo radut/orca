@@ -19,7 +19,7 @@ import type {
 } from '../../../../../../src/shared/native-chat/input/native-chat-session-options'
 import type { MobileNativeChatSendOutcome } from '../../composer/delivery/mobile-native-chat-send'
 import type { MobileNativeChatCommandOptions } from '../../composer/delivery/mobile-native-chat-command-write'
-import type { NativeChatTurnHeldOptionSurface } from '../../../../../../src/shared/native-chat/input/session-options/native-chat-turn-held-option-surface'
+import type { NativeChatTurnHeldOptionSurface } from '#shared/native-chat/input/session-options/native-chat-turn-held-option-surface'
 import { useMobileTurnHeldOptionPicks } from './use-mobile-turn-held-option-picks'
 import {
   createMobileSurfaceEntry,
