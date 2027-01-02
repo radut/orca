@@ -33,6 +33,7 @@ function createAgentAttentionSelector() {
       acknowledgedAgentsByPaneKey: AppState['acknowledgedAgentsByPaneKey'],
       activityClearedAtByPaneKey: AppState['activityClearedAtByPaneKey'],
       snoozedAtByPaneKey: AppState['snoozedAtByPaneKey'],
+      hiddenAtByPaneKey: AppState['hiddenAtByPaneKey'],
       runtimeAgentOrchestrationByPaneKey: AppState['runtimeAgentOrchestrationByPaneKey'],
       // Closing a tab can drop a pane's row without a status write.
       _rowOwnersRevision: number,
@@ -48,6 +49,7 @@ function createAgentAttentionSelector() {
           acknowledgedAgentsByPaneKey,
           activityClearedAtByPaneKey,
           snoozedAtByPaneKey,
+          hiddenAtByPaneKey,
           runtimeAgentOrchestrationByPaneKey,
           ptyIdsByTabId
         },
@@ -63,6 +65,7 @@ function createAgentAttentionSelector() {
       state.acknowledgedAgentsByPaneKey,
       state.activityClearedAtByPaneKey,
       state.snoozedAtByPaneKey,
+      state.hiddenAtByPaneKey,
       state.runtimeAgentOrchestrationByPaneKey,
       state.agentStatusByPaneKey.projection.rowOwnersRevision(),
       state.ptyIdsByTabId,
