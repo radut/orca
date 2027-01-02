@@ -506,7 +506,6 @@
 1 src/main/filesystem/watcher-process/supervision/parcel-watcher-supervisor-disposal.ts
 1 src/main/filesystem/watcher-process/supervision/parcel-watcher-supervisor-subscribe.ts
 17 src/main/fleet/fleet-integration-wiring.ts
-1 src/main/runtime/flows/flow-step-start.ts # stack: counted since #82326
 6 src/main/gemini/hook-service.ts
 2 src/main/git/command-runner/host-routing/git-command-resolution.ts
 1 src/main/git/command-runner/host-routing/wsl-aware-spawn.ts
@@ -982,7 +981,7 @@
 1 src/main/runtime/agent-session/bots/bot-removal.ts
 2 src/main/runtime/agent-session/environment/structured-session-child-env.ts
 3 src/main/runtime/agent-session/installation/manual-switch-limited-agents.ts
-8 src/main/runtime/agent-session/installation/runtime-structured-agent-session-bootstrap.ts # +1 stack: counted since #82326
+7 src/main/runtime/agent-session/installation/runtime-structured-agent-session-bootstrap.ts # +1 stack: counted since #82326
 1 src/main/runtime/agent-session/installation/structured-agent-runtime-registrations.ts
 1 src/main/runtime/agent-session/installation/structured-agent-session-host-assembly.ts
 1 src/main/runtime/agent-session/installation/structured-agent-session-runtime.ts
@@ -1007,6 +1006,7 @@
 1 src/main/runtime/environments/saved-runtime-environments.ts
 1 src/main/runtime/files/paths/runtime-kitty-file-reader.ts
 1 src/main/runtime/files/staged-file-saves.ts
+1 src/main/runtime/flows/flow-step-start.ts # stack: counted since #82326
 16 src/main/runtime/host-instance-identity.ts
 2 src/main/runtime/hosts/advertised-runtime-capabilities.ts
 1 src/main/runtime/hosts/platform-probe/host-descriptor.ts
