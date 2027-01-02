@@ -40,7 +40,11 @@ export const JoinFacts = lazyZodSchema(() =>
       .max(128)
       .regex(/^[^\p{Cc}\p{Cf}\p{Zl}\p{Zp}]+$/u),
     installationId: z.string().min(1).max(128),
-    machineKey: z.string().regex(/^[0-9a-f]{64}$/)
+    machineKey: z.string().regex(/^[0-9a-f]{64}$/),
+    // The pool's manager (chart Deployment): joins to make the pool's pods, takes no work itself.
+    role: z.literal('pool-manager').optional(),
+    // An on-demand pool pod's one-time join token (its manager made it with the pod).
+    podToken: z.string().min(1).max(128).optional()
   })
 )
 
