@@ -24,7 +24,10 @@ import {
   getOverallCheckCounts,
   getChecksSummaryLabel
 } from '@/components/github/pr-check-counts'
-import { getBrokenChecks } from '#shared/source-control/checks/pr-checks-fix-prompt'
+import {
+  getBrokenChecks,
+  hasGitHubCheckHandle
+} from '#shared/source-control/checks/pr-checks-fix-prompt'
 import { sortChecksBySeverity } from '#shared/source-control/checks/pr-check-severity-order'
 import { githubRepoIdentityKey } from '#shared/github/repositories/repository-identity-key'
 import {
@@ -40,7 +43,6 @@ import {
 import { refreshPullRequestChecks } from './refresh'
 import { rerunPullRequestChecks } from './rerun'
 import { normalizeCheckRunDetails } from '@/lib/source-control/checks/check-run-details-normalization'
-import { hasGitHubCheckHandle } from '#shared/source-control/checks/pr-checks-fix-prompt'
 import { fetchPullRequestCheckDetails, requestPullRequestCheckDetails } from './details-request'
 import { autofixPullRequest, fixBrokenPullRequestChecks, type PRFixRequest } from './fix-launch'
 import { ChecksCompactHeader, buildChecksToolbar } from './toolbar'
