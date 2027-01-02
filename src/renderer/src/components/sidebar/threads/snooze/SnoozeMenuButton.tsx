@@ -14,6 +14,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { ROW_CONTROL_CLASS_NAME, rowControlGuards } from '../unified/RowHoverControls'
 import { useCustomSnoozeRequest } from './custom-snooze-request'
+import type { SidebarThread } from '../thread-record'
 import { SnoozeMenuItems } from './SnoozeMenuItems'
 
 const firstMenuItem = (container: HTMLElement | null): HTMLElement | null =>
@@ -22,15 +23,14 @@ const firstMenuItem = (container: HTMLElement | null): HTMLElement | null =>
 export function SnoozeMenuButton({
   open,
   onOpenChange,
-  paneKey,
+  thread,
   title,
   onSnooze,
   woke
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  /** The thread's. */
-  paneKey: string
+  thread: Pick<SidebarThread, 'paneKey' | 'worktree' | 'repo'>
   title: string
   onSnooze: (until: number) => void
   /** The row says Woke, so the button turns into that alarm. */
@@ -126,7 +126,7 @@ export function SnoozeMenuButton({
           Item={DropdownMenuItem}
           Separator={DropdownMenuSeparator}
           Shortcut={DropdownMenuShortcut}
-          paneKey={paneKey}
+          thread={thread}
           title={title}
           onSnooze={onSnooze}
         />

@@ -38,6 +38,7 @@ import {
 } from './NativeChatUsageLimitRowControls'
 import { UsageLimitAutoSwitchButton } from './NativeChatUsageLimitAutoSwitchButton'
 import { UsageLimitSwitchAgentButton } from './NativeChatUsageLimitSwitchAgentButton'
+import { limitResetSnoozeUntil } from '@/components/sidebar/threads/snooze/snooze-presets'
 
 const AUTO_CONTINUE_OFF: NativeChatUsageLimitAutoContinueState = { kind: 'off' }
 
@@ -210,7 +211,25 @@ export function NativeChatUsageLimitCard({
 
   // While the chat waits, Switch agent sits beside the clock; once usage is back, Continue leads.
   const switchAgentShown = Boolean(actions?.handOff) && slotKey === 'tools'
+  const snoozeThread = actions?.snoozeThread
   const moreItems: UsageLimitMoreItem[] = [
+    ...(snoozeThread && phase === 'waiting' && manualAt !== undefined
+      ? [
+          {
+            key: 'snooze',
+            label: t(
+              'components.native-chat.usageLimitActions.snoozeUntilReset',
+              'Snooze until the limit resets'
+            ),
+            onSelect: () => {
+              const until = limitResetSnoozeUntil(manualAt, Date.now())
+              if (until !== null) {
+                snoozeThread(until)
+              }
+            }
+          }
+        ]
+      : []),
     ...(actions?.handOff && !switchAgentShown
       ? [
           {

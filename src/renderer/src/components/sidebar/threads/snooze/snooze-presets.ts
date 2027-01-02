@@ -70,3 +70,13 @@ export function customSnoozeLabel(until: number, now: number): string {
   const today = new Date(until).toDateString() === new Date(now).toDateString()
   return uiDateTimeFormat(today ? TIME : DATE_TIME).format(until)
 }
+
+// Past the reset, so the chat has continued (or can) by the time the thread wakes.
+const LIMIT_RESET_MARGIN_MS = 2 * MINUTE_MS
+
+/** "Until the limit resets" wakes a little after `resetAt`; null once that reset has passed. */
+export function limitResetSnoozeUntil(resetAt: number | undefined, now: number): number | null {
+  return resetAt !== undefined && Number.isFinite(resetAt) && resetAt > now
+    ? resetAt + LIMIT_RESET_MARGIN_MS
+    : null
+}
