@@ -32,7 +32,7 @@ export async function startDesktopAccounts(
   onStarted: (home: CodexRuntimeHomeService) => void
 ) {
   const desktop = createDesktopAccountStartup(store, registerCleanup)
-  const accountLaunch = createAccounts(desktop.options)
+  const accountLaunch = await createAccounts(desktop.options)
   if (!accountLaunch) {
     return { accountLaunch, desktopTerminal }
   }

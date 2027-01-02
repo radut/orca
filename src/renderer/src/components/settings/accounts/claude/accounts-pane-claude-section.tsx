@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import { translate } from '@/i18n/i18n'
+import { AgentLoginCardControls } from '../login-slots/AgentLoginCardControls'
+import { AgentLoginSystemDefaultName } from '../login-slots/AgentLoginSystemDefaultName'
 import type { Translate } from '@/i18n/use-translate'
 import { selectClaudeProviderAccount } from '@/runtime/provider-accounts/observations/runtime-provider-account-selection'
 import {
@@ -280,13 +282,20 @@ function ClaudeAccounts({
                 renderClaudeAccountRow(account, model, t, intlLocale, handle)
               }
             />
-            {showSystem && (
+            {/* Converted: System default is the selected account's link, shown on its row. */}
+            {showSystem && !claudeAccounts.systemDefaultLinked && (
               <AccountCard
                 label={systemIdentity}
                 selecting={claudeAction === 'select:system'}
                 info={<AccountUsageDetails limits={summary.systemUsage} />}
                 usage={<AccountUsageSummary limits={summary.systemUsage} provider="claude" />}
-                title={systemDefaultEmail ?? systemLabel}
+                title={
+                  <AgentLoginSystemDefaultName
+                    agent="claude"
+                    target={accountOwner}
+                    fallback={systemDefaultEmail ?? systemLabel}
+                  />
+                }
                 offer={canAdd && <AddCliLoginButton provider="claude" identity={systemIdentity} />}
                 active={systemInUse}
                 problem={systemProblem}
@@ -348,6 +357,11 @@ function ClaudeAccounts({
                 </Button>
               </div>
             ) : null}
+            <AgentLoginCardControls
+              agent="claude"
+              target={accountOwner}
+              savedAccountIds={visibleClaudeAccounts.map((account) => account.id)}
+            />
           </>
         )}
       </div>

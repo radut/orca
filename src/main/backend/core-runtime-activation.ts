@@ -280,7 +280,10 @@ export async function activateBackendRuntime(
           desktopHome = home
         }
       )
-    : { accountLaunch: createAccounts(), desktopTerminal: host.desktopTerminal }
+    : {
+        accountLaunch: await createAccounts(),
+        desktopTerminal: host.desktopTerminal
+      }
   const { loadAgentSessionClaimSigner } =
     await import('../runtime/agent-session/ownership/agent-session-claim-identity')
   const { createOrcadPairedEnvironmentOptions } =
