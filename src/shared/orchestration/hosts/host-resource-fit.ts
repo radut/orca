@@ -8,6 +8,7 @@ import {
   type HostResources,
   type WorkNeeds
 } from './host-resources-contract'
+import { effectiveMaxWorkers, type RegisteredHost } from './host-registry-contract'
 
 /** Fixed hosts first, then running elastic members, then members a pool would have to make. */
 export type HostCostRank = 0 | 1 | 2
@@ -90,6 +91,20 @@ export function resourceRefusal(fit: HostFit, needs: WorkNeeds): string | null {
     return `host disk: ${formatMib(Math.max(0, disk))} to give, ${formatMib(needs.diskMib)} needed`
   }
   return null
+}
+
+/** Why this host takes no new start with these needs now: its agent limit, or the resource that
+ *  is short (work running there is never stopped for it). null: it has room, or cannot tell. */
+export function hostFullReason(
+  host: Pick<RegisteredHost, 'environmentId' | 'maxWorkers' | 'hostClass' | 'load'>,
+  fit: HostFit,
+  needs: WorkNeeds
+): string | null {
+  const cap = effectiveMaxWorkers(host)
+  if (cap !== null && host.load >= cap) {
+    return `agent limit: ${host.load} of ${cap} running`
+  }
+  return resourceRefusal(fit, needs)
 }
 
 /** What host-list shows for the host's room. */

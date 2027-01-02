@@ -86,6 +86,9 @@ export function fleetHostStateReason(t: FleetTranslate, host: FleetHost): string
   if (host.leaseState === 'lost') {
     return awayReason(t, host.lease?.lostReason) || null
   }
+  if (host.room?.full) {
+    return t('fleet.host.full', 'full, takes no new work ({{reason}})', { reason: host.room.full })
+  }
   return null
 }
 
