@@ -54,11 +54,17 @@ export function runsOnLabel(choice: RunsOnChoice, t: Translate): string {
     case 'here':
       return t('fleet.runsOn.here', 'This computer')
     case 'host':
-      return choice.name ?? choice.on ?? ''
+      return choice.missing
+        ? t('fleet.runsOn.hostMissing', '{{name}} (unavailable)', {
+            name: choice.name ?? choice.on ?? ''
+          })
+        : (choice.name ?? choice.on ?? '')
     case 'servers':
       return t('fleet.runsOn.servers', 'Any VM')
     case 'pool':
-      return t('fleet.runsOn.pool', 'Pool {{name}}', { name: choice.name ?? '' })
+      return choice.missing
+        ? t('fleet.runsOn.poolMissing', 'Pool {{name}} (unavailable)', { name: choice.name ?? '' })
+        : t('fleet.runsOn.pool', 'Pool {{name}}', { name: choice.name ?? '' })
     case 'any':
       return t('fleet.runsOn.any', 'Any fleet worker')
   }
@@ -128,6 +134,15 @@ export function MobileRunsOnPage(props: {
             }}
           />
         </>
+      ) : null}
+      {current.missing ? (
+        <SettingsNote>
+          {t(
+            'fleet.runsOn.missingHint',
+            '{{name}} isn’t in the fleet now, so runs can’t start there. Pick another place.',
+            { name: runsOnLabel({ ...current, missing: undefined }, t) }
+          )}
+        </SettingsNote>
       ) : null}
       <SettingsNote>
         {t(

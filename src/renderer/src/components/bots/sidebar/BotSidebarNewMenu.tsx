@@ -1,5 +1,5 @@
 import React from 'react'
-import { Download, FolderPlus, LayoutTemplate, Link2, Plus, Users } from 'lucide-react'
+import { Download, FolderPlus, History, LayoutTemplate, Link2, Plus, Users } from 'lucide-react'
 import { BotFaceIcon } from '@/components/icons/BotFaceIcon'
 import { Button } from '@/components/ui/button'
 import {
@@ -25,7 +25,8 @@ export function BotSidebarNewMenu({
   onNewBot,
   onImport,
   onNewGroup,
-  onNewFolder
+  onNewFolder,
+  onFromRemovedHost
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -35,6 +36,8 @@ export function BotSidebarNewMenu({
   onImport: () => void
   onNewGroup: () => void
   onNewFolder?: () => void
+  /** Set while bots of a removed fleet host are kept here, to move one back into use. */
+  onFromRemovedHost?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
   const unified = useAppStoreKey(
@@ -110,6 +113,12 @@ export function BotSidebarNewMenu({
           <Download />
           {t('bots.import.menu', 'Import from another app…')}
         </DropdownMenuItem>
+        {onFromRemovedHost ? (
+          <DropdownMenuItem onSelect={onFromRemovedHost}>
+            <History />
+            {t('bots.hostHistory.menu', 'From a removed host…')}
+          </DropdownMenuItem>
+        ) : null}
       </DropdownMenuContent>
     </DropdownMenu>
   )

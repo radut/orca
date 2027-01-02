@@ -16,7 +16,10 @@ import { OnDemandServerWorktreeRows } from '../../mobile-desktop-relay/on-demand
 import { RelayedPhoneServers } from '../../mobile-desktop-relay/relayed-phone-servers'
 import { RelayedRuntimeClients } from '../../mobile-desktop-relay/relayed-runtime-clients'
 import type { RuntimeHostPart } from '../../construction/runtime-host-part'
+import type { RuntimeOrchestrationPart } from '../../orchestration/runtime-orchestration-part'
+import type { RuntimeBotsPart } from '../../agent-session/runtime-bots-part'
 import type { RuntimeWindowPart } from '../../window-ownership/runtime-window-part'
+import { readRelayHostBotCounts } from '../../mobile-desktop-relay/mobile-relay-host-descriptions'
 import type { RuntimeWorkspacesPart } from '../../workspaces/runtime-workspaces-part'
 import type { RuntimeEvents } from '../../events/runtime-events-contract'
 import type { RuntimeEventsPart } from '../../events/runtime-events-part'
@@ -44,6 +47,8 @@ type PairedServerRelayHost = {
     parts: {
       events: Pick<RuntimeEvents, 'clientEvents'>
       host: Pick<RuntimeHostPart, 'getStatus' | 'peekStore' | 'readMachineName' | 'requireStore'>
+      orchestration: Pick<RuntimeOrchestrationPart, 'getExistingOrchestrationDbForReceipts'>
+      bots: Pick<RuntimeBotsPart, 'pairedBotRosters'>
     }
   }
 }
@@ -138,7 +143,8 @@ export class PairedServerRelay {
           ...createRecipeVmRelayLookups(this.host.userDataPath, () =>
             this.host.runtime.parts.host.peekStore()?.getRepos()
           ),
-          pendingVmCheckouts: () => pendingVmCheckouts.current()
+          pendingVmCheckouts: () => pendingVmCheckouts.current(),
+          hostBotCounts: () => readRelayHostBotCounts(this.host.runtime)
         })
       : null
     this.detachHostChanges?.()
