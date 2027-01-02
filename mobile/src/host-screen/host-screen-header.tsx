@@ -39,6 +39,7 @@ import { MCP_SERVERS_RUNTIME_CAPABILITY } from '../../../src/shared/mcp-servers/
 import { FLEET_DASHBOARD_RUNTIME_CAPABILITY } from '../../../src/shared/orchestration/fleet-dashboard/fleet-dashboard-contract'
 import { useRouteCapability } from '../worktree/execution-hosts/use-route-capability'
 import { useComputerMenuReadAhead } from './use-computer-menu-read-ahead'
+import { useHostFleetTitlePress } from './use-host-fleet-title-press'
 
 function isErrorVerdict(v: ConnectionVerdict): boolean {
   return isConnectionOutage(v) || v.kind === 'auth-failed'
@@ -135,6 +136,7 @@ const RECONNECT_OVERHANG = -(RECONNECT_TARGET - type.navSubtitle.lineHeight) / 2
 
 export function HostScreenHeader({ controller }: { controller: HostScreenController }) {
   const t = useMobileTranslation()
+  const openFleet = useHostFleetTitlePress(controller)
   const {
     actions,
     client,
@@ -263,6 +265,15 @@ export function HostScreenHeader({ controller }: { controller: HostScreenControl
           </>
         }
         title={hostDisplay.title}
+        onTitlePress={openFleet}
+        titleAccessibilityHint={
+          openFleet
+            ? t(
+                'hostScreen.hostScreenHeader.openFleetHint',
+                "Opens this computer's Fleet: its resources and workers"
+              )
+            : undefined
+        }
         subtitle={<HostConnectionStatus controller={controller} withReconnect />}
         refreshing={showRefreshLine}
         trailing={
