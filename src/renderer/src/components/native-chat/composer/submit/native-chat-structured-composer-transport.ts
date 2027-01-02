@@ -86,6 +86,8 @@ export type NativeChatStructuredComposerTransport = {
   accountUsage?: { open: () => void }
   /** Present only where the host manages this agent's MCP servers; `/mcp` opens Orca's MCP tray. */
   mcpPanel?: NativeChatMcpTrayState & { agent: string; agentLabel: string }
+  /** Present only where the host gives this Claude chat typed `/add-dir` folders. */
+  addDirectory?: (path: string) => Promise<string | null>
   /** Present only where this chat can fork; `run` answers with a notice when it didn't fork. */
   fork?: { run: () => string | null }
   /** `/export [name]`: saves this chat as Markdown; absent before the chat has a session. */

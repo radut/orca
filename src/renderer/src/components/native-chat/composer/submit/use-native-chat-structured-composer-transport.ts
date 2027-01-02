@@ -1,6 +1,10 @@
 import { clearEndedChatSharesOnceSent } from '@/components/bots/chat-tree/ended-chat-shares'
 import { openNativeChatAccountUsageModal } from '@/components/native-chat/usage/native-chat-account-usage-modal'
 import { useNativeChatMcpTray } from '@/components/native-chat/mcp/use-native-chat-mcp-tray'
+import {
+  nativeChatAddDirectory,
+  useNativeChatAddsDirectories
+} from '@/components/native-chat/composer/submit/native-chat-add-directory-command'
 import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
 import { AGENT_SESSION_MCP_RUNTIME_CAPABILITY } from '../../../../../../shared/agent-session/capabilities/agent-session-runtime-capabilities'
 import { useMemo, type Dispatch, type SetStateAction } from 'react'
@@ -145,6 +149,7 @@ export function useNativeChatStructuredComposerTransport(args: {
   const mcpTray = useNativeChatMcpTray(props.sessionId, props.isVisible)
   // Only hosts that answer agentSession.reloadSkills list the capability.
   const reloadTarget = hostAgent?.capabilities.reloadSkills === true ? props.target : null
+  const addsDirectories = useNativeChatAddsDirectories(props.target, props.agent)
   const { fork, sideChat } = forks
   // Turned off while one shows: the read restarts without asking, and this hides what it held.
   const showsPromptSuggestions = useAppStoreKey('settings', nativeChatShowsPromptSuggestions)
@@ -152,6 +157,9 @@ export function useNativeChatStructuredComposerTransport(args: {
     const threadGoal = controller.threadGoal
     const mcpPanel = managesMcp
       ? { ...mcpTray, agent: props.agent, agentLabel: structuredAgentLabel(props.agent) }
+      : undefined
+    const addDirectory = addsDirectories
+      ? nativeChatAddDirectory(props.target, props.sessionId)
       : undefined
     // A held host takes no turn; pausing or clearing a goal starts none.
     const changeThreadGoal = threadGoal?.hostChanges
@@ -176,6 +184,7 @@ export function useNativeChatStructuredComposerTransport(args: {
           : undefined,
       mcpPanel,
       reloadSkills: nativeChatSkillReloadCommand(reloadTarget, props.sessionId, controller),
+      ...(addDirectory ? { addDirectory } : {}),
       fork: nativeChatForkCommand({ fork, sideChat }, controller.isWorking, props.agent),
       ...(worktreeId && transportEnabled && canSaveNativeChatMarkdown()
         ? {
@@ -258,7 +267,8 @@ export function useNativeChatStructuredComposerTransport(args: {
                     (await changeThreadGoal(change)) === 'accepted'
                 }
               : {}),
-            ...(mcpPanel ? { openMcpPanel: mcpPanel.open } : {})
+            ...(mcpPanel ? { openMcpPanel: mcpPanel.open } : {}),
+            ...(addDirectory ? { addDirectory } : {})
           },
           onSent,
           options
@@ -307,6 +317,7 @@ export function useNativeChatStructuredComposerTransport(args: {
     }
   }, [
     acceptsImages,
+    addsDirectories,
     controller,
     managesMcp,
     mcpTray,
