@@ -184,7 +184,7 @@ export function AgentLaunchCard({
       // The menu around the card would take Tab, arrows and letters as its own.
       onKeyDown={(event) => event.stopPropagation()}
     >
-      <ProjectAccountRow {...{ entry, disabled }} />
+      <ProjectAccountRow entry={entry} disabled={locked} />
       <div
         onKeyDownCapture={(event) => {
           if (enterAction(event) === 'send') {

@@ -77,7 +77,6 @@ function createAccountRemovalLock() {
             removed.add(accountId)
             return keychainLeft
           } catch (error) {
-            removalFailed = true
             // The account stays; its panes refuse until the next refresh writes its checked route.
             try {
               await restore()
@@ -89,6 +88,9 @@ function createAccountRemovalLock() {
             }
             throw error
           }
+        } catch (error) {
+          removalFailed = true
+          throw error
         } finally {
           homesCache.invalidateAccountHomes()
         }
