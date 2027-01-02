@@ -60,6 +60,7 @@ import {
   routeScriptsInRunOrder,
   sharedModulesToMerge
 } from './mobile-web-app-chunk-grouping.mjs'
+import { joinStackChunks } from './mobile-web-app-stack-chunk-groups.mjs'
 
 const projectDir = fileURLToPath(new URL('../../../..', import.meta.url))
 const mobileDir = join(projectDir, 'mobile')
@@ -449,7 +450,10 @@ export async function buildMobileWebAppScripts(routes) {
   const catalogKeep = catalogKeyFilter(await pageCatalogKeyEvidence(split.metafile, mobileDir))
   const result = await buildWithSourceMaps(mobileWebAppBuildOptions(routes, catalogKeep), {
     ...chunks,
-    moduleGroups: [sharedModules, ...chunksToAbsorb(split.metafile, entryOutputPath, sharedModules)]
+    moduleGroups: joinStackChunks(split.metafile, entryOutputPath, [
+      sharedModules,
+      ...chunksToAbsorb(split.metafile, entryOutputPath, sharedModules)
+    ])
   })
   return { ...result, catalogKeep }
 }
