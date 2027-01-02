@@ -86,6 +86,9 @@ export async function runWithSecret(
     [child.stdout, process.stdout],
     [child.stderr, process.stderr]
   ] as const
+  // Pipes paused on a slow reader; the post-exit grace counts only while none is, so it never cuts output short.
+  let paused = 0
+  let onFlowing: (() => void) | undefined
   const drains = pipes.map(([from, to]) => {
     const redactor = createSecretOutputRedactor(name, value)
     let finished = !from
@@ -101,11 +104,23 @@ export async function runWithSecret(
         resolve()
         return
       }
+      // A reader that quit (`| head`) fails our write: stop copying. Kept after return; buffered writes fail late.
+      to.on('error', () => {
+        finished = true
+        from.destroy()
+      })
       from.on('data', (chunk: Buffer) => {
         // Pause on a slow reader so output waits in the child, not in Orca's memory.
         if (!finished && !to.write(redactor.write(chunk))) {
           from.pause()
-          to.once('drain', () => from.resume())
+          paused += 1
+          to.once('drain', () => {
+            paused -= 1
+            from.resume()
+            if (paused === 0) {
+              onFlowing?.()
+            }
+          })
         }
       })
       from.on('close', () => {
@@ -115,9 +130,14 @@ export async function runWithSecret(
     })
     return { closed, finish }
   })
+  let exited = false
   // Ctrl+C already reaches the child through the terminal's process group; Orca waits for its exit.
   const onSigint = (): void => {}
+  // Once the command is gone only its output is left, so SIGTERM stops waiting on a stuck reader.
   const onSigterm = (): void => {
+    if (exited) {
+      process.exit(128 + constants.signals.SIGTERM)
+    }
     child.kill('SIGTERM')
   }
   process.on('SIGINT', onSigint)
@@ -129,14 +149,26 @@ export async function runWithSecret(
         resolve(exitCode ?? (signal ? 128 + (constants.signals[signal] ?? 0) : 1))
       )
     })
+    exited = true
     let graceTimer: ReturnType<typeof setTimeout> | undefined
     await Promise.race([
       Promise.all(drains.map(({ closed }) => closed)),
       new Promise<void>((resolve) => {
-        graceTimer = setTimeout(resolve, OUTPUT_DRAIN_GRACE_MS)
+        const arm = (): void => {
+          onFlowing = undefined
+          graceTimer = setTimeout(() => {
+            if (paused === 0) {
+              resolve()
+            } else {
+              onFlowing = arm
+            }
+          }, OUTPUT_DRAIN_GRACE_MS)
+        }
+        arm()
       })
     ])
     clearTimeout(graceTimer)
+    onFlowing = undefined
     drains.forEach(({ finish }) => finish())
     return code
   } finally {
