@@ -34,9 +34,18 @@ export type WorkerTargetRequest = {
 
 /** The runtime as resume sees it: placement's chooser when this build has one. */
 export type ResumeHost = LeaseHost &
-  Pick<OrcaRuntimeService, 'showRepo' | 'parts'> & {
-    parts?: {
-      orchestration?: { pickWorkerTarget?: (request: WorkerTargetRequest) => Promise<unknown> }
+  Pick<OrcaRuntimeService, 'showRepo'> & {
+    parts: {
+      orchestration: Pick<
+        OrcaRuntimeService['parts']['orchestration'],
+        'listOrchestrationWorkerServers' | 'callOrchestrationWorkerServer'
+      >
+    }
+  } & {
+    readonly parts?: {
+      readonly orchestration?: {
+        pickWorkerTarget?: (request: WorkerTargetRequest) => Promise<unknown>
+      }
     }
   }
 
@@ -71,11 +80,11 @@ export async function resumeCandidates(
   const exclude = canResumeOnSource(runtime, event.dispatchId, event.environmentId)
     ? []
     : [event.environmentId]
-  const orchestration = runtime.parts?.orchestration
   // Called as the part's method: placement's chooser reads its hosts through `this`.
-  const pick = orchestration?.pickWorkerTarget
+  const placement = runtime.parts?.orchestration
+  const pick = placement?.pickWorkerTarget
     ? (request: WorkerTargetRequest): Promise<unknown> =>
-        Promise.resolve().then(() => orchestration.pickWorkerTarget?.(request))
+        Promise.resolve().then(() => placement.pickWorkerTarget?.(request))
     : null
   const placed = pick ? await placementTargets(runtime, pick, event, exclude) : []
   const servers = await runtime.parts.orchestration.listOrchestrationWorkerServers().catch(() => [])
@@ -256,7 +265,11 @@ export function stillLost(runtime: LeaseHost, dispatchId: string): boolean {
 /** Who a move nobody typed starts as: the Run's bound coordinator, else whoever made the Task,
  *  since a start from anyone else is refused for its Run. */
 export function moveCallerForTask(
-  runtime: Pick<OrcaRuntimeService, 'parts'>,
+  runtime: {
+    parts: {
+      orchestration: Pick<OrcaRuntimeService['parts']['orchestration'], 'getOrchestrationDb'>
+    }
+  },
   taskId: string,
   fallback: string
 ): string {

@@ -26,9 +26,9 @@ export const POOL_FULL_QUIET_MS = 10 * 60_000
 const MAX_TEXT = 1_000
 
 type SightingRuntime = {
-  getOrchestrationDb(): OrchestrationDb
   parts: {
     orchestration: {
+      getOrchestrationDb(): OrchestrationDb
       getFederationLeases(): {
         subscribe(listener: (event: FederationLeaseEvent) => void): () => void
       }

@@ -37,7 +37,14 @@ export type QueuedMoveReceipt = {
 }
 
 /** What queueing reads: the database, the target's pairing, placement and the Fleet switch. */
-export type QueueRuntime = ResumeHost & Pick<OrcaRuntimeService, 'parts'> & FleetSwitchHost
+export type QueueRuntime = ResumeHost & {
+  parts: {
+    orchestration: Pick<
+      OrcaRuntimeService['parts']['orchestration'],
+      'resolveOrchestrationWorkerServer'
+    >
+  }
+} & FleetSwitchHost
 
 export type QueueableMove = {
   dispatch: string
@@ -133,7 +140,11 @@ async function queueMove(runtime: QueueRuntime, params: QueueableMove): Promise<
 
 /** Drops the move queued for a Dispatch; refused when none is queued or it is already running. */
 export function cancelQueuedMove(
-  runtime: Pick<OrcaRuntimeService, 'parts'>,
+  runtime: {
+    parts: {
+      orchestration: Pick<OrcaRuntimeService['parts']['orchestration'], 'getOrchestrationDb'>
+    }
+  },
   dispatchId: string
 ): { cancelled: true; dispatchId: string; to: string } {
   const db = runtime.parts.orchestration.getOrchestrationDb()
