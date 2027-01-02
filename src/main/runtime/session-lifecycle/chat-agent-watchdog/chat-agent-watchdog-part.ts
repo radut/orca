@@ -17,6 +17,7 @@ import type {
   ChatAgentWatchdogRecord
 } from './chat-agent-watchdog-types'
 import { readKernelOomKillSince } from './chat-agent-oom-probe'
+import { isLocalPtyCensusComplete } from '../../../memory/local-pty-census'
 import { ChatAgentHistoryKeeper } from './chat-agent-history-keeper'
 import { chatTabPaneKey } from './chat-tab-pane-key'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
@@ -207,6 +208,7 @@ export class ChatAgentWatchdogPart implements ChatAgentWatch {
     this.chatAgentHistory = history
     const watchdog = new ChatAgentWatchdog({
       listChatPanes: () => this.listChatAgentPanes(),
+      censusComplete: isLocalPtyCensusComplete,
       readForeground: (ptyId, agent) =>
         this.suspensions.readAgentForeground(ptyId, agent, watchdog.finishes.isSuspended(ptyId)),
       readOomKill: readKernelOomKillSince,

@@ -33,7 +33,7 @@ export class ChatAgentWatchdog {
   private readonly restartsInFlight = new Set<string>()
   private readonly restartProofDeadline = new Map<string, number>()
   private readonly cancels = new ChatAgentRestartCancels()
-  private readonly closedPanes = new ClosedChatPaneSweep()
+  private readonly closedPanes = new ClosedChatPaneSweep(() => this.deps.censusComplete?.() ?? true)
   private readonly replacedShells = new ReplacedChatTerminalShells()
   /** The shell's last reported exit code per terminal, for an exit a later read confirms; it knows a Ctrl+Z'd agent. */
   readonly finishes = new ChatAgentShellFinishes()
@@ -50,6 +50,7 @@ export class ChatAgentWatchdog {
     for (const [paneKey, record] of saved) {
       if (!this.records.has(paneKey)) {
         this.records.set(paneKey, record)
+        this.closedPanes.noteRestored(paneKey)
       }
     }
   }
