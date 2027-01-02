@@ -289,7 +289,8 @@ export async function syncRuntimeBackedSettings(
         if (
           visibilityDefaults ||
           hasWorkspaceDirUpdates ||
-          typeof runtimeUpdates.nativeChatAutoContinueAfterUsageLimit === 'boolean'
+          typeof runtimeUpdates.nativeChatAutoContinueAfterUsageLimit === 'boolean' ||
+          typeof runtimeUpdates.nativeChatAgentAutoRestart === 'boolean'
         ) {
           throw error
         }
