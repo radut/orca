@@ -115,7 +115,8 @@ export function getWindowSidebarFilters(
               hideAutomationGeneratedWorkspaces: false,
               hideCliCreatedWorkspaces: false,
               hideDetachedHeadWorkspaces: false,
-              hideWorkspacesFromOtherDevices: false
+              hideWorkspacesFromOtherDevices: false,
+              hideWorkspacesByStatus: false
             }
           : {})
       }
