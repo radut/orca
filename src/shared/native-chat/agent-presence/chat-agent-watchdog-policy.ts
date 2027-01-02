@@ -77,6 +77,16 @@ export function isDeliberateChatAgentExit(cause: ChatAgentExitCause): boolean {
   return cause === 'clean' || cause === 'interrupted'
 }
 
+/** Not resumed automatically: an exit on purpose, or one its own terminal gave no code for (maybe a /exit) unless the
+ *  kernel killed it; a replaced terminal's exit (Orca restarted) counts as unplanned. */
+export function isPlannedChatAgentExit(
+  cause: ChatAgentExitCause,
+  oom: boolean,
+  sameTerminal: boolean
+): boolean {
+  return isDeliberateChatAgentExit(cause) || (cause === 'gone' && !oom && sameTerminal)
+}
+
 /** Whether a suspended agent's stop code: it still holds its session, so the watchdog does nothing. */
 export function isChatAgentSuspension(exitCode: number | null): boolean {
   return isSuspendedAgentExitCode(exitCode)
