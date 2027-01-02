@@ -1,3 +1,4 @@
+import { isPlainRecord } from '../../validation/plain-record'
 /** What happens to a tool the list does not name. */
 export type AgentToolAllowlistUnmatched = 'ask' | 'deny'
 
@@ -32,12 +33,8 @@ export function parseAgentToolNames(value: unknown): string[] {
   return [...new Set(names)].slice(0, MAX_TOOLS)
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
 function normalizeRule(value: unknown): AgentToolAllowlistRule | undefined {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     return undefined
   }
   return {
@@ -48,13 +45,13 @@ function normalizeRule(value: unknown): AgentToolAllowlistRule | undefined {
 
 export function normalizeRepoToolAllowlist(value: unknown): RepoToolAllowlist | undefined {
   const base = normalizeRule(value)
-  if (!base || !isRecord(value)) {
+  if (!base || !isPlainRecord(value)) {
     return undefined
   }
   const rawAgents = value.agents
   const agents: RepoToolAllowlist['agents'] = {}
   for (const agent of AGENT_TOOL_ALLOWLIST_AGENTS) {
-    const rule = isRecord(rawAgents) ? normalizeRule(rawAgents[agent]) : undefined
+    const rule = isPlainRecord(rawAgents) ? normalizeRule(rawAgents[agent]) : undefined
     if (rule) {
       agents[agent] = rule
     }

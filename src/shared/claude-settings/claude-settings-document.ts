@@ -1,5 +1,6 @@
 import { getDiskBaselineSignature } from '../file-write/disk-baseline-signature'
-import { isPlainObject, maskClaudeSettingsSecrets } from './claude-settings-secret-mask'
+import { maskClaudeSettingsSecrets } from './claude-settings-secret-mask'
+import { isPlainRecord } from '../validation/plain-record'
 import { applyHookEdit } from './claude-settings-hook-edits'
 
 /** Refusal of a write whose file moved on since the client read it; nothing was written. */
@@ -69,7 +70,7 @@ function emptyPermissions(): Record<ClaudePermissionList, string[]> {
 function parseSettings(text: string): Record<string, unknown> | null {
   try {
     const value: unknown = JSON.parse(text.replace(/^\uFEFF/, ''))
-    return isPlainObject(value) ? value : null
+    return isPlainRecord(value) ? value : null
   } catch {
     return null
   }
@@ -94,7 +95,7 @@ export function readClaudeSettingsView(text: string | null): ClaudeSettingsView 
   const permissions = emptyPermissions()
   const rawPermissions = settings.permissions
   for (const list of CLAUDE_PERMISSION_LISTS) {
-    const rules = isPlainObject(rawPermissions) ? rawPermissions[list] : undefined
+    const rules = isPlainRecord(rawPermissions) ? rawPermissions[list] : undefined
     if (Array.isArray(rules)) {
       permissions[list] = rules.filter((rule): rule is string => typeof rule === 'string')
     }
@@ -105,7 +106,7 @@ export function readClaudeSettingsView(text: string | null): ClaudeSettingsView 
       key,
       value: JSON.stringify(maskClaudeSettingsSecrets(key, value), null, 2)
     }))
-  if (isPlainObject(rawPermissions)) {
+  if (isPlainRecord(rawPermissions)) {
     const rest = Object.fromEntries(
       Object.entries(rawPermissions).filter(
         ([key]) => !CLAUDE_PERMISSION_LISTS.some((list) => list === key)
@@ -122,7 +123,7 @@ export function readClaudeSettingsView(text: string | null): ClaudeSettingsView 
 }
 
 function flattenHooks(hooks: unknown): ClaudeHookRow[] {
-  if (!isPlainObject(hooks)) {
+  if (!isPlainRecord(hooks)) {
     return []
   }
   const rows: ClaudeHookRow[] = []
@@ -131,12 +132,12 @@ function flattenHooks(hooks: unknown): ClaudeHookRow[] {
       continue
     }
     for (const group of groups) {
-      if (!isPlainObject(group) || !Array.isArray(group.hooks)) {
+      if (!isPlainRecord(group) || !Array.isArray(group.hooks)) {
         continue
       }
       const matcher = typeof group.matcher === 'string' ? group.matcher : ''
       for (const hook of group.hooks) {
-        if (!isPlainObject(hook)) {
+        if (!isPlainRecord(hook)) {
           continue
         }
         const type = typeof hook.type === 'string' ? hook.type : 'command'
@@ -211,7 +212,7 @@ function applyPermissionEdit(
     settings.permissions = {}
   }
   const permissions = settings.permissions
-  if (!isPlainObject(permissions)) {
+  if (!isPlainRecord(permissions)) {
     return 'invalid-permissions'
   }
   if (permissions[edit.list] === undefined) {

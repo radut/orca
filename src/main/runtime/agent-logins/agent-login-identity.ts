@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { resolveClaudeGlobalConfigFileAsync } from '../../claude/configuration/claude-folder-trust-file-async'
 import { readCodexAuthIdentity } from '../../codex-accounts/credentials/codex-auth-identity'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 export type AgentLoginIdentity = {
   /** The provider's account id (Claude accountUuid, Codex account id). */
@@ -15,10 +16,6 @@ export type AgentLoginIdentity = {
   tokenDigest?: string
   /** SHA-256 of the login file, for agents that name no account. */
   digest?: string
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 const text = (value: unknown): string | undefined =>
@@ -39,8 +36,8 @@ export async function claudeGlobalConfigPath(
 async function claudeIdentity(configFile: string): Promise<AgentLoginIdentity> {
   try {
     const config: unknown = JSON.parse(await readFile(configFile, 'utf8'))
-    const account = isRecord(config) ? config.oauthAccount : undefined
-    if (!isRecord(account)) {
+    const account = isPlainRecord(config) ? config.oauthAccount : undefined
+    if (!isPlainRecord(account)) {
       return {}
     }
     const accountId = text(account.accountUuid)
@@ -86,12 +83,12 @@ function refreshToken(contents: string): string | undefined {
   } catch {
     return undefined
   }
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     return undefined
   }
   const pick = (record: Record<string, unknown>) =>
     text(record.refreshToken) ?? text(record.refresh_token)
-  const nested = Object.values(value).filter(isRecord).map(pick)
+  const nested = Object.values(value).filter(isPlainRecord).map(pick)
   return pick(value) ?? nested.find(Boolean)
 }
 

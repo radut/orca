@@ -3,6 +3,7 @@ import path from 'node:path'
 import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 import type { HostProjectSecretBinding } from '#shared/project/secrets/project-secret-types'
 import { foldLegacyRemoteBindings } from './bitbucket-binding-fold'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 export type PersistedSecretBindingsFile = {
   version: 1
@@ -11,15 +12,12 @@ export type PersistedSecretBindingsFile = {
   sealedBlobs: Record<string, string>
 }
 
-const isObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === 'object' && value !== null && !Array.isArray(value)
-
 export function emptyBindingsFile(): PersistedSecretBindingsFile {
   return { version: 1, bindings: [], sealedBlobs: {} }
 }
 
 export function normalizeBindingsFile(parsed: unknown): PersistedSecretBindingsFile | null {
-  if (!isObject(parsed)) {
+  if (!isPlainRecord(parsed)) {
     return null
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: parsed is verified non-null object
@@ -35,7 +33,7 @@ export function normalizeBindingsFile(parsed: unknown): PersistedSecretBindingsF
   return {
     version: 1,
     bindings: foldLegacyRemoteBindings(bindings),
-    sealedBlobs: isObject(sealedBlobs) ? sealedBlobs : {}
+    sealedBlobs: isPlainRecord(sealedBlobs) ? sealedBlobs : {}
   }
 }
 
@@ -59,12 +57,12 @@ export async function readBindingsForWrite(filePath: string): Promise<PersistedS
     })
   }
   const parsed: unknown = JSON.parse(raw)
-  const bindings = isObject(parsed) ? (parsed.bindings ?? []) : null
-  const sealedBlobs = isObject(parsed) ? (parsed.sealedBlobs ?? {}) : null
+  const bindings = isPlainRecord(parsed) ? (parsed.bindings ?? []) : null
+  const sealedBlobs = isPlainRecord(parsed) ? (parsed.sealedBlobs ?? {}) : null
   if (
     !Array.isArray(bindings) ||
-    !bindings.every((entry) => isObject(entry) && isObject(entry.value)) ||
-    !isObject(sealedBlobs)
+    !bindings.every((entry) => isPlainRecord(entry) && isPlainRecord(entry.value)) ||
+    !isPlainRecord(sealedBlobs)
   ) {
     throw new Error(UNREADABLE)
   }
