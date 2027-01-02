@@ -37,11 +37,12 @@ export function useHostPickerSearch(optionCount: number) {
 /** Desktops whose name or endpoint holds every typed word. */
 export function filterHostsByQuery<T extends Pick<HostProfile, 'name' | 'endpoint' | 'relay'>>(
   hosts: readonly T[],
-  query: string
+  query: string,
+  nameOf: (host: T) => string = (host) => host.name
 ): T[] {
   const words = query.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean)
   return hosts.filter((host) => {
-    const text = `${host.name} ${hostEndpointLabel(host)}`.toLocaleLowerCase()
+    const text = `${nameOf(host)} ${hostEndpointLabel(host)}`.toLocaleLowerCase()
     return words.every((word) => text.includes(word))
   })
 }
