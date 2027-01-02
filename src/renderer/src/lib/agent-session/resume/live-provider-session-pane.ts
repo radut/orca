@@ -21,7 +21,7 @@ export function findLiveProviderSessionPaneKey(
     const pane = entry.paneKey === exceptPaneKey ? null : parsePaneKey(entry.paneKey)
     if (
       pane !== null &&
-      conversationAgentOf(entry.agentType) === agent &&
+      conversationAgentOf(entry.agentType, entry.harness) === agent &&
       agentProviderSessionsEqual(agent, entry.providerSession, providerSession) &&
       stablePaneHasLivePty(
         pane.tabId,

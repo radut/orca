@@ -69,7 +69,10 @@ import { NativeChatWorkerAutoCloseBanner } from '@/components/native-chat/worker
 import { structuredAgentSessionReadFailureNotice } from '@/components/native-chat/messages/notices/structured-agent-session-read-failure-notice'
 import { useStructuredChatFailureNotices } from './session/structured/delivery/use-structured-chat-failure-notices'
 import { useNativeChatHostOutage } from '@/components/native-chat/host-access/use-native-chat-host-outage'
-import { useNativeChatHostOutageNotice } from '@/components/native-chat/host-access/use-native-chat-host-outage-notice'
+import {
+  useNativeChatHostOutageNotice,
+  useSharedBotOwnerLeavingNotice
+} from '@/components/native-chat/host-access/use-native-chat-host-outage-notice'
 import { usePausedBotSendHold } from '@/components/native-chat/host-access/use-paused-bot-send-hold'
 import { useNativeChatHostSendGate } from '@/components/native-chat/host-access/use-native-chat-host-send-gate'
 import { pendingPromptsAllUnanswerableHere } from '../../../../shared/agent-session/requests/prompts/agent-session-approval-subject'
@@ -108,7 +111,8 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     useNativeChatSessionSwapState(props.sessionId, controller.epoch, controller.contextClear.clears)
   const historyPhase = structuredChatHistoryPhase(provisionalLaunch, controller)
   const hostOutage = useNativeChatHostOutage(props.target)
-  const hostNotice = useNativeChatHostOutageNotice(hostOutage)
+  const ownerLeavingNotice = useSharedBotOwnerLeavingNotice(props.target)
+  const hostNotice = useNativeChatHostOutageNotice(hostOutage) ?? ownerLeavingNotice
   const { composerError, reportComposerError } = useNativeChatComposerError(
     controller.commandRefusalCauses,
     props.sessionId,
@@ -277,9 +281,11 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     composerError,
     install,
     sessionActive,
+    hostPhase: hostExecution.phase,
     hostSendGate,
     hostNotice,
-    kickoffSignIn: bot.signInOwed
+    kickoffSignIn: bot.signInOwed,
+    fork: forks.fork
   })
   const contextNotice = useNativeChatContextWindowNotice(
     props.sessionId,
@@ -347,6 +353,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                         <NativeChatRowActionsProvider
                           pane={{ ...activeProps, transport }}
                           chat={submits.rows}
+                          stopTurn={bot.stopControls.composer.onStop}
                           // Read here: the stop context's provider sits inside this one.
                           usageLimited={continuation.view.usageLimitCut != null}
                           {...{

@@ -78,7 +78,7 @@ export class PaneRestartCommands {
             .getStatusRows(pty)
             .find(
               (candidate) =>
-                conversationAgentOf(candidate.agentType) === session.agent &&
+                conversationAgentOf(candidate.agentType, candidate.harness) === session.agent &&
                 agentProviderSessionsEqual(
                   session.agent,
                   candidate.providerSession,
@@ -92,7 +92,8 @@ export class PaneRestartCommands {
               pty.launchConfig ||
               // Without its id, a custom agent would resume as plain Claude on another login.
               (recorded && customAgentIdOfLaunch(recorded) ? recorded : undefined),
-            row?.agentType
+            row?.agentType,
+            row?.harness
           ) ?? null
         const paneLaunch = { launchConfig: paneConfig, launchAgent: pty.launchAgent }
         return providerSession

@@ -16,9 +16,15 @@ import {
   createRuntimeAutomationRunTerminalObserver
 } from './observation/runtime-terminal-run-observer'
 import { readRunAgentShellReturn } from './observation/run-agent-shell-return'
-import { createRuntimeTerminalBlockedNotifier } from './observation/automation-run-owner-notice'
+import {
+  createRuntimeTerminalBlockedNotifier,
+  createRuntimeTurnedOffNotifier
+} from './observation/automation-run-owner-notice'
 import { bindBotAutomations, botAutomationServiceOptions } from './bot-automation-service-wiring'
-import { runtimeBotRunsNotLaunched } from '../bots/automations/bot-could-not-finish'
+import {
+  runtimeBotOwnerNotice,
+  runtimeBotRunsNotLaunched
+} from '../bots/automations/bot-could-not-finish'
 import { automationSystemSettled } from './dispatch/automation-wake-settle'
 import type { AutomationLaunch, AutomationLauncher } from './launch/automation-launch'
 import type { ChatLaunchDeps, TerminalLaunchDeps } from './launch/automation-launch-deps'
@@ -162,6 +168,10 @@ export function createRuntimeAutomationService(input: {
   const service = new AutomationService(store, {
     claudeUsage,
     codexUsage,
+    onAutomationTurnedOff: createRuntimeTurnedOffNotifier(
+      runtime,
+      runtimeBotOwnerNotice(runtime).notify
+    ),
     terminalObserver: {
       ...observer,
       resolveRunTerminal: (run, resuming) => {

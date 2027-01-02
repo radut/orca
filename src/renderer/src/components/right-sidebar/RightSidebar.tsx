@@ -22,6 +22,7 @@ import { SortableActivityButton } from './activity-bar/sortable-activity-button'
 import {
   activityOrderForPage,
   arrangeActivityItems,
+  isActivityItemShown,
   moveStripActivity,
   reorderActivityOrders
 } from './activity-bar/activity-bar-arrangement'
@@ -101,12 +102,13 @@ function RightSidebarInner(): React.JSX.Element {
   const { visibleItems: availableItems, botBadgeSource, groupMembers, showsHomeTab } = items
   const { effectiveTab, selectActivityTab } = useRightSidebarTabRouting(items)
 
-  const { order, botOrder, hidden } = useAppStoreFields(
-    ['activityBarOrder', 'activityBarBotOrder', 'activityBarHidden'],
+  const { order, botOrder, hidden, shown } = useAppStoreFields(
+    ['activityBarOrder', 'activityBarBotOrder', 'activityBarHidden', 'activityBarShown'],
     useShallow((s) => ({
       order: s.activityBarOrder,
       botOrder: s.activityBarBotOrder,
-      hidden: s.activityBarHidden
+      hidden: s.activityBarHidden,
+      shown: s.activityBarShown
     }))
   )
   const setOrder = appStoreActions.setActivityBarOrder
@@ -117,8 +119,8 @@ function RightSidebarInner(): React.JSX.Element {
     [availableItems, order, botOrder, showsHomeTab]
   )
   const visibleItems = useMemo(
-    () => orderedItems.filter((item) => !hidden.includes(item.id) || !item.pluginKey),
-    [orderedItems, hidden]
+    () => orderedItems.filter((item) => isActivityItemShown(item, hidden, shown)),
+    [orderedItems, hidden, shown]
   )
   const tabTitle = orderedItems.find((item) => item.id === effectiveTab)?.title
   const visibleItemIds = useMemo(() => visibleItems.map((item) => item.id), [visibleItems])

@@ -28,7 +28,7 @@ export type SortableTabProps = {
   isActive: boolean
   isPinned: boolean
   isExpanded: boolean
-  onActivate: (tabId: string) => void
+  onActivate: (tabId: string, leafId?: string) => void
   onClose: (tabId: string) => void
   onCloseOthers: (tabId: string) => void
   onCloseToRight: (tabId: string) => void

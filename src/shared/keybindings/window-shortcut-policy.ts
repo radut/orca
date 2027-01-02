@@ -57,6 +57,8 @@ export type WindowShortcutAction =
   | { type: 'voiceControlToggle' }
 
 const TAB_CYCLE_AND_MOVE_ACTION_IDS = [
+  'tab.focusNextPane',
+  'tab.focusPreviousPane',
   'tab.nextSameType',
   'tab.previousSameType',
   'tab.nextAllTypes',

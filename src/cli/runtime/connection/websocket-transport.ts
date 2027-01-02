@@ -17,6 +17,7 @@ import {
 import { AGENT_LAUNCH_RUNTIME_CAPABILITY } from '../../../shared/agent-launch/contracts/agent-launch-runtime-capability'
 import {
   AGENT_SESSION_CLOSE_ONLY_CLIENT_CAPABILITY,
+  AGENT_SESSION_CODEX_PROVIDER_MODELS_CLIENT_CAPABILITY,
   AGENT_SESSION_COHERENT_MODEL_CATALOG_CAPABILITY,
   AGENT_SESSION_RENAME_ONLY_CLIENT_CAPABILITY,
   PI_STRUCTURED_DIALOGS_RUNTIME_CAPABILITY,
@@ -104,7 +105,12 @@ const STRUCTURED_SESSION_CLI_STREAM_CAPABILITIES = STRUCTURED_SESSION_CLI_CAPABI
 
 function clientCapabilitiesFor(method: string) {
   if (method === 'agentSession.modelCatalog' || method === 'preflight.agentModels') {
-    return [...AGENT_READ_CLIENT_CAPABILITIES, AGENT_SESSION_COHERENT_MODEL_CATALOG_CAPABILITY]
+    return [
+      ...AGENT_READ_CLIENT_CAPABILITIES,
+      AGENT_SESSION_COHERENT_MODEL_CATALOG_CAPABILITY,
+      // --model takes a configured Codex choice, so a paired host may list them.
+      AGENT_SESSION_CODEX_PROVIDER_MODELS_CLIENT_CAPABILITY
+    ]
   }
   if (
     method.startsWith('agentSession.') &&

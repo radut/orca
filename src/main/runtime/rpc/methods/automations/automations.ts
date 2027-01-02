@@ -21,6 +21,8 @@ import {
   AutomationRuns,
   AutomationUpdate
 } from '../../../../../shared/rpc-contract/automations/automation-params'
+import { AutomationCheckEvent } from '#shared/rpc-contract/automations/automation-event-check'
+import { checkAutomationEvent } from './automation-event-check'
 import type { AddedReplyField } from '#shared/rpc-contract/added-reply-field'
 import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import { recordAutomationSavedCard } from '../../../automation-saved-card'
@@ -41,7 +43,12 @@ import { sessionCallerOf } from '../../../orchestration/addressing/orchestration
 import { isAgentCommand } from '../../callers/agent-command'
 import { refuseStartInStoppedDistro } from '../workspaces/agent-start-stopped-distro'
 import { rememberClientWrite } from '../client-writes/client-write-answers'
-import { firedWaits, hearingNotes, triggerOmissions } from './automation-trigger-omissions'
+import {
+  firedWaits,
+  hearingNotes,
+  shownTriggerOmissions,
+  triggerOmissions
+} from './automation-trigger-omissions'
 import { pausedBotAutomationIds } from './automation-paused-bot-ids'
 import { withLiveBotChatTitle } from './live-bot-chat-title'
 import { getAppEnvironment } from '../../../../../shared/app-lifecycle/app-environment'
@@ -143,8 +150,22 @@ export const AUTOMATION_METHODS = [
           ? ({ owner } satisfies AddedReplyField<RpcResultByMethod['automation.show'], 'owner'>)
           : {}),
         ...pausedBotAutomationIds(context, [automation]),
-        ...(await triggerOmissions(context, [automation]))
+        ...(await shownTriggerOmissions(context, automation))
       }
+    }
+  }),
+  // Read-only: it asks the matchers dispatch uses, and starts, records and sends nothing.
+  defineMethod({
+    name: 'automation.checkEvent',
+    permission: 'workspace',
+    share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
+    params: AutomationCheckEvent,
+    handler: async (params, { runtime }): Promise<RpcResultByMethod['automation.checkEvent']> => {
+      const rules = params.automationId
+        ? (runtime.parts.commands.automations.show(params.automationId).on ?? [])
+        : (params.on ?? [])
+      return checkAutomationEvent(rules, params.event)
     }
   }),
   defineMethod({
@@ -169,7 +190,7 @@ export const AUTOMATION_METHODS = [
           ? await targetInCallerChat(context.runtime, caller, params.bot, Boolean(params.once))
           : params.bot
       const theirs = inChat && (await withCallerHome(context.runtime, caller, inChat))
-      assertBotGroupRoomAutomationCaller(theirs, caller, context)
+      await assertBotGroupRoomAutomationCaller(theirs, caller, context)
       const bot = theirs && (await withWhomItIsFor(context, caller, theirs, params.precheck))
       const { plugin } = context
       const input = { ...params, bot, ...(await resultPlaceAskers(context, caller, bot)) }
@@ -199,10 +220,10 @@ export const AUTOMATION_METHODS = [
     handler: async (params, context): Promise<RpcResultByMethod['automation.update']> => {
       refuseFromLookAround(params.callerSessionId, context)
       const caller = chatOfCaller(params.callerSessionId, context)
-      assertBotGroupRoomAutomationCaller(params.updates.bot, caller, context)
+      await assertBotGroupRoomAutomationCaller(params.updates.bot, caller, context)
       const expectedOwner = mutationOwner(params.id, params.expectedOwner, context)
       const current = context.runtime.parts.commands.automations.show(params.id, expectedOwner)
-      assertBotGroupRoomAutomationCaller(current.bot, caller, context)
+      await assertBotGroupRoomAutomationCaller(current.bot, caller, context)
       const automation = await context.runtime.parts.commands.automations.update(
         params.id,
         {

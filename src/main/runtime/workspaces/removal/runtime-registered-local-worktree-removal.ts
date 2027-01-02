@@ -93,6 +93,8 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
   /** Explicit waiver for a FAILED archive hook. Never implied by `force` — see #19334. */
   allowFailedArchiveHook: boolean
   allowUnverifiedPtyStop: boolean
+  /** Refuses a checkout other than the one the person was shown. */
+  assertShown: () => Promise<void>
   keepCompanionChanges?: boolean
   keepUncommittedChanges?: boolean
   discardSubmoduleWork?: boolean
@@ -126,6 +128,7 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
   const {
     hooks,
     assertArchiveApproved,
+    archiveUnreadable,
     linkedPaths: initialLinks,
     archiveOnlyInCheckout
   } = await readWorktreeRemovalConfig(repo, canonicalPath)
@@ -161,6 +164,9 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
   }
   if (args.keepCompanionChanges && args.runHooks && hooks?.scripts.archive) {
     await assertCompanionsClean()
+  }
+  if (archiveUnreadable && args.runHooks && !(await isCheckoutMissing())) {
+    assertArchiveApproved(args.approvedArchiveHash)
   }
   if (hooks?.scripts.archive) {
     if (!args.runHooks) {
@@ -216,7 +222,8 @@ async function acceptRuntimeRegisteredLocalWorktreeRemoval(args: {
     checkoutGuard: args.target.checkoutGuard,
     linkedPaths,
     prelistedWorktrees: reuse ? args.prelistedWorktrees : undefined,
-    canSkipLocked: !archiveHookRan && !archiveHookOverride
+    canSkipLocked: !archiveHookRan && !archiveHookOverride,
+    beforeUnlockCheck: archiveHookRan || archiveHookOverride ? args.assertShown : undefined
   })
   assertRuntimeWorktreeRemovalInstanceUnchanged(args.store, args.target)
   const acceptedFields = {

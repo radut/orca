@@ -15,6 +15,7 @@ import {
 } from '@/lib/agent-session/launch/structured-agent-session-launch-state-store'
 import {
   structuredAgentSessionLaunchHasRetainedInput,
+  structuredAgentSessionLaunchRestored,
   getStructuredAgentSessionLaunchResumes
 } from '@/lib/agent-session/launch/structured-agent-session-launch-input'
 import {
@@ -29,6 +30,8 @@ import { toRuntimeWorktreeSelector } from '@/runtime/rpc/targets/runtime-worktre
 
 export type StructuredAgentSessionLaunchView = {
   kind: 'new' | 'resume'
+  /** Launched before a restart or reload, so a new chat may already hold a conversation. */
+  restored?: true
   /** Agent this launch view was created for. */
   agent?: string
   /** The encoded selection the launch seeded, shown until the host names the model. */
@@ -76,22 +79,18 @@ function useLaunchView(
     }
   }, [sessionId])
   const selection = useSyncExternalStore(owner.subscribe, owner.read, () => null)
-  const [intent, setIntent] = useState<{
+  const readIntent = (): {
     sessionId: string
     kind: StructuredAgentSessionLaunchView['kind'] | null
-  }>(() => ({
+    restored: boolean
+  } => ({
     sessionId,
-    kind: launching ? (getStructuredAgentSessionLaunchResumes(sessionId) ? 'resume' : 'new') : null
-  }))
+    kind: launching ? (getStructuredAgentSessionLaunchResumes(sessionId) ? 'resume' : 'new') : null,
+    restored: launching && structuredAgentSessionLaunchRestored(sessionId)
+  })
+  const [intent, setIntent] = useState(readIntent)
   if (intent.sessionId !== sessionId) {
-    setIntent({
-      sessionId,
-      kind: launching
-        ? getStructuredAgentSessionLaunchResumes(sessionId)
-          ? 'resume'
-          : 'new'
-        : null
-    })
+    setIntent(readIntent())
   }
   const seedPending = launching && (!selection || selection.seedPending === true)
   return useMemo(
@@ -99,6 +98,7 @@ function useLaunchView(
       intent.kind
         ? {
             kind: intent.kind,
+            ...(intent.restored ? { restored: true as const } : {}),
             ...(selection?.agent ? { agent: selection.agent } : {}),
             ...(selection?.seed ? { seedOptions: selection.seed } : {}),
             ...(seedPending ? { seedPending: true as const } : {}),
@@ -107,7 +107,7 @@ function useLaunchView(
             ...(worktreeId ? { worktree: toRuntimeWorktreeSelector(worktreeId) } : {})
           }
         : undefined,
-    [intent.kind, selection, seedPending, worktreeId]
+    [intent.kind, intent.restored, selection, seedPending, worktreeId]
   )
 }
 

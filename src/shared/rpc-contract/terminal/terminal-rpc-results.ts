@@ -37,6 +37,15 @@ export type ExactTerminalStopResult = {
 }
 
 export type TerminalRpcResults = {
+  'customAcpAgent.launch': {
+    sessionId: string
+    handle: string
+    tabId: string
+    worktreeId: string
+    customAgentId: string
+    customAgentName: string
+    promptDelivered?: boolean
+  }
   'customCliAgent.launch': {
     terminal: CustomCliLaunchPublicTerminal
     frameSeq?: number
@@ -83,4 +92,5 @@ export type TerminalRpcResults = {
   'terminal.submitInput': { input: string }
   'terminal.viewClaudeAgent': { view: ClaudeAgentViewResult }
   'terminal.wait': { wait: RuntimeTerminalWait }
+  'terminal.waitForSetup': { settled: true }
 }

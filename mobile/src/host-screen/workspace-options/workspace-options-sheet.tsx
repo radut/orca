@@ -51,7 +51,7 @@ function workspaceOptionLabels(t: Translate): Record<WorkspaceViewOptionKey, str
     ),
     hideWorkspacesFromOtherDevices: t(
       'hostScreen.workspaceOptionsSheet.hideOtherDevicesWorkspaces',
-      'Hide other-client workspaces'
+      'Hide created by other devices'
     ),
     hideDetachedHeadWorkspaces: t(
       'hostScreen.workspaceOptionsSheet.hideNoBranch',
@@ -62,8 +62,8 @@ function workspaceOptionLabels(t: Translate): Record<WorkspaceViewOptionKey, str
 }
 
 function workspaceSectionLabels(t: Translate): Record<WorkspaceViewSection, string | null> {
-  // One heading per sheet: the desktop's "Filters". Computers and Projects, and Group by with the
-  // arrange rows, are plain groups, as in Settings.
+  // One "Filters" per sheet: the switches. Computers and Projects, and Group by with the arrange
+  // rows, are plain groups, as in Settings.
   return {
     show: null,
     group: null,

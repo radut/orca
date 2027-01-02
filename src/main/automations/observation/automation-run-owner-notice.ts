@@ -7,7 +7,7 @@ import {
 } from '#shared/agent-session/identity/orca-session-address'
 import type { AgentJournalRenderItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import { isLiveChildWork } from '#shared/agent-status/child-work/agent-status-child-work-liveness'
-import type { Automation } from '#shared/automations/automation-definition'
+import type { Automation, AutomationTurnedOff } from '#shared/automations/automation-definition'
 import type { AutomationRun } from '#shared/automations/history/automation-run'
 import type { Bot } from '#shared/bot-types'
 import { ellipsizeCodeUnits } from '#shared/text/surrogate-safe-text-slice'
@@ -23,6 +23,8 @@ import {
 } from '../../runtime/orchestration/terminal-authority/views/worker-terminal-redaction'
 import { WORKER_MODEL_WAIT_MS } from '../../runtime/orchestration/workers/turn-stops/worker-model-wait-report'
 import type { RuntimeOrchestrationPart } from '../../runtime/orchestration/runtime-orchestration-part'
+import type { OwnerNotice } from '../../runtime/push/notifications/runtime-mobile-notification-controller'
+import { botOwnerNoticeText } from '../../bots/core/bot-owner-notice-copy'
 
 export { AUTOMATION_RUN_OWNER_NOTICE_SENDER }
 export const AUTOMATION_RUN_QUIET_MS = WORKER_MODEL_WAIT_MS
@@ -232,6 +234,84 @@ export function notifyAutomationRunTerminalBlocked(
       }
     }) === 'sent'
   )
+}
+
+export function notifyAutomationTurnedOff(
+  deps: AutomationRunOwnerNoticeDeps,
+  recipientSessionId: OrcaSessionId,
+  run: Pick<AutomationRun, 'id' | 'automationId'>,
+  automation: Pick<Automation, 'name'> & { turnedOff: AutomationTurnedOff }
+): AutomationRunNoticeSendResult {
+  const { failedRuns, at, lastError } = automation.turnedOff
+  const detail = cleanNoticeText(lastError ?? undefined)
+  return sendNotice(deps, recipientSessionId, {
+    id: `automation:${run.automationId}:turned-off:${at}`,
+    subject: `Automation "${automation.name}" was turned off after ${failedRuns} failed runs`,
+    body: `Automation "${automation.name}" was turned off after ${failedRuns} failed runs in a row.${detail ? ` Last error: ${detail}` : ''}\n\nTurn it back on from the Automations page, or: orca automations edit ${run.automationId} --enabled`,
+    payload: {
+      automationId: run.automationId,
+      runId: run.id,
+      notice: 'turned-off',
+      failedRuns,
+      ...(detail ? { what: detail } : {})
+    }
+  })
+}
+
+/** The host's banner and phone push for a turned-off automation with no chat to tell. */
+function automationTurnedOffOwnerNotice(
+  automationId: string,
+  name: string,
+  { failedRuns, at, lastError }: AutomationTurnedOff
+): OwnerNotice {
+  const error = cleanNoticeText(lastError ?? undefined)
+  return {
+    id: `automation:${automationId}:turned-off:${at}`,
+    title: botOwnerNoticeText('automationTurnedOff', { automation: name }),
+    body: error
+      ? botOwnerNoticeText('automationTurnedOffBody', { failedRuns, error })
+      : botOwnerNoticeText('automationTurnedOffBodyNoError', { failedRuns })
+  }
+}
+
+/** Tells a turned-off automation's owner exactly once: in its owner chat when it has one that
+ *  takes the mail, else by the host's owner notice. Only the host that turned it off calls this. */
+export function createRuntimeTurnedOffNotifier(
+  runtime: {
+    parts: {
+      orchestration: Pick<RuntimeOrchestrationPart, 'getOrchestrationDb'>
+      mail: Pick<AgentMailPart, 'notifyMessageArrived'>
+      bots: { records: { list: () => readonly Pick<Bot, 'id' | 'chatSessionId'>[] } }
+    }
+  },
+  notifyOwner: (notice: OwnerNotice) => void
+) {
+  return (automation: Automation, run: AutomationRun): void => {
+    const { turnedOff } = automation
+    if (!turnedOff) {
+      return
+    }
+    const ownerNotice = (): void =>
+      notifyOwner(automationTurnedOffOwnerNotice(automation.id, automation.name, turnedOff))
+    const recipient = resolveAutomationRunNoticeRecipient(
+      run,
+      automation,
+      runtime.parts.bots.records.list()
+    )
+    if (!recipient) {
+      ownerNotice()
+      return
+    }
+    whenOrchestrationDbClassLoads(() => {
+      const sent = notifyAutomationTurnedOff(runtimeNoticeDeps(runtime), recipient, run, {
+        name: automation.name,
+        turnedOff
+      })
+      if (sent === 'failed') {
+        ownerNotice()
+      }
+    })
+  }
 }
 
 export function runtimeNoticeDeps(runtime: {

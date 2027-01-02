@@ -182,6 +182,7 @@ type StructuredSummaryNaming = Pick<
   | 'movedTo'
   | 'movedFrom'
   | 'unused'
+  | 'noPrompt'
 >
 
 /** The record's name, its provenance, and the failure to replace it only while that is still the
@@ -205,22 +206,29 @@ export function structuredSummaryConversationNaming(
     ...(record.movedFrom ? { movedFrom: record.movedFrom.sessionId } : {}),
     ...(record.conversationNameSource === 'user' ? { conversationNameSource: 'user' as const } : {})
   }
+  const hasActivity = Boolean(
+    record.lastTurn ||
+    record.providerContextBoundary ||
+    record.rewind ||
+    record.providerHandleChain?.length
+  )
+  const noPrompt = hasActivity ? {} : { noPrompt: true as const }
+  const namingError =
+    failure && failure.forName === (name ?? '')
+      ? {
+          namingError: {
+            message: failure.message,
+            failedAt: failure.failedAt,
+            ...(failure.messageCode ? { messageCode: failure.messageCode } : {})
+          }
+        }
+      : {}
   if (!name) {
     return record.lastTurn || record.providerContextBoundary || record.rewind
-      ? provenance
-      : { ...provenance, unused: true }
+      ? { ...provenance, ...noPrompt, ...namingError }
+      : { ...provenance, unused: true, ...noPrompt, ...namingError }
   }
-  return failure?.forName === name
-    ? {
-        conversationName: name,
-        ...provenance,
-        namingError: {
-          message: failure.message,
-          failedAt: failure.failedAt,
-          ...(failure.messageCode ? { messageCode: failure.messageCode } : {})
-        }
-      }
-    : { conversationName: name, ...provenance }
+  return { conversationName: name, ...provenance, ...noPrompt, ...namingError }
 }
 
 export function renamedStructuredStatusSummary(
@@ -243,6 +251,7 @@ export function renamedStructuredStatusSummary(
     forkedFrom: _forkedFrom,
     movedTo: _movedTo,
     unused: _unused,
+    noPrompt: _noPrompt,
     sleptAt: _sleptAt,
     model: prevModel,
     effort: prevEffort,

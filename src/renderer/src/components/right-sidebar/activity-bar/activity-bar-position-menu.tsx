@@ -14,8 +14,13 @@ import { track } from '@/diagnostics/telemetry/telemetry'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { ActivityBarItem } from './activity-bar-buttons'
-import { moveStripActivity, reorderActivityOrders } from './activity-bar-arrangement'
+import {
+  isActivityItemShown,
+  moveStripActivity,
+  reorderActivityOrders
+} from './activity-bar-arrangement'
 import { scheduleActivityBarFocusHandoff } from './activity-bar-focus-handoff'
+import { isPanelActivityId } from './activity-bar-item-id'
 import { usePluginPanelsStore } from '@/store/plugins/catalog/plugin-contribution-catalog'
 import { appStoreActions } from '@/store/actions'
 
@@ -60,11 +65,13 @@ export function ActivityBarPositionMenu({
   const t = useTranslate()
   const hidden = useAppStoreKey('activityBarHidden')
   const setHidden = appStoreActions.setActivityBarHidden
+  const optedIn = useAppStoreKey('activityBarShown')
+  const setOptedIn = appStoreActions.setActivityBarShown
   const order = useAppStoreKey('activityBarOrder')
   const botOrder = useAppStoreKey('activityBarBotOrder')
   const setOrder = appStoreActions.setActivityBarOrder
   const setBotOrder = appStoreActions.setActivityBarBotOrder
-  const shown = items.filter((item) => !item.pluginKey || !hidden.includes(item.id))
+  const shown = items.filter((item) => isActivityItemShown(item, hidden, optedIn))
   // Top layout: a Move only steps between strip tabs; the tab itself is moved within every shown tab.
   const strip = stripItemIds ? shown.filter((item) => stripItemIds.has(item.id)) : shown
   const index = strip.findIndex((item) => item.id === itemId)
@@ -96,7 +103,7 @@ export function ActivityBarPositionMenu({
     }
   }
   const [disabling, setDisabling] = useState(false)
-  const canHide = Boolean(selected?.pluginKey && !hidden.includes(selected.id))
+  const canHide = Boolean(selected && (selected.pluginKey || selected.optIn) && shownIndex !== -1)
   return (
     <ContextMenuContent data-activity-bar-menu="">
       {selected && (showMoves || canHide) && (
@@ -122,10 +129,14 @@ export function ActivityBarPositionMenu({
             <ContextMenuItem
               onSelect={() => {
                 const neighbour = shown[shownIndex + 1] ?? shown[shownIndex - 1]
-                if (activeTab === selected.id && neighbour) {
+                if (activeTab === selected.id && neighbour && isPanelActivityId(neighbour.id)) {
                   selectTab(neighbour.id)
                 }
-                setHidden([...hidden, selected.id])
+                if (selected.optIn) {
+                  setOptedIn(optedIn.filter((id) => id !== selected.id))
+                } else {
+                  setHidden([...hidden, selected.id])
+                }
                 scheduleActivityBarFocusHandoff(neighbour?.id)
               }}
             >
@@ -136,21 +147,30 @@ export function ActivityBarPositionMenu({
         </>
       )}
       {items
-        .filter((item) => item.pluginKey && hidden.includes(item.id))
+        .filter(
+          (item) => (item.pluginKey || item.optIn) && !isActivityItemShown(item, hidden, optedIn)
+        )
         .map((item) => (
           <ContextMenuItem
             key={item.id}
-            onSelect={() => setHidden(hidden.filter((id) => id !== item.id))}
+            onSelect={() =>
+              item.optIn
+                ? setOptedIn([...optedIn, item.id])
+                : setHidden(hidden.filter((id) => id !== item.id))
+            }
           >
             {t('activityBar.show', 'Show {{name}}', { name: item.accessibleTitle ?? item.title })}
           </ContextMenuItem>
         ))}
       <ContextMenuItem
-        disabled={order.length === 0 && botOrder.length === 0 && hidden.length === 0}
+        disabled={
+          order.length === 0 && botOrder.length === 0 && hidden.length === 0 && optedIn.length === 0
+        }
         onSelect={() => {
           setOrder([])
           setBotOrder([])
           setHidden([])
+          setOptedIn([])
         }}
       >
         {t('activityBar.reset', 'Reset tab order')}

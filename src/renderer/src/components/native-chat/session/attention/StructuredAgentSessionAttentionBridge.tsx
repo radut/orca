@@ -34,6 +34,7 @@ import {
 import type { StructuredTab } from '@/runtime/native-chat/tab-inventory/structured-agent-session-tabs'
 import { createAttentionTabsSelector } from './structured-attention-tabs'
 import { dispatchStructuredContextWindowAlert } from './structured-context-window-alert'
+import { dispatchStructuredRepeatedCallAttention } from './structured-repeated-call-attention'
 import { chatPaneKey } from '#shared/agent-session/view/structured-agent-session-projection'
 import {
   readBotBackgroundSessionTabs,
@@ -213,6 +214,13 @@ function StructuredAgentSessionOwnedAttention({
           dispatchStructuredContextWindowAlert(tab, edge.completion, target)
         }
       }),
+    [feed, tab, target]
+  )
+  useEffect(
+    () =>
+      feed.subscribeRepeatedCalls((repeated) =>
+        dispatchStructuredRepeatedCallAttention(tab, repeated, target)
+      ),
     [feed, tab, target]
   )
   useEffect(() => {

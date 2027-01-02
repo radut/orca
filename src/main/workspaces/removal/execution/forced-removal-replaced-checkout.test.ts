@@ -148,6 +148,7 @@ it.skipIf(process.platform === 'win32')(
         localWorktreeGitOptions: {},
         hasLocalWorktreeGitOptions: false,
         deleteBranch: false,
+        assertShown: async () => {},
         preloadedLinkedPaths: []
       })
     ).rejects.toThrow(/submodule/i)

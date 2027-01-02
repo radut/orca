@@ -273,12 +273,14 @@ function Rail({
           onStopTask: (taskId) => stops?.onStop(taskId),
           offersStopAll: stops?.offersStopAll ?? false,
           supportsTaskStop: stops?.supportsStop ?? false,
-          onOpenWorker: (dispatchId, name) => {
-            const opener = dispatchOpener(openSender, dispatchId, name)
-            if (opener) {
-              closeThen(opener)
-            }
-          },
+          onOpenWorker: openSender
+            ? (dispatchId, name) => {
+                const opener = dispatchOpener(openSender, dispatchId, name)
+                if (opener) {
+                  closeThen(opener)
+                }
+              }
+            : null,
           // The picker opens once this sheet is gone, as a worker opens.
           onMoveWorker: actions.canMove ? (worker) => closeThen(() => actions.move(worker)) : null,
           onNewWorker: actions.newWorker ? () => closeThen(actions.newWorker!) : null
@@ -394,6 +396,7 @@ function loneStop(t: Translate, pill: LiveRailPill, stops: TaskStops | null): Li
   if (target && stops && target.task.stopId) {
     const id = target.task.stopId
     return {
+      taskId: id,
       accessibilityLabel: mobileBackgroundTaskSay(t)('stopTask', {
         value0: liveRailTaskName(t, target.task)
       }),

@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react'
+import type { ActivityBarItemId } from './activity-bar-item-id'
 import type {
   ActiveRightSidebarTab,
   ActivityBarPosition
@@ -45,7 +46,7 @@ export function RightSidebarTopActivityBar({
   topActivityStripRef: (node: HTMLDivElement | null) => void
   topActivityLayout: TopActivityBarLayout<ActivityBarItem>
   effectiveTab: ActiveRightSidebarTab
-  onSelectTab: (tab: ActiveRightSidebarTab, fromKeyboard: boolean) => void
+  onSelectTab: (tab: ActivityBarItemId, fromKeyboard: boolean) => void
   checksStatus: CheckStatus | null
   closeButton: React.ReactNode
   activityBarPosition: ActivityBarPosition

@@ -6,7 +6,8 @@ import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { MessageRow } from '../../db/orchestration-records'
 import { federationRelayRetryDelayMs } from '../relay/federation-relay-scheduler'
 import { HeldPeerConversations } from './held-peer-conversations'
-import { storePulledPeerReply } from './peer-reply-store'
+import { storePulledPeerReply, type PeerReplySource } from './peer-reply-store'
+import { sharedHostOwner } from '../paired-server-asks/paired-server-display-name'
 import type { OrchestrationEnvironmentTransport } from '../environment-transport'
 import { peerMailRelayEnvironments } from './peer-mail-relay-environments'
 import * as listeningPull from './peer-mail-listening-pull'
@@ -14,8 +15,6 @@ import * as remoteRunLinks from '../../db/remote-owned/remote-run-links'
 import { resendOwedRemoteActions } from '../remote-owned/remote-owed-actions'
 import { remoteServerName } from '../remote-owned/remote-owned-reads'
 import { isRemoteServerUnreachable } from '../remote-owned/remote-server-unreachable'
-import { retryRemoteAskNotices } from '../../../rpc/methods/orchestration/messaging/remote-ask-notices'
-import { settleRemovedPairedServer, settleRepairedServer } from './paired-server-changes'
 import * as asksLoop from '../paired-server-asks/paired-server-asks-loop'
 import { knownServerAsksSupport } from '../paired-server-asks/paired-server-asks-pull'
 import { peerMailAcknowledgment } from '../../db/peer-runs/peer-worker-reports'
@@ -142,6 +141,11 @@ export class PeerMailRelay {
         }
         loop.forceOnce = false
         asksLoop.afterPairedServerPull(this.runtime, loop.asks)
+        const { retryRemoteAskNotices } =
+          await import('../../../rpc/methods/orchestration/messaging/remote-ask-notices')
+        if (!this.isCurrent(environmentId, loop)) {
+          break
+        }
         retryRemoteAskNotices(environmentId)
         if (failures > 0) {
           // The server answers again: what this Orca owes it goes out now, not after its backoff.
@@ -155,6 +159,7 @@ export class PeerMailRelay {
         if (await this.isEnvironmentRemoved(environmentId)) {
           // A removed server cannot answer for its Runs' work again; their Tasks here fail with why.
           try {
+            const { settleRemovedPairedServer } = await import('./paired-server-changes')
             settleRemovedPairedServer(this.runtime, loop.db, environmentId, serverName)
           } catch (error) {
             console.warn(
@@ -167,6 +172,12 @@ export class PeerMailRelay {
         unreachable = listeningPull.listeningPullUnreachable(loop, error)
         if (unreachable) {
           break
+        }
+        if (failures === 0) {
+          console.warn(
+            `[orchestration] Peer mail pull failed for ${environmentId}. Retrying.`,
+            error instanceof Error ? error.message : error
+          )
         }
         failures += 1
         await new Promise<void>((resolve) => {
@@ -195,8 +206,10 @@ export class PeerMailRelay {
 
   private async pullOnce(environmentId: string, loop: Loop): Promise<void> {
     // A re-pair is noticed here, not only by the next call through a link: its held Tasks fail now.
-    const server =
-      await this.runtime.parts.orchestration.resolveOrchestrationWorkerServer(environmentId)
+    const [server, { settleRepairedServer }] = await Promise.all([
+      this.runtime.parts.orchestration.resolveOrchestrationWorkerServer(environmentId),
+      import('./paired-server-changes')
+    ])
     settleRepairedServer(this.runtime, loop.db, server)
     await asksLoop.refreshPairedServerAsks(this.runtime, loop, server, this.transport())
     this.resendOwed(environmentId, loop)
@@ -262,7 +275,7 @@ export class PeerMailRelay {
                 ? undefined
                 : (loop.asks?.serverInstallationId ??
                   knownServerAsksSupport(this.runtime, server)?.serverInstallationId),
-              stripBotIdentity: server.sharedHost === true
+              ...(server.sharedHost ? { teammate: sharedHostOwner(environmentId) } : {})
             })
         // Wake before the ack: a replay after a failed ack finds the row stored and stays quiet.
         if (stored?.type === 'escalation') {
@@ -327,7 +340,7 @@ export class PeerMailRelay {
     db: OrchestrationDb,
     environmentId: string,
     item: z.infer<typeof PulledPeerMail>['items'][number],
-    replyOptions?: { verifiedHostId?: string; stripBotIdentity?: boolean }
+    replyOptions?: PeerReplySource
   ): Promise<{ to: string; type: MessageRow['type'] } | undefined> {
     if (remoteRunLinks.getRemoteRunLink(db, item.conversationId)) {
       return importRemoteRunItem(this.runtime, db, environmentId, item)

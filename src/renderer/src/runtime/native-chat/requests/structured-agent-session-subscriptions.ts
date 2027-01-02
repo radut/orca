@@ -43,7 +43,7 @@ export function subscribeStructuredAgentSession(
 /** Every structured session's projected status on one runtime, as the host publishes it. */
 export function subscribeStructuredAgentSessionStatus(
   target: RuntimeClientTarget,
-  onEvent: (event: AgentSessionStatusEvent) => void,
+  onEvent: (event: AgentSessionStatusEvent, runtimeId?: string) => void,
   onError: (error: unknown) => void,
   onClose: () => void
 ): Promise<{ unsubscribe: () => void }> {
@@ -69,7 +69,7 @@ export function subscribeStructuredAgentSessionTurnCompletions(
     target,
     'agentSession.subscribeTurnCompletions',
     // An older host ignores this and sends completions only: it raises no prompt alert, as before.
-    { includePrompts: true },
+    { includePrompts: true, includeRepeatedCalls: true },
     onEvent,
     onError,
     onClose

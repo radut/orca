@@ -25,6 +25,7 @@ import { readAgentConversation } from '../../../agent-conversations/agent-conver
 import { sendToAgentConversation } from '../../../agent-conversations/agent-conversation-send'
 import { stopAgentConversation } from '../../../agent-conversations/agent-conversation-stop'
 import { waitForAgentSend } from '../../../agent-conversations/agent-conversation-wait'
+import { agentsSeenBy } from '../../../../bots/team-share/bot-share-chats'
 import { MEMBER_FILTERED } from '../../callers/rpc-method-callers'
 
 // Listing reads every workspace's open agents, so no workspace page may hide one.
@@ -41,15 +42,16 @@ export const AGENT_CONVERSATION_METHODS = [
     // Agent ids, chat records and transcripts live on the host that runs the agent.
     callers: { phone: 'execution-host', teammate: MEMBER_FILTERED },
     params: AgentListParams,
-    handler: async (params, { runtime }): Promise<AgentListResult> =>
+    handler: async (params, context): Promise<AgentListResult> =>
       projectAgentConversationList(
-        await runtime.parts.overview.getWorktreePs(
+        await context.runtime.parts.overview.getWorktreePs(
           AGENT_LIST_WORKTREE_LIMIT,
           true,
           false,
           params.worktreeId,
           {
-            agentInventory: true
+            agentInventory: true,
+            seesAgent: agentsSeenBy(context)
           }
         ),
         params

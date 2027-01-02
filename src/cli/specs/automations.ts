@@ -195,6 +195,27 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
     ]
   },
   {
+    path: ['automations', 'check-event'],
+    summary: "Check whether an automation's --on rules take an event, without running it",
+    usage:
+      'orca automations check-event (<id> | --on "<source>.<event> ..."...) --event <file|-> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'id', 'on', 'event'],
+    positionalArgs: ['id'],
+    repeatableFlags: ['on'],
+    notes: [
+      "Asks the host's own matchers, the ones that start runs, whether each rule of the saved automation (or each --on rule) takes the event. It starts no run, writes no run history and contacts no service.",
+      'Only lark.message, telegram.message and gmail.new_email rules are matched on the host and can be checked. Slack, GitHub, Linear and Teams rules are matched in Orca Cloud and are refused by name; for webhook.call use `orca webhooks check`.',
+      'The event is a JSON file (up to 256 KB), or - for stdin. A Feishu / Lark or Telegram message: {"text": "...", "places": ["<group or workspace ref>"], "topic": "<topic ref>", "author": "<person ref>"}. A Gmail mail: {"from": "Name <a@b.com>", "to": "...", "cc": "...", "subject": "...", "labels": ["INBOX"], "senderVerified": true}. Other fields are refused.',
+      'With --on, in= and from= are compared as written, so give the refs `orca bot connectors` lists; a saved automation has them already. account= and the bot being paused or the owner being in the group are not checked.',
+      'Each rule that misses prints each filter it misses, with what the rule expects and what the event has.',
+      'Exit codes: 0 when a rule takes the event, 2 when none does, 1 on an error, including when no rule can be checked on this host. A host without this command is asked to update.'
+    ],
+    examples: [
+      'orca automations check-event 2f9e... --event last-message.json',
+      'orca automations check-event --on "telegram.message contains=deploy" --event - --json < message.json'
+    ]
+  },
+  {
     path: ['automations', 'remove'],
     aliases: [['automations', 'delete']],
     destructive: true,

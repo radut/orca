@@ -1,8 +1,7 @@
 import type { OrcaRuntimeService } from '../../../orca-runtime'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { importRemoteOwnedItem } from '../../db/remote-owned/remote-owned-import'
-import { getRemoteRunLink, remoteServerPin } from '../../db/remote-owned/remote-run-links'
-import { deletedCoordinatorChat } from '../../../rpc/methods/orchestration/messaging/deleted-coordinator-chat'
+import { remoteServerPin, getRemoteRunLink } from '../../db/remote-owned/remote-run-links'
 import { pullRemoteTurnAfterMail } from '../../../rpc/methods/orchestration/worker/move/remote-turn-pull'
 import { afterWorkerItemImported } from '../../worker-accounts/worker-account-limit-switch'
 import { runTransferHomeRequest } from '../../transfer/worker-transfer-home-request'
@@ -24,7 +23,10 @@ export async function importRemoteRunItem(
   environmentId: string,
   item: RemoteRunItem
 ): Promise<ImportedRemoteRunMail | undefined> {
-  const server = await runtime.parts.orchestration.resolveOrchestrationWorkerServer(environmentId)
+  const [server, { deletedCoordinatorChat }] = await Promise.all([
+    runtime.parts.orchestration.resolveOrchestrationWorkerServer(environmentId),
+    import('../../../rpc/methods/orchestration/messaging/deleted-coordinator-chat')
+  ])
   const imported = importRemoteOwnedItem(db, remoteServerPin(server), item, {
     name: server.name,
     notify: (handle, type) => runtime.parts.mail.notifyMessageArrived(handle, type),

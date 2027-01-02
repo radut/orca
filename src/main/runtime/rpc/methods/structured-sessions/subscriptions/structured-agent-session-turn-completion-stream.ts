@@ -96,7 +96,9 @@ export const STRUCTURED_AGENT_SESSION_TURN_COMPLETION_METHODS = [
                 ? event.completion.sessionId
                 : event.type === 'prompt'
                   ? event.prompt.sessionId
-                  : undefined
+                  : event.type === 'repeated-call'
+                    ? event.repeated.sessionId
+                    : undefined
             if (
               sessionId === undefined ||
               (clientReadsStructuredSessionAgent(ctx, host.reads.sessionAgent(sessionId) ?? '') &&
@@ -111,7 +113,8 @@ export const STRUCTURED_AGENT_SESSION_TURN_COMPLETION_METHODS = [
             deliver()
           }
         },
-        includePrompts: params.includePrompts === true
+        includePrompts: params.includePrompts === true,
+        includeRepeatedCalls: params.includeRepeatedCalls === true
       })
       dispose = () => {
         stopCompletions()

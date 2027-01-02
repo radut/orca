@@ -28,6 +28,7 @@ import { ensureEmojiFallbackFont } from './appearance/native-chat-emoji-fallback
 import { useNativeChatFontSize } from './appearance/use-native-chat-font-size'
 import { useNativeChatStoreAppearanceStyle } from './appearance/use-native-chat-store-appearance-style'
 import {
+  composerOwnsSteerChord,
   matchNativeChatPaneShortcut,
   type NativeChatPaneShortcut
 } from './pane/routing/native-chat-pane-shortcut'
@@ -143,16 +144,19 @@ export function useNativeChatSurface({
   })
   const onSplitKey = useCallback(
     (event: ReactKeyboardEvent<HTMLDivElement>) => {
+      const platform = getShortcutPlatform()
       const shortcut =
-        onSplit && !event.repeat
-          ? matchNativeChatPaneShortcut(event.nativeEvent, getShortcutPlatform(), keybindings)
+        onSplit &&
+        !event.repeat &&
+        !composerOwnsSteerChord(event.nativeEvent, composerRef.current, platform)
+          ? matchNativeChatPaneShortcut(event.nativeEvent, platform, keybindings)
           : null
       if (shortcut && onSplit?.(shortcut)) {
         event.preventDefault()
         event.stopPropagation()
       }
     },
-    [keybindings, onSplit]
+    [composerRef, keybindings, onSplit]
   )
   const chatPane = screenMenu.chatPane
   const onExportKey = useCallback(

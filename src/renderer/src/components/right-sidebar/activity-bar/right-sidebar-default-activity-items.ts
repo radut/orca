@@ -2,6 +2,7 @@ import {
   Activity,
   Files,
   GitBranch,
+  GitGraph,
   House,
   ListChecks,
   MessagesSquare,
@@ -12,6 +13,7 @@ import {
 import type { Translate } from '@/i18n/use-translate'
 import { AgentSessionHistoryIcon } from './agent-session-history-icon'
 import type { ActivityBarItem } from './activity-bar-buttons'
+import { GIT_GRAPH_ACTIVITY_ID } from './activity-bar-item-id'
 
 export function getDefaultRightSidebarActivityItems({
   t,
@@ -23,7 +25,8 @@ export function getDefaultRightSidebarActivityItems({
   showsHomeTab = isBot,
   needsYou = 0,
   connectorsNeedingOwner = 0,
-  showsPeopleTab = false
+  showsPeopleTab = false,
+  showsGitGraph = true
 }: {
   t: Translate
   explorerShortcut: string
@@ -36,6 +39,8 @@ export function getDefaultRightSidebarActivityItems({
   connectorsNeedingOwner?: number
   /** The owner's window on the host of a shared-capable agent: who has access, and their workspaces. */
   showsPeopleTab?: boolean
+  /** A multi-repo task folder has no single repo whose graph the item could open. */
+  showsGitGraph?: boolean
 }): ActivityBarItem[] {
   return [
     {
@@ -129,6 +134,22 @@ export function getDefaultRightSidebarActivityItems({
       shortcut: sourceControlShortcut,
       gitOnly: true
     },
+    ...(showsGitGraph
+      ? [
+          {
+            id: GIT_GRAPH_ACTIVITY_ID,
+            icon: GitGraph,
+            title: t('gitGraph.title', 'Git Graph'),
+            shortcut: '',
+            gitOnly: true,
+            optIn: true,
+            launch: () =>
+              void import('@/lib/source-control/graph/open-sidebar-git-graph').then((module) =>
+                module.openSidebarWorkspaceGitGraph()
+              )
+          }
+        ]
+      : []),
     {
       id: 'checks',
       icon: ListChecks,

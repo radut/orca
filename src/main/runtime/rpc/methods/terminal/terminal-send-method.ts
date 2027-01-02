@@ -28,7 +28,11 @@ import {
   ensureUnsupportedTerminalPromptReceipt,
   observeReplayedTerminalPrompt
 } from './terminal-prompt-receipt'
-import { answeredPromptAssertion } from './terminal-send-answered-prompt'
+import {
+  answeredPromptAssertion,
+  forgetUnlandedTerminalAnswer,
+  withAnsweredPromptAfterWrite
+} from './terminal-send-answered-prompt'
 import { observeQuestionAnswerSend } from './terminal-send-question-answered'
 import {
   TERMINAL_INPUT_SESSION_METHOD,
@@ -169,7 +173,7 @@ export const TERMINAL_SEND_METHODS = [
             return refusedSend(params.terminal, refusedReason)
           }
         }
-        const assertPromptCurrent = answeredPromptAssertion(params, runtime)
+        const promptGuard = answeredPromptAssertion(params, runtime)
         const assertCodeBlockRunGoing = runtime.parts.output.codeBlockRuns.writeGuard(
           leaf?.ptyId ?? undefined
         )
@@ -181,14 +185,14 @@ export const TERMINAL_SEND_METHODS = [
           assertSendPreconditions ||
           assertCodeBlockRunGoing ||
           assertChatAgentPresent ||
-          assertPromptCurrent ||
+          promptGuard?.beforeWrite ||
           (orchestrationMutation && params.agentPrompt === true)
             ? async (ptyId?: string): Promise<void> => {
                 assertSequenceBinding?.(ptyId)
                 await assertSendPreconditions?.(ptyId)
+                await promptGuard?.beforeWrite?.(ptyId)
                 await assertChatAgentPresent?.()
                 assertSequenceBinding?.(ptyId)
-                assertPromptCurrent?.(ptyId)
                 assertCodeBlockRunGoing?.(ptyId)
                 if (orchestrationMutation && params.agentPrompt === true) {
                   markMutationEffectPossible?.()
@@ -216,11 +220,9 @@ export const TERMINAL_SEND_METHODS = [
               }
             : undefined
         const answered = observeQuestionAnswerSend(params, runtime)
-        const afterWrite = terminalSendAfterWrite(
-          runtime,
-          params,
-          mobileFloorClientId,
-          mobileFloorClaim
+        const afterWrite = withAnsweredPromptAfterWrite(
+          promptGuard,
+          terminalSendAfterWrite(runtime, params, mobileFloorClientId, mobileFloorClaim)
         )
         const writes = guards.trackSendWrites(afterWrite)
         let result
@@ -276,6 +278,7 @@ export const TERMINAL_SEND_METHODS = [
           if (acceptedPromptCheckpoint) {
             return acceptedPromptCheckpoint
           }
+          promptGuard?.forget()
           if (writes.any) {
             return guards.partiallyWrittenSend(params.terminal)
           }
@@ -295,6 +298,7 @@ export const TERMINAL_SEND_METHODS = [
         if (result.accepted !== true) {
           mobileFloorClaim.current?.rollback()
         }
+        forgetUnlandedTerminalAnswer(promptGuard, result)
         if (
           result.accepted === true &&
           params.enter === true &&

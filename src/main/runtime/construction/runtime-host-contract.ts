@@ -26,6 +26,8 @@ import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 
 /** The store, the inputs, and what identifies this runtime. */
 export type RuntimeHost = {
+  /** No window here: a headless server. */
+  servesWithoutWindow(): boolean
   readonly runtimeId: `${string}-${string}-${string}-${string}-${string}`
   readonly startedAt: number
   readonly store: RuntimeStore | null

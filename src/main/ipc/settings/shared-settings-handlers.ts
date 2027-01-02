@@ -15,6 +15,10 @@ import {
 } from '../../codex/app-server/shared-servers/codex-shared-server-rollout'
 import { showManagedDisabledAgents } from '../../orca-profiles/managed-policy/managed-runtime-policy'
 import { keepMainRecordedPREntries } from '../../github/pull-requests/refresh/main-recorded-pr-entries'
+import {
+  mergeRendererGitHubCacheSave,
+  recordRendererGitHubCacheSnapshot
+} from '../../github/cache/renderer-github-cache-save'
 import type { Store } from '../../persistence/loading-store/store'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import { readSettingsWithRuntimeEnvironmentPreference } from '../../runtime/environments/catalog/runtime-environment-preference'
@@ -121,9 +125,18 @@ export function registerSharedSettingsHandlers(
     }
   )
 
-  registrar.handle('cache:getGitHub', () => store.getGitHubCache())
-  registrar.handle('cache:setGitHub', (_event, args: { cache: PersistedState['githubCache'] }) => {
-    store.setGitHubCache(keepMainRecordedPREntries(store, args.cache, store.getGitHubCache()))
+  registrar.handle('cache:getGitHub', (event) => {
+    const cache = store.getGitHubCache()
+    recordRendererGitHubCacheSnapshot(store, event?.sender?.id, cache)
+    return cache
+  })
+  registrar.handle('cache:setGitHub', (event, args: { cache: PersistedState['githubCache'] }) => {
+    const current = store.getGitHubCache()
+    const merged = mergeRendererGitHubCacheSave(store, event?.sender?.id, current, args.cache)
+    if (merged === current) {
+      return
+    }
+    store.setGitHubCache(keepMainRecordedPREntries(store, merged, current))
   })
 
   return { pendingRailSaves, readSettledSettings }

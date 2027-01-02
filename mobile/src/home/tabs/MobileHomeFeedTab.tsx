@@ -179,6 +179,7 @@ export function MobileHomeFeedTab(
               bleed
             >
               <MobileHomeFeedAgents
+                active={props.active}
                 rows={data.activeAgents}
                 pending={!agentsDone}
                 answers={data.answers}

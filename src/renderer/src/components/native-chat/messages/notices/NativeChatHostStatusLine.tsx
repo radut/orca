@@ -23,6 +23,7 @@ import { appStoreActions } from '@/store/actions'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { useRuntimeHostStatusViewSelector } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { NativeChatNoticeCard } from './NativeChatNoticeCard'
+import { useNativeChatTurnStop } from './native-chat-turn-stop-context'
 import { useNativeChatHostSetupView } from '../../host-access/native-chat-host-setup'
 
 function hostStatusText(presentation: AgentSessionHostStatusPresentation, t: Translate): string {
@@ -42,6 +43,8 @@ function hostStatusText(presentation: AgentSessionHostStatusPresentation, t: Tra
       return t('components.native-chat.notices.continuedInNewHome', HOST_STATUS_COPY[presentation])
     case 'antigravity-outdated':
       return t('components.native-chat.notices.antigravityOutdated', HOST_STATUS_COPY[presentation])
+    case 'repeated-tool-call':
+      return t('components.native-chat.notices.repeatedToolCall', HOST_STATUS_COPY[presentation])
     case 'dsh-sandbox-kept':
       return t(
         'components.native-chat.notices.dshSandboxKept',
@@ -62,6 +65,9 @@ export function NativeChatHostStatusLine({
   tone?: string
 }): React.JSX.Element {
   const t = useTranslate()
+  if (presentation === 'repeated-tool-call') {
+    return <NativeChatRepeatedCallCard text={hostStatusText(presentation, t)} />
+  }
   if (tone === 'warning') {
     return <NativeChatWarningHostStatusCard presentation={presentation} />
   }
@@ -70,6 +76,25 @@ export function NativeChatHostStatusLine({
     <p className="min-w-0 max-w-full select-text text-sm text-chat-foreground-faint [overflow-wrap:anywhere]">
       {hostStatusText(presentation, t)}
     </p>
+  )
+}
+
+/** Alert only: the turn keeps running, and Stop is the composer's own while it can stop. */
+function NativeChatRepeatedCallCard({ text }: { text: string }): React.JSX.Element {
+  const t = useTranslate()
+  const stop = useNativeChatTurnStop()
+  return (
+    <NativeChatNoticeCard
+      tone="warning"
+      words={text}
+      recovery={
+        stop ? (
+          <Button type="button" size="toolbar" onClick={stop}>
+            {t('components.native-chat.workerDock.stop', 'Stop')}
+          </Button>
+        ) : null
+      }
+    />
   )
 }
 

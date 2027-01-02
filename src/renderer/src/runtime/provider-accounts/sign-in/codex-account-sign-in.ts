@@ -1,5 +1,6 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
+import { uncodedFailureToastText } from '@/runtime/errors/ipc-error'
 import { useAppStore } from '@/store/index'
 import { signInCodexAccountOnHost } from '@/runtime/provider-accounts/sign-in/runtime-host-account-sign-in-client'
 import type { RuntimeClientTarget } from '#shared/remote-runtime/host-catalog/runtime-client-target'
@@ -32,11 +33,13 @@ export async function signInToCodexAccount(
   } catch (error) {
     if (!isCodexAccountCancellation(error)) {
       toast.error(
-        translate(
-          'auto.components.settings.AccountsPane.5bf8764953',
-          'Codex account update failed.'
-        ),
-        { description: getCodexAccountErrorDescription(error) }
+        ...uncodedFailureToastText(
+          translate(
+            'auto.components.settings.AccountsPane.5bf8764953',
+            'Codex account update failed.'
+          ),
+          getCodexAccountErrorDescription(error)
+        )
       )
     }
     return false

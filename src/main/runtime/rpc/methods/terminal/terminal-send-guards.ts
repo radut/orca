@@ -29,12 +29,12 @@ export function partiallyWrittenSend(handle: string) {
 }
 
 /** A send's afterWrite that also notes that bytes went out. */
-export function trackSendWrites(afterWrite: (() => Promise<void>) | undefined) {
+export function trackSendWrites(afterWrite: ((ptyId: string) => Promise<void>) | undefined) {
   const writes = {
     any: false,
-    afterWrite: async (): Promise<void> => {
+    afterWrite: async (ptyId: string): Promise<void> => {
       writes.any = true
-      await afterWrite?.()
+      await afterWrite?.(ptyId)
     }
   }
   return writes

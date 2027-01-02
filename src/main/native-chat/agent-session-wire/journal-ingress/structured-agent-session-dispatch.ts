@@ -186,6 +186,7 @@ export class StructuredAgentSessionDispatch {
         ? await bound.journal.appendSteps(steps)
         : await bound.journal.readInOrder((): JournalStepsResult => ({ outcomes: [] }))
       notifyCompactedSteps(bound, steps, result.outcomes)
+      bound.observeCommittedSteps?.(steps, result.outcomes)
       let offset = 0
       for (const { operation, steps: selected } of prepared) {
         if (selected) {

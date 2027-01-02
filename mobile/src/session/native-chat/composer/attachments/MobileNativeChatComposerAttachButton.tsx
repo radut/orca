@@ -18,10 +18,44 @@ import type {
   MobilePickedFileSource
 } from '../../../../platform/media-picking/media-picker-contract'
 import { useMediaPicker } from '../../../../platform/media-picking/media-picker'
+import { useRailButtonStyle } from '../../../../components/nav-bar/NavBarButton'
+import { NavRailButton } from '../../../../components/nav-bar/NavRailButton'
 import {
   COMPOSER_CONTROL_HIT_SLOP,
   composerInputStylesSheet as inputStylesSheet
 } from '../../../../components/composer-input/composer-input-styles'
+
+type AttachPressProps = {
+  label: string
+  isAttaching: boolean
+  disabled: boolean
+  onPress: () => void
+}
+
+function AttachPress({ label, isAttaching, disabled, onPress }: AttachPressProps) {
+  const inputStyles = useThemedStyles(inputStylesSheet)
+  const colors = useMobileColors()
+  const inRail = useRailButtonStyle()
+  // The tap itself must not take the focus: what had it is read as the button is pressed.
+  const keepsFocus = useKeyboardPersistingTaps('always')
+  return (
+    <Pressable
+      ref={keepsFocus}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      style={({ pressed }) => [inRail ?? inputStyles.controlButton, pressed && inputStyles.pressed]}
+      onPress={onPress}
+      disabled={isAttaching || disabled}
+      hitSlop={COMPOSER_CONTROL_HIT_SLOP}
+    >
+      {isAttaching ? (
+        <ActivityIndicator size="small" color={colors.textSecondary} />
+      ) : (
+        <Plus size={inRail ? 22 : 19} color={colors.textPrimary} strokeWidth={2} />
+      )}
+    </Pressable>
+  )
+}
 
 /** The composer's + button: opens the Add context sheet (photos, camera, files and, in a structured chat, workspace context). */
 export function MobileNativeChatComposerAttachButton({
@@ -33,7 +67,8 @@ export function MobileNativeChatComposerAttachButton({
   field,
   menu,
   plan,
-  onGoal
+  onGoal,
+  rail = false
 }: {
   onAttachImages: ((pick: MobileComposerImagePick) => void) | undefined
   onAttachFiles: ((from: MobilePickedFileSource) => void) | undefined
@@ -47,14 +82,12 @@ export function MobileNativeChatComposerAttachButton({
   plan?: MobileNativeChatPlanSwitch
   /** Enters goal mode; absent while it is on or where the chat has none. */
   onGoal?: (() => void) | undefined
+  /** The button stands in the side strip; its sheet stays here, open while the button moves. */
+  rail?: boolean
 }): React.JSX.Element | null {
-  const inputStyles = useThemedStyles(inputStylesSheet)
-  const colors = useMobileColors()
   const t = useMobileTranslation()
   const picker = useMediaPicker()
   const [attachOpen, setAttachOpen] = useState(false)
-  // The tap itself must not take the focus: what had it is read as the button is pressed.
-  const keepsFocus = useKeyboardPersistingTaps('always')
   const hadFocus = useRef(false)
   if (!onAttachImages && !onAttachFiles && !(structured && menu)) {
     return null
@@ -104,23 +137,17 @@ export function MobileNativeChatComposerAttachButton({
     Keyboard.dismiss()
     open()
   }
+  const button = (
+    <AttachPress
+      label={t('chat.composer.addToMessage', 'Add to message')}
+      isAttaching={isAttaching}
+      disabled={disabled}
+      onPress={attachPress}
+    />
+  )
   return (
     <>
-      <Pressable
-        ref={keepsFocus}
-        accessibilityRole="button"
-        accessibilityLabel={t('chat.composer.addToMessage', 'Add to message')}
-        style={({ pressed }) => [inputStyles.controlButton, pressed && inputStyles.pressed]}
-        onPress={attachPress}
-        disabled={isAttaching || disabled}
-        hitSlop={COMPOSER_CONTROL_HIT_SLOP}
-      >
-        {isAttaching ? (
-          <ActivityIndicator size="small" color={colors.textSecondary} />
-        ) : (
-          <Plus size={19} color={colors.textPrimary} strokeWidth={2} />
-        )}
-      </Pressable>
+      {rail ? <NavRailButton slot="add">{button}</NavRailButton> : button}
       <MobileNativeChatAddContextSheet
         visible={attachOpen}
         onClose={() => setAttachOpen(false)}

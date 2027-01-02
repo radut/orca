@@ -35,6 +35,7 @@ export async function dispatchWorktreeRemoval(args: {
   force: boolean | undefined
   skipArchive: boolean
   approvedArchiveHash?: string
+  shownCheckoutId?: string | null
   get: AppStoreGet
   target: RuntimeClientTarget
   options: RemoveWorktreeOptions | undefined
@@ -198,8 +199,12 @@ async function requestWorktreeRemoval(
 ): Promise<RemoveWorktreeResult | WorktreeRemovalRefusedReply> {
   const { worktreeId, hostId, force, skipArchive, target, options, proof } = args
   const forgetLocalOnly = options?.mode === 'forget-local'
-  const approvedArchive =
-    args.approvedArchiveHash === undefined ? {} : { approvedArchiveHash: args.approvedArchiveHash }
+  const approved = {
+    ...(args.approvedArchiveHash === undefined
+      ? {}
+      : { approvedArchiveHash: args.approvedArchiveHash }),
+    ...(args.shownCheckoutId === undefined ? {} : { shownCheckoutId: args.shownCheckoutId })
+  }
   const snapshotPruneBatch = options?.snapshotPruneBatchId
     ? { snapshotPruneBatchId: options.snapshotPruneBatchId }
     : {}
@@ -223,7 +228,7 @@ async function requestWorktreeRemoval(
       ...(options?.discardSubmoduleWork === true ? { discardSubmoduleWork: true } : {}),
       allowFailedArchiveHook: options?.allowFailedArchiveHook === true,
       skipArchive,
-      ...approvedArchive,
+      ...approved,
       ...snapshotPruneBatch,
       ...(options?.requireMissingCheckout === true ? { requireMissingCheckout: true } : {})
     })
@@ -247,7 +252,7 @@ async function requestWorktreeRemoval(
         ? { approvedNestedWorktrees: options.approvedNestedWorktrees }
         : {}),
       ...(options?.requireMissingCheckout === true ? { requireMissingCheckout: true } : {}),
-      ...approvedArchive,
+      ...approved,
       runHooks: !skipArchive
     },
     {

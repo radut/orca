@@ -1,3 +1,4 @@
+import { isMethodUnknown } from '#shared/older-versions/hosts-before'
 import { isHostPlatform } from '../../../shared/execution-host/host-platform-label'
 import {
   pairedRuntimeConnectionToken,
@@ -6,13 +7,16 @@ import {
 import type {
   RuntimeRequestSelection,
   RuntimeOrchestrationEnvelope,
+  RuntimeRpcFailure,
   RuntimeRpcResponse
 } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import type { RuntimeStatus } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { recordRuntimeEnvironmentUsage } from '../../../shared/remote-runtime/host-store/runtime-environment-usage-record'
+import { readOrcaCliVersion } from '../../cli-version'
 import { prepareRecipeVmEnvironmentCall } from '../pairing/recipe-vm-wake-gate'
 import { sendReconnectingWslHost } from '../pairing/wsl-host-reconnect-gate'
 import { resolveRemoteConnection } from '../pairing/runtime-remote-pairing'
+import { remoteRefusal } from './client-error-recovery'
 import { RuntimeClientError, RuntimeRpcFailureError } from './types'
 import {
   assertRuntimeCompatible,
@@ -40,6 +44,7 @@ export class RemoteRuntimeCompatGate {
   private checked = false
   private connectionAfterWake: PairedRuntimeConnection | null = null
   private serverName: string | null = null
+  private serverVersion: string | null = null
   private relayedHostStatus: RuntimeStatus | null = null
 
   constructor(
@@ -72,6 +77,8 @@ export class RemoteRuntimeCompatGate {
         null,
         this.environmentSelector
       )
+      this.checked = false
+      this.serverVersion = null
     }
     return this.connectionAfterWake ?? fallback
   }
@@ -119,6 +126,7 @@ export class RemoteRuntimeCompatGate {
           this.connectionAfterWake = reloaded
           // A reconnect may have replaced the server, so check its version again.
           this.checked = false
+          this.serverVersion = null
         }
         return this.sendDirect<TResult>({ ...args, timeoutMs }, reloaded ?? connection)
       }
@@ -336,6 +344,18 @@ export class RemoteRuntimeCompatGate {
 
   noteVerifiedStatus(status: RuntimeStatus): void {
     assertRuntimeCompatible(status, this.serverName ?? 'the server')
+    this.serverVersion = typeof status.appVersion === 'string' ? status.appVersion : null
     this.checked = true
+  }
+
+  refusal(response: RuntimeRpcFailure, method: string): RuntimeRpcFailureError {
+    if (this.relayed) {
+      return new RuntimeRpcFailureError(response)
+    }
+    return remoteRefusal(response, method, {
+      serverName: this.serverName,
+      serverVersion: this.serverVersion,
+      clientVersion: isMethodUnknown(response.error) ? readOrcaCliVersion() : null
+    })
   }
 }

@@ -16,6 +16,7 @@ import { buildWorktreeListingPage } from '../catalog/worktree-listing-host-scope
 import type { ResolvedWorktree } from '../catalog/runtime-worktree-path-identity'
 import type { RuntimeWorktreePsSummaryLookup } from './runtime-worktree-summary-paths'
 import type { WorkspaceOverview, WorkspaceOverviewDeps } from './workspace-overview-contract'
+import type { RuntimeLeafRecord } from '../../terminal/records/runtime-terminal-state-records'
 import { worktreePsChatStatus } from './worktree-ps-chat-status'
 import { worktreeAgentRowInputs } from './runtime-worktree-agent-row-inputs'
 import { loadWorktreePsHelpers, worktreePsView } from './worktree-ps-viewer'
@@ -27,7 +28,8 @@ type OverviewDraft = {
   ps: PsHelpers
   summaries: ReturnType<PsHelpers['buildRuntimeWorktreePsSummaries']>
   getSummary: RuntimeWorktreePsSummaryLookup
-  /** The terminals this viewer may see. */
+  /** The terminals this viewer may see; `leaves` the window's, read anew for each pass. */
+  leaves: () => Iterable<RuntimeLeafRecord>
   ptysById: ReturnType<WorkspaceOverviewDeps['records']['ptysVisibleTo']>
 }
 
@@ -116,8 +118,11 @@ export class WorkspaceOverviewPart implements WorkspaceOverview {
       viewer = 'owner',
       agentInventory = false,
       hostReadMarks = false,
-      includeEmptyChats = false
+      includeEmptyChats = false,
+      seesAgent
     }: {
+      /** For a viewer who sees these agents alone, and no terminal (`agentsSeenBy`). */
+      seesAgent?: (paneKey: string) => boolean
       /** Whose terminals it counts: the owner's, and for a teammate their own too, in its Home's row. */
       viewer?: TabPerson
       /** Agents run in worktrees the sidebar hides and in the floating workspace, so an agent list keeps both. */
@@ -151,11 +156,15 @@ export class WorkspaceOverviewPart implements WorkspaceOverview {
     const draft: OverviewDraft = {
       ps,
       summaries,
-      ptysById: records.ptysVisibleTo(viewer),
+      leaves: () => (seesAgent ? [] : records.leaves.values()),
+      ptysById: seesAgent ? new Map() : records.ptysVisibleTo(viewer),
       getSummary: worktreePsView(viewer, summaries, platformByRepoId)
     }
     const terminalTitleEvidenceByRow = this.countTerminals(draft, freshPtyLiveness)
-    const { rowSources, tabRanksOf } = await this.collectAgentSources(draft)
+    const { rowSources: sources, tabRanksOf } = await this.collectAgentSources(draft)
+    const rowSources = seesAgent
+      ? new Map([...sources].filter(([paneKey]) => seesAgent(paneKey)))
+      : sources
     const orchestration = bots.agentOrchestrationByPaneKey()
     ps.attachRuntimeWorktreeAgentRows({
       summaries,
@@ -192,7 +201,7 @@ export class WorkspaceOverviewPart implements WorkspaceOverview {
 
   /** Counts each terminal in its workspace's row, and returns what the titles say about agents. */
   private countTerminals(
-    { ps, ptysById, getSummary }: OverviewDraft,
+    { ps, leaves, ptysById, getSummary }: OverviewDraft,
     freshPtyLiveness: Parameters<
       PsHelpers['applyRuntimeWorktreePsTerminalActivity']
     >[0]['freshPtyLiveness']
@@ -202,7 +211,7 @@ export class WorkspaceOverviewPart implements WorkspaceOverview {
     const titleEvidence = ps.applyRuntimeWorktreePsTerminalActivity({
       freshPtyLiveness,
       countedPtyIds,
-      leaves: records.leaves.values(),
+      leaves: leaves(),
       ptysById,
       tabs: records.windowTabs,
       session: host.store?.getWorkspaceSession(),
@@ -213,7 +222,7 @@ export class WorkspaceOverviewPart implements WorkspaceOverview {
     })
     ps.applyRuntimeWorktreePsUnverifiableTerminals({
       countedPtyIds,
-      leaves: records.leaves.values(),
+      leaves: leaves(),
       ptysById,
       getLivenessVerdict: (ptyId) => ptyHost.getPtyLivenessVerdict(ptyId),
       getSummary

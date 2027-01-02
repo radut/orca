@@ -11,11 +11,34 @@ import {
   replaceMergedSpans,
   type RedactionSpan
 } from './known-secret-redaction'
-import { findSecretKeySpans, replaceSecretKeys, SECRET_KEY_KINDS } from './secret-key-shapes'
+import {
+  ESCAPE,
+  findSecretKeySpans,
+  replaceSecretKeys,
+  SECRET_KEY_KINDS
+} from './secret-key-shapes'
 
 // With what is left of a value the shared key list took a part of.
 export const STANDALONE_BEARER =
   /\bBearer\s+(?:\[redacted:[\w-]+\](?=\.*[\w~+/=-]))?[A-Za-z0-9._~+/=-]+(?:\[redacted:[\w-]+\][A-Za-z0-9._~+/=-]*)*/gi
+
+// Directly after an escape such as `\n` or `%22`, whose last character reads as part of the word. Not inside a
+// folder name such as `Data%20Bearer x Files`, where a marker would cut the path short.
+export const bearerAfterEscape = (space: string): string =>
+  String.raw`Bearer(?<=${ESCAPE}Bearer)(?<![\\/][^\s\\/:,;!?"'\x60<>)=]{0,100}%[\da-f]{2,8}Bearer)${space}+`
+const MARKER = String.raw`\[redacted:[\w-]+\]`
+// With a digit, so prose stays. Not when it may hold the start of a label, address or path, which the rules for
+// those would then miss.
+export const bearerValue = (length: number): string =>
+  String.raw`(?=(?:[A-Za-z._~+/-]|${MARKER}){0,200}\d)` +
+  String.raw`(?:[A-Za-z0-9._~+-]|(?<=[A-Za-z0-9./])\/(?!(?:Users|home)\/)|${MARKER}){${length},}` +
+  String.raw`(?<!(?:key|token|secret|pass(?:word|wd|phrase)?|pwd|bearer|authorization))=*` +
+  String.raw`(?![A-Za-z0-9._~+/=-]|:\S|\\\/|(?<=~)\\|["']\w)`
+/** Keep group 1, the word and its space: the rules that run later then find the same text before the value. */
+export const bearerValueAfterEscape = (space: string, length: number): RegExp =>
+  new RegExp(`(${bearerAfterEscape(space)})${bearerValue(length)}`, 'gi')
+const BEARER_VALUE_AFTER_ESCAPE = bearerValueAfterEscape(String.raw`\s`, 1)
+
 // Strip both user:pass@ and token@ while retaining host/path diagnostics.
 // After user: a raw delimiter still belongs to the password; before it, it ends the authority.
 export const URL_USERINFO = /(https?:\/\/)([^\s/?#"<>]+|[^\s/@:?#"<>]*:[^\s/@]+)@/gi
@@ -25,10 +48,11 @@ export const URL_USERINFO = /(https?:\/\/)([^\s/?#"<>]+|[^\s/@:?#"<>]*:[^\s/@]+)
 // rules that run after this one.
 // Digits are a port only before a character that ends an address in text (redis://c:6379,a@b.c);
 // 12.x or 2024!x is a password. An image tag before @sha256:<hex> stays; @sha256:5432 is a host.
-// The user is a [redacted:x] marker or has no bracket, so no IPv6 host is one; file:// has a drive.
+// The user is a [redacted:x] marker, or opens with no bracket and may hold markers (%20[redacted:x]),
+// so no IPv6 host is one; file:// has a drive.
 // A marker holds no /, which keeps a failed scan from running into the rest of the text.
 export const URL_PASSWORD =
-  /(\b(?!file:)[a-z][a-z0-9+.-]{1,31}:\/\/)(?:\[redacted[\w:-]*\]|[^\s/:?#"<>[\]]*):(?!\d{1,5}[,;'`)\]}|&?#\\])(?:(?:[^\s/?#"<>]*@)?[^\s/?#"<>@:=]*[?#][^\s/:="<>]*|[^\s/?#"<>]*|[^\s/@"<>]+)@(?!sha\d+:(?!\d{1,5}(?:[^0-9a-f]|$)))/gi
+  /(\b(?!file:)[a-z][a-z0-9+.-]{1,31}:\/\/)(?:\[redacted[\w:-]*\]|(?!\[)[^\s/:?#"<>[\]]*(?:\[redacted[\w:-]*\][^\s/:?#"<>[\]]*)*):(?!\d{1,5}[,;'`)\]}|&?#\\])(?:(?:[^\s/?#"<>]*@)?[^\s/?#"<>@:=]*[?#][^\s/:="<>]*|[^\s/?#"<>]*|[^\s/@"<>]+)@(?!sha\d+:(?!\d{1,5}(?:[^0-9a-f]|$)))/gi
 
 // Classic 20+-char GitLab PATs (including trailing -/_) and GitLab 17.5+ routable PATs (.01.<crc>).
 const GITLAB_PAT_RE =
@@ -111,7 +135,7 @@ export function redactProviderAndKnownSecrets(
       const marker = `[redacted:${pattern.tag}]`
       out = 're' in pattern ? out.replace(pattern.re, marker) : pattern.replace(out, marker)
     }
-    return out
+    return redactBearerAfterEscape(out)
   }
   // Found in the original text and merged, so neither kind can leave part of the other visible.
   const spans: RedactionSpan[] = findKnownSecretSpans(input, BUILT_IN_MASK_TAGS)
@@ -164,10 +188,20 @@ export function redactProviderAndKnownSecrets(
       mask: '[redacted:labeled-kv]'
     })
   }
+  // A path or label span can take the word "Bearer", so its value gets a span of its own.
+  for (const match of input.matchAll(BEARER_VALUE_AFTER_ESCAPE)) {
+    const start = match.index + match[1]!.length
+    spans.push({ start, end: match.index + match[0].length, mask: '[redacted:labeled-kv]' })
+  }
   if (serverPaths) {
     spans.push(...findServerPathSpans(input))
   }
-  return replaceMergedSpans(input, spans)
+  return redactBearerAfterEscape(replaceMergedSpans(input, spans))
+}
+
+// Before the other rules: a path or label before it would take its "Bearer" and leave the value.
+function redactBearerAfterEscape(input: string): string {
+  return input.replace(BEARER_VALUE_AFTER_ESCAPE, '$1[redacted:labeled-kv]')
 }
 
 // The log fields that may follow a closed credential quote, as the environment pass keeps them.

@@ -304,6 +304,7 @@ export function buildDefaultSettings(args: {
     commitMessageAi: sourceControlAiSettings.getDefaultCommitMessageAiSettings(),
     sourceControlAi: sourceControlAiSettings.getDefaultSourceControlAiSettings(),
     voice: args.voice,
-    voiceDictationModeDefaultedToAuto: true
+    voiceDictationModeDefaultedToAuto: true,
+    voiceModelUnloadDefaultedToFive: true
   }
 }

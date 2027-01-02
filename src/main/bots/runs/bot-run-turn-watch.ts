@@ -7,8 +7,9 @@ import type {
   AgentJournalSubmission,
   AgentJournalTurnLifecycle
 } from '#shared/agent-session/journal/agent-session-journal-types'
-import { structuredAgentSessionTurnReply } from '#shared/agent-session/requests/structured-agent-session-turn-reply'
+import { rootAssistantProseWithPages } from '#shared/agent-session/requests/structured-agent-session-assistant-prose'
 import {
+  structuredAgentSessionTurnFailure,
   structuredAgentSessionTurnFailureDetail,
   structuredAgentSessionTurnFailureLine
 } from '#shared/agent-session/requests/structured-agent-session-turn-failure'
@@ -25,7 +26,9 @@ import { observeStructuredSend } from '../../native-chat/agent-session-wire/deli
 import type { BackgroundRunPower } from '../automations/bot-background-run'
 import {
   createBackgroundWait,
+  pagesBeside,
   resolveRunBackgroundWork,
+  runTurnMessage,
   type BackgroundWaitScope
 } from './bot-run-background-work'
 import {
@@ -56,6 +59,8 @@ export type BotTurnEnd = { followedLimit?: true } & (
       turnItemId?: string
       shared?: boolean
       message: string
+      /** The answer with its visual directives, for a place that draws the run's pages. */
+      messageWithPages?: string
       error?: string
       /** The provider's redacted words behind a failed turn. */
       providerDetail?: string
@@ -67,6 +72,8 @@ export type BotTurnEnd = { followedLimit?: true } & (
       backgroundTimedOut?: true
       /** Its turn was cut before recording an outcome, as when its agent exits with Orca. */
       interrupted?: true
+      /** Its turn failed on the agent's usage limit. */
+      usageLimited?: true
     }
   | { unavailable: BotRunUnavailable }
 )
@@ -196,15 +203,24 @@ async function readRunTurn(
     const closedItsChat = chatClosedOnItsOwnTurn(send)
     return resolveRunBackgroundWork(observed.journal, sent, live, capExpired, closedItsChat)
   }
-  const reply = shared ? undefined : structuredAgentSessionTurnReply(items, sent.itemId)
+  const message = shared ? '' : runTurnMessage(items, sent.itemId, outcome)
   return {
     outcome,
     ...(outcome === 'failure' ? { turnItemId: sent.itemId, shared } : {}),
-    message: (outcome === 'success' ? reply?.botProse : undefined) || reply?.prose || '',
+    message,
+    ...(outcome === 'success'
+      ? pagesBeside(
+          message,
+          runTurnMessage(items, sent.itemId, outcome, rootAssistantProseWithPages)
+        )
+      : {}),
     ...(outcome === 'failure'
       ? {
           error: structuredAgentSessionTurnFailureLine(items, sent.itemId),
-          providerDetail: structuredAgentSessionTurnFailureDetail(items, sent.itemId)
+          providerDetail: structuredAgentSessionTurnFailureDetail(items, sent.itemId),
+          ...(structuredAgentSessionTurnFailure(items, sent.itemId)?.kind === 'usageLimitReached'
+            ? { usageLimited: true as const }
+            : {})
         }
       : {})
   }
@@ -395,12 +411,15 @@ function watchSession(host: BotTurnHost, options?: WatchOptions): BotTurnWatch {
               shared ||= 'shared' in end && end.shared === true
               const { clientMessageId, payloadFingerprint: fingerprint } = next
               send = { ...send, clientMessageId, fingerprint }
+              bgWait.restart()
               continue
             }
             if (next !== 'waiting') {
               const result =
-                shared && 'outcome' in end && end.outcome === 'success'
-                  ? unavailable('shared')
+                shared && 'outcome' in end
+                  ? end.outcome === 'success'
+                    ? unavailable('shared')
+                    : { ...end, shared, message: '' }
                   : end
               return limit?.followed ? { ...result, followedLimit: true } : result
             }

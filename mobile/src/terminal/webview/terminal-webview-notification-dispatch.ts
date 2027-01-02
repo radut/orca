@@ -90,6 +90,9 @@ export function dispatchTerminalWebViewNotification(
     }
   } else if (msg.type === 'scrolled-up') {
     handlers.onScrolledUpChange?.(msg.scrolledUp === true)
+  } else if (msg.type === 'question') {
+    const asks = typeof msg.asks === 'string' || msg.asks === null ? msg.asks : undefined
+    handlers.onQuestion?.(asks, msg.readable === true)
   } else if (msg.type === 'find-results') {
     const { resultIndex, resultCount, search } = msg
     if (typeof resultIndex === 'number' && typeof resultCount === 'number') {

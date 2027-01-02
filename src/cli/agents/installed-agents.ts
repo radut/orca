@@ -5,13 +5,13 @@ import { printResult } from '../output/command-result-output'
 import type { RuntimeClient } from '../runtime/client'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { getOptionalWorktreeSelector } from '../workspace-selection/workspace-selector'
-import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import { TUI_AGENT_DISPLAY_NAMES } from '#shared/agent-launch/catalog/tui-agent-display-names'
 import type { AgentLaunchSettings } from '#shared/agent-launch/choices/agent-launch-settings'
 import type { ShownWorktree } from '#shared/rpc-contract/workspaces/worktree-rpc-results'
+import type { InstalledCustomCliAgent } from '#shared/rpc-contract/preflight/preflight-rpc-results'
 import { parseExecutionHostId } from '#shared/execution-host/execution-host'
 
-type InstalledAgent = { id: TuiAgent; name: string; default: boolean }
+type InstalledAgent = { id: string; name: string; default: boolean; custom?: true; acp?: true }
 type InstalledAgentsResult = { agents: InstalledAgent[] }
 
 export const INSTALLED_AGENT_HANDLERS: Record<string, CommandHandler> = {
@@ -35,14 +35,31 @@ export async function listEnabledAgents(client: RuntimeClient, worktree?: ShownW
   const { settings } = response.result
   // Launch refuses agents turned off in Settings → Agents, so they are not offered here.
   const disabled = new Set(settings?.disabledTuiAgents ?? [])
-  const agents = response.result.agents
+  const builtInAgents: InstalledAgent[] = response.result.agents
     .filter((id) => !disabled.has(id))
     .map((id) => ({
       id,
       name: TUI_AGENT_DISPLAY_NAMES[id] ?? id,
       default: settings?.defaultTuiAgent === id
     }))
-  return { ...response, result: { agents } satisfies InstalledAgentsResult }
+  const seen = new Set(builtInAgents.map((agent) => agent.id))
+  const customCliAgents: InstalledAgent[] = (response.result.customCliAgents ?? [])
+    .filter((entry: InstalledCustomCliAgent) => !seen.has(entry.id))
+    .map((entry) => ({
+      id: entry.id,
+      name: entry.name,
+      default: false,
+      custom: true as const
+    }))
+  const terminalAgents = [...builtInAgents, ...customCliAgents]
+  const terminalIds = new Set(terminalAgents.map((agent) => agent.id))
+  const customAcpAgents: InstalledAgent[] = (response.result.customAcpAgents ?? [])
+    .filter((entry) => !terminalIds.has(entry.id))
+    .map(({ id, name }) => ({ id, name, default: false, custom: true, acp: true }))
+  return {
+    ...response,
+    result: { agents: [...terminalAgents, ...customAcpAgents] } satisfies InstalledAgentsResult
+  }
 }
 
 export function readInstalledAgents(client: RuntimeClient, worktree?: ShownWorktree) {
@@ -72,7 +89,15 @@ async function readInstalledAgentsWithFallback(client: RuntimeClient, worktree?:
       ),
       readAgentLaunchSettings(client)
     ])
-    return { ...response, result: { agents: response.result, settings } }
+    return {
+      ...response,
+      result: {
+        agents: response.result,
+        customCliAgents: undefined,
+        customAcpAgents: undefined,
+        settings
+      }
+    }
   }
 }
 
@@ -90,6 +115,10 @@ function formatInstalled({ agents }: InstalledAgentsResult): string {
     return 'No enabled agent CLIs found on this host.'
   }
   return agents
-    .map((agent) => `${agent.id.padEnd(20)} ${agent.name}${agent.default ? ' (default)' : ''}`)
+    .map((agent) => {
+      const custom = agent.acp ? ' (custom ACP)' : ' (custom CLI)'
+      const suffix = agent.default ? ' (default)' : agent.custom ? custom : ''
+      return `${agent.id.padEnd(20)} ${agent.name}${suffix}`
+    })
     .join('\n')
 }

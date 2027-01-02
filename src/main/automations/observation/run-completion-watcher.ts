@@ -248,7 +248,9 @@ export class AutomationRunCompletionWatcher {
       error: closedFailure?.error ?? observation.error ?? null,
       errorCode: (closedFailure ? closedFailure.errorCode : observation.errorCode) ?? null,
       errorParams: (closedFailure ? closedFailure.errorParams : observation.errorParams) ?? null,
-      providerDetail: observation.providerDetail ?? null
+      providerDetail: observation.providerDetail ?? null,
+      // A timer's close, not the agent's usage limit, ended such a run.
+      ...(observation.usageLimited && !closedFailure ? { usageLimited: true as const } : {})
     }
     await this.markDispatchResult(result, (accepted) => {
       if (

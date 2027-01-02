@@ -1,4 +1,5 @@
 import type { CodexStructuredLaunch } from '../session-lifecycle/codex-structured-session-state'
+import { withCodexThreadModel } from './codex-thread-model-selection'
 
 export function withLaunchModel(
   resolved: CodexStructuredLaunch,
@@ -7,6 +8,5 @@ export function withLaunchModel(
   if (options === undefined) {
     return resolved
   }
-  const { model: _savedNextModel, ...settings } = resolved
-  return { ...settings, ...(options.model ? { model: options.model } : {}) }
+  return withCodexThreadModel(resolved, options.model)
 }

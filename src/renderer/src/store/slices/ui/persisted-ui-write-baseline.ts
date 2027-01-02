@@ -14,6 +14,7 @@ export type PersistedUIWriteBaseline = {
   activityBarOrder: string[]
   activityBarBotOrder: string[]
   activityBarHidden: string[]
+  activityBarShown: string[]
   activityBarPosition: ActivityBarPosition
   markdownTocPanelWidth: number
   combinedDiffFileTreeWidth: number
@@ -57,6 +58,7 @@ const PERSISTED_UI_WRITE_BASELINE_FIELD_SET = {
   activityBarOrder: true,
   activityBarBotOrder: true,
   activityBarHidden: true,
+  activityBarShown: true,
   markdownTocPanelWidth: true,
   combinedDiffFileTreeWidth: true,
   groupBy: true,
@@ -171,7 +173,8 @@ function writeFieldEqual(field: keyof PersistedUIWriteBaseline, a: unknown, b: u
     field === 'hiddenWorkspaceStatusIds' ||
     field === 'activityBarOrder' ||
     field === 'activityBarBotOrder' ||
-    field === 'activityBarHidden'
+    field === 'activityBarHidden' ||
+    field === 'activityBarShown'
   ) {
     return stringArrayEqual(a as readonly string[], b as readonly string[])
   }

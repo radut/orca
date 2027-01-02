@@ -8,6 +8,7 @@ import { normalizeRightSidebarRoute } from '@/store/slices/right-sidebar/right-s
 import { resolveRightSidebarEffectiveTab } from './right-sidebar-effective-tab'
 import { useInstalledPluginRouteReconciliation } from '../plugin-panels/use-installed-plugin-route-reconciliation'
 import type { RightSidebarActivityItems } from './use-right-sidebar-activity-items'
+import { isPanelActivityId, type ActivityBarItemId } from './activity-bar-item-id'
 import { openBotConnectorPage } from '@/lib/bots/settings/bot-connector-page'
 import { endSharedBotPendingOpen } from '@/lib/shared-bot-pending-open'
 import { appStoreActions } from '@/store/actions'
@@ -19,7 +20,7 @@ let seenRouteRequestId = 0
 
 type RightSidebarTabRouting = {
   effectiveTab: ActiveRightSidebarTab
-  selectActivityTab: (tab: ActiveRightSidebarTab, fromKeyboard: boolean) => void
+  selectActivityTab: (tab: ActivityBarItemId, fromKeyboard: boolean) => void
 }
 
 // Read the route without consuming a request or starting panel watchers while the shell loads.
@@ -126,7 +127,11 @@ export function useRightSidebarTabRouting(
       choice === effectiveTab || pendingPlugin ? choice : null
     )
   }, [activeFolderWorkspaceKey, effectiveTab, choice, pluginSystemEnabled, pluginFetchStatus])
-  const selectActivityTab = (tab: ActiveRightSidebarTab, fromKeyboard: boolean): void => {
+  const selectActivityTab = (tab: ActivityBarItemId, fromKeyboard: boolean): void => {
+    if (!isPanelActivityId(tab)) {
+      items.visibleItems.find((item) => item.id === tab)?.launch?.()
+      return
+    }
     // The user picked another panel: a remembered shared-agent click no longer holds this one.
     if (tab !== effectiveTab) {
       endSharedBotPendingOpen()

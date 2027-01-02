@@ -172,6 +172,7 @@ export type MobileNativeChatController = {
   nativeChatResurrection: MobileNativeChatResurrection | null
   /** Rows whose failure no later successful turn resolved. */
   nativeChatUnresolvedFailureRows: ReadonlySet<string>
+  nativeChatStartFailureId: string | null
   /** Suggested next message for an empty, idle composer; null when unavailable. */
   nativeChatPromptSuggestion: string | null
   nativeChatPickedTargetSelection?: StructuredAgentSessionTargetSelection

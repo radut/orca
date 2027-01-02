@@ -118,7 +118,6 @@ export type UISliceContextual = {
     | 'agent-session-history'
     | 'chat-account-usage'
     | 'node-dist-mirror'
-    | 'move-tab-to-workspace'
     | 'workspace-status-picker'
     | 'agent-cli-update-failed'
   modalData: Record<string, unknown>

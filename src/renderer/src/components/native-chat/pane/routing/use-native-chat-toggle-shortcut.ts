@@ -29,6 +29,7 @@ import {
 import { resumeTerminalInNewChat } from '../../../tab-bar/session-actions/terminal-resume-in-new-chat'
 import { makePaneKey } from '#shared/workspace-layout/stable-pane-id'
 import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
+import { isModalBackdropShown } from '@/lib/overlay-interaction/visible-overlay'
 
 function resolveNativeChatToggleShortcutDetectedAgent({
   terminalTabId,
@@ -83,6 +84,10 @@ export function useNativeChatToggleShortcut(worktreeId: string, isWorktreeActive
         readAgentLaunchPreferencesForWorktree(state, worktreeId).disabledTuiAgents
       )
       if (!assigned && !matchesNativeChatToggleShortcut(input, platform, keybindings)) {
+        return
+      }
+      // Why: a modal owns the keyboard; toggling would switch the tab hidden behind it.
+      if (isModalBackdropShown()) {
         return
       }
       const context = getKeybindingContext(e.target)

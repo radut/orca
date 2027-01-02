@@ -1,6 +1,9 @@
 // The process's login switching service, wired to Orca's accounts, usage readings and chats.
-import { watch, type FSWatcher } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
+import {
+  watchDirectoryEntries,
+  type DirectoryEntryWatch
+} from '../../filesystem/directory-entry-watch'
 import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { CLAUDE_INJECTED_CONFIG_DIR_ENV } from '#shared/agent-accounts/claude/claude-profile-routing'
 import type { Store } from '../../persistence/loading-store/store'
@@ -116,7 +119,7 @@ function isAutoSwitching(slots: AgentLoginSlotService): boolean {
 /** Agents save a refreshed login over their own file: watch each converted agent's login folder
  *  and save the change into its account, instead of polling. */
 function watchLoginFiles(slots: AgentLoginSlotService): () => void {
-  const watchers = new Map<string, FSWatcher>()
+  const watchers = new Map<string, DirectoryEntryWatch>()
   let pending: ReturnType<typeof setTimeout> | undefined
   const saveChanged = (): void => {
     clearTimeout(pending)
@@ -143,17 +146,21 @@ function watchLoginFiles(slots: AgentLoginSlotService): () => void {
       if (watchers.has(dir)) {
         continue
       }
-      try {
-        const watcher = watch(dir, (_event, file) => {
-          if (!file || file.toString() === name) {
+      // A missed event (null) may have been the login file, so it counts as a change.
+      const watcher = watchDirectoryEntries(
+        dir,
+        [name],
+        (file) => {
+          if (file === null || file === name) {
             saveChanged()
           }
-        })
-        watcher.on('error', () => watchers.delete(dir))
-        watchers.set(dir, watcher)
-      } catch (error) {
-        console.warn('[agent-logins] Could not watch a login folder:', error)
-      }
+        },
+        () => {
+          console.warn('[agent-logins] Could not watch a login folder:', dir)
+          watchers.delete(dir)
+        }
+      )
+      watchers.set(dir, watcher)
     }
   }
   sync()

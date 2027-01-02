@@ -11,9 +11,15 @@ import {
   isLocalChatTrigger,
   MAX_AUTOMATION_EVENT_TEXT_LENGTH
 } from '#shared/automation-event-triggers'
+import { foldSearchText } from '#shared/locale-lowercase-index'
+import {
+  includesComposedSearchText,
+  toComposedSearchQuery
+} from '#shared/quick-open/quick-open-path-search'
 import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import type { Bot } from '#shared/bot-types'
 import type { EventStartGate } from '../automations/automation-trigger-runs'
+import type { TriggerFilterMiss } from '#shared/rpc-contract/automations/automation-event-check'
 
 export type LocalMessageTriggers = {
   automations: () => readonly Pick<Automation, 'id' | 'enabled' | 'bot' | 'on'>[]
@@ -57,18 +63,55 @@ type HeardMessageLookups = {
 /** The app a Lark person ref belongs to; Telegram's user ids are the same in every connection. */
 const appOf = (personRef: string): string | undefined => personRef.split(':')[1]
 
-function matchesHeardMessage(rule: AutomationLocalChatTrigger, heard: HeardGroupMessage): boolean {
-  return (
-    rule.source === heard.source &&
-    rule.subject === heard.topicRef &&
-    (!rule.in?.length || rule.in.some((place) => heard.placeRefs.includes(place))) &&
-    (!rule.from?.length || rule.from.includes(heard.authorRef)) &&
-    // Another Lark app's ids can't tell whether they name this author, so the rule stays silent.
-    !rule.exceptFrom?.some(
-      (person) => person === heard.authorRef || appOf(person) !== appOf(heard.authorRef)
-    ) &&
-    (!rule.textContains || heard.text.toLowerCase().includes(rule.textContains.toLowerCase()))
-  )
+/** The message as rules see it: its text within what a run quotes. */
+type HeardForRules = Pick<
+  HeardGroupMessage,
+  'source' | 'placeRefs' | 'topicRef' | 'authorRef' | 'text'
+>
+
+export const heardTextForRules = (text: string): string =>
+  sliceAtCodeUnitLimit(text, MAX_AUTOMATION_EVENT_TEXT_LENGTH)
+
+/** Each of the rule's filters the message misses; none when the rule takes it. */
+export function heardMessageMisses(
+  rule: AutomationLocalChatTrigger,
+  heard: HeardForRules
+): TriggerFilterMiss[] {
+  const { authorRef } = heard
+  const misses: TriggerFilterMiss[] = []
+  if (rule.subject !== heard.topicRef) {
+    misses.push({
+      filter: 'subject',
+      expected: rule.subject ?? null,
+      actual: heard.topicRef ?? null
+    })
+  }
+  if (rule.in?.length && !rule.in.some((place) => heard.placeRefs.includes(place))) {
+    misses.push({ filter: 'in', expected: rule.in, actual: heard.placeRefs })
+  }
+  if (rule.from?.length && !rule.from.includes(authorRef)) {
+    misses.push({ filter: 'from', expected: rule.from, actual: authorRef })
+  }
+  // Another Lark app's ids can't tell whether they name this author, so the rule stays silent.
+  if (
+    rule.exceptFrom?.some((person) => person === authorRef || appOf(person) !== appOf(authorRef))
+  ) {
+    misses.push({ filter: 'except', expected: rule.exceptFrom, actual: authorRef })
+  }
+  if (
+    rule.textContains &&
+    !includesComposedSearchText(
+      foldSearchText(heard.text),
+      toComposedSearchQuery(foldSearchText(rule.textContains))
+    )
+  ) {
+    misses.push({ filter: 'contains', expected: rule.textContains, actual: heard.text })
+  }
+  return misses
+}
+
+function matchesHeardMessage(rule: AutomationLocalChatTrigger, heard: HeardForRules): boolean {
+  return rule.source === heard.source && heardMessageMisses(rule, heard).length === 0
 }
 
 export async function startHeardMessageRuns(
@@ -80,7 +123,7 @@ export async function startHeardMessageRuns(
   if (bot.paused) {
     return
   }
-  const text = sliceAtCodeUnitLimit(heard.text, MAX_AUTOMATION_EVENT_TEXT_LENGTH)
+  const text = heardTextForRules(heard.text)
   const matched = automations().flatMap(({ id, enabled, bot: target, on }) => {
     const rule =
       enabled && target?.botId === bot.id

@@ -57,7 +57,7 @@ export type ComposerCardActionProps = {
   onExistingWorkspaceChange?: (next: ExistingWorkspaceRef | null) => void
   agentRows?: ComposerAgentRows | null
   selectedRepo?: ComposerGroups['runtimeTargetSelection']['selectedRepo'] | null
-  onRepoChange: ComposerGroups['targetChangeActions']['handleRepoChange']
+  onRepoChange: ComposerGroups['targetChangeActions']['handleHostRepoChange']
   onProjectChange: ComposerGroups['projectTargetActions']['handleProjectChange']
   onProjectHostSetupChange: ComposerGroups['targetChangeActions']['handleProjectHostSetupChange']
   onEphemeralVmRecipeChange: ComposerGroups['runtimeTargetSelection']['setSelectedEphemeralVmRecipeId']
@@ -76,6 +76,7 @@ export type ComposerCardActionProps = {
   onSmartJiraIssueSelect: ComposerGroups['issueSourceActions']['handleSmartJiraIssueSelect']
   onOpenJiraSettings: ComposerGroups['composerNavigationActions']['handleOpenJiraSettings']
   smartNameGitHubSourceContext?: ComposerGroups['sourceContextState']['selectedRepoGitHubSourceContext']
+  githubNumberChoice?: ComposerGroups['githubSubmitResolution']['numberChoice']
   smartNameJiraSourceContext?: ComposerGroups['sourceContextState']['smartNameJiraSourceContext']
   onClearSmartNameSelection: ComposerGroups['issueSourceActions']['handleClearSmartNameSelection']
   reuseEligibleBranch?: ComposerGroups['workspaceIdentityState']['reuseEligibleBranch']

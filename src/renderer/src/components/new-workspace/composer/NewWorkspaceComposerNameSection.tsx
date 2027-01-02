@@ -33,6 +33,7 @@ type NewWorkspaceComposerNameSectionProps = Pick<
   | 'selectedRepoRequiresConnection'
   | 'selectedRepoIsGit'
   | 'branchesEnabled'
+  | 'githubNumberChoice'
   | 'repoBackedSourcesDisabled'
   | 'repoBackedSearchRepos'
   | 'allowSmartNameAddProject'
@@ -80,6 +81,7 @@ export function NewWorkspaceComposerNameSection({
   selectedRepoRequiresConnection,
   selectedRepoIsGit,
   branchesEnabled = true,
+  githubNumberChoice,
   repoBackedSourcesDisabled = false,
   repoBackedSearchRepos,
   allowSmartNameAddProject = true,
@@ -137,6 +139,7 @@ export function NewWorkspaceComposerNameSection({
         {showBaseRefPicker && onBaseBranchChange ? (
           <ComposerBaseRefPicker
             repoId={repoId}
+            repo={selectedRepo}
             baseBranch={baseBranch}
             onBaseBranchChange={onBaseBranchChange}
             resetHint={startFromResetHint}
@@ -168,6 +171,7 @@ export function NewWorkspaceComposerNameSection({
         githubSourceContext={smartNameGitHubSourceContext}
         jiraSourceContext={smartNameJiraSourceContext}
         disabled={selectedRepoRequiresConnection}
+        githubNumberChoice={githubNumberChoice}
         disabledPlaceholder={t(
           'auto.components.NewWorkspaceComposerCard.connectProjectFirst',
           'Connect this project first'

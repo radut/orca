@@ -4,7 +4,10 @@ import {
   type AgentSessionAccountHome
 } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { getClaudeProfileRouter } from '../../claude-accounts/profiles/routing/claude-profile-installed-router'
-import { AgentConversationCopyError } from '../../native-chat/conversation-adoption/agent-conversation-copy-error'
+import {
+  AgentConversationCopyError,
+  AgentConversationNotCopiedError
+} from '../../native-chat/conversation-adoption/agent-conversation-copy-error'
 import type { StructuredAgentSessionAdapter } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import type { StructuredAgentSessionConversationCopyInput } from '../../native-chat/agent-session-wire/providers/structured-agent-session-conversation-copy-input'
 import { resolveSessionFilePath } from '../../native-chat/session-file-resolver'
@@ -82,8 +85,9 @@ export async function copyClaudeConversation(
   launchEnv: Record<string, string>
 ): ReturnType<NonNullable<StructuredAgentSessionAdapter['copyConversation']>> {
   const unavailable = () =>
-    new AgentConversationCopyError(
-      'Claude could not find the saved context for this response. Open the source chat and try again.'
+    new AgentConversationNotCopiedError(
+      'Claude could not find the saved context for this response. Open the source chat and try again.',
+      'savedConversationMissing'
     )
   const signal = AbortSignal.any([
     AbortSignal.timeout(AGENT_SESSION_FORK_COPY_TIMEOUT_MS),

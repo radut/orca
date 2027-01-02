@@ -203,6 +203,12 @@ function buildAgentTaskCompleteRichBody(
   if (failure) {
     return failure
   }
+  if (args.agentRepeatedCalls) {
+    return fillPlaceholders(
+      translate('notifications.agentRepeatedCalls', 'Repeated the same call {{count}} times'),
+      { count: String(args.agentRepeatedCalls) }
+    )
+  }
   const pending = buildAgentPendingBody(args, translate)
   if (pending !== undefined) {
     return pending

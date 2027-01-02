@@ -11,12 +11,17 @@ import type {
   AutomationDispatchResult,
   AutomationRun
 } from '#shared/automations/history/automation-run'
+import type { Automation } from '#shared/automations/automation-definition'
+import { automationRunStreakEffect } from '#shared/automations/history/automation-failure-streak'
 
 type DurableWrite<T extends (...args: never[]) => unknown> = (
   ...args: Parameters<T>
 ) => Promise<ReturnType<T>>
 
 export type OnRunAccepted = (run: AutomationRun) => void
+
+/** The host turned an automation off after the failed run `run`. */
+export type OnAutomationTurnedOff = (automation: Automation, run: AutomationRun) => void
 
 export type AutomationRunWriter = {
   createRun: DurableWrite<StoreParts['automations']['createAutomationRun']>
@@ -56,12 +61,14 @@ export function createAutomationRunWriter(
         | 'recordRepeatedAutomationSkip'
         | 'foldAutomationEvent'
         | 'advanceAutomationNextRun'
+        | 'turnOffAutomationAfterFailedRuns'
     }>,
-  publish: PublishAutomationsChanged | null
+  publish: PublishAutomationsChanged | null,
+  onTurnedOff?: OnAutomationTurnedOff
 ): CancellableRunWriter {
   const cancelCompletions = new Map<string, () => void>()
   // Scope to the run’s host; missing records fall back to an authority-wide event.
-  const announce = (automationId: string, reason: 'run' | 'usage'): void => {
+  const announce = (automationId: string, reason: 'run' | 'usage' | 'definition'): void => {
     if (!publish) {
       return
     }
@@ -81,6 +88,21 @@ export function createAutomationRunWriter(
       announce(automationId, 'run')
     }
     return run
+  }
+  // Only the host that records an automation's runs schedules it, so only it turns it off.
+  const turnOffAfterFailure = async (run: AutomationRun): Promise<void> => {
+    try {
+      const automation = store.parts.automations.turnOffAutomationAfterFailedRuns(run.automationId)
+      if (!automation) {
+        return
+      }
+      await store.flushPendingOrThrowAsync({ drainToStableGeneration: false, trackedOnly: true })
+      announce(automation.id, 'definition')
+      onTurnedOff?.(automation, run)
+    } catch (error) {
+      // The run itself is recorded; a failed turn-off is tried again on the next failed run.
+      console.warn('[automations] failed to turn off a failing automation:', error)
+    }
   }
   const commitRun: AutomationRunWriter['commitRun'] = async (result, onAccepted) => {
     const run = store.parts.automations.updateAutomationRun(result)
@@ -107,6 +129,9 @@ export function createAutomationRunWriter(
     const committed = clearAutomationRunUnflushed(run)
     if (committed) {
       announce(run.automationId, result.usage ? 'usage' : 'run')
+      if (automationRunStreakEffect(run) === 'failure') {
+        await turnOffAfterFailure(run)
+      }
     }
     return { run, committed }
   }

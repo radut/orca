@@ -112,6 +112,16 @@ export type Automation = {
   createdAt: number
   updatedAt: number
   createdBy?: AutomationCreator
+  /** Its host turned it off after failed runs in a row; cleared when it is turned back on. */
+  turnedOff?: AutomationTurnedOff
+  /** Runs created at or before this edit never count toward turning it off. */
+  failureStreakSince?: number
+}
+
+export type AutomationTurnedOff = {
+  failedRuns: number
+  at: number
+  lastError: string | null
 }
 
 /** What this version stores and sends, with the fields older hosts omit. */

@@ -376,6 +376,7 @@ export function useMobileNativeChatController(args: ControllerArgs): MobileNativ
     nativeChatForkSupport: activeChatStructured ? structuredNativeChat.forkSupport : undefined,
     nativeChatUsageLimit: activeChatStructured ? structuredNativeChat.usageLimit : null,
     nativeChatResurrection: activeChatStructured ? structuredNativeChat.resurrection : null,
-    nativeChatUnresolvedFailureRows: structuredNativeChat.unresolvedFailureRows
+    nativeChatUnresolvedFailureRows: structuredNativeChat.unresolvedFailureRows,
+    nativeChatStartFailureId: activeChatStructured ? structuredNativeChat.startFailureId : null
   }
 }

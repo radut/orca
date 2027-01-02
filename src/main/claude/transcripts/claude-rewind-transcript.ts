@@ -1,5 +1,8 @@
-import { AgentConversationCopyError } from '../../native-chat/conversation-adoption/agent-conversation-copy-error'
-import { access, rm } from 'node:fs/promises'
+import {
+  AgentConversationCopyError,
+  AgentConversationNotCopiedError
+} from '../../native-chat/conversation-adoption/agent-conversation-copy-error'
+import { rm, access } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { AgentSessionRewindFork } from '#shared/agent-session/lifecycle/rewind/agent-session-rewind'
 import { retryHeavyWorkers, spawnHeavyWorker } from '../../utility-worker-host/heavy-worker-spawn'
@@ -71,16 +74,16 @@ export async function materializeClaudeConversationTranscript(input: {
         (message: {
           result?: ConversationCopy | null
           error?: string
-          copyError?: boolean
+          notCopied?: AgentConversationNotCopiedError['reason']
           messageMissing?: boolean
         }) => {
           if (message.error && message.messageMissing && !input.rewind) {
             reject(new ClaudeForkMessageMissingError())
           } else if (message.error) {
             reject(
-              new AgentConversationCopyError(
-                message.copyError && !input.rewind ? message.error : failure
-              )
+              message.notCopied && !input.rewind
+                ? new AgentConversationNotCopiedError(message.error, message.notCopied)
+                : new AgentConversationCopyError(failure)
             )
           } else {
             resolve(message.result ?? null)
