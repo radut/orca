@@ -114,6 +114,14 @@ export function selectSharedClaudeProfileState(
   return shared
 }
 
+/** For a home another Orca's workers use: past first-run screens, and none of the user's own
+ *  configuration (env, helpers, MCP servers, folder approvals). */
+export function selectUnattendedClaudeState(
+  source: Record<string, unknown>
+): Record<string, unknown> {
+  return { ...selectConfigFields(source, ['theme']), hasCompletedOnboarding: true }
+}
+
 /** Removes unedited copies from projects whose default no longer has MCP servers. */
 function dropRemovedCopies(
   current: Record<string, unknown>,
