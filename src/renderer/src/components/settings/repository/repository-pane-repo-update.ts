@@ -16,6 +16,7 @@ export type RepositoryPaneRepoUpdate = Omit<
   | 'browserProfileId'
   | RepoAgentAccountField
   | 'agentSandbox'
+  | 'defaultTuiAgent'
 > &
   HookSettingsChange &
   AgentAccountPinUpdates & {
@@ -25,4 +26,5 @@ export type RepositoryPaneRepoUpdate = Omit<
     workspaceCleanupPolicy?: Repo['workspaceCleanupPolicy'] | null
     browserProfileId?: string | null
     agentSandbox?: Repo['agentSandbox'] | null
+    defaultTuiAgent?: Repo['defaultTuiAgent'] | null
   }
