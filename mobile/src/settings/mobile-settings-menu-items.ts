@@ -7,6 +7,7 @@ import {
   Mic,
   MonitorSmartphone,
   Shield,
+  Smartphone,
   SunMoon,
   Terminal,
   Wrench
@@ -51,6 +52,12 @@ export function mobileSettingsMenuGroups({
         value: appearanceValue,
         route: '/appearance-settings',
         onPress: () => push('/appearance-settings')
+      },
+      {
+        id: 'appIcon',
+        label: t('settings.menuItems.appIcon', 'App icon'),
+        icon: Smartphone,
+        onPress: () => push('/app-icon-settings')
       },
       {
         id: 'notifications',
