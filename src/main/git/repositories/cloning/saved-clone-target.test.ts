@@ -89,8 +89,8 @@ it('reads a pasted clone command and a forge address without https, but never re
     'gitlab.com/group/sub/cli': 'https://gitlab.com/group/sub/cli',
     'github.com/me/local': 'github.com/me/local',
     'github.com/me/bare': 'github.com/me/bare',
-    'git clone --depth 1 https://github.com/stablyai/orca':
-      'git clone --depth 1 https://github.com/stablyai/orca',
+    // A flag that keeps what is cloned is dropped.
+    'git clone --depth 1 https://github.com/stablyai/orca': 'https://github.com/stablyai/orca',
     'github.com.example.org/stablyai/orca': 'github.com.example.org/stablyai/orca'
   }
   const read = await Promise.all(
