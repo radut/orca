@@ -10,6 +10,22 @@ import type { MobileSessionTab } from '../tabs/mobile-session-tabs'
 
 type MoveTarget = { id: string; name: string | null }
 
+/** What a move carries: a native chat, or a terminal pane running Claude or Codex. */
+export type MobileChatMoveSource =
+  | { kind: 'chat'; sessionId: string }
+  | { kind: 'terminal'; paneKey: string; worktreeId: string }
+
+export function mobileTabChatMoveSource(tab: MobileSessionTab | null): MobileChatMoveSource | null {
+  return tab?.type === 'agent-session' ? { kind: 'chat', sessionId: tab.sessionId } : null
+}
+
+function sourceKey(source: MobileChatMoveSource | null): string | null {
+  if (!source) {
+    return null
+  }
+  return source.kind === 'chat' ? `chat:${source.sessionId}` : `pane:${source.paneKey}`
+}
+
 const moveTargetsRead = bindDeferredRpcOperation(
   defineRpcOperation({
     name: 'orchestration.chat-move-targets',
@@ -40,23 +56,28 @@ const READ_OPTIONS = { timeoutMs: 5_000, budgetSpansConnect: true }
 const MOVE_OPTIONS = { timeoutMs: 600_000, failWhenDisconnected: true }
 
 /**
- * "Move to host…" for a chat tab: the phone's host seals the chat, rebuilds its worktree on the
- * chosen paired server and resumes the conversation there. Only where the host's worker fleet is
- * on: its target list answers nothing otherwise, and the row stays out.
+ * "Move to host…" for a chat: the phone's host seals it, rebuilds its worktree on the chosen paired
+ * server and resumes the conversation there. Only where the host's worker fleet is on: its target
+ * list answers nothing otherwise, and the row stays out.
  */
 export function useMobileChatMove(args: {
   client: RpcClient | null
-  tab: MobileSessionTab | null
+  source: MobileChatMoveSource | null
   showToast: (message: string) => void
+  label?: string
+  /** The picker's line on what moves and what stays. */
+  pickerMessage?: string
+  onMoved?: () => void
 }): { actions: ActionSheetAction[]; sheet: ReactNode } {
   const t = useMobileTranslation()
-  const { client, tab, showToast } = args
-  const sessionId = tab?.type === 'agent-session' ? tab.sessionId : null
+  const { client, source, showToast, label, pickerMessage, onMoved } = args
   const [targets, setTargets] = useState<MoveTarget[] | null>(null)
-  const [picking, setPicking] = useState<string | null>(null)
+  const [picking, setPicking] = useState<MobileChatMoveSource | null>(null)
+  // The picker outlives the menu that opened it, so its targets stay while it shows.
+  const key = sourceKey(picking ?? source)
   useEffect(() => {
     setTargets(null)
-    if (!client || !sessionId) {
+    if (!client || !key) {
       return
     }
     let cancelled = false
@@ -72,19 +93,18 @@ export function useMobileChatMove(args: {
     return () => {
       cancelled = true
     }
-  }, [client, sessionId])
-  const move = async (to: MoveTarget, chat: string): Promise<void> => {
+  }, [client, key])
+  const move = async (to: MoveTarget, chat: MobileChatMoveSource): Promise<void> => {
     if (!client) {
       return
     }
     const name = to.name ?? to.id
     showToast(t('session.chatMove.moving', 'Moving the chat to {{name}}…', { name }))
     try {
-      const reply = await chatMoveWrite.request(
-        client,
-        { source: { kind: 'chat', sessionId: chat }, to: to.id },
-        MOVE_OPTIONS
-      )
+      const reply = await chatMoveWrite.request(client, { source: chat, to: to.id }, MOVE_OPTIONS)
+      if (reply.ok) {
+        onMoved?.()
+      }
       showToast(
         reply.ok
           ? t('session.chatMove.moved', 'Chat moved to {{name}}', { name })
@@ -101,14 +121,14 @@ export function useMobileChatMove(args: {
     }
   }
   const actions: ActionSheetAction[] =
-    sessionId && targets && targets.length > 0
+    source && targets && targets.length > 0
       ? [
           {
             id: 'moveToHost',
-            label: t('session.chatMove.moveToHost', 'Move to host…'),
+            label: label ?? t('session.chatMove.moveToHost', 'Move to host…'),
             icon: ArrowRightLeft,
             closeBeforePress: true,
-            onPress: () => setPicking(sessionId)
+            onPress: () => setPicking(source)
           }
         ]
       : []
@@ -116,6 +136,7 @@ export function useMobileChatMove(args: {
     <ActionSheetModal
       visible={picking !== null}
       title={t('session.chatMove.pickHost', 'Move this chat to')}
+      message={pickerMessage}
       actions={(targets ?? []).map((target) => ({
         id: target.id,
         label: target.name ?? target.id,
