@@ -6,6 +6,8 @@ import {
 import { AGENT_SESSION_MESSAGE_IMAGE_MAX_COUNT } from '../../../../src/shared/agent-session/agent-session-attachments'
 import type { ExecutionHostId } from '../../../../src/shared/execution-host/execution-host'
 import { saveMobileClipboardImageAsTempFile } from '../../files/attachments/mobile-clipboard-image'
+import { CLIPBOARD_IMAGE_MAX_SOURCE_BYTES } from '../../../../src/shared/clipboard/clipboard-image'
+import { readPickedFileBase64 } from '../../platform/media-picking/picked-file-text'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useMediaPicker } from '../../platform/media-picking/media-picker'
 import {
@@ -115,14 +117,18 @@ export function useLauncherAttachments(args: {
           fileName ??
           t('chat.composerAttachments.imageNumber', 'Image #{{number}}', { number: imageNumber++ })
         setPending(t('chat.composerAttachments.uploadingFile', 'Uploading {{name}}', { name }))
-        const bytes = home ? sendableLauncherPhotoBytes(file.base64, held) : null
+        const base64 =
+          'readBytes' in file
+            ? await readPickedFileBase64(file, CLIPBOARD_IMAGE_MAX_SOURCE_BYTES)
+            : file.base64
+        const bytes = home ? sendableLauncherPhotoBytes(base64, held) : null
         const photo =
           bot && bytes !== null && (await (stores ??= storesPhonePhotos(client)))
             ? { bot: bot.key, bytes }
             : undefined
         // Chosen before uploading: a store upload that fails may have landed, so it never falls back.
         const path = photo
-          ? await saveMobileChatImage(client, file.base64, {
+          ? await saveMobileChatImage(client, base64, {
               attachmentSessionId: home,
               connectionId,
               waitForReconnect: async () =>
@@ -131,7 +137,7 @@ export function useLauncherAttachments(args: {
                   NATIVE_CHAT_IMAGE_UPLOAD_RECONNECT_WAIT_MS
                 )) && picking.current
             })
-          : await saveMobileClipboardImageAsTempFile(client, file.base64, {
+          : await saveMobileClipboardImageAsTempFile(client, base64, {
               connectionId,
               fileName
             })
@@ -151,7 +157,7 @@ export function useLauncherAttachments(args: {
           ? t(
               'files.fileExplorerUpload.tooLarge',
               "Files over {{max}} MB can't be uploaded from the phone yet.",
-              { max: Math.floor(MOBILE_PICKED_FILE_MAX_BYTES / (1024 * 1024)) }
+              { max: Math.floor((error.maxBytes ?? MOBILE_PICKED_FILE_MAX_BYTES) / (1024 * 1024)) }
             )
           : error instanceof ImageLibraryPermissionError
             ? t('session.useImageAttachment.permissionDenied', 'Photo permission denied')
