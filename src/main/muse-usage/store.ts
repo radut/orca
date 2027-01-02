@@ -88,7 +88,13 @@ export class MuseUsageStore extends UsageProviderStoreLifecycle<
       (sum, row) => sum + row.totalTokens,
       0
     )
-    return { day, tokens, estimatedCostUsd: null, hasUnpricedModels: tokens > 0 }
+    return {
+      day,
+      tokens,
+      estimatedCostUsd: null,
+      hasUnpricedModels: tokens > 0,
+      monthCostUsd: null
+    }
   }
 
   async getDaily(scope: MuseUsageScope, range: MuseUsageRange): Promise<MuseUsageDailyPoint[]> {
