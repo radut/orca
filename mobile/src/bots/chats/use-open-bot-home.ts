@@ -22,8 +22,8 @@ import {
   type HostBot
 } from '../core/host-bots-read'
 import type { PhoneBot } from '../core/host-bots-operations'
-import { Alert } from 'react-native'
 import { botItemPaneKey } from '#shared/bots/chats/bot-notification-pane-keys'
+import { showPageSafeAlert } from '../../platform/alerts/page-safe-alert'
 import { translate } from '../../i18n/mobile-i18n'
 import { botLinkUnreachableLine } from '../links/bot-link-copy'
 import { getUiIntlLocale } from '../../i18n/ui-intl-locale'
@@ -131,7 +131,7 @@ export function useOpenBotHome({ standalone = false } = {}): (
       if (!client) {
         // An item is read on its computer; Home Chat would be the wrong place to land.
         if (item !== undefined || source) {
-          Alert.alert(botLinkUnreachableLine(translate, [], getUiIntlLocale()))
+          showPageSafeAlert({ title: botLinkUnreachableLine(translate, [], getUiIntlLocale()) })
           return
         }
         openHome()
@@ -147,7 +147,7 @@ export function useOpenBotHome({ standalone = false } = {}): (
               return
             }
             if (target.kind === 'failed') {
-              Alert.alert(target.line)
+              showPageSafeAlert({ title: target.line })
               return
             }
             target.seed()
@@ -187,7 +187,7 @@ export function useOpenBotHome({ standalone = false } = {}): (
         if (current?.() !== false) {
           onWaiting?.(false)
           if ((unverified && (source || place.peer)) || (source && !connected())) {
-            Alert.alert(botLinkUnreachableLine(translate, [], getUiIntlLocale()))
+            showPageSafeAlert({ title: botLinkUnreachableLine(translate, [], getUiIntlLocale()) })
             return
           }
           openHome(sessionId ? chatPaneKey(sessionId) : null)
