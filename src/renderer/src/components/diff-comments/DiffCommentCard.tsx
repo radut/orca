@@ -17,7 +17,7 @@ import {
 import { takeInterruptedNoteEditCaret, trackNoteEditFocus } from './note-edit-focus'
 import CommentMarkdown from '@/components/comment-markdown/CommentMarkdown'
 import { gitHubEmojiMarkdown } from '@/components/github/github-emoji-shortcodes'
-import type { AiReviewNoteTag } from '../../../../shared/ai-review/ai-review-types'
+import type { AiReviewNoteTag } from '#shared/ai-review/ai-review-types'
 import { AiReviewNoteTagLine } from '../ai-review/AiReviewNoteTagLine'
 
 // Render note cards in per-zone React roots; keep persisted DiffComment names while UI says Note to distinguish PR review comments.
